@@ -142,10 +142,16 @@ def _build_preview_music_sync(
                     "velocity": velocity,
                     "duration_seconds": round(note_duration, 4),
                 })
-            mapped_onsets = [event["time"] for event in note_events]
-            declared_onsets = [round(float(value), 4) for value in music_map["onsets"]]
-            if mapped_onsets != declared_onsets:
-                raise ValueError("The note-event times do not match the declared measured onsets.")
+            event_map_source = str(music_map.get("event_map_source") or "")
+            if event_map_source == "sampled_violin_arrangement_note_events":
+                mapped_onsets = [event["time"] for event in note_events]
+                declared_onsets = [round(float(value), 4) for value in music_map["onsets"]]
+                if mapped_onsets != declared_onsets:
+                    raise ValueError("Sampled arrangement note-event times must match its declared onsets.")
+            elif event_map_source != "creator_recording_pitch_analysis":
+                raise ValueError("The supplied note-event map has an unsupported or missing provenance source.")
+            # Creator pitch events and general audio onsets are independently
+            # measured signals; they must not be forced into timestamp equality.
             note_events = [event for event in note_events if event["time"] < duration]
         else:
             from violin_note_analysis import analyse_violin_note_events
