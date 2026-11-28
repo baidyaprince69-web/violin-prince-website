@@ -142,7 +142,14 @@ def _build_preview_music_sync(
                     "velocity": velocity,
                     "duration_seconds": round(note_duration, 4),
                 })
-            event_map_source = str(music_map.get("event_map_source") or "")
+            event_map_source = str(
+                music_map.get("event_map_source")
+                or (
+                    "sampled_violin_arrangement_note_events"
+                    if music_map.get("audio_source") == "sampled_violin_cc0"
+                    else ""
+                )
+            )
             if event_map_source == "sampled_violin_arrangement_note_events":
                 mapped_onsets = [event["time"] for event in note_events]
                 declared_onsets = [round(float(value), 4) for value in music_map["onsets"]]
