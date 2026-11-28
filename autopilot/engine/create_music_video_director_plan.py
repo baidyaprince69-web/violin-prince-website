@@ -171,7 +171,7 @@ def main() -> int:
         if args.music_map_output or args.base_project:
             map_path = Path(args.music_map_output).expanduser() if args.music_map_output else Path(args.output).expanduser().with_suffix(".music-map.json")
             map_path.parent.mkdir(parents=True, exist_ok=True)
-            map_path.write_text(json.dumps(music_map, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            map_path.write_text(json.dumps(music_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             music_map_destination = str(map_path.resolve())
         summary = {
             "status": "music_video_director_plan_created",
