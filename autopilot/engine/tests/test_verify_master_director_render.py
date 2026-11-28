@@ -1,5 +1,5 @@
 import unittest
-from verify_master_director_render import scene_for_interval, presenter_visible_in_scene, bow_slide_motion_verified
+from verify_master_director_render import scene_for_interval, presenter_visible_in_scene, bow_slide_motion_verified, production_review_metadata, RenderVerificationError
 
 class MasterDirectorRenderVerifierTests(unittest.TestCase):
     def test_intervals_never_cross_shot_boundaries(self):
@@ -37,5 +37,30 @@ class MasterDirectorRenderVerifierTests(unittest.TestCase):
             candidate = {**valid, key: value}
             with self.subTest(key=key, value=value):
                 self.assertFalse(bow_slide_motion_verified(candidate))
+
+    def test_music_video_qa_treats_narration_as_not_applicable(self):
+        project = {
+            "diagnostics": {"production_format": "music_video"},
+            "scenes": [
+                {"id": "opening", "narration_cue": ""},
+                {"id": "resolution", "narration_cue": None},
+            ],
+        }
+        result = production_review_metadata(project, "creator_recorded_violin")
+        self.assertEqual(result["production_format"], "music_video")
+        self.assertTrue(result["non_narrated_music_video_verified"])
+        self.assertTrue(result["creator_recorded_violin_verified"])
+        self.assertIsNone(result["approved_narration_present"])
+        self.assertFalse(result["production_ready"])
+        self.assertIn("human visual review", result["production_blocker"])
+
+    def test_music_video_qa_rejects_unintended_narration(self):
+        project = {
+            "diagnostics": {"production_format": "music_video"},
+            "scenes": [{"id": "opening", "narration_cue": "This is a narrated sentence."}],
+        }
+        with self.assertRaisesRegex(RenderVerificationError, "non-narrated"):
+            production_review_metadata(project, "creator_recorded_violin")
+
 
 if __name__=="__main__": unittest.main()
