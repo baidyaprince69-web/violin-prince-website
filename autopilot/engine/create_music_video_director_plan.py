@@ -115,6 +115,11 @@ def extract_creator_music_map(base_project: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Creator recording duration must be between 20 and 600 seconds.")
     if not isinstance(note_events, list) or len(note_events) < 4:
         raise ValueError("Creator recording must contain at least four measured violin note events.")
+    if first.get("event_map_source") != "creator_recording_pitch_analysis":
+        raise ValueError(
+            "The base project must derive its note events from creator-recording pitch analysis, "
+            "not a sampled or preview arrangement."
+        )
 
     # All visible performer shots must use the same source-derived timing map.
     signature = (
@@ -135,7 +140,9 @@ def extract_creator_music_map(base_project: dict[str, Any]) -> dict[str, Any]:
 
     # Preserve the full source-derived event map for the private project-preparation
     # stage; only build_music_video_context's compact timing fields go to the Director.
-    return dict(first)
+    creator_map = dict(first)
+    creator_map["audio_source"] = "creator_recorded_violin"
+    return creator_map
 
 
 def main() -> int:
