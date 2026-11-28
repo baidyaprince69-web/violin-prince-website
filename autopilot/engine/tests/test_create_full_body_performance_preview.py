@@ -221,8 +221,10 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
             music_map_path.write_text(json.dumps(music_map), encoding="utf-8")
             sync_result = {"status": "analysed", "source": "decoded_audio", "audio_attached": True, "bpm": 96.0, "confidence": 0.95, "duration_seconds": 42.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": music_map["note_events"]}
             with patch.object(preview_module, "_read_audio_duration_seconds", return_value=42.0), patch.object(preview_module, "_build_preview_music_sync", return_value=sync_result) as sync_builder:
-                project = build_preview_project(bundle, output, audio_path=recording, music_map_path=music_map_path)
+                summary = build_preview_project(bundle, output, audio_path=recording, music_map_path=music_map_path)
             sync_builder.assert_called_once_with(42.0, bpm=None, audio_path=recording, music_map=music_map)
+            project = json.loads((output / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["duration_seconds"], 42.0)
         self.assertEqual(project["duration_seconds"], 42.0)
         self.assertEqual(project["scenes"][0]["duration"], 42.0)
 
