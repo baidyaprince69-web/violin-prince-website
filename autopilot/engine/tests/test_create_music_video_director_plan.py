@@ -50,6 +50,8 @@ class CreatorAudioMapExtractionTests(unittest.TestCase):
         return {
             "audio_attached": True,
             "source": "decoded_audio",
+            "event_map_source": "creator_recording_pitch_analysis",
+            "note_analysis_status": "passed",
             "duration_seconds": 184.5,
             "bpm": 96.0,
             "confidence": 0.94,
@@ -74,7 +76,9 @@ class CreatorAudioMapExtractionTests(unittest.TestCase):
             ],
         }
         result = extract_creator_music_map(project)
-        self.assertEqual(result, sync)
+        self.assertEqual(result["event_map_source"], "creator_recording_pitch_analysis")
+        self.assertEqual(result["audio_source"], "creator_recorded_violin")
+        self.assertEqual(result["note_events"], sync["note_events"])
         self.assertEqual(len(result["note_events"]), 4)
         context, _preferences = build_music_video_context(
             {"title": "Midnight Resonance", "theme": "A journey from longing to release"},
@@ -95,6 +99,14 @@ class CreatorAudioMapExtractionTests(unittest.TestCase):
         sync = self.make_sync()
         sync["note_events"] = sync["note_events"][:3]
         with self.assertRaisesRegex(ValueError, "at least four"):
+            extract_creator_music_map({
+                "scenes": [{"character_actions": {"violin-prince": {"music_sync": sync}}}]
+            })
+
+    def test_rejects_sampled_arrangement_maps_as_creator_recordings(self):
+        sync = self.make_sync()
+        sync["event_map_source"] = "sampled_violin_arrangement_note_events"
+        with self.assertRaisesRegex(ValueError, "creator-recording pitch analysis"):
             extract_creator_music_map({
                 "scenes": [{"character_actions": {"violin-prince": {"music_sync": sync}}}]
             })
