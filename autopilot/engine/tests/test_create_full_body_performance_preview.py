@@ -243,7 +243,7 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
             "confidence": 0.94,
             "beat_times": [0.0, 0.625, 1.25, 19.375],
             "downbeats": [0.0, 2.5, 5.0, 17.5],
-            "onsets": [event["time"] for event in note_events],
+            "onsets": [0.35, 1.25, 2.15, 3.15],
             "note_events": note_events,
             "audio_source": "creator_recorded_violin",
             "event_map_source": "creator_recording_pitch_analysis",
@@ -272,6 +272,8 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
         self.assertEqual(sync["event_map_source"], "creator_recording_pitch_analysis")
         self.assertEqual(sync["note_analysis_status"], "passed")
         self.assertEqual(sync["note_events"], note_events)
+        self.assertEqual(sync["onsets"], music_map["onsets"])
+        self.assertNotEqual(sync["onsets"], [event["time"] for event in sync["note_events"]])
 
 
 if __name__ == "__main__":
