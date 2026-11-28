@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -196,6 +197,34 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
             & set(action["head_expression_sequence"])
         )
 
+
+    def test_music_map_does_not_shrink_base_project_to_eight_seconds(self):
+        import create_full_body_performance_preview as preview_module
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            bundle = root / "bundle"
+            output = root / "output"
+            bundle.mkdir()
+            Image.new("RGBA", (8, 8), (40, 50, 60, 255)).save(bundle / "torso.png")
+            character = {
+                "id": "violin-prince-test",
+                "canvas": {"width": 8, "height": 8},
+                "performance": {"instrument_performance": True},
+                "layers": [{"id": "torso", "role": "torso", "src": "torso.png", "x": 0, "y": 0, "width": 8, "height": 8}],
+                "props": {},
+            }
+            (bundle / "character.json").write_text(json.dumps(character), encoding="utf-8")
+            recording = root / "creator-track.wav"
+            recording.write_bytes(b"test-placeholder")
+            music_map_path = root / "music-map.json"
+            music_map = {"duration_seconds": 42.0, "bpm": 96.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": [{"time": 0.1, "note": 60, "velocity": 84, "duration_seconds": 0.3}]}
+            music_map_path.write_text(json.dumps(music_map), encoding="utf-8")
+            sync_result = {"status": "analysed", "source": "decoded_audio", "audio_attached": True, "bpm": 96.0, "confidence": 0.95, "duration_seconds": 42.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": music_map["note_events"]}
+            with patch.object(preview_module, "_read_audio_duration_seconds", return_value=42.0), patch.object(preview_module, "_build_preview_music_sync", return_value=sync_result) as sync_builder:
+                project = build_preview_project(bundle, output, audio_path=recording, music_map_path=music_map_path)
+            sync_builder.assert_called_once_with(42.0, bpm=None, audio_path=recording, music_map=music_map)
+        self.assertEqual(project["duration_seconds"], 42.0)
+        self.assertEqual(project["scenes"][0]["duration"], 42.0)
 
 if __name__ == "__main__":
     unittest.main()
