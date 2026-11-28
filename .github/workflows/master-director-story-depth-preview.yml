@@ -49,10 +49,11 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: |
           python -m unittest discover -s autopilot/engine/tests -p "test_master_creative_director.py" -v
-          python -m py_compile autopilot/engine/master_creative_director.py autopilot/engine/copilot_director_provider.py autopilot/engine/create_music_video_director_plan.py autopilot/engine/prepare_music_video_project.py autopilot/engine/create_full_body_performance_preview.py autopilot/engine/create_master_director_video_project.py autopilot/engine/tests/test_create_music_video_director_plan.py autopilot/engine/tests/test_create_full_body_performance_preview.py
+          python -m py_compile autopilot/engine/master_creative_director.py autopilot/engine/copilot_director_provider.py autopilot/engine/create_music_video_director_plan.py autopilot/engine/prepare_music_video_project.py autopilot/engine/create_full_body_performance_preview.py autopilot/engine/create_master_director_video_project.py autopilot/engine/tests/test_create_music_video_director_plan.py autopilot/engine/tests/test_create_full_body_performance_preview.py autopilot/engine/tests/test_prepare_music_video_project.py
           python -m unittest discover -s autopilot/engine/tests -p "test_create_master_director_video_project.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_create_full_body_performance_preview.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_create_music_video_director_plan.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_prepare_music_video_project.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_bow_stroke_axis.py" -v
 
       - name: Rebuild the existing source-aligned Violin Prince rig
