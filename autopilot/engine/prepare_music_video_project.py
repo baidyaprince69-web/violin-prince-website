@@ -67,7 +67,7 @@ def prepare_music_video_project(
     director_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        base_project = build_preview_project(
+        base_summary = build_preview_project(
             bundle,
             base_dir,
             audio_path=audio,
@@ -78,8 +78,8 @@ def prepare_music_video_project(
         if not base_path.is_file():
             raise MusicVideoProjectError("Full-body audio project builder did not save project.json.")
         base_on_disk = _read_json(base_path, "Audio-aligned base project")
-        if base_project.get("characters") != base_on_disk.get("characters"):
-            raise MusicVideoProjectError("The saved base project character manifest differs from the in-memory rig.")
+        if not isinstance(base_summary, dict) or base_summary.get("duration_seconds") is None:
+            raise MusicVideoProjectError("Full-body audio builder did not return a valid duration summary.")
 
         base_characters = base_on_disk.get("characters")
         if not isinstance(base_characters, list) or len(base_characters) != 1:
