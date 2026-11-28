@@ -217,7 +217,7 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
             recording = root / "creator-track.wav"
             recording.write_bytes(b"test-placeholder")
             music_map_path = root / "music-map.json"
-            music_map = {"duration_seconds": 42.0, "bpm": 96.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": [{"time": 0.1, "note": 60, "velocity": 84, "duration_seconds": 0.3}]}
+            music_map = {"audio_source": "sampled_violin_cc0", "duration_seconds": 42.0, "bpm": 96.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": [{"time": 0.1, "note": 60, "velocity": 84, "duration_seconds": 0.3}]}
             music_map_path.write_text(json.dumps(music_map), encoding="utf-8")
             sync_result = {"status": "analysed", "source": "decoded_audio", "audio_attached": True, "bpm": 96.0, "confidence": 0.95, "duration_seconds": 42.0, "beat_times": [0.0, 0.625], "downbeats": [0.0], "onsets": [0.1], "note_events": music_map["note_events"]}
             with patch.object(preview_module, "_read_audio_duration_seconds", return_value=42.0), patch.object(preview_module, "_build_preview_music_sync", return_value=sync_result) as sync_builder:
