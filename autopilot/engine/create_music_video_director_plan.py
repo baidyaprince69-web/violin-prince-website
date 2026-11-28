@@ -78,18 +78,85 @@ def build_music_video_context(
     return context, preferences
 
 
+def extract_creator_music_map(base_project: dict[str, Any]) -> dict[str, Any]:
+    """Extract only the measured, audio-derived music map from a private base project."""
+    scenes = base_project.get("scenes")
+    if not isinstance(scenes, list):
+        raise ValueError("Base project must contain a scenes array.")
+
+    candidates: list[dict[str, Any]] = []
+    for scene in scenes:
+        if not isinstance(scene, dict):
+            continue
+        actions = scene.get("character_actions")
+        if not isinstance(actions, dict):
+            continue
+        for action in actions.values():
+            if not isinstance(action, dict):
+                continue
+            sync = action.get("music_sync")
+            if isinstance(sync, dict) and sync.get("audio_attached") is True:
+                candidates.append(sync)
+
+    if not candidates:
+        raise ValueError(
+            "Base project has no attached creator-audio music_sync map. "
+            "Build it from the actual WAV, not a preview tempo grid."
+        )
+
+    first = candidates[0]
+    required = ("duration_seconds", "bpm", "confidence", "beat_times", "downbeats", "onsets", "note_events")
+    missing = [key for key in required if key not in first]
+    if missing:
+        raise ValueError("Creator music_sync map is missing: " + ", ".join(missing))
+    duration = first.get("duration_seconds")
+    note_events = first.get("note_events")
+    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not 20 <= float(duration) <= 600:
+        raise ValueError("Creator recording duration must be between 20 and 600 seconds.")
+    if not isinstance(note_events, list) or len(note_events) < 4:
+        raise ValueError("Creator recording must contain at least four measured violin note events.")
+
+    # All visible performer shots must use the same source-derived timing map.
+    signature = (
+        round(float(first["duration_seconds"]), 4),
+        round(float(first["bpm"]), 4),
+        tuple(round(float(value), 4) for value in first["beat_times"]),
+        tuple(round(float(event["time"]), 4) for event in note_events),
+    )
+    for sync in candidates[1:]:
+        other = (
+            round(float(sync.get("duration_seconds", -1)), 4),
+            round(float(sync.get("bpm", -1)), 4),
+            tuple(round(float(value), 4) for value in sync.get("beat_times", [])),
+            tuple(round(float(event["time"]), 4) for event in sync.get("note_events", [])),
+        )
+        if other != signature:
+            raise ValueError("Base project contains inconsistent creator-audio maps across performer shots.")
+
+    # Preserve the full source-derived event map for the private project-preparation
+    # stage; only build_music_video_context's compact timing fields go to the Director.
+    return dict(first)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--brief", required=True, help="JSON brief with title, theme, mood and creative direction.")
-    parser.add_argument("--music-map", required=True, help="Measured beat map generated from the actual audio.")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--music-map", default="", help="Measured event map generated from the actual audio.")
+    source.add_argument("--base-project", default="", help="Private full-body base project built from the creator WAV.")
     parser.add_argument("--output", required=True, help="Destination JSON for the validated Director plan.")
+    parser.add_argument("--music-map-output", default="", help="Optional private destination for the extracted full event map.")
     parser.add_argument("--preferences", default="", help="Optional JSON file of creator preferences.")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
 
     try:
         brief = _read_object(args.brief, "Music-video brief")
-        music_map = _read_object(args.music_map, "Measured music map")
+        if args.base_project:
+            base_project = _read_object(args.base_project, "Creator-audio base project")
+            music_map = extract_creator_music_map(base_project)
+        else:
+            music_map = _read_object(args.music_map, "Measured music map")
         context, preferences = build_music_video_context(brief, music_map)
         if args.preferences:
             preferences = _read_object(args.preferences, "Creator preferences")
@@ -100,19 +167,27 @@ def main() -> int:
             timeout_seconds=args.timeout,
         )
         destination = write_director_plan(plan, args.output)
+        music_map_destination = ""
+        if args.music_map_output or args.base_project:
+            map_path = Path(args.music_map_output).expanduser() if args.music_map_output else Path(args.output).expanduser().with_suffix(".music-map.json")
+            map_path.parent.mkdir(parents=True, exist_ok=True)
+            map_path.write_text(json.dumps(music_map, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            music_map_destination = str(map_path.resolve())
         summary = {
             "status": "music_video_director_plan_created",
             "production_format": "music_video",
             "duration_seconds": context["audio_timing"]["duration_seconds"],
             "measured_bpm": context["audio_timing"]["bpm"],
             "measured_beat_count": len(context["audio_timing"]["beat_times"]),
+            "measured_note_event_count": len(music_map.get("note_events") or []),
             "shot_count": len(plan["storyboard"]["shots"]),
             "published": False,
             "output": str(destination),
+            "music_map_output": music_map_destination,
         }
         print("MUSIC_VIDEO_DIRECTOR_PLAN=" + json.dumps(summary, ensure_ascii=False), flush=True)
         return 0
-    except (ValueError, CopilotDirectorError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, CopilotDirectorError) as exc:
         print("Music-video Director stopped safely: " + str(exc)[:1600], file=sys.stderr, flush=True)
         return 1
 
