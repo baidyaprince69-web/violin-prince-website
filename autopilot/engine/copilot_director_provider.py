@@ -62,6 +62,7 @@ def generate_director_plan(
     story_context: dict[str, Any],
     *,
     creator_preferences: dict[str, Any] | None = None,
+    production_format: str = "short_explainer",
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """Ask Copilot CLI to direct one verified story and validate its JSON output.
@@ -89,6 +90,7 @@ def generate_director_plan(
         request = build_director_request(
             story_context,
             creator_preferences=creator_preferences,
+            production_format=production_format,
         )
     except DirectorPlanError as exc:
         raise CopilotDirectorError("Story context is not ready for the Master Creative Director: " + str(exc)) from exc
@@ -170,6 +172,7 @@ def generate_director_plan(
         "provider": "github-copilot-cli",
         "model_selection": "auto",
         "contract_version": DIRECTOR_CONTRACT_VERSION,
+        "production_format": production_format,
         "tool_access": "disabled",
         "response_ai_credit_cap": MAX_AI_CREDITS_PER_RESPONSE,
     }
