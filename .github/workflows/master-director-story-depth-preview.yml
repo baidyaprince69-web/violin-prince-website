@@ -54,6 +54,7 @@ jobs:
           python -m unittest discover -s autopilot/engine/tests -p "test_create_full_body_performance_preview.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_create_music_video_director_plan.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_prepare_music_video_project.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_verify_master_director_render.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_bow_stroke_axis.py" -v
 
       - name: Rebuild the existing source-aligned Violin Prince rig
