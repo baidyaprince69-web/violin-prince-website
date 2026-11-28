@@ -293,7 +293,7 @@ MUSIC_VIDEO_DIRECTOR_SYSTEM_PROMPT = MASTER_DIRECTOR_SYSTEM_PROMPT.replace(
 ).replace(
     '\"narration_cue\": \"words or factual beat to align\",',
     '\"narration_cue\": \"empty string for a non-narrated music video\",',
-) + r\"\"\"
+) + r"""
 
 MUSIC VIDEO MODE — OVERRIDES SHORT-EXPLAINER ASSUMPTIONS:
 - This is a complete music video for the supplied recording, not an explainer,
