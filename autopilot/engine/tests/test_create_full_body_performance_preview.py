@@ -276,5 +276,47 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
         self.assertNotEqual(sync["onsets"], [event["time"] for event in sync["note_events"]])
 
 
+    def test_legacy_cc0_map_uses_its_explicit_sampled_source_fallback(self):
+        import create_full_body_performance_preview as preview_module
+
+        note_events = [
+            {"time": 0.2, "note": 64, "velocity": 80, "duration_seconds": 0.5},
+            {"time": 1.1, "note": 67, "velocity": 76, "duration_seconds": 0.5},
+            {"time": 2.0, "note": 69, "velocity": 84, "duration_seconds": 0.5},
+            {"time": 3.0, "note": 71, "velocity": 82, "duration_seconds": 0.5},
+        ]
+        music_map = {
+            "audio_source": "sampled_violin_cc0",
+            "duration_seconds": 20.0,
+            "bpm": 96.0,
+            "confidence": 0.94,
+            "beat_times": [0.0, 0.625, 1.25, 19.375],
+            "downbeats": [0.0, 2.5, 5.0, 17.5],
+            "onsets": [event["time"] for event in note_events],
+            "note_events": note_events,
+        }
+        analysis = {
+            "status": "analysed",
+            "source": "decoded_audio",
+            "duration_seconds": 20.0,
+            "bpm": 96.0,
+            "confidence": 0.94,
+            "beat_times": music_map["beat_times"],
+            "downbeats": music_map["downbeats"],
+            "onsets": music_map["onsets"],
+            "decode_backend": "test",
+        }
+        with patch("audio_analysis.analyse_audio_file", return_value=analysis):
+            sync = preview_module._build_preview_music_sync(
+                20.0,
+                audio_path="cc0-guide.wav",
+                music_map=music_map,
+            )
+
+        self.assertEqual(sync["source"], "sampled_violin_cc0")
+        self.assertEqual(sync["event_map_source"], "sampled_violin_arrangement_note_events")
+        self.assertEqual(sync["note_events"], note_events)
+
+
 if __name__ == "__main__":
     unittest.main()
