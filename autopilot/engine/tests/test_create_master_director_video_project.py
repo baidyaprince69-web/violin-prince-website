@@ -46,7 +46,7 @@ def make_plan(duration=24):
        "final_payoff":"Resolve on the performer and final note."},
     }
 
-def make_base_project():
+def make_base_project(duration=24):
     roles=["torso","head","left_upper_arm","left_forearm","left_hand","right_upper_arm","right_forearm","right_hand",
       "left_thigh","left_calf","left_foot","right_thigh","right_calf","right_foot",
       "finger_index","finger_index_middle","finger_index_tip","finger_middle","finger_middle_middle","finger_middle_tip",
