@@ -276,7 +276,6 @@ jobs:
             -map 0:v:0 -map 1:a:0 -t 24 \
             -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
             work/full-body-rig/master-director/full-body-master-director-mixed.mp4
-            work/full-body-rig/music-video-project-report.json
           python autopilot/engine/verify_master_director_render.py \
             --video work/full-body-rig/master-director/full-body-master-director-mixed.mp4 \
             --project work/full-body-rig/master-director/project.json \
@@ -359,5 +358,6 @@ jobs:
             work/full-body-rig/master-director/review/motion-report.json
             work/full-body-rig/master-director/review/master-director-render-qa.json
             work/full-body-rig/master-director/character-rig-manifest.sha256
+            work/full-body-rig/music-video-project-report.json
           if-no-files-found: error
           retention-days: 7
