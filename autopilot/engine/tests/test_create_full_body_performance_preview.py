@@ -228,5 +228,51 @@ class FullBodyPreviewVisibilityTests(unittest.TestCase):
         self.assertEqual(project["duration_seconds"], 42.0)
         self.assertEqual(project["scenes"][0]["duration"], 42.0)
 
+    def test_reused_creator_music_map_keeps_creator_recording_provenance(self):
+        import create_full_body_performance_preview as preview_module
+
+        note_events = [
+            {"time": 0.2, "note": 64, "velocity": 80, "duration_seconds": 0.5},
+            {"time": 1.1, "note": 67, "velocity": 76, "duration_seconds": 0.5},
+            {"time": 2.0, "note": 69, "velocity": 84, "duration_seconds": 0.5},
+            {"time": 3.0, "note": 71, "velocity": 82, "duration_seconds": 0.5},
+        ]
+        music_map = {
+            "duration_seconds": 20.0,
+            "bpm": 96.0,
+            "confidence": 0.94,
+            "beat_times": [0.0, 0.625, 1.25, 19.375],
+            "downbeats": [0.0, 2.5, 5.0, 17.5],
+            "onsets": [event["time"] for event in note_events],
+            "note_events": note_events,
+            "audio_source": "creator_recorded_violin",
+            "event_map_source": "creator_recording_pitch_analysis",
+            "note_analysis_status": "passed",
+            "note_analysis_source": "creator_recording_pitch_analysis",
+        }
+        analysis = {
+            "status": "analysed",
+            "source": "decoded_audio",
+            "duration_seconds": 20.0,
+            "bpm": 96.0,
+            "confidence": 0.94,
+            "beat_times": music_map["beat_times"],
+            "downbeats": music_map["downbeats"],
+            "onsets": music_map["onsets"],
+            "decode_backend": "test",
+        }
+        with patch("audio_analysis.analyse_audio_file", return_value=analysis):
+            sync = preview_module._build_preview_music_sync(
+                20.0,
+                audio_path="private-creator-recording.wav",
+                music_map=music_map,
+            )
+
+        self.assertEqual(sync["source"], "creator_recorded_violin")
+        self.assertEqual(sync["event_map_source"], "creator_recording_pitch_analysis")
+        self.assertEqual(sync["note_analysis_status"], "passed")
+        self.assertEqual(sync["note_events"], note_events)
+
+
 if __name__ == "__main__":
     unittest.main()
