@@ -336,33 +336,27 @@ def build_director_request(
     creator_preferences: dict[str, Any] | None = None,
     production_format: str = "short_explainer",
 ) -> dict[str, str]:
-    """Build provider-neutral system/user messages for a future AI director call."""
+    """Build provider-neutral system/user messages for an explainer or music video."""
     if not isinstance(story_context, dict):
-        raise DirectorPlanError("Story context must be a JSON object.")
-
+        raise DirectorPlanError("Director input must be a JSON object.")
     topic = str(story_context.get("topic") or "").strip()
     title = str(story_context.get("title") or "").strip()
-    narration = str(story_context.get("narration_script") or "").strip()
-    sources = story_context.get("verified_sources")
-    if not topic or not title or not narration:
-        raise DirectorPlanError("Director input requires topic, title and narration_script.")
-    if not isinstance(sources, list) or len(sources) < 2:
-        raise DirectorPlanError("Director input requires at least two verified source records.")
-    if any(not isinstance(source, dict) for source in sources):
-        raise DirectorPlanError("Every verified source record must be a JSON object.")
-    preferences = creator_preferences or {}
-    if not isinstance(preferences, dict):
-        raise DirectorPlanError("Creator preferences must be a JSON object.")
     mode = str(production_format or "short_explainer").strip().casefold()
     if mode not in {"short_explainer", "music_video"}:
         raise DirectorPlanError("production_format must be short_explainer or music_video.")
+    preferences = creator_preferences or {}
+    if not isinstance(preferences, dict):
+        raise DirectorPlanError("Creator preferences must be a JSON object.")
+    if not topic or not title:
+        raise DirectorPlanError("Director input requires a topic/theme and title.")
+
     if mode == "music_video":
         audio_timing = story_context.get("audio_timing")
-        if not topic or not title:
-            raise DirectorPlanError("Music-video input requires topic/song theme and title/song title.")
         if not isinstance(audio_timing, dict):
             raise DirectorPlanError("Music-video input requires decoded audio_timing.")
-        duration, bpm, confidence = (audio_timing.get("duration_seconds"), audio_timing.get("bpm"), audio_timing.get("confidence"))
+        duration = audio_timing.get("duration_seconds")
+        bpm = audio_timing.get("bpm")
+        confidence = audio_timing.get("confidence")
         beats = audio_timing.get("beat_times")
         if not _is_number(duration) or not 20 <= float(duration) <= 600:
             raise DirectorPlanError("Music-video audio_timing.duration_seconds must be 20–600 seconds.")
@@ -376,28 +370,46 @@ def build_director_request(
         if len(clean_beats) < 2:
             raise DirectorPlanError("Music-video audio_timing has fewer than two valid measured beats.")
         timing_payload = {
-            "duration_seconds": float(duration), "bpm": float(bpm), "confidence": float(confidence),
+            "duration_seconds": float(duration),
+            "bpm": float(bpm),
+            "confidence": float(confidence),
             "beat_times": clean_beats,
             "downbeats": [round(float(value), 4) for value in (audio_timing.get("downbeats") or []) if _is_number(value) and 0 <= float(value) < float(duration)],
-            "section_markers": audio_timing.get("section_markers") or [],
+            "section_markers": story_context.get("section_markers") or [],
         }
         payload = {
-            "song_context": {"title": title, "theme": topic,
+            "song_context": {
+                "title": title,
+                "theme": topic,
                 "creative_brief": str(story_context.get("creative_brief") or ""),
                 "mood": str(story_context.get("mood") or ""),
                 "emotional_direction": story_context.get("emotional_direction") or [],
                 "visual_preferences": story_context.get("visual_preferences") or {},
-                "format": "complete vertical 9:16 music video"},
-            "audio_timing": timing_payload, "creator_preferences": preferences,
+                "format": "complete vertical 9:16 music video",
+            },
+            "audio_timing": timing_payload,
+            "creator_preferences": preferences,
             "production_format": "music_video",
             "music_video_director_version": "violin-prince-music-video-director-v1",
             "director_contract_version": DIRECTOR_CONTRACT_VERSION,
         }
-        user_prompt = ("Direct the complete supplied recording as an original cinematic music video. Use the measured full-track duration and decoded beat map as timing authority. Do not require research sources or narration. Preserve the approved Violin Prince rig exactly. Return the requested music-video contract.\n\n"
-            + json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+        user_prompt = (
+            "Direct the complete supplied recording as an original cinematic music video. "
+            "Use the measured full-track duration and decoded beat map as timing authority. "
+            "Do not require research sources or narration. Preserve the approved Violin Prince "
+            "rig exactly. Return the requested music-video contract.\n\n"
+            + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        )
         return {"system": MUSIC_VIDEO_DIRECTOR_SYSTEM_PROMPT, "user": user_prompt}
 
-
+    narration = str(story_context.get("narration_script") or "").strip()
+    sources = story_context.get("verified_sources")
+    if not narration:
+        raise DirectorPlanError("Director input requires narration_script.")
+    if not isinstance(sources, list) or len(sources) < 2:
+        raise DirectorPlanError("Director input requires at least two verified source records.")
+    if any(not isinstance(source, dict) for source in sources):
+        raise DirectorPlanError("Every verified source record must be a JSON object.")
     payload = {
         "story_context": {
             "topic": topic,
@@ -422,7 +434,6 @@ def build_director_request(
         + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     )
     return {"system": MASTER_DIRECTOR_SYSTEM_PROMPT, "user": user_prompt}
-
 
 def _is_nonempty(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
