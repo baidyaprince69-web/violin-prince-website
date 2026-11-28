@@ -68,8 +68,8 @@ def validate_base(project:dict[str,Any])->tuple[dict[str,Any],dict[str,Any],floa
     if not isinstance(sync.get("note_events"),list) or len(sync["note_events"])<4:
         raise DirectorVideoProjectError("Full-body fingering requires at least four measured note events.")
     duration=float(project.get("duration_seconds") or 0)
-    if not math.isfinite(duration) or not 20<=duration<=60:
-        raise DirectorVideoProjectError("Source-audio duration must be between 20 and 60 seconds.")
+    if not math.isfinite(duration) or not 20<=duration<=600:
+        raise DirectorVideoProjectError("Source-audio duration must be between 20 and 600 seconds.")
     if abs(float(sync.get("duration_seconds") or 0)-duration)>.08:
         raise DirectorVideoProjectError("Measured audio map does not cover the complete base-project duration.")
     return character,action,duration
@@ -134,12 +134,14 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
     try: require_valid_director_plan(plan)
     except Exception as exc: raise DirectorVideoProjectError("Director plan failed its v3 contract: "+str(exc)) from exc
     if plan.get("render_mode")!="procedural_2d": raise DirectorVideoProjectError("Only procedural_2d Director plans are supported.")
+    music_video_mode = str(plan.get("production_format") or "short_explainer").casefold() == "music_video"
     character,base_action,audio_duration=validate_base(base)
     storyboard=plan["storyboard"]; plan_duration=float(storyboard["duration_seconds"])
     if abs(plan_duration-audio_duration)>.08:
         raise DirectorVideoProjectError(f"Storyboard duration {plan_duration:.3f}s must match decoded audio ({audio_duration:.3f}s); timeline stretching is disabled.")
     sync=base_action["music_sync"]; cues=align_cues(plan,sync,audio_duration); shots=storyboard["shots"]
-    if not 8<=len(shots)<=18: raise DirectorVideoProjectError("Production storyboard must contain 8–18 shots.")
+    maximum_shots = 80 if music_video_mode else 18
+    if not 8<=len(shots)<=maximum_shots: raise DirectorVideoProjectError(f"Production storyboard must contain 8–{maximum_shots} shots.")
     project=copy.deepcopy(base); project["duration_seconds"]=audio_duration
     project["director_palette"]=copy.deepcopy(plan["visual_concept"]["palette"])
     character_id=character["id"]; scenes=[]
@@ -147,7 +149,8 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
         shot_id=str(shot.get("id") or "").strip().casefold()
         if not SAFE_ID.fullmatch(shot_id): raise DirectorVideoProjectError(f"Shot {index+1} has an invalid ID.")
         start=float(shot["start_seconds"]); end=float(shot["end_seconds"]); duration=end-start
-        if not .8<=duration<=8: raise DirectorVideoProjectError(f"{shot_id} duration is outside .8–8 seconds.")
+        maximum_shot_duration = 16 if music_video_mode else 8
+        if not .8<=duration<=maximum_shot_duration: raise DirectorVideoProjectError(f"{shot_id} duration is outside .8–{maximum_shot_duration} seconds.")
         camera=shot["camera"]; procedural=shot["procedural_scene"]
         environment=str(procedural["environment"]).casefold()
         objects=copy.deepcopy(procedural["objects"])
@@ -216,7 +219,7 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
       raise DirectorVideoProjectError("The Master Director handoff must preserve the source character rig manifest exactly.")
     diagnostics.update({
       "publishing":"disabled","preview_only":True,"renderer":"master_director_video",
-      "director_contract_version":"violin-prince-master-director-v3","director_shot_count":len(scenes),
+      "director_contract_version":"violin-prince-master-director-v3","production_format":"music_video" if music_video_mode else "short_explainer","music_video_director_version":plan.get("music_video_director_version"),"director_shot_count":len(scenes),
       "static_image_fallback_allowed":False,"generated_scene_image_count":0,
       "source_audio_duration_seconds":audio_duration,"source_audio_timing_source":audio_source,
       "measured_audio_sync_verified":len(cues)>=2 and all(c["alignment_error_seconds"]<=.38 for c in cues),

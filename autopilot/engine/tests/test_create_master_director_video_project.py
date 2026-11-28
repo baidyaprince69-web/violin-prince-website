@@ -2,12 +2,13 @@ import json,tempfile,unittest
 from pathlib import Path
 from create_master_director_video_project import DirectorVideoProjectError,create_master_director_video_project
 
-def make_plan():
+def make_plan(duration=24):
     shots=[]
     for i in range(8):
-        start=i*3
+        shot_duration=duration/8
+        start=i*shot_duration
         shots.append({
-          "id":f"shot-{i+1:02d}","start_seconds":start,"end_seconds":start+3,
+          "id":f"shot-{i+1:02d}","start_seconds":start,"end_seconds":start+shot_duration,
           "purpose":"hook" if i==0 else "ending" if i==7 else "reveal",
           "visual_subject":f"Violin performance beat {i+1}",
           "setting":"A concert hall with moving stage lights",
@@ -36,7 +37,7 @@ def make_plan():
        "palette":{"dominant":"#12182A","secondary":"#CED8E2","accent":"#DDAA55","harmony":"temperature_contrast",
                   "reasoning":"Cool hall with warm accents.","contrast_strategy":"High contrast and readable space."},
        "lighting_plan":"Warm key with cool rim.","composition_language":"Full-body, instrument and depth."},
-      "storyboard":{"duration_seconds":24,"shots":shots},
+      "storyboard":{"duration_seconds":duration,"shots":shots},
       "edit_direction":{"pacing":"Measured phrases.","transition_language":"Directed match cuts and whip pans.",
        "typography":"Minimal readable type.","sound_design":"Restrained stage ambience.","music_mood":"Expressive solo violin.",
        "music_sync_cues":[{"time_seconds":6,"event":"Phrase reveal","reason":"Measured downbeat."},
@@ -45,22 +46,22 @@ def make_plan():
        "final_payoff":"Resolve on the performer and final note."},
     }
 
-def make_base_project():
+def make_base_project(duration=24):
     roles=["torso","head","left_upper_arm","left_forearm","left_hand","right_upper_arm","right_forearm","right_hand",
       "left_thigh","left_calf","left_foot","right_thigh","right_calf","right_foot",
       "finger_index","finger_index_middle","finger_index_tip","finger_middle","finger_middle_middle","finger_middle_tip",
       "finger_ring","finger_ring_middle","finger_ring_tip","finger_little","finger_little_middle","finger_little_tip"]
-    beats=[round(i*.75,5) for i in range(32)]
-    notes=[{"time":round(i*.75+.1,5),"note":60+i%12,"velocity":84,"duration_seconds":.42} for i in range(32)]
+    beats=[round(i*.75,5) for i in range(int(duration/.75))]
+    notes=[{"time":round(i*.75+.1,5),"note":60+i%12,"velocity":84,"duration_seconds":.42} for i in range(int(duration/.75))]
     sync={"status":"passed","source":"sampled_violin_cc0","audio_attached":True,"bpm":80.0,"confidence":.95,
-      "duration_seconds":24.0,"beat_times":beats,"downbeats":beats[::4],
+      "duration_seconds":duration,"beat_times":beats,"downbeats":beats[::4],
       "onsets":[n["time"] for n in notes],"note_events":notes,"event_map_source":"sampled_violin_arrangement_note_events"}
     character={"id":"violin-prince","performance":{"instrument_performance":True},
       "layers":[{"id":r,"role":r,"src":"assets/"+r+".png"} for r in roles],
       "props":{"violin":{"id":"violin","src":"violin.png"},"bow":{"id":"bow","src":"bow.png"}}}
-    return {"schema_version":4,"render_mode":"preview_only","duration_seconds":24,
+    return {"schema_version":4,"render_mode":"preview_only","duration_seconds":duration,
       "publishing":{"enabled":False,"preview_only":True,"schedule_enabled":False},
-      "characters":[character],"scenes":[{"id":"base","start":0,"duration":24,
+      "characters":[character],"scenes":[{"id":"base","start":0,"duration":duration,
         "character_actions":{"violin-prince":{"visible":True,"instrument_performance":True,
           "gesture":"violin_performance","expression":"focused","x":46,"y":58,"scale":.84,"music_sync":sync}}}]}
 
@@ -106,6 +107,29 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertTrue(project["diagnostics"]["measured_audio_sync_verified"])
         self.assertTrue(project["diagnostics"]["test_only_audio"])
         self.assertFalse(project["publishing"]["enabled"])
+
+    def test_full_length_music_video_compiles_over_sixty_seconds_with_frozen_rig(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); base=make_base_project(90); plan=make_plan(90)
+            plan["production_format"]="music_video"
+            plan["music_video_director_version"]="violin-prince-music-video-director-v1"
+            for shot in plan["storyboard"]["shots"]:
+                shot["narration_cue"]=""
+            bp=root/"base.json"; pp=root/"plan.json"; out=root/"project.json"
+            bp.write_text(json.dumps(base),encoding="utf-8")
+            pp.write_text(json.dumps(plan),encoding="utf-8")
+            result=create_master_director_video_project(bp,pp,out)
+            project=json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(result["duration_seconds"],90)
+        self.assertEqual(result["shot_count"],8)
+        self.assertEqual(project["diagnostics"]["production_format"],"music_video")
+        self.assertEqual(project["scenes"][-1]["start"]+project["scenes"][-1]["duration"],90)
+        self.assertEqual(project["characters"],base["characters"])
+        self.assertTrue(project["diagnostics"]["character_rig_manifest_preserved"])
+        self.assertEqual(project["diagnostics"]["story_depth_plane_object_count"],16)
+        self.assertTrue(project["diagnostics"]["camera_linked_environment_depth"])
+        self.assertFalse(project["publishing"]["enabled"])
+        self.assertFalse(project["publishing"]["schedule_enabled"])
 
     def test_duration_mismatch_is_rejected_without_stretching(self):
         with tempfile.TemporaryDirectory() as folder:
