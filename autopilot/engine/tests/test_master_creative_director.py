@@ -215,6 +215,59 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("character_action.visible is a per-shot editorial decision", request["system"])
         self.assertIn('"creator_preferences":{}', request["user"])
 
+    def test_music_video_request_uses_measured_audio_without_requiring_narration_or_sources(self):
+        request = build_director_request(
+            {
+                "topic": "A quiet journey from longing to release",
+                "title": "Midnight Resonance",
+                "creative_brief": "A cinematic violin interpretation of the song's emotional arc.",
+                "audio_timing": {
+                    "duration_seconds": 120.0,
+                    "bpm": 96.0,
+                    "confidence": 0.92,
+                    "beat_times": [0.0, 0.625, 1.25, 119.375],
+                    "downbeats": [0.0, 2.5, 5.0, 117.5],
+                },
+            },
+            production_format="music_video",
+        )
+        self.assertIn("complete original full-length MUSIC VIDEO", request["system"])
+        self.assertIn("frozen source artwork", request["system"])
+        self.assertIn("graduated parallax", request["system"])
+        self.assertIn("non-narrated", request["system"])
+        self.assertIn('"duration_seconds":120.0', request["user"])
+        self.assertIn('"production_format":"music_video"', request["user"])
+        self.assertNotIn("verified_sources", request["user"])
+
+    def test_music_video_request_rejects_unmeasured_timing(self):
+        with self.assertRaisesRegex(DirectorPlanError, "two measured beat times"):
+            build_director_request(
+                {
+                    "topic": "An emotional musical journey",
+                    "title": "Midnight Resonance",
+                    "audio_timing": {
+                        "duration_seconds": 120.0,
+                        "bpm": 96.0,
+                        "confidence": 0.9,
+                        "beat_times": [0.0],
+                    },
+                },
+                production_format="music_video",
+            )
+
+    def test_music_video_contract_accepts_full_track_timeline_and_empty_narration(self):
+        fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
+        plan = json.loads(fixture.read_text(encoding="utf-8"))
+        plan["production_format"] = "music_video"
+        plan["music_video_director_version"] = "violin-prince-music-video-director-v1"
+        plan["storyboard"]["duration_seconds"] = 90.0
+        shot_duration = 90.0 / len(plan["storyboard"]["shots"])
+        for index, shot in enumerate(plan["storyboard"]["shots"]):
+            shot["start_seconds"] = round(index * shot_duration, 4)
+            shot["end_seconds"] = round((index + 1) * shot_duration, 4)
+            shot["narration_cue"] = ""
+        self.assertEqual(validate_director_plan(plan), [])
+
     def test_request_requires_verified_sources(self):
         with self.assertRaises(DirectorPlanError):
             build_director_request({
