@@ -327,7 +327,7 @@ MUSIC VIDEO MODE — OVERRIDES SHORT-EXPLAINER ASSUMPTIONS:
   three shots must feature the articulated violin performance.
 - End on the actual musical resolution, not a generic branded outro.
 
-\"\"\".strip()
+""".strip()
 
 
 def build_director_request(
