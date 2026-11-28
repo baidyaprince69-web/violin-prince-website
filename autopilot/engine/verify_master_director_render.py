@@ -15,6 +15,31 @@ def read_json(path:str|Path,label:str)->dict[str,Any]:
     if not isinstance(value,dict): raise RenderVerificationError(f"{label} must be a JSON object.")
     return value
 
+def production_review_metadata(project:dict[str,Any],source:str)->dict[str,Any]:
+    diagnostics=project.get("diagnostics") or {}
+    production_format=str(diagnostics.get("production_format") or "short_explainer")
+    music_video_mode=production_format=="music_video"
+    scenes=project.get("scenes") or []
+    non_narrated=all(
+      not str(scene.get("narration_cue") or "").strip()
+      for scene in scenes if isinstance(scene,dict)
+    )
+    if music_video_mode and not non_narrated:
+        raise RenderVerificationError("Music-video projects must remain non-narrated.")
+    blocker=(
+      "Creator-track output has passed technical QA; human visual review and explicit creator production approval remain required."
+      if music_video_mode else
+      "CI uses a test guide and has no supplied creator-approved narration; final creator audio and review remain required."
+    )
+    return {
+      "production_format":production_format,
+      "non_narrated_music_video_verified":non_narrated if music_video_mode else None,
+      "creator_recorded_violin_verified":source=="creator_recorded_violin",
+      "approved_narration_present":None if music_video_mode else False,
+      "production_ready":False,
+      "production_blocker":blocker,
+    }
+
 def scene_for_interval(scenes:list[dict[str,Any]],first:float,second:float)->dict[str,Any]|None:
     midpoint=(first+second)/2
     for scene in scenes:
@@ -217,22 +242,11 @@ def verify_master_director_render(video_path:str|Path,project_path:str|Path,moti
       and all(float(c.get("alignment_error_seconds") or 0)<=.38 for c in cues))
     if not audio_sync: raise RenderVerificationError("Measured audio cue timings do not match the rendered sync tracks.")
     source=str(diagnostics.get("source_audio_timing_source") or "")
-    production_format=str(diagnostics.get("production_format") or "short_explainer")
-    music_video_mode=production_format=="music_video"
-    non_narrated_music_video_verified=all(
-      not str(scene.get("narration_cue") or "").strip() for scene in scenes
-    )
-    if music_video_mode and not non_narrated_music_video_verified:
-        raise RenderVerificationError("Music-video projects must remain non-narrated.")
-    production_blocker=(
-      "Creator-track output has passed technical QA; human visual review and explicit creator production approval remain required."
-      if music_video_mode else
-      "CI uses a test guide and has no supplied creator-approved narration; final creator audio and review remain required."
-    )
+    review_metadata=production_review_metadata(project,source)
     report={
       "status":"passed","render_mode":"procedural_2d","renderer":"master_director_video",
-      "production_format":production_format,
-      "non_narrated_music_video_verified":non_narrated_music_video_verified if music_video_mode else None,
+      "production_format":review_metadata["production_format"],
+      "non_narrated_music_video_verified":review_metadata["non_narrated_music_video_verified"],
       "director_shot_count":n,"rendered_shot_count":n,
       "animated_stagecraft_scene_count":int(motion["animated_stagecraft_scene_count"]),
       "animated_stagecraft_object_count":int(motion["animated_stagecraft_object_count"]),
@@ -247,9 +261,10 @@ def verify_master_director_render(video_path:str|Path,project_path:str|Path,moti
       "static_image_only_shot_count":0,"motion_coverage":flow["motion_coverage"],
       "final_video_verified":True,"media":media,"motion_analysis":flow,
       "audio_source":source,"test_only_audio":bool(diagnostics.get("test_only_audio")),
-      "creator_recorded_violin_verified":source=="creator_recorded_violin",
-      "approved_narration_present":None if music_video_mode else False,"production_ready":False,
-      "production_blocker":production_blocker,
+      "creator_recorded_violin_verified":review_metadata["creator_recorded_violin_verified"],
+      "approved_narration_present":review_metadata["approved_narration_present"],
+      "production_ready":review_metadata["production_ready"],
+      "production_blocker":review_metadata["production_blocker"],
       "preview_only":True,"publish_enabled":False,
     }
     out=Path(report_output); out.parent.mkdir(parents=True,exist_ok=True)
