@@ -105,6 +105,29 @@ class FullBodyMotionPreviewStagingTests(unittest.TestCase):
         # Source is immutable.
         self.assertEqual(image.getchannel("A").getpixel((8, 15)), 255)
 
+    def test_exact_checkerboard_key_preserves_skin_near_white_and_shoe_zone(self):
+        from prepare_performance_motion_preview import remove_exact_checkerboard_gray_pixels
+        image = Image.new("RGBA", (100, 100), (30, 30, 30, 255))
+        pixels = image.load()
+        pixels[15, 15] = (248, 248, 248, 255)
+        pixels[20, 20] = (200, 200, 200, 255)
+        pixels[25, 25] = (220, 160, 120, 255)  # Skin tone, not neutral checkerboard.
+        pixels[30, 30] = (235, 235, 235, 255)  # Near-white detail, outside tolerance.
+        pixels[50, 90] = (248, 248, 248, 255)  # Shoe/lace zone is protected.
+
+        cleaned, removed = remove_exact_checkerboard_gray_pixels(
+            image, palette=(248, 200), tolerance=3, preserve_bottom_pixels=20
+        )
+        alpha = cleaned.getchannel("A")
+        self.assertEqual(removed, 2)
+        self.assertEqual(alpha.getpixel((15, 15)), 0)
+        self.assertEqual(alpha.getpixel((20, 20)), 0)
+        self.assertEqual(alpha.getpixel((25, 25)), 255)
+        self.assertEqual(alpha.getpixel((30, 30)), 255)
+        self.assertEqual(alpha.getpixel((50, 90)), 255)
+        # The caller's original image is never modified.
+        self.assertEqual(image.getchannel("A").getpixel((15, 15)), 255)
+
     def test_preview_never_enables_production_or_publishing(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "staged"
