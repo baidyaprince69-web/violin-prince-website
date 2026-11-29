@@ -17,21 +17,27 @@
         608,
         425,
         196,
-        97
+        52
       ],
       "actual_composited_box": [
-        631,
+        634,
         425,
-        149,
-        97
+        144,
+        52
       ],
       "rotation_degrees": 0.0,
       "stretched_to_target_box": false,
       "z": 20,
-      "note": "Restored to the source-sheet waist/hip position",
+      "note": "Waistband-only connector crop from the top 52 pixels of the approved pelvis PNG; lower shorts area is excluded because the thighs provide the full trouser silhouette.",
       "source_dimensions": [
         196,
         97
+      ],
+      "source_crop_box": [
+        0,
+        0,
+        196,
+        52
       ]
     },
     {
@@ -56,7 +62,8 @@
       "source_dimensions": [
         103,
         131
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "violin_upper_arm",
@@ -80,7 +87,8 @@
       "source_dimensions": [
         84,
         128
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "left_leg",
@@ -104,7 +112,8 @@
       "source_dimensions": [
         167,
         365
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "right_leg",
@@ -128,7 +137,8 @@
       "source_dimensions": [
         164,
         358
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "torso_jacket",
@@ -152,7 +162,8 @@
       "source_dimensions": [
         249,
         297
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "head_neck",
@@ -176,7 +187,8 @@
       "source_dimensions": [
         142,
         186
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "bow_forearm",
@@ -200,7 +212,8 @@
       "source_dimensions": [
         68,
         118
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "violin_forearm",
@@ -224,7 +237,8 @@
       "source_dimensions": [
         95,
         101
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "violin_body",
@@ -248,7 +262,8 @@
       "source_dimensions": [
         134,
         127
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "bow",
@@ -272,7 +287,8 @@
       "source_dimensions": [
         43,
         360
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "violin_grip",
@@ -296,7 +312,8 @@
       "source_dimensions": [
         116,
         102
-      ]
+      ],
+      "source_crop_box": null
     },
     {
       "id": "bow_grip",
@@ -320,7 +337,8 @@
       "source_dimensions": [
         114,
         94
-      ]
+      ],
+      "source_crop_box": null
     }
   ],
   "known_risks": [
