@@ -72,6 +72,7 @@ OLD_ARM_POLYGON = np.array([
 ], dtype=np.int32)
 
 BOW_TIP = (848.0, 56.0)
+BOW_FROG = (670.0, 294.0)
 BOW_GRIP_ANCHOR = (694.0, 262.0)
 BOW_STROKES_PER_SECOND = 0.62
 SHOULDER_ROTATION_DEGREES = 1.5
@@ -129,7 +130,7 @@ def build_fixed_body_plate(source: np.ndarray):
     mask = np.zeros((height, width), dtype=np.uint8)
     cv2.fillPoly(mask, [OLD_ARM_POLYGON], 255, lineType=cv2.LINE_AA)
     cv2.line(mask, (int(BOW_TIP[0]), int(BOW_TIP[1])),
-             (int(BOW_GRIP_ANCHOR[0]), int(BOW_GRIP_ANCHOR[1])),
+             (int(BOW_FROG[0]), int(BOW_FROG[1])),
              255, thickness=8, lineType=cv2.LINE_AA)
     # Remove old arm/bow color while preserving the original alpha silhouette.
     # Inpainting reconstructs the torso/jacket pixels behind the moving cutouts.
