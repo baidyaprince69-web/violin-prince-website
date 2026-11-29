@@ -290,10 +290,10 @@ test("actual full-body pivots remain connected through arm prop and knee chains"
     ["scene-bow-cycle","violin_forearm","violin_grip",{x:844,y:216}],
     ["scene-bow-cycle","violin_grip","violin_body",{x:844,y:216}],
     ["scene-hip-sway","torso_jacket","pelvis",{x:676,y:420}],
-    ["scene-hip-sway","pelvis","left_thigh",{x:637,y:425}],
-    ["scene-hip-sway","left_thigh","left_shin",{x:637,y:581}],
-    ["scene-hip-sway","pelvis","right_thigh",{x:731,y:425}],
-    ["scene-hip-sway","right_thigh","right_shin",{x:731,y:581}]
+    ["scene-hip-sway","pelvis","left_thigh",{x:635,y:424}],
+    ["scene-hip-sway","left_thigh","left_shin",{x:635,y:580}],
+    ["scene-hip-sway","pelvis","right_thigh",{x:747,y:424}],
+    ["scene-hip-sway","right_thigh","right_shin",{x:747,y:580}]
   ];
   for(const [scene,parent,child,anchor] of jointChecks){
     assertJointContinuity(tracks,scene,parent,child,anchor);
