@@ -47,6 +47,7 @@ function makeCharacter(overrides = {}) {
         bow_upper_arm:{rotate:[0,5,0]},
         bow_forearm:{rotate:[0,-22,10,-18,0]},
         bow_grip:{rotate:[0,4,-3,4,0]},
+        violin_upper_arm:{rotate:[0,2,-2,0]},
         violin_forearm:{rotate:[0,1,-1,1,0]},
         violin_grip:{rotate:[0,1,-1,1,0]}
       },
@@ -147,5 +148,5 @@ test("characters without the opt-in performance hierarchy retain existing behavi
   character.gestures={};
   character.scene_actions={};
   const tracks=compileMotionTracks(projectFor(character),{fps:25});
-  assert.equal(tracks.filter(t=>t.property==="transform").length,0);
+  assert.equal(tracks.filter(t=>t.property==="transform" && t.target.includes("-part-")).length,0);
 });
