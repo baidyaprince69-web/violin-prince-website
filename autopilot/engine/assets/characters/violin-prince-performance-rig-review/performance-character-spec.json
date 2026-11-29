@@ -50,30 +50,6 @@
       "z_index": 24
     },
     {
-      "id": "left_leg",
-      "role": "left_leg",
-      "src": "../violin-prince-cutout-review/parts/left_leg.png",
-      "x": 579,
-      "y": 401,
-      "width": 116,
-      "height": 359,
-      "pivot_x": 0.5,
-      "pivot_y": 0.5,
-      "z_index": 25
-    },
-    {
-      "id": "right_leg",
-      "role": "right_leg",
-      "src": "../violin-prince-cutout-review/parts/right_leg.png",
-      "x": 674,
-      "y": 401,
-      "width": 114,
-      "height": 359,
-      "pivot_x": 0.5,
-      "pivot_y": 0.5,
-      "z_index": 26
-    },
-    {
       "id": "torso_jacket",
       "role": "torso_jacket",
       "src": "../violin-prince-cutout-review/parts/torso_jacket.png",
@@ -168,6 +144,54 @@
       "pivot_x": 0.5,
       "pivot_y": 0.5,
       "z_index": 61
+    },
+    {
+      "id": "left_thigh",
+      "role": "left_thigh",
+      "src": "knee-derived/left_thigh.png",
+      "x": 579,
+      "y": 401,
+      "width": 116,
+      "height": 195,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 25
+    },
+    {
+      "id": "left_shin",
+      "role": "left_shin",
+      "src": "knee-derived/left_shin.png",
+      "x": 579,
+      "y": 566,
+      "width": 116,
+      "height": 194,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 27
+    },
+    {
+      "id": "right_thigh",
+      "role": "right_thigh",
+      "src": "knee-derived/right_thigh.png",
+      "x": 674,
+      "y": 401,
+      "width": 114,
+      "height": 195,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 26
+    },
+    {
+      "id": "right_shin",
+      "role": "right_shin",
+      "src": "knee-derived/right_shin.png",
+      "x": 674,
+      "y": 566,
+      "width": 114,
+      "height": 194,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 28
     }
   ],
   "performance_hierarchy": {
@@ -202,22 +226,40 @@
         "joint_name": "waist"
       },
       {
-        "id": "left_leg",
+        "id": "left_thigh",
         "parent": "pelvis",
         "pivot": {
-          "x": 625,
-          "y": 424
+          "x": 637,
+          "y": 425
         },
-        "joint_name": "hip_bow_side"
+        "joint_name": "left_hip"
       },
       {
-        "id": "right_leg",
+        "id": "left_shin",
+        "parent": "left_thigh",
+        "pivot": {
+          "x": 637,
+          "y": 581
+        },
+        "joint_name": "left_knee"
+      },
+      {
+        "id": "right_thigh",
         "parent": "pelvis",
         "pivot": {
           "x": 731,
-          "y": 424
+          "y": 425
         },
-        "joint_name": "hip_violin_side"
+        "joint_name": "right_hip"
+      },
+      {
+        "id": "right_shin",
+        "parent": "right_thigh",
+        "pivot": {
+          "x": 731,
+          "y": 581
+        },
+        "joint_name": "right_knee"
       },
       {
         "id": "bow_upper_arm",
@@ -315,10 +357,30 @@
       }
     ],
     "limitations": [
-      "Each leg is a single cutout; knee flexion is not supported until thigh and shin are separately cut.",
+      "The knee segments are derived from the approved full-leg PNGs with a 30px overlap; their split lines and knee pivots are provisional estimates.",
       "The violin grip crop contains its own visible neck/scroll section.",
-      "Pivots and prop anchors are provisional estimates from the static assembly, not production-approved controls."
-    ]
+      "Prop anchors and joint pivots remain provisional until a human-approved pose test.",
+      "Deep knee bending may reveal the original cutout boundary because no hidden anatomy was reconstructed."
+    ],
+    "knee_split": {
+      "source": "approved left_leg.png and right_leg.png",
+      "derived_assets": "knee-derived/",
+      "overlap_pixels": 30,
+      "split_fraction": 0.5,
+      "parent_chains": [
+        [
+          "pelvis",
+          "left_thigh",
+          "left_shin"
+        ],
+        [
+          "pelvis",
+          "right_thigh",
+          "right_shin"
+        ]
+      ],
+      "status": "REVIEW_ONLY_ESTIMATED_PIVOTS"
+    }
   },
   "gestures": {
     "violin_bow": {
@@ -500,19 +562,37 @@
           0
         ]
       },
-      "left_leg": {
+      "left_thigh": {
         "rotate": [
           0,
-          2,
-          -2,
+          1.5,
+          -1.5,
           0
         ]
       },
-      "right_leg": {
+      "left_shin": {
+        "rotate": [
+          0,
+          2,
+          -3,
+          2,
+          0
+        ]
+      },
+      "right_thigh": {
+        "rotate": [
+          0,
+          -1.5,
+          1.5,
+          0
+        ]
+      },
+      "right_shin": {
         "rotate": [
           0,
           -2,
-          2,
+          3,
+          -2,
           0
         ]
       },
@@ -520,6 +600,43 @@
         "rotate": [
           0,
           0.6,
+          -0.6,
+          0
+        ]
+      }
+    },
+    "knee_bend": {
+      "left_thigh": {
+        "rotate": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "left_shin": {
+        "rotate": [
+          0,
+          -7,
+          0
+        ]
+      },
+      "right_thigh": {
+        "rotate": [
+          0,
+          -1.5,
+          0
+        ]
+      },
+      "right_shin": {
+        "rotate": [
+          0,
+          7,
+          0
+        ]
+      },
+      "pelvis": {
+        "rotate": [
+          0,
           -0.6,
           0
         ]
@@ -550,6 +667,12 @@
       "loop": true,
       "cycle_duration_seconds": 2.4,
       "expression": "neutral"
+    },
+    "scene-knee-bend": {
+      "gesture": "knee_bend",
+      "loop": false,
+      "duration": 2,
+      "expression": "neutral"
     }
   },
   "preview_scenes": [
@@ -576,6 +699,12 @@
       "start": 7,
       "duration": 2.5,
       "purpose": "pelvis and leg parent propagation"
+    },
+    {
+      "id": "scene-knee-bend",
+      "start": 9.5,
+      "duration": 2,
+      "purpose": "Both knees bend slightly through separate thigh and shin layers"
     }
   ],
   "gates": {
