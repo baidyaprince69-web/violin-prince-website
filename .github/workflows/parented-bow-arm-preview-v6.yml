@@ -85,7 +85,7 @@ jobs:
           rig = report["rig"]
           if rig.get("body") != "head, torso, pelvis, legs and violin body remain locked":
               raise SystemExit("The main body must remain locked.")
-          if "same affine transform" not in rig.get("bow_hand_attachment", ""):
+          if "same affine matrix" not in rig.get("bow_hand_attachment", ""):
               raise SystemExit("Bow must share the hand's transform.")
           summary = report["motion_summary"]
           if summary.get("bow_hand_group_peak_translation_px", 0) < 25:
