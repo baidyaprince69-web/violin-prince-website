@@ -101,8 +101,9 @@ def build_left_finger_maps(width: int, height: int, time_seconds: float,
     if width <= right or height <= bottom:
         raise ValueError("Source is smaller than the calibrated left-hand region.")
     (xx, yy), rows, cols = mesh_grid(LEFT_HAND_ROI)
-    dx = np.zeros_like(xx, dtype=np.float32)
-    dy = np.zeros_like(yy, dtype=np.float32)
+    weighted_dx = np.zeros_like(xx, dtype=np.float32)
+    weighted_dy = np.zeros_like(yy, dtype=np.float32)
+    weight_sum = np.zeros_like(xx, dtype=np.float32)
     phase = 2.0 * math.pi * 1.35 * (time_seconds % duration) / duration
     finger_records = []
 
@@ -111,15 +112,24 @@ def build_left_finger_maps(width: int, height: int, time_seconds: float,
         # Smooth press-release cycle. The amplitude is deliberately visible at 720x1280.
         press = 0.5 - 0.5 * math.cos(local_phase)
         weight = compact_weight(xx, yy, item["pivot"], item["radii"])
+        active_weight = (press * weight).astype(np.float32)
         vx, vy = item["vector"]
-        dx += (float(vx) * press * weight).astype(np.float32)
-        dy += (float(vy) * press * weight).astype(np.float32)
+        weighted_dx += (float(vx) * active_weight).astype(np.float32)
+        weighted_dy += (float(vy) * active_weight).astype(np.float32)
+        weight_sum += active_weight
         finger_records.append({
             "name": item["name"],
             "pivot_source_xy": list(item["pivot"]),
             "peak_flex_px": round(math.hypot(float(vx), float(vy)), 3),
             "phase_offset": item["phase"],
         })
+
+    # When finger influence fields overlap, use a bounded weighted blend instead
+    # of adding the full movement repeatedly. This avoids local foldover while
+    # preserving distinct phase timing and separate fingertip controls.
+    normalizer = np.maximum(1.0, weight_sum)
+    dx = weighted_dx / normalizer
+    dy = weighted_dy / normalizer
 
     map_x, map_y, dense_dx, dense_dy = interpolate_roi_maps(LEFT_HAND_ROI, dx, dy)
     quality = quality_metrics(dense_dx, dense_dy)
