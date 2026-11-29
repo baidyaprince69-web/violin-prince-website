@@ -1,0 +1,663 @@
+{
+  "schema_version": 1,
+  "status": "PIVOT_CALIBRATION_REVIEW_ONLY",
+  "production_approved": false,
+  "profile_modified": false,
+  "source_dimensions": {
+    "width": 1376,
+    "height": 768
+  },
+  "pivot_coordinate_space": "assembly-preview canvas pixels",
+  "method": "Map manifest pivot hints through source crop, alpha bounding box, same expanded rotation, actual fit scaling and compositing offset used by the static assembly.",
+  "limitations": [
+    "Manifest pivots are estimates, not artist-verified joint annotations.",
+    "The torso root pivot remains manually defined because the crop top-center estimate is not a suitable body-balance pivot.",
+    "Prop grip contact points may differ from wrist pivots; use visual review before updating the profile.",
+    "No production asset or profile is modified by this report."
+  ],
+  "suggestions": [
+    {
+      "id": "torso_jacket",
+      "parent": null,
+      "current_pivot": {
+        "x": 661,
+        "y": 407
+      },
+      "suggested_pivot": null,
+      "source_hint": null,
+      "status": "KEEP_MANUAL",
+      "reason": "Keep the waist/root-body pivot manually defined; the source crop's top-center hint is not a body balance pivot."
+    },
+    {
+      "id": "head_neck",
+      "parent": "torso_jacket",
+      "current_pivot": {
+        "x": 695,
+        "y": 178
+      },
+      "suggested_pivot": {
+        "x": 702.4285714285714,
+        "y": 206.09642857142856
+      },
+      "source_hint": {
+        "x": 71.0,
+        "y": 176.7,
+        "normalized": [
+          0.5,
+          0.95
+        ]
+      },
+      "source_part": "head_neck.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 702.4285714285714,
+          "y": 206.09642857142856
+        },
+        "source_alpha_crop_offset": [
+          11,
+          5
+        ],
+        "post_alpha_crop_size": [
+          112,
+          168
+        ],
+        "post_rotation_size": [
+          112,
+          168
+        ],
+        "actual_placed_box": [
+          636,
+          16,
+          124,
+          186
+        ],
+        "scale_xy": [
+          1.1071428571428572,
+          1.1071428571428572
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 7.428571428571445,
+        "y": 28.09642857142856
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "pelvis",
+      "parent": "torso_jacket",
+      "current_pivot": {
+        "x": 676,
+        "y": 420
+      },
+      "suggested_pivot": {
+        "x": 732.0,
+        "y": 436.6
+      },
+      "source_hint": {
+        "x": 98.0,
+        "y": 11.6,
+        "normalized": [
+          0.5,
+          0.12
+        ]
+      },
+      "source_part": "pelvis.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 732.0,
+          "y": 436.6
+        },
+        "source_alpha_crop_offset": [
+          0,
+          0
+        ],
+        "post_alpha_crop_size": [
+          144,
+          52
+        ],
+        "post_rotation_size": [
+          144,
+          52
+        ],
+        "actual_placed_box": [
+          634,
+          425,
+          144,
+          52
+        ],
+        "scale_xy": [
+          1.0,
+          1.0
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": [
+          0,
+          0,
+          196,
+          52
+        ],
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 56.0,
+        "y": 16.600000000000023
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "left_thigh",
+      "parent": "pelvis",
+      "current_pivot": {
+        "x": 635,
+        "y": 424
+      },
+      "suggested_pivot": {
+        "x": 635.0,
+        "y": 424.0
+      },
+      "source_hint": "left_hip",
+      "status": "KNEE_MANIFEST_ESTIMATE"
+    },
+    {
+      "id": "left_shin",
+      "parent": "left_thigh",
+      "current_pivot": {
+        "x": 635,
+        "y": 580
+      },
+      "suggested_pivot": {
+        "x": 635.0,
+        "y": 580.0
+      },
+      "source_hint": "left_knee",
+      "status": "KNEE_MANIFEST_ESTIMATE"
+    },
+    {
+      "id": "right_thigh",
+      "parent": "pelvis",
+      "current_pivot": {
+        "x": 747,
+        "y": 424
+      },
+      "suggested_pivot": {
+        "x": 747.0,
+        "y": 424.0
+      },
+      "source_hint": "right_hip",
+      "status": "KNEE_MANIFEST_ESTIMATE"
+    },
+    {
+      "id": "right_shin",
+      "parent": "right_thigh",
+      "current_pivot": {
+        "x": 747,
+        "y": 580
+      },
+      "suggested_pivot": {
+        "x": 747.0,
+        "y": 580.0
+      },
+      "source_hint": "right_knee",
+      "status": "KNEE_MANIFEST_ESTIMATE"
+    },
+    {
+      "id": "bow_upper_arm",
+      "parent": "torso_jacket",
+      "current_pivot": {
+        "x": 558,
+        "y": 183
+      },
+      "suggested_pivot": {
+        "x": 607.7611111111111,
+        "y": 164.1710743801653
+      },
+      "source_hint": {
+        "x": 84.5,
+        "y": 15.7,
+        "normalized": [
+          0.82,
+          0.12
+        ]
+      },
+      "source_part": "left_upper_sleeve.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 607.7611111111111,
+          "y": 164.1710743801653
+        },
+        "source_alpha_crop_offset": [
+          4,
+          10
+        ],
+        "post_alpha_crop_size": [
+          90,
+          121
+        ],
+        "post_rotation_size": [
+          90,
+          121
+        ],
+        "actual_placed_box": [
+          521,
+          158,
+          97,
+          131
+        ],
+        "scale_xy": [
+          1.0777777777777777,
+          1.0826446280991735
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 49.76111111111106,
+        "y": -18.828925619834706
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "bow_forearm",
+      "parent": "bow_upper_arm",
+      "current_pivot": {
+        "x": 613,
+        "y": 253
+      },
+      "suggested_pivot": {
+        "x": 711.8892857142857,
+        "y": 286.90384615384613
+      },
+      "source_hint": {
+        "x": 55.8,
+        "y": 11.8,
+        "normalized": [
+          0.82,
+          0.1
+        ]
+      },
+      "source_part": "left_forearm_sleeve.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 711.8892857142857,
+          "y": 286.90384615384613
+        },
+        "source_alpha_crop_offset": [
+          2,
+          6
+        ],
+        "post_alpha_crop_size": [
+          52,
+          112
+        ],
+        "post_rotation_size": [
+          112,
+          52
+        ],
+        "actual_placed_box": [
+          600,
+          230,
+          118,
+          55
+        ],
+        "scale_xy": [
+          1.0535714285714286,
+          1.0576923076923077
+        ],
+        "rotation_degrees": -90.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 98.88928571428573,
+        "y": 33.90384615384613
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "bow_grip",
+      "parent": "bow_forearm",
+      "current_pivot": {
+        "x": 669,
+        "y": 263
+      },
+      "suggested_pivot": {
+        "x": 642.178431372549,
+        "y": 269.34615384615387
+      },
+      "source_hint": {
+        "x": 25.1,
+        "y": 47.0,
+        "normalized": [
+          0.22,
+          0.5
+        ]
+      },
+      "source_part": "hand_grip_bow.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 642.178431372549,
+          "y": 269.34615384615387
+        },
+        "source_alpha_crop_offset": [
+          0,
+          2
+        ],
+        "post_alpha_crop_size": [
+          102,
+          78
+        ],
+        "post_rotation_size": [
+          102,
+          78
+        ],
+        "actual_placed_box": [
+          622,
+          233,
+          82,
+          63
+        ],
+        "scale_xy": [
+          0.803921568627451,
+          0.8076923076923077
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": -26.82156862745103,
+        "y": 6.346153846153868
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "bow",
+      "parent": "bow_grip",
+      "current_pivot": {
+        "x": 669,
+        "y": 263
+      },
+      "suggested_pivot": {
+        "x": 827.2634028287698,
+        "y": 102.645241111986
+      },
+      "source_hint": {
+        "x": 21.5,
+        "y": 28.8,
+        "normalized": [
+          0.5,
+          0.08
+        ]
+      },
+      "source_part": "bow_vertical.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 827.2634028287698,
+          "y": 102.645241111986
+        },
+        "source_alpha_crop_offset": [
+          0,
+          6
+        ],
+        "post_alpha_crop_size": [
+          35,
+          275
+        ],
+        "post_rotation_size": [
+          215,
+          225
+        ],
+        "actual_placed_box": [
+          643,
+          72,
+          210,
+          220
+        ],
+        "scale_xy": [
+          0.9767441860465116,
+          0.9777777777777777
+        ],
+        "rotation_degrees": -43.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 158.2634028287698,
+        "y": -160.354758888014
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "violin_upper_arm",
+      "parent": "torso_jacket",
+      "current_pivot": {
+        "x": 780,
+        "y": 184
+      },
+      "suggested_pivot": {
+        "x": 792.9826086956522,
+        "y": 166.8622950819672
+      },
+      "source_hint": {
+        "x": 13.4,
+        "y": 15.4,
+        "normalized": [
+          0.16,
+          0.12
+        ]
+      },
+      "source_part": "right_upper_sleeve.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 792.9826086956522,
+          "y": 166.8622950819672
+        },
+        "source_alpha_crop_offset": [
+          0,
+          6
+        ],
+        "post_alpha_crop_size": [
+          69,
+          122
+        ],
+        "post_rotation_size": [
+          69,
+          122
+        ],
+        "actual_placed_box": [
+          779,
+          157,
+          72,
+          128
+        ],
+        "scale_xy": [
+          1.0434782608695652,
+          1.0491803278688525
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 12.982608695652175,
+        "y": -17.137704918032796
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "violin_forearm",
+      "parent": "violin_upper_arm",
+      "current_pivot": {
+        "x": 815,
+        "y": 218
+      },
+      "suggested_pivot": {
+        "x": 793.6190476190476,
+        "y": 198.9987341772152
+      },
+      "source_hint": {
+        "x": 14.2,
+        "y": 15.1,
+        "normalized": [
+          0.15,
+          0.15
+        ]
+      },
+      "source_part": "right_forearm_sleeve.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 793.6190476190476,
+          "y": 198.9987341772152
+        },
+        "source_alpha_crop_offset": [
+          11,
+          8
+        ],
+        "post_alpha_crop_size": [
+          84,
+          79
+        ],
+        "post_rotation_size": [
+          84,
+          79
+        ],
+        "actual_placed_box": [
+          790,
+          191,
+          95,
+          89
+        ],
+        "scale_xy": [
+          1.130952380952381,
+          1.1265822784810127
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": -21.380952380952408,
+        "y": -19.001265822784802
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "violin_grip",
+      "parent": "violin_forearm",
+      "current_pivot": {
+        "x": 844,
+        "y": 216
+      },
+      "suggested_pivot": {
+        "x": 921.655,
+        "y": 216.6595744680851
+      },
+      "source_hint": {
+        "x": 83.5,
+        "y": 51.0,
+        "normalized": [
+          0.72,
+          0.5
+        ]
+      },
+      "source_part": "hand_grip_violin_neck.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 921.655,
+          "y": 216.6595744680851
+        },
+        "source_alpha_crop_offset": [
+          4,
+          8
+        ],
+        "post_alpha_crop_size": [
+          100,
+          94
+        ],
+        "post_rotation_size": [
+          100,
+          94
+        ],
+        "actual_placed_box": [
+          835,
+          170,
+          109,
+          102
+        ],
+        "scale_xy": [
+          1.09,
+          1.0851063829787233
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": false
+      },
+      "delta_from_current": {
+        "x": 77.65499999999997,
+        "y": 0.6595744680851112
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "violin_body",
+      "parent": "violin_grip",
+      "current_pivot": {
+        "x": 844,
+        "y": 216
+      },
+      "suggested_pivot": {
+        "x": 771.6184210526316,
+        "y": 197.57894736842104
+      },
+      "source_hint": {
+        "x": 64.3,
+        "y": 63.5,
+        "normalized": [
+          0.48,
+          0.5
+        ]
+      },
+      "source_part": "violin_body_horizontal.png",
+      "transform": {
+        "canvas_pivot": {
+          "x": 771.6184210526316,
+          "y": 197.57894736842104
+        },
+        "source_alpha_crop_offset": [
+          1,
+          8
+        ],
+        "post_alpha_crop_size": [
+          114,
+          114
+        ],
+        "post_rotation_size": [
+          114,
+          114
+        ],
+        "actual_placed_box": [
+          680,
+          145,
+          165,
+          108
+        ],
+        "scale_xy": [
+          1.4473684210526316,
+          0.9473684210526315
+        ],
+        "rotation_degrees": 0.0,
+        "source_crop_box": null,
+        "stretched_to_target_box": true
+      },
+      "delta_from_current": {
+        "x": -72.38157894736844,
+        "y": -18.42105263157896
+      },
+      "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
+    }
+  ]
+}
