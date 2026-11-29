@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "id": "violin-prince-best-source-parts",
+  "status": "SELECTED_FOR_NEW_EXPRESSIVE_RIG_REVIEW",
+  "production_approved": false,
+  "source_branch": "gemini-source-cutout-review",
+  "source_manifest": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts_manifest.json",
+  "target_branch": "violin-prince-performance-rig-review",
+  "strategy": "Use the best original complete body regions and only the arm/hand splits that materially support violin performance. Avoid extra anatomy cuts and duplicated instrument parts.",
+  "selected_parts": [
+    {
+      "id": "head_neck",
+      "file": "parts/head_neck.png",
+      "role": "head_and_neck",
+      "use": "primary",
+      "reason": "Best complete head/neck silhouette; preserves hair, face and neck as one expressive unit.",
+      "motion": "Small neck-base rotation and subtle head tilt; no separate face-part animation.",
+      "source_bbox_xyxy": [
+        627,
+        16,
+        769,
+        202
+      ],
+      "crop_dimensions": {
+        "width": 142,
+        "height": 186
+      },
+      "retained_foreground_pixels": 13474
+    },
+    {
+      "id": "torso_jacket",
+      "file": "parts/torso_jacket.png",
+      "role": "upper_body_core",
+      "use": "primary",
+      "reason": "Strongest central upper-body anchor with the jacket and chest intact.",
+      "motion": "Use as the main body mass with small torso lean/rotation; avoid splitting it further.",
+      "source_bbox_xyxy": [
+        554,
+        157,
+        803,
+        454
+      ],
+      "crop_dimensions": {
+        "width": 249,
+        "height": 297
+      },
+      "retained_foreground_pixels": 43998
+    },
+    {
+      "id": "left_leg",
+      "file": "parts/left_leg.png",
+      "role": "complete_leg_left",
+      "use": "primary",
+      "reason": "Complete original trouser leg and shoe; cleaner continuity than derived thigh/shin pieces.",
+      "motion": "Keep as one silhouette for the first expressive pass; use subtle hip-driven motion only.",
+      "source_bbox_xyxy": [
+        388,
+        399,
+        555,
+        764
+      ],
+      "crop_dimensions": {
+        "width": 167,
+        "height": 365
+      },
+      "retained_foreground_pixels": 21309
+    },
+    {
+      "id": "right_leg",
+      "file": "parts/right_leg.png",
+      "role": "complete_leg_right",
+      "use": "primary",
+      "reason": "Complete original trouser leg and shoe; preserves the source pose and avoids an artificial knee seam.",
+      "motion": "Keep as one silhouette for the first expressive pass; use subtle hip-driven motion only.",
+      "source_bbox_xyxy": [
+        815,
+        399,
+        979,
+        757
+      ],
+      "crop_dimensions": {
+        "width": 164,
+        "height": 358
+      },
+      "retained_foreground_pixels": 22343
+    },
+    {
+      "id": "bow_upper_arm",
+      "file": "parts/left_upper_sleeve.png",
+      "role": "bow_arm_upper_sleeve",
+      "use": "primary",
+      "reason": "Clean isolated upper sleeve with the shoulder-side contour retained.",
+      "motion": "Connect with overlap beneath the torso shoulder edge; shoulder is the arm root.",
+      "source_bbox_xyxy": [
+        257,
+        158,
+        360,
+        289
+      ],
+      "crop_dimensions": {
+        "width": 103,
+        "height": 131
+      },
+      "retained_foreground_pixels": 6489
+    },
+    {
+      "id": "bow_forearm",
+      "file": "parts/left_forearm_sleeve.png",
+      "role": "bow_arm_forearm_sleeve",
+      "use": "primary",
+      "reason": "Clear sleeve segment with cuff boundary suitable for a forearm connection.",
+      "motion": "Connect at elbow with a generous hidden overlap; rotate from elbow rather than scaling.",
+      "source_bbox_xyxy": [
+        249,
+        284,
+        317,
+        402
+      ],
+      "crop_dimensions": {
+        "width": 68,
+        "height": 118
+      },
+      "retained_foreground_pixels": 5068
+    },
+    {
+      "id": "bow_grip",
+      "file": "parts/hand_grip_bow.png",
+      "role": "bow_hand_grip",
+      "use": "primary",
+      "reason": "The correct gripping hand, retaining the hand-to-bow contact.",
+      "motion": "Keep the wrist and finger-grip pivots distinct; never float the bow independently.",
+      "source_bbox_xyxy": [
+        981,
+        322,
+        1095,
+        416
+      ],
+      "crop_dimensions": {
+        "width": 114,
+        "height": 94
+      },
+      "retained_foreground_pixels": 3254
+    },
+    {
+      "id": "violin_upper_arm",
+      "file": "parts/right_upper_sleeve.png",
+      "role": "violin_arm_upper_sleeve",
+      "use": "primary",
+      "reason": "Clean isolated upper sleeve for the violin-side arm.",
+      "motion": "Connect beneath the torso shoulder contour with hidden overlap.",
+      "source_bbox_xyxy": [
+        873,
+        157,
+        957,
+        285
+      ],
+      "crop_dimensions": {
+        "width": 84,
+        "height": 128
+      },
+      "retained_foreground_pixels": 5566
+    },
+    {
+      "id": "violin_forearm",
+      "file": "parts/right_forearm_sleeve.png",
+      "role": "violin_arm_forearm_sleeve",
+      "use": "primary",
+      "reason": "Best available violin-side forearm sleeve cutout.",
+      "motion": "Use conservative elbow movement and preserve wrist alignment.",
+      "source_bbox_xyxy": [
+        917,
+        281,
+        1012,
+        382
+      ],
+      "crop_dimensions": {
+        "width": 95,
+        "height": 101
+      },
+      "retained_foreground_pixels": 3755
+    },
+    {
+      "id": "violin_grip",
+      "file": "parts/hand_grip_violin_neck.png",
+      "role": "violin_neck_hand_grip",
+      "use": "primary",
+      "reason": "Correct hand gripping the violin neck; preserves the actual playing contact.",
+      "motion": "Keep finger contact on the neck stable; small wrist/finger changes only.",
+      "source_bbox_xyxy": [
+        337,
+        280,
+        453,
+        382
+      ],
+      "crop_dimensions": {
+        "width": 116,
+        "height": 102
+      },
+      "retained_foreground_pixels": 3185
+    },
+    {
+      "id": "violin_body",
+      "file": "parts/violin_body_horizontal.png",
+      "role": "violin_horizontal_body",
+      "use": "primary",
+      "reason": "Best orientation for the existing playing pose; pairs with the neck/scroll already present in the grip cutout.",
+      "motion": "Keep body-neck alignment rigid as one instrument assembly.",
+      "source_bbox_xyxy": [
+        974,
+        136,
+        1108,
+        263
+      ],
+      "crop_dimensions": {
+        "width": 134,
+        "height": 127
+      },
+      "retained_foreground_pixels": 8289
+    },
+    {
+      "id": "bow",
+      "file": "parts/bow_diagonal.png",
+      "role": "diagonal_bow",
+      "use": "primary",
+      "reason": "Already diagonal in the source sheet, so it avoids rotating and resampling the narrow vertical bow cutout.",
+      "motion": "Attach to the bow-hand grip point and keep its axis aligned with the violin strings.",
+      "source_bbox_xyxy": [
+        1048,
+        130,
+        1181,
+        354
+      ],
+      "crop_dimensions": {
+        "width": 133,
+        "height": 224
+      },
+      "retained_foreground_pixels": 3479
+    }
+  ],
+  "excluded_or_deferred": [
+    {
+      "file": "parts/pelvis.png",
+      "decision": "exclude_from_first_pass",
+      "reason": "Separate shorts/waist panel creates a visible floating seam; torso hem and complete leg tops provide a cleaner silhouette."
+    },
+    {
+      "file": "parts/left_leg.png + parts/right_leg.png derived knee segments",
+      "decision": "exclude_derived_thigh_shin_layers",
+      "reason": "The split pieces inherit estimated boundaries and create a mechanical hinge look; original full-leg cutouts are stronger."
+    },
+    {
+      "file": "parts/hand_open_left.png",
+      "decision": "exclude",
+      "reason": "Open hand does not match either performance grip."
+    },
+    {
+      "file": "parts/hand_open_midleft.png",
+      "decision": "exclude",
+      "reason": "Open hand is not needed when the dedicated violin-neck grip is available."
+    },
+    {
+      "file": "parts/hand_open_right.png",
+      "decision": "exclude",
+      "reason": "Open hand is not needed when the dedicated bow grip is available."
+    },
+    {
+      "file": "parts/violin_scroll.png + parts/violin_neck.png",
+      "decision": "exclude_duplicate_in_first_pass",
+      "reason": "The violin-neck/scroll region is already present in the gripping-hand crop; layering these separately risks doubling the neck/scroll."
+    },
+    {
+      "file": "parts/violin_body_vertical.png",
+      "decision": "exclude_for_current_pose",
+      "reason": "Full upright violin body conflicts with the established horizontal playing pose."
+    },
+    {
+      "file": "parts/bow_vertical.png",
+      "decision": "exclude_for_current_pose",
+      "reason": "Requires a large rotation and resampling; the pre-diagonal bow is a cleaner source choice."
+    }
+  ],
+  "build_order": [
+    "Compose the static base pose from head_neck, torso_jacket, left_leg and right_leg first.",
+    "Fit both upper-arm sleeves beneath the torso shoulder contours with generous hidden overlap.",
+    "Attach each forearm sleeve at the elbow and dedicated grip at the wrist/fingers.",
+    "Attach the diagonal bow directly to the bow hand and the horizontal violin body to the violin-neck grip.",
+    "Only after the static silhouette looks natural, add broad continuous performance motion: torso sway, shoulder-led bow stroke, elbow/wrist follow-through, subtle head phrasing, and instrument counter-movement."
+  ],
+  "motion_direction": {
+    "priority": "expressive continuous violin performance, not independent rotating cutout parts",
+    "avoid": [
+      "large rigid hinge rotations",
+      "independent prop drift",
+      "knee-only mechanical flexing",
+      "per-layer bobbing",
+      "excessive head motion",
+      "stretching sleeves or limbs"
+    ],
+    "require": [
+      "overlapping joints hidden beneath the torso and cuffs",
+      "shoulder-led arm arcs",
+      "elbow and wrist follow-through",
+      "bow remains on the string contact line",
+      "violin remains supported by the left hand and shoulder",
+      "whole-body phrasing follows musical beats"
+    ]
+  },
+  "safety_gates": {
+    "source_cutouts_immutable": true,
+    "main_branch_changes": false,
+    "daily_pipeline_enabled": false,
+    "publishing_enabled": false,
+    "new_character_profile_write": false
+  },
+  "review_note": "This selection chooses the strongest available source pieces. It does not claim the current assembled silhouette is visually approved; the static composition must be rebuilt and reviewed before animation."
+}
