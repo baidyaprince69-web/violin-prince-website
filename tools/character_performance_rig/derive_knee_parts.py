@@ -28,6 +28,7 @@ DEFAULT_OUTPUT = Path(
 )
 SPLIT_FRACTION = 0.50
 OVERLAP_PIXELS = 30
+DERIVATION_REVISION = 2
 
 
 class KneeDerivationError(RuntimeError):
@@ -165,6 +166,7 @@ def derive(
 
     manifest = {
         "status": "REVIEW_ONLY_DERIVED_FROM_APPROVED_LEG_PIXELS",
+        "derivation_revision": DERIVATION_REVISION,
         "production_approved": False,
         "source_cutouts_unchanged": True,
         "method": "Remove disconnected alpha components while retaining the largest connected leg silhouette, uniformly resize the approved leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
