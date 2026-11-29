@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "status": "PIVOT_VISUAL_REVIEW_ONLY",
+  "production_approved": false,
+  "character_id": "violin-prince-performance",
+  "canvas": {
+    "width": 1360,
+    "height": 768
+  },
+  "node_count": 15,
+  "coordinate_space": "assembled_full_body_checkerboard.png pixels",
+  "notes": [
+    "Markers show each node's local rotation pivot in the assembled base pose.",
+    "A child prop can use a different pivot from its parent hand to represent a separate grip contact.",
+    "Coincident points are expected where two layers share a physical attachment.",
+    "Overlay and registry do not modify the character cutouts or production profile."
+  ],
+  "nodes": [
+    {
+      "id": "torso_jacket",
+      "label": "BODY ROOT",
+      "parent": null,
+      "pivot": {
+        "x": 661.0,
+        "y": 407.0
+      },
+      "group": "body",
+      "color_rgba": [
+        244,
+        190,
+        100,
+        255
+      ]
+    },
+    {
+      "id": "head_neck",
+      "label": "NECK",
+      "parent": "torso_jacket",
+      "pivot": {
+        "x": 702.43,
+        "y": 206.1
+      },
+      "group": "body",
+      "color_rgba": [
+        244,
+        190,
+        100,
+        255
+      ]
+    },
+    {
+      "id": "pelvis",
+      "label": "WAIST",
+      "parent": "torso_jacket",
+      "pivot": {
+        "x": 676.0,
+        "y": 420.0
+      },
+      "group": "body",
+      "color_rgba": [
+        244,
+        190,
+        100,
+        255
+      ]
+    },
+    {
+      "id": "left_thigh",
+      "label": "L HIP",
+      "parent": "pelvis",
+      "pivot": {
+        "x": 635.0,
+        "y": 424.0
+      },
+      "group": "legs",
+      "color_rgba": [
+        142,
+        210,
+        130,
+        255
+      ]
+    },
+    {
+      "id": "left_shin",
+      "label": "L KNEE",
+      "parent": "left_thigh",
+      "pivot": {
+        "x": 635.0,
+        "y": 580.0
+      },
+      "group": "legs",
+      "color_rgba": [
+        142,
+        210,
+        130,
+        255
+      ]
+    },
+    {
+      "id": "right_thigh",
+      "label": "R HIP",
+      "parent": "pelvis",
+      "pivot": {
+        "x": 747.0,
+        "y": 424.0
+      },
+      "group": "legs",
+      "color_rgba": [
+        142,
+        210,
+        130,
+        255
+      ]
+    },
+    {
+      "id": "right_shin",
+      "label": "R KNEE",
+      "parent": "right_thigh",
+      "pivot": {
+        "x": 747.0,
+        "y": 580.0
+      },
+      "group": "legs",
+      "color_rgba": [
+        142,
+        210,
+        130,
+        255
+      ]
+    },
+    {
+      "id": "bow_upper_arm",
+      "label": "BOW SHOULDER",
+      "parent": "torso_jacket",
+      "pivot": {
+        "x": 607.76,
+        "y": 164.17
+      },
+      "group": "bow",
+      "color_rgba": [
+        244,
+        146,
+        90,
+        255
+      ]
+    },
+    {
+      "id": "bow_forearm",
+      "label": "BOW ELBOW",
+      "parent": "bow_upper_arm",
+      "pivot": {
+        "x": 613.0,
+        "y": 253.0
+      },
+      "group": "bow",
+      "color_rgba": [
+        244,
+        146,
+        90,
+        255
+      ]
+    },
+    {
+      "id": "bow_grip",
+      "label": "BOW WRIST",
+      "parent": "bow_forearm",
+      "pivot": {
+        "x": 642.18,
+        "y": 269.35
+      },
+      "group": "bow",
+      "color_rgba": [
+        244,
+        146,
+        90,
+        255
+      ]
+    },
+    {
+      "id": "bow",
+      "label": "BOW CONTACT",
+      "parent": "bow_grip",
+      "pivot": {
+        "x": 669.0,
+        "y": 263.0
+      },
+      "group": "bow",
+      "color_rgba": [
+        244,
+        146,
+        90,
+        255
+      ]
+    },
+    {
+      "id": "violin_upper_arm",
+      "label": "VIOLIN SHOULDER",
+      "parent": "torso_jacket",
+      "pivot": {
+        "x": 792.98,
+        "y": 166.86
+      },
+      "group": "violin",
+      "color_rgba": [
+        90,
+        200,
+        218,
+        255
+      ]
+    },
+    {
+      "id": "violin_forearm",
+      "label": "VIOLIN ELBOW",
+      "parent": "violin_upper_arm",
+      "pivot": {
+        "x": 815.0,
+        "y": 218.0
+      },
+      "group": "violin",
+      "color_rgba": [
+        90,
+        200,
+        218,
+        255
+      ]
+    },
+    {
+      "id": "violin_grip",
+      "label": "VIOLIN HAND",
+      "parent": "violin_forearm",
+      "pivot": {
+        "x": 844.0,
+        "y": 216.0
+      },
+      "group": "violin",
+      "color_rgba": [
+        90,
+        200,
+        218,
+        255
+      ]
+    },
+    {
+      "id": "violin_body",
+      "label": "VIOLIN CONTACT",
+      "parent": "violin_grip",
+      "pivot": {
+        "x": 844.0,
+        "y": 216.0
+      },
+      "group": "violin",
+      "color_rgba": [
+        90,
+        200,
+        218,
+        255
+      ]
+    }
+  ]
+}
