@@ -485,3 +485,5 @@ if __name__ == "__main__":
 # Rebuild trigger: inspect the exact bow-grip source contour at enlarged scale.
 
 # Rebuild trigger: larger wrist-connected bow grip contour.
+
+# Rebuild trigger: inspect the violin-neck grip against the exact source pixels.
