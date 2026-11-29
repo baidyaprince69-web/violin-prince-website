@@ -94,9 +94,9 @@ jobs:
             -vf "fps=6,scale=360:640:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3" \
             -loop 0 work/performance-rig-preview/review-output/full-body-motion-preview.gif
           ffmpeg -y -i work/performance-rig-preview/violin-prince-full-body-motion.mp4 \
-            -vf "fps=1,scale=180:320:flags=lanczos,tile=4x3" -frames:v 1 \
+            -vf "fps=1,scale=180:320:flags=lanczos,tile=4x3" -frames:v 1 -update 1 \
             work/performance-rig-preview/review-output/motion-contact-sheet.png
-          cp work/performance-rig-preview/staging-report.json \
+          cp work/performance-rig-preview/staged/staging-report.json \
             work/performance-rig-preview/review-output/staging-report.json
           cp work/performance-rig-preview/composition/motion-report.json \
             work/performance-rig-preview/review-output/motion-report.json
