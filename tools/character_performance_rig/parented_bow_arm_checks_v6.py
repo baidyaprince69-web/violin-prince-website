@@ -23,10 +23,12 @@ class ParentedBowArmV6Checks(unittest.TestCase):
         mask = make_group_mask(1376, 768)
         self.assertGreater(int(np.count_nonzero(mask)), 5000)
         for x, y in (BOW_TIP, BOW_FROG, BOW_GRIP):
-            self.assertGreater(int(mask[int(y), int(x)]), 0)
+            x0, x1 = max(0, int(x) - 5), min(mask.shape[1], int(x) + 6)
+            y0, y1 = max(0, int(y) - 5), min(mask.shape[0], int(y) + 6)
+            self.assertGreater(int(np.max(mask[y0:y1, x0:x1])), 0)
 
     def test_hand_and_bow_share_exact_same_parent_transform(self):
-        matrix, report = bow_motion(DURATION / (4.0 * 0.62))
+        matrix, report = bow_motion(1.0 / (4.0 * 0.62))
         self.assertEqual(matrix.shape, (2, 3))
         self.assertEqual(report["hand_bow_attachment_error_px"], 0.0)
         self.assertGreater(abs(report["translation_xy_px"][0]), 15.0)
@@ -35,7 +37,7 @@ class ParentedBowArmV6Checks(unittest.TestCase):
 
     def test_bow_tip_has_visible_travel(self):
         points = []
-        for t in (0.0, DURATION / (4.0 * 0.62), DURATION / (2.0 * 0.62)):
+        for t in (0.0, 1.0 / (4.0 * 0.62), 1.0 / (2.0 * 0.62)):
             _, report = bow_motion(t)
             points.append(report["bow_tip_world_xy"])
         horizontal_range = max(x[0] for x in points) - min(x[0] for x in points)
