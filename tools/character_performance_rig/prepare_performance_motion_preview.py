@@ -104,6 +104,73 @@ def remove_exact_checkerboard_gray_pixels(
     return rgba, removed
 
 
+
+def remove_small_checkerboard_color_regions(
+    image: Image.Image,
+    palette: tuple[int, int] = (248, 200),
+    tolerance: int = 24,
+    max_component_pixels: int = 768,
+    preserve_bottom_pixels: int = 0,
+) -> tuple[Image.Image, int]:
+    """Remove small embedded neutral checkerboard-colored regions from selected layers."""
+    rgba = image.convert("RGBA")
+    width, height = rgba.size
+    pixels = list(rgba.getdata())
+    candidate = bytearray(width * height)
+    keep_until_y = max(0, height - int(preserve_bottom_pixels))
+
+    for index, (red, green, blue, alpha) in enumerate(pixels):
+        y = index // width
+        if alpha == 0 or y >= keep_until_y:
+            continue
+        if max(red, green, blue) - min(red, green, blue) > 8:
+            continue
+        level = (red + green + blue) / 3
+        if any(abs(level - shade) <= tolerance for shade in palette):
+            candidate[index] = 1
+
+    visited = bytearray(width * height)
+    remove = bytearray(width * height)
+    offsets = (-1, 0, 1)
+    for start, is_candidate in enumerate(candidate):
+        if not is_candidate or visited[start]:
+            continue
+        queue = deque([start])
+        visited[start] = 1
+        component = []
+        while queue:
+            index = queue.popleft()
+            component.append(index)
+            x = index % width
+            y = index // width
+            for dy in offsets:
+                for dx in offsets:
+                    if dx == 0 and dy == 0:
+                        continue
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or nx >= width or ny < 0 or ny >= height:
+                        continue
+                    neighbor = ny * width + nx
+                    if not candidate[neighbor] or visited[neighbor]:
+                        continue
+                    visited[neighbor] = 1
+                    queue.append(neighbor)
+        if len(component) <= int(max_component_pixels):
+            for index in component:
+                remove[index] = 1
+
+    out = []
+    removed = 0
+    for index, pixel in enumerate(pixels):
+        if remove[index]:
+            out.append((pixel[0], pixel[1], pixel[2], 0))
+            removed += 1
+        else:
+            out.append(pixel)
+    rgba.putdata(out)
+    return rgba, removed
+
+
 def remove_small_alpha_components(image: Image.Image, minimum_pixels: int = 64) -> tuple[Image.Image, int]:
     """Remove small disconnected matte fragments without touching source pixels."""
     rgba = image.convert("RGBA")
@@ -232,6 +299,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         removed_small_components = 0
         removed_checkerboard_edge_pixels = 0
         removed_exact_palette_pixels = 0
+        removed_small_palette_regions = 0
         cleanup_applied = str(layer["id"]) in cleanup_layer_ids
         palette_cleanup_applied = str(layer["id"]) in palette_cleanup_layer_ids
         if cleanup_applied:
@@ -240,10 +308,17 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
                     opened, palette=(248, 200), tolerance=12
                 )
                 if palette_cleanup_applied:
-                    palette_cleaned, removed_exact_palette_pixels = remove_exact_checkerboard_gray_pixels(
+                    exact_cleaned, removed_exact_palette_pixels = remove_exact_checkerboard_gray_pixels(
                         edge_cleaned,
                         palette=(248, 200),
                         tolerance=3,
+                        preserve_bottom_pixels=64 if str(layer["id"]) in {"left_shin", "right_shin"} else 0,
+                    )
+                    palette_cleaned, removed_small_palette_regions = remove_small_checkerboard_color_regions(
+                        exact_cleaned,
+                        palette=(248, 200),
+                        tolerance=24,
+                        max_component_pixels=768,
                         preserve_bottom_pixels=64 if str(layer["id"]) in {"left_shin", "right_shin"} else 0,
                     )
                 else:
@@ -264,6 +339,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             "palette_cleanup_applied": palette_cleanup_applied,
             "discarded_checkerboard_edge_pixels": removed_checkerboard_edge_pixels,
             "discarded_exact_palette_pixels": removed_exact_palette_pixels,
+            "discarded_small_palette_regions": removed_small_palette_regions,
             "discarded_small_component_pixels": removed_small_components,
         })
 
@@ -342,6 +418,8 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             "edge_adjacent_only": True,
             "applied_layers": sorted(palette_cleanup_layer_ids),
             "preserved_lower_shoe_pixels": 64,
+            "small_neutral_region_tolerance": 24,
+            "small_neutral_region_max_pixels": 768,
         },
         "copied_assets": copied,
         "scene_count": len(scenes),
