@@ -68,6 +68,36 @@ jobs:
           cp -R ../../../work/performance-rig-preview/staged/assets/characters/violin-prince-performance \
             ../../../work/performance-rig-preview/composition/assets/characters/
 
+      - name: Verify every full-body scene has real gesture keyframes
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("work/performance-rig-preview/composition/motion-report.json").read_text())
+          minimum = {
+              "scene-idle": 3,
+              "scene-bow-cycle": 4,
+              "scene-head-turn": 3,
+              "scene-hip-sway": 4,
+              "scene-knee-bend": 3,
+          }
+          rows = {scene["scene_id"]: scene for scene in report.get("scenes", [])}
+          for scene_id, required_keyframes in minimum.items():
+              scene = rows.get(scene_id)
+              if scene is None:
+                  raise SystemExit("Missing performance scene in Motion report: " + scene_id)
+              count = int(scene.get("presenter_gesture_keyframes", 0))
+              animated = int(scene.get("animated_presenter_count", 0))
+              if animated < 1 or count < required_keyframes:
+                  raise SystemExit(
+                      f"{scene_id} has insufficient real motion: "
+                      f"animated_presenter_count={animated}, "
+                      f"presenter_gesture_keyframes={count}, "
+                      f"required={required_keyframes}"
+                  )
+              print(f"{scene_id}: {count} keyframes, {animated} animated presenter")
+          PY
+
       - name: Lint the Motion composition
         working-directory: work/performance-rig-preview/composition
         run: $GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes lint
