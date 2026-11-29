@@ -168,8 +168,8 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
         "bow_wrist_horizontal_influence_px": round(44.0 * stroke, 3),
         "bow_elbow_horizontal_influence_px": round(19.0 * stroke, 3),
         "bow_wrist_vertical_influence_px": round(-14.0 * recovery, 3),
-        "bow_grip_rotation_degrees": round(2.4 * stroke, 3),,
-        "whole_body_phrase_influence_px": round(3.4 * phrase, 3),
+        "bow_grip_rotation_degrees": round(2.4 * stroke, 3),
+        "whole_body_phrase_influence_px": round(6.5 * phrase, 3),
         "max_mesh_displacement_px": round(
             float(np.max(np.sqrt(displacement_x ** 2 + displacement_y ** 2))), 3
         ),
