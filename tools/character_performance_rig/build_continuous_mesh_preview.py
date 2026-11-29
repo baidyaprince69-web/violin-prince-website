@@ -147,6 +147,16 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
     map_x = np.ascontiguousarray(grid_x - dense_dx, dtype=np.float32)
     map_y = np.ascontiguousarray(grid_y - dense_dy, dtype=np.float32)
 
+    horizontal_steps = np.sqrt(
+        np.diff(displacement_x, axis=1) ** 2 + np.diff(displacement_y, axis=1) ** 2
+    )
+    vertical_steps = np.sqrt(
+        np.diff(displacement_x, axis=0) ** 2 + np.diff(displacement_y, axis=0) ** 2
+    )
+    grad_x_y, grad_x_x = np.gradient(dense_dx)
+    grad_y_y, grad_y_x = np.gradient(dense_dy)
+    jacobian = (1.0 + grad_x_x) * (1.0 + grad_y_y) - grad_x_y * grad_y_x
+
     diagnostics = {
         "mesh_rows": rows,
         "mesh_columns": columns,
@@ -159,6 +169,10 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
         "max_mesh_displacement_px": round(
             float(np.max(np.sqrt(displacement_x ** 2 + displacement_y ** 2))), 3
         ),
+        "max_neighbor_mesh_vertex_delta_px": round(
+            float(max(np.max(horizontal_steps), np.max(vertical_steps))), 3
+        ),
+        "minimum_mesh_jacobian": round(float(np.min(jacobian)), 6),
     }
     return map_x, map_y, diagnostics
 
