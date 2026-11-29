@@ -9,7 +9,7 @@
   },
   "reference": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
   "cutout_root": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts",
-  "method": "The central head, torso and pelvis use their source-sheet coordinates and crop dimensions from parts_manifest.json. Detached upper-arm, forearm and hand parts use tighter target boxes estimated against MAIN MAIN.png. Original approved cutout pixels only; no redraw or hidden anatomy.",
+  "method": "The central head, torso and pelvis use their source-sheet coordinates and crop dimensions from parts_manifest.json. Detached upper-arm, forearm and hand parts use tighter target boxes estimated against MAIN MAIN.png. Original approved cutout pixels only; no redraw or hidden anatomy. Visual-alignment revision 2: torso/head/pelvis positions corrected from the source sheet.",
   "placements": [
     {
       "id": "left_leg",
