@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 
 from prepare_performance_motion_preview import prepare
 
