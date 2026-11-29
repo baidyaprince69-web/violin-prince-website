@@ -404,16 +404,16 @@ def main():
             "grip_manual_pixel_mask_used": filename in GRIP_OBJECT_POLYGONS,
             "grip_checkerboard_pixels_removed_inside_selection": grip_checker_pixels,
             "grip_mask_polygons_source_xy": GRIP_OBJECT_POLYGONS.get(filename, []),
-            "grip_shaft_preserved": filename in GRIP_SHAFT_POLYGONS,
-            "grip_shaft_polygon_source_xy": GRIP_SHAFT_POLYGONS.get(filename, []),
+            "grip_instrument_overlap_preserved": filename in GRIP_OBJECT_POLYGONS,
+            
             "pixels_removed_by_manual_trim": polygon_removed,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
                 "y": round(pivot[1] * h, 1),
                 "normalized": list(pivot),
             },
-            "review_note": ("Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
-             if filename in GRIP_SHAFT_POLYGONS else
+            "review_note": ("Full grip silhouette and instrument overlap retained using a crisp source-pixel mask; inspect before rig use."
+             if filename in GRIP_OBJECT_POLYGONS else
              "Check crop boundaries, selected component, and overlap before rig use."),
         })
         contact_items.append((filename, label, crop, box))
