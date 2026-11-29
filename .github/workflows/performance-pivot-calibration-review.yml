@@ -1,0 +1,59 @@
+name: Violin Prince Pivot Calibration Review
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - ".github/workflows/performance-pivot-calibration-review.yml"
+      - "tools/character_performance_rig/calibrate_performance_pivots.py"
+      - "tools/character_performance_rig/test_calibrate_performance_pivots.py"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-preview/assembly-report.json"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/knee-derived/knee-derived-manifest.json"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-pivot-calibration-review
+  cancel-in-progress: false
+
+jobs:
+  calculate-review-pivots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: violin-prince-performance-rig-review
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Test crop, rotation and transform math
+        env:
+          PYTHONPATH: tools/character_performance_rig
+        run: python -m unittest discover -s tools/character_performance_rig -p "test_calibrate_performance_pivots.py" -v
+
+      - name: Calculate manifest-derived pivot suggestions
+        run: python tools/character_performance_rig/calibrate_performance_pivots.py
+
+      - name: Commit review-only calibration report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/pivot-calibration-report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add manifest-based performance pivot calibration report"
+          fi
+          git fetch origin violin-prince-performance-rig-review
+          git rebase origin/violin-prince-performance-rig-review
+          git push origin HEAD:violin-prince-performance-rig-review
