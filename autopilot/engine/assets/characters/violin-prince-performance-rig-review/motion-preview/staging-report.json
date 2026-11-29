@@ -15,12 +15,29 @@
   "copied_asset_count": 15,
   "small_component_cleanup_threshold": 64,
   "checkerboard_palette_cleanup": {
-    "palette": [
+    "edge_palette": [
       248,
       200
     ],
-    "tolerance": 12,
-    "edge_adjacent_only": true
+    "edge_tolerance": 12,
+    "exact_neutral_palette": [
+      248,
+      200
+    ],
+    "exact_tolerance": 3,
+    "edge_adjacent_only": true,
+    "applied_layers": [
+      "bow_forearm",
+      "bow_upper_arm",
+      "left_shin",
+      "left_thigh",
+      "pelvis",
+      "right_shin",
+      "right_thigh",
+      "violin_forearm",
+      "violin_upper_arm"
+    ],
+    "preserved_lower_shoe_pixels": 64
   },
   "copied_assets": [
     {
@@ -54,7 +71,9 @@
         ]
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 0,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -83,7 +102,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 184,
+      "discarded_exact_palette_pixels": 17,
       "discarded_small_component_pixels": 22
     },
     {
@@ -112,7 +133,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 197,
+      "discarded_exact_palette_pixels": 10,
       "discarded_small_component_pixels": 12
     },
     {
@@ -136,7 +159,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 397,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 86
     },
     {
@@ -160,8 +185,10 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 554,
-      "discarded_small_component_pixels": 112
+      "discarded_exact_palette_pixels": 15,
+      "discarded_small_component_pixels": 113
     },
     {
       "id": "left_shin",
@@ -184,7 +211,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 200,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 75
     },
     {
@@ -208,7 +237,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 563,
+      "discarded_exact_palette_pixels": 33,
       "discarded_small_component_pixels": 120
     },
     {
@@ -237,7 +268,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 830,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 192
     },
     {
@@ -266,7 +299,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 208,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 29
     },
     {
@@ -295,7 +330,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 110,
+      "discarded_exact_palette_pixels": 2,
       "discarded_small_component_pixels": 18
     },
     {
@@ -324,7 +361,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": true,
+      "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 62,
+      "discarded_exact_palette_pixels": 3,
       "discarded_small_component_pixels": 6
     },
     {
@@ -353,7 +392,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": false,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -382,7 +423,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": false,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -411,7 +454,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": false,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -440,7 +485,9 @@
         "crop_box": null
       },
       "small_component_cleanup_applied": false,
+      "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
+      "discarded_exact_palette_pixels": 0,
       "discarded_small_component_pixels": 0
     }
   ],
