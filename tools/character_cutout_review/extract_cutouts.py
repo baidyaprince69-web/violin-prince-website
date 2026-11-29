@@ -85,6 +85,20 @@ MASK_POLYGONS = {
     ]
 }
 SKIN_ONLY_PARTS = {"hand_grip_violin_neck.png", "hand_grip_bow.png"}
+
+# Narrow source-pixel strips deliberately retain the object passing between
+# the fingers. These are not complete instrument parts; they preserve a natural
+# grip overlap while the main violin neck and bow stay on their own layers.
+GRIP_SHAFT_POLYGONS = {
+    "hand_grip_violin_neck.png": [
+        (378, 315), (384, 316), (402, 348), (398, 354),
+        (392, 350), (374, 323)
+    ],
+    "hand_grip_bow.png": [
+        (1011, 404), (1016, 407), (1059, 339), (1054, 335),
+        (1049, 342), (1008, 399)
+    ],
+}
 def fetch_source() -> Image.Image:
     req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "ViolinPrince-Cutout-Review/1.0"})
     with urllib.request.urlopen(req, timeout=40) as response:
@@ -244,6 +258,17 @@ def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_p
             iterations=1
         ) > 0
         keep = keep & skin_edge
+        shaft_polygon = GRIP_SHAFT_POLYGONS.get(part_filename)
+        if shaft_polygon:
+            shaft_local = np.array([
+                [round(x * source_size[0] / REFERENCE_SIZE[0]) - box[0],
+                 round(y * source_size[1] / REFERENCE_SIZE[1]) - box[1]]
+                for x, y in shaft_polygon
+            ], dtype=np.int32)
+            shaft_mask = np.zeros((h, w), dtype=np.uint8)
+            cv2.fillPoly(shaft_mask, [shaft_local], 1)
+            # Only source foreground is retained; no pixels are invented.
+            keep = keep | ((shaft_mask > 0) & (mask > 0))
     arr[:, :, 3] = np.where(keep, arr[:, :, 3], 0).astype(np.uint8)
     return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum()), seed_fallback, polygon_pixels_removed
 
@@ -325,13 +350,17 @@ def main():
             "largest_component_fallback_used": seed_fallback,
             "manual_trim_polygon_source_xy": mask_polygon or [],
             "skin_pixel_isolation_used": filename in SKIN_ONLY_PARTS,
+            "grip_shaft_preserved": filename in GRIP_SHAFT_POLYGONS,
+            "grip_shaft_polygon_source_xy": GRIP_SHAFT_POLYGONS.get(filename, []),
             "pixels_removed_by_manual_trim": polygon_removed,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
                 "y": round(pivot[1] * h, 1),
                 "normalized": list(pivot),
             },
-            "review_note": "Check crop boundaries, selected component, and overlap before rig use.",
+            "review_note": ("Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
+             if filename in GRIP_SHAFT_POLYGONS else
+             "Check crop boundaries, selected component, and overlap before rig use."),
         })
         contact_items.append((filename, label, crop, box))
 
