@@ -1,0 +1,773 @@
+{
+  "status": "TWO_HAND_ARTICULATION_REVIEW_V5",
+  "production_approved": false,
+  "publishing_enabled": false,
+  "output": {
+    "mp4": "two-hand-articulation-v5.mp4",
+    "gif": "two-hand-articulation-v5.gif",
+    "contact_sheet": "two-hand-contact-sheet-v5.png",
+    "both_hands_zoom": "both-hands-zoom-v5.png",
+    "width": 720,
+    "height": 1280,
+    "fps": 25,
+    "duration_seconds": 6.0,
+    "frame_count": 150
+  },
+  "motion_scope": {
+    "left_hand": "five independently phased violin-neck finger controls",
+    "right_hand": "shoulder-elbow-wrist chain with local forearm and hand articulation",
+    "bow": "rigid bow sprite follows the right-hand grip translation",
+    "head_torso_pelvis_legs_moved": false,
+    "violin_body_moved": false,
+    "only_local_hand_arm_regions_move": true,
+    "regions": {
+      "left_hand": [
+        826,
+        164,
+        918,
+        264
+      ],
+      "right_arm": [
+        514,
+        154,
+        748,
+        338
+      ]
+    }
+  },
+  "bow_extraction": {
+    "bow_line_start": [
+      847,
+      56
+    ],
+    "bow_line_end": [
+      666,
+      305
+    ],
+    "bow_mask_pixels": 3191,
+    "bow_grip_hole_ellipse": [
+      681,
+      266,
+      37,
+      31
+    ],
+    "old_bow_path_inpainted": true
+  },
+  "motion_summary": {
+    "left_finger_peak_flex_px": {
+      "index": 5.209,
+      "middle": 5.622,
+      "ring": 5.423,
+      "pinky": 5.08,
+      "thumb": 4.549
+    },
+    "right_bow_peak_horizontal_travel_px": 30.023,
+    "right_bow_peak_vertical_travel_px": 4.506,
+    "left_hand_minimum_jacobian": 0.320331,
+    "right_arm_minimum_jacobian": 0.361519,
+    "right_arm_max_neighbor_vertex_delta_px": 0.8272,
+    "sample_frames": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "left_hand": {
+          "roi_source_xyxy": [
+            826,
+            164,
+            918,
+            264
+          ],
+          "mesh_rows": 26,
+          "mesh_columns": 24,
+          "mesh_vertices": 624,
+          "mesh_spacing_px": 4,
+          "phase_radians": 0.0,
+          "finger_controls": [
+            {
+              "name": "index",
+              "pivot_source_xy": [
+                861.0,
+                190.0
+              ],
+              "peak_flex_px": 5.209,
+              "phase_offset": 0.0
+            },
+            {
+              "name": "middle",
+              "pivot_source_xy": [
+                871.0,
+                197.0
+              ],
+              "peak_flex_px": 5.622,
+              "phase_offset": 0.32
+            },
+            {
+              "name": "ring",
+              "pivot_source_xy": [
+                881.0,
+                205.0
+              ],
+              "peak_flex_px": 5.423,
+              "phase_offset": 0.64
+            },
+            {
+              "name": "pinky",
+              "pivot_source_xy": [
+                889.0,
+                215.0
+              ],
+              "peak_flex_px": 5.08,
+              "phase_offset": 0.96
+            },
+            {
+              "name": "thumb",
+              "pivot_source_xy": [
+                848.0,
+                218.0
+              ],
+              "peak_flex_px": 4.549,
+              "phase_offset": 0.48
+            }
+          ],
+          "max_neighbor_vertex_delta_px": 0.1445,
+          "minimum_jacobian": 0.898739,
+          "max_displacement_px": 1.1206
+        },
+        "right_arm": {
+          "roi_source_xyxy": [
+            514,
+            154,
+            748,
+            338
+          ],
+          "mesh_rows": 47,
+          "mesh_columns": 60,
+          "mesh_vertices": 2820,
+          "mesh_spacing_px": 4,
+          "phase_radians": 0.0,
+          "shoulder_elbow_wrist_chain": [
+            {
+              "name": "shoulder",
+              "pivot": [
+                565.0,
+                184.0
+              ],
+              "radii": [
+                100.0,
+                90.0
+              ],
+              "offset": [
+                0.0,
+                0.8
+              ]
+            },
+            {
+              "name": "elbow",
+              "pivot": [
+                586.0,
+                225.0
+              ],
+              "radii": [
+                112.0,
+                94.0
+              ],
+              "offset": [
+                0.0,
+                2.0
+              ]
+            },
+            {
+              "name": "wrist",
+              "pivot": [
+                681.0,
+                266.0
+              ],
+              "radii": [
+                116.0,
+                104.0
+              ],
+              "offset": [
+                0.0,
+                4.5
+              ]
+            }
+          ],
+          "wrist_rotation_degrees": 0.0,
+          "grip_translation_px": [
+            0.0,
+            4.506
+          ],
+          "max_neighbor_vertex_delta_px": 0.1224,
+          "minimum_jacobian": 0.894447,
+          "max_displacement_px": 4.5057
+        },
+        "bow_translation_px": [
+          0.0,
+          4.505740165710449
+        ]
+      },
+      {
+        "frame": 37,
+        "time_seconds": 1.48,
+        "left_hand": {
+          "roi_source_xyxy": [
+            826,
+            164,
+            918,
+            264
+          ],
+          "mesh_rows": 26,
+          "mesh_columns": 24,
+          "mesh_vertices": 624,
+          "mesh_spacing_px": 4,
+          "phase_radians": 2.0923,
+          "finger_controls": [
+            {
+              "name": "index",
+              "pivot_source_xy": [
+                861.0,
+                190.0
+              ],
+              "peak_flex_px": 5.209,
+              "phase_offset": 0.0
+            },
+            {
+              "name": "middle",
+              "pivot_source_xy": [
+                871.0,
+                197.0
+              ],
+              "peak_flex_px": 5.622,
+              "phase_offset": 0.32
+            },
+            {
+              "name": "ring",
+              "pivot_source_xy": [
+                881.0,
+                205.0
+              ],
+              "peak_flex_px": 5.423,
+              "phase_offset": 0.64
+            },
+            {
+              "name": "pinky",
+              "pivot_source_xy": [
+                889.0,
+                215.0
+              ],
+              "peak_flex_px": 5.08,
+              "phase_offset": 0.96
+            },
+            {
+              "name": "thumb",
+              "pivot_source_xy": [
+                848.0,
+                218.0
+              ],
+              "peak_flex_px": 4.549,
+              "phase_offset": 0.48
+            }
+          ],
+          "max_neighbor_vertex_delta_px": 0.7022,
+          "minimum_jacobian": 0.428285,
+          "max_displacement_px": 5.8843
+        },
+        "right_arm": {
+          "roi_source_xyxy": [
+            514,
+            154,
+            748,
+            338
+          ],
+          "mesh_rows": 47,
+          "mesh_columns": 60,
+          "mesh_vertices": 2820,
+          "mesh_spacing_px": 4,
+          "phase_radians": 1.78233,
+          "shoulder_elbow_wrist_chain": [
+            {
+              "name": "shoulder",
+              "pivot": [
+                565.0,
+                184.0
+              ],
+              "radii": [
+                100.0,
+                90.0
+              ],
+              "offset": [
+                1.955420013016424,
+                -0.16796788869059384
+              ]
+            },
+            {
+              "name": "elbow",
+              "pivot": [
+                586.0,
+                225.0
+              ],
+              "radii": [
+                112.0,
+                94.0
+              ],
+              "offset": [
+                5.866260039049273,
+                -0.41991972172648456
+              ]
+            },
+            {
+              "name": "wrist",
+              "pivot": [
+                681.0,
+                266.0
+              ],
+              "radii": [
+                116.0,
+                104.0
+              ],
+              "offset": [
+                29.33130019524636,
+                -0.9448193738845903
+              ]
+            }
+          ],
+          "wrist_rotation_degrees": 1.662,
+          "grip_translation_px": [
+            29.354,
+            -0.926
+          ],
+          "max_neighbor_vertex_delta_px": 0.8091,
+          "minimum_jacobian": 0.383607,
+          "max_displacement_px": 29.3752
+        },
+        "bow_translation_px": [
+          29.354394912719727,
+          -0.9264078736305237
+        ]
+      },
+      {
+        "frame": 75,
+        "time_seconds": 3.0,
+        "left_hand": {
+          "roi_source_xyxy": [
+            826,
+            164,
+            918,
+            264
+          ],
+          "mesh_rows": 26,
+          "mesh_columns": 24,
+          "mesh_vertices": 624,
+          "mesh_spacing_px": 4,
+          "phase_radians": 4.24115,
+          "finger_controls": [
+            {
+              "name": "index",
+              "pivot_source_xy": [
+                861.0,
+                190.0
+              ],
+              "peak_flex_px": 5.209,
+              "phase_offset": 0.0
+            },
+            {
+              "name": "middle",
+              "pivot_source_xy": [
+                871.0,
+                197.0
+              ],
+              "peak_flex_px": 5.622,
+              "phase_offset": 0.32
+            },
+            {
+              "name": "ring",
+              "pivot_source_xy": [
+                881.0,
+                205.0
+              ],
+              "peak_flex_px": 5.423,
+              "phase_offset": 0.64
+            },
+            {
+              "name": "pinky",
+              "pivot_source_xy": [
+                889.0,
+                215.0
+              ],
+              "peak_flex_px": 5.08,
+              "phase_offset": 0.96
+            },
+            {
+              "name": "thumb",
+              "pivot_source_xy": [
+                848.0,
+                218.0
+              ],
+              "peak_flex_px": 4.549,
+              "phase_offset": 0.48
+            }
+          ],
+          "max_neighbor_vertex_delta_px": 0.5045,
+          "minimum_jacobian": 0.518063,
+          "max_displacement_px": 4.2773
+        },
+        "right_arm": {
+          "roi_source_xyxy": [
+            514,
+            154,
+            748,
+            338
+          ],
+          "mesh_rows": 47,
+          "mesh_columns": 60,
+          "mesh_vertices": 2820,
+          "mesh_spacing_px": 4,
+          "phase_radians": 3.61283,
+          "shoulder_elbow_wrist_chain": [
+            {
+              "name": "shoulder",
+              "pivot": [
+                565.0,
+                184.0
+              ],
+              "radii": [
+                100.0,
+                90.0
+              ],
+              "offset": [
+                -0.9079809994790925,
+                -0.7128052193506945
+              ]
+            },
+            {
+              "name": "elbow",
+              "pivot": [
+                586.0,
+                225.0
+              ],
+              "radii": [
+                112.0,
+                94.0
+              ],
+              "offset": [
+                -2.7239429984372774,
+                -1.7820130483767362
+              ]
+            },
+            {
+              "name": "wrist",
+              "pivot": [
+                681.0,
+                266.0
+              ],
+              "radii": [
+                116.0,
+                104.0
+              ],
+              "offset": [
+                -13.619714992186388,
+                -4.009529358847656
+              ]
+            }
+          ],
+          "wrist_rotation_degrees": -0.772,
+          "grip_translation_px": [
+            -13.631,
+            -4.024
+          ],
+          "max_neighbor_vertex_delta_px": 0.3909,
+          "minimum_jacobian": 0.703508,
+          "max_displacement_px": 14.2138
+        },
+        "bow_translation_px": [
+          -13.630632400512695,
+          -4.023891925811768
+        ]
+      },
+      {
+        "frame": 112,
+        "time_seconds": 4.48,
+        "left_hand": {
+          "roi_source_xyxy": [
+            826,
+            164,
+            918,
+            264
+          ],
+          "mesh_rows": 26,
+          "mesh_columns": 24,
+          "mesh_vertices": 624,
+          "mesh_spacing_px": 4,
+          "phase_radians": 6.33345,
+          "finger_controls": [
+            {
+              "name": "index",
+              "pivot_source_xy": [
+                861.0,
+                190.0
+              ],
+              "peak_flex_px": 5.209,
+              "phase_offset": 0.0
+            },
+            {
+              "name": "middle",
+              "pivot_source_xy": [
+                871.0,
+                197.0
+              ],
+              "peak_flex_px": 5.622,
+              "phase_offset": 0.32
+            },
+            {
+              "name": "ring",
+              "pivot_source_xy": [
+                881.0,
+                205.0
+              ],
+              "peak_flex_px": 5.423,
+              "phase_offset": 0.64
+            },
+            {
+              "name": "pinky",
+              "pivot_source_xy": [
+                889.0,
+                215.0
+              ],
+              "peak_flex_px": 5.08,
+              "phase_offset": 0.96
+            },
+            {
+              "name": "thumb",
+              "pivot_source_xy": [
+                848.0,
+                218.0
+              ],
+              "peak_flex_px": 4.549,
+              "phase_offset": 0.48
+            }
+          ],
+          "max_neighbor_vertex_delta_px": 0.159,
+          "minimum_jacobian": 0.889963,
+          "max_displacement_px": 1.2332
+        },
+        "right_arm": {
+          "roi_source_xyxy": [
+            514,
+            154,
+            748,
+            338
+          ],
+          "mesh_rows": 47,
+          "mesh_columns": 60,
+          "mesh_vertices": 2820,
+          "mesh_spacing_px": 4,
+          "phase_radians": 5.39516,
+          "shoulder_elbow_wrist_chain": [
+            {
+              "name": "shoulder",
+              "pivot": [
+                565.0,
+                184.0
+              ],
+              "radii": [
+                100.0,
+                90.0
+              ],
+              "offset": [
+                -1.5516524248090398,
+                0.5047573282414791
+              ]
+            },
+            {
+              "name": "elbow",
+              "pivot": [
+                586.0,
+                225.0
+              ],
+              "radii": [
+                112.0,
+                94.0
+              ],
+              "offset": [
+                -4.654957274427119,
+                1.2618933206036977
+              ]
+            },
+            {
+              "name": "wrist",
+              "pivot": [
+                681.0,
+                266.0
+              ],
+              "radii": [
+                116.0,
+                104.0
+              ],
+              "offset": [
+                -23.274786372135598,
+                2.8392599713583198
+              ]
+            }
+          ],
+          "wrist_rotation_degrees": -1.319,
+          "grip_translation_px": [
+            -23.294,
+            2.827
+          ],
+          "max_neighbor_vertex_delta_px": 0.6463,
+          "minimum_jacobian": 0.49653,
+          "max_displacement_px": 23.469
+        },
+        "bow_translation_px": [
+          -23.29351806640625,
+          2.8270249366760254
+        ]
+      },
+      {
+        "frame": 149,
+        "time_seconds": 5.96,
+        "left_hand": {
+          "roi_source_xyxy": [
+            826,
+            164,
+            918,
+            264
+          ],
+          "mesh_rows": 26,
+          "mesh_columns": 24,
+          "mesh_vertices": 624,
+          "mesh_spacing_px": 4,
+          "phase_radians": 8.42575,
+          "finger_controls": [
+            {
+              "name": "index",
+              "pivot_source_xy": [
+                861.0,
+                190.0
+              ],
+              "peak_flex_px": 5.209,
+              "phase_offset": 0.0
+            },
+            {
+              "name": "middle",
+              "pivot_source_xy": [
+                871.0,
+                197.0
+              ],
+              "peak_flex_px": 5.622,
+              "phase_offset": 0.32
+            },
+            {
+              "name": "ring",
+              "pivot_source_xy": [
+                881.0,
+                205.0
+              ],
+              "peak_flex_px": 5.423,
+              "phase_offset": 0.64
+            },
+            {
+              "name": "pinky",
+              "pivot_source_xy": [
+                889.0,
+                215.0
+              ],
+              "peak_flex_px": 5.08,
+              "phase_offset": 0.96
+            },
+            {
+              "name": "thumb",
+              "pivot_source_xy": [
+                848.0,
+                218.0
+              ],
+              "peak_flex_px": 4.549,
+              "phase_offset": 0.48
+            }
+          ],
+          "max_neighbor_vertex_delta_px": 0.7037,
+          "minimum_jacobian": 0.418501,
+          "max_displacement_px": 5.946
+        },
+        "right_arm": {
+          "roi_source_xyxy": [
+            514,
+            154,
+            748,
+            338
+          ],
+          "mesh_rows": 47,
+          "mesh_columns": 60,
+          "mesh_vertices": 2820,
+          "mesh_spacing_px": 4,
+          "phase_radians": 7.17749,
+          "shoulder_elbow_wrist_chain": [
+            {
+              "name": "shoulder",
+              "pivot": [
+                565.0,
+                184.0
+              ],
+              "radii": [
+                100.0,
+                90.0
+              ],
+              "offset": [
+                1.5595504539211282,
+                0.5008476625361292
+              ]
+            },
+            {
+              "name": "elbow",
+              "pivot": [
+                586.0,
+                225.0
+              ],
+              "radii": [
+                112.0,
+                94.0
+              ],
+              "offset": [
+                4.678651361763385,
+                1.2521191563403231
+              ]
+            },
+            {
+              "name": "wrist",
+              "pivot": [
+                681.0,
+                266.0
+              ],
+              "radii": [
+                116.0,
+                104.0
+              ],
+              "offset": [
+                23.393256808816922,
+                2.817268101765727
+              ]
+            }
+          ],
+          "wrist_rotation_degrees": 1.326,
+          "grip_translation_px": [
+            23.412,
+            2.837
+          ],
+          "max_neighbor_vertex_delta_px": 0.6496,
+          "minimum_jacobian": 0.503404,
+          "max_displacement_px": 23.5875
+        },
+        "bow_translation_px": [
+          23.411720275878906,
+          2.836540460586548
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Finger pivot positions are initial estimates and the zoom sheet must be inspected.",
+    "This is a 2D localized rig proof, not a final production skeleton.",
+    "The bow is a rigid moving layer and remains straight; bow/string contact must be visually reviewed.",
+    "Do not merge into production before user approval."
+  ]
+}
