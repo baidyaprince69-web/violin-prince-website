@@ -17,98 +17,279 @@
     {
       "id": "pelvis",
       "file": "pelvis.png",
+      "source_file": "pelvis.png",
       "preview_src": "assets/characters/violin-prince-performance/pelvis.png",
       "preview_xy": [
-        108,
-        385
+        154,
+        425
       ],
       "size": [
-        178,
-        116
-      ]
+        144,
+        52
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          608,
+          425,
+          196,
+          52
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": [
+          0,
+          0,
+          196,
+          52
+        ]
+      }
     },
     {
       "id": "bow_upper_arm",
-      "file": "left_upper_sleeve.png",
-      "preview_src": "assets/characters/violin-prince-performance/left_upper_sleeve.png",
+      "file": "bow_upper_arm.png",
+      "source_file": "left_upper_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/bow_upper_arm.png",
       "preview_xy": [
-        36,
-        150
-      ],
-      "size": [
-        108,
-        145
-      ]
-    },
-    {
-      "id": "violin_upper_arm",
-      "file": "right_upper_sleeve.png",
-      "preview_src": "assets/characters/violin-prince-performance/right_upper_sleeve.png",
-      "preview_xy": [
-        286,
+        41,
         158
       ],
       "size": [
-        79,
-        140
-      ]
+        97,
+        131
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          518,
+          158,
+          103,
+          131
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
+    },
+    {
+      "id": "violin_upper_arm",
+      "file": "violin_upper_arm.png",
+      "source_file": "right_upper_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/violin_upper_arm.png",
+      "preview_xy": [
+        299,
+        157
+      ],
+      "size": [
+        72,
+        128
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          773,
+          157,
+          84,
+          128
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
+    },
+    {
+      "id": "left_thigh",
+      "file": "left_thigh.png",
+      "source_file": "left_thigh.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_thigh.png",
+      "preview_xy": [
+        99,
+        400
+      ],
+      "size": [
+        112,
+        195
+      ],
+      "staging_method": "prederived_cutout",
+      "applied_source_transform": {
+        "target_box": null,
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
+    },
+    {
+      "id": "right_thigh",
+      "file": "right_thigh.png",
+      "source_file": "right_thigh.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_thigh.png",
+      "preview_xy": [
+        207,
+        400
+      ],
+      "size": [
+        120,
+        195
+      ],
+      "staging_method": "prederived_cutout",
+      "applied_source_transform": {
+        "target_box": null,
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
+    },
+    {
+      "id": "left_shin",
+      "file": "left_shin.png",
+      "source_file": "left_shin.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_shin.png",
+      "preview_xy": [
+        99,
+        565
+      ],
+      "size": [
+        112,
+        194
+      ],
+      "staging_method": "prederived_cutout",
+      "applied_source_transform": {
+        "target_box": null,
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
+    },
+    {
+      "id": "right_shin",
+      "file": "right_shin.png",
+      "source_file": "right_shin.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_shin.png",
+      "preview_xy": [
+        207,
+        565
+      ],
+      "size": [
+        120,
+        194
+      ],
+      "staging_method": "prederived_cutout",
+      "applied_source_transform": {
+        "target_box": null,
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "torso_jacket",
       "file": "torso_jacket.png",
+      "source_file": "torso_jacket.png",
       "preview_src": "assets/characters/violin-prince-performance/torso_jacket.png",
       "preview_xy": [
-        57,
-        139
+        76,
+        157
       ],
       "size": [
-        248,
-        302
-      ]
+        244,
+        297
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          554,
+          157,
+          249,
+          297
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "head_neck",
       "file": "head_neck.png",
+      "source_file": "head_neck.png",
       "preview_src": "assets/characters/violin-prince-performance/head_neck.png",
       "preview_xy": [
         156,
-        17
+        16
       ],
       "size": [
-        120,
-        180
-      ]
+        124,
+        186
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          627,
+          16,
+          142,
+          186
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "bow_forearm",
-      "file": "left_forearm_sleeve.png",
-      "preview_src": "assets/characters/violin-prince-performance/left_forearm_sleeve.png",
+      "file": "bow_forearm.png",
+      "source_file": "left_forearm_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/bow_forearm.png",
       "preview_xy": [
-        104,
-        240
+        120,
+        230
       ],
       "size": [
-        112,
-        52
-      ]
+        118,
+        55
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          600,
+          224,
+          118,
+          68
+        ],
+        "rotation_degrees": -90.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "violin_forearm",
-      "file": "right_forearm_sleeve.png",
-      "preview_src": "assets/characters/violin-prince-performance/right_forearm_sleeve.png",
+      "file": "violin_forearm.png",
+      "source_file": "right_forearm_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/violin_forearm.png",
       "preview_xy": [
-        315,
-        184
+        310,
+        191
       ],
       "size": [
-        91,
-        86
-      ]
+        95,
+        89
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          790,
+          185,
+          95,
+          101
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "violin_body",
-      "file": "violin_body_horizontal.png",
-      "preview_src": "assets/characters/violin-prince-performance/violin_body_horizontal.png",
+      "file": "violin_body.png",
+      "source_file": "violin_body_horizontal.png",
+      "preview_src": "assets/characters/violin-prince-performance/violin_body.png",
       "preview_xy": [
         200,
         145
@@ -116,12 +297,25 @@
       "size": [
         165,
         108
-      ]
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          680,
+          145,
+          165,
+          108
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": true,
+        "crop_box": null
+      }
     },
     {
       "id": "bow",
-      "file": "bow_vertical.png",
-      "preview_src": "assets/characters/violin-prince-performance/bow_vertical.png",
+      "file": "bow.png",
+      "source_file": "bow_vertical.png",
+      "preview_src": "assets/characters/violin-prince-performance/bow.png",
       "preview_xy": [
         163,
         72
@@ -129,85 +323,71 @@
       "size": [
         210,
         220
-      ]
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          643,
+          54,
+          210,
+          256
+        ],
+        "rotation_degrees": -43.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "violin_grip",
-      "file": "hand_grip_violin_neck.png",
-      "preview_src": "assets/characters/violin-prince-performance/hand_grip_violin_neck.png",
+      "file": "violin_grip.png",
+      "source_file": "hand_grip_violin_neck.png",
+      "preview_src": "assets/characters/violin-prince-performance/violin_grip.png",
       "preview_xy": [
-        352,
+        355,
         170
       ],
       "size": [
-        110,
-        103
-      ]
+        109,
+        102
+      ],
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          832,
+          170,
+          116,
+          102
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     },
     {
       "id": "bow_grip",
-      "file": "hand_grip_bow.png",
-      "preview_src": "assets/characters/violin-prince-performance/hand_grip_bow.png",
+      "file": "bow_grip.png",
+      "source_file": "hand_grip_bow.png",
+      "preview_src": "assets/characters/violin-prince-performance/bow_grip.png",
       "preview_xy": [
-        130,
-        225
+        142,
+        233
       ],
       "size": [
-        115,
-        88
-      ]
-    },
-    {
-      "id": "left_thigh",
-      "file": "left_thigh.png",
-      "preview_src": "assets/characters/violin-prince-performance/left_thigh.png",
-      "preview_xy": [
-        99,
-        401
+        82,
+        63
       ],
-      "size": [
-        116,
-        195
-      ]
-    },
-    {
-      "id": "left_shin",
-      "file": "left_shin.png",
-      "preview_src": "assets/characters/violin-prince-performance/left_shin.png",
-      "preview_xy": [
-        99,
-        566
-      ],
-      "size": [
-        116,
-        194
-      ]
-    },
-    {
-      "id": "right_thigh",
-      "file": "right_thigh.png",
-      "preview_src": "assets/characters/violin-prince-performance/right_thigh.png",
-      "preview_xy": [
-        194,
-        401
-      ],
-      "size": [
-        114,
-        195
-      ]
-    },
-    {
-      "id": "right_shin",
-      "file": "right_shin.png",
-      "preview_src": "assets/characters/violin-prince-performance/right_shin.png",
-      "preview_xy": [
-        194,
-        566
-      ],
-      "size": [
-        114,
-        194
-      ]
+      "staging_method": "same_fit_as_static_assembly",
+      "applied_source_transform": {
+        "target_box": [
+          622,
+          230,
+          82,
+          70
+        ],
+        "rotation_degrees": 0.0,
+        "stretch": false,
+        "crop_box": null
+      }
     }
   ],
   "scene_count": 5,
