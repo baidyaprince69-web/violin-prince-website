@@ -43,22 +43,22 @@ BOW_ARM_POLYGON = np.array([
 
 # The bow is part of this same extracted sprite, not a separately animated prop.
 BOW_TIP = (848.0, 56.0)
-BOW_FROG = (666.0, 303.0)
-BOW_GRIP = (682.0, 266.0)
+BOW_FROG = (670.0, 294.0)
+BOW_GRIP = (694.0, 262.0)
 ELBOW_PIVOT = (610.0, 263.0)
 
 # Local violin-fingering region; the neck and rest of the character stay locked.
 LEFT_HAND_ROI = (836, 181, 912, 264)
 LEFT_FINGER_CONTROLS = (
-    {"name": "index",  "pivot": (859.0, 197.0), "radii": (13.0, 14.0), "vector": (0.1, -4.2), "phase": 0.00},
-    {"name": "middle", "pivot": (870.0, 205.0), "radii": (13.0, 14.0), "vector": (0.3, -4.5), "phase": 0.30},
-    {"name": "ring",   "pivot": (881.0, 214.0), "radii": (12.0, 13.0), "vector": (-0.4, -4.1), "phase": 0.60},
-    {"name": "pinky",  "pivot": (891.0, 224.0), "radii": (11.0, 12.0), "vector": (-0.5, -3.6), "phase": 0.90},
+    {"name": "index",  "pivot": (859.0, 197.0), "radii": (32.0, 29.0), "vector": (0.1, -3.8), "phase": 0.00},
+    {"name": "middle", "pivot": (870.0, 205.0), "radii": (32.0, 29.0), "vector": (0.3, -4.0), "phase": 0.30},
+    {"name": "ring",   "pivot": (881.0, 214.0), "radii": (31.0, 28.0), "vector": (-0.4, -3.7), "phase": 0.60},
+    {"name": "pinky",  "pivot": (891.0, 224.0), "radii": (30.0, 27.0), "vector": (-0.5, -3.4), "phase": 0.90},
 )
 LEFT_FINGER_FREQUENCY_HZ = 1.0
 BOW_STROKES_PER_SECOND = 0.62
-BOW_TRAVEL_PX = 27.0
-ELBOW_ROTATION_DEGREES = 4.5
+BOW_TRAVEL_PX = 55.0
+ELBOW_ROTATION_DEGREES = 0.75
 DEPTH_SCALE = 0.008
 
 
