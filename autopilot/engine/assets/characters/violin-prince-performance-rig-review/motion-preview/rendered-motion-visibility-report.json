@@ -1,0 +1,122 @@
+{
+  "status": "PASSED_VISIBLE_MOTION_CHECK",
+  "source_video": "violin-prince-full-body-motion.mp4",
+  "frame_size": [
+    720,
+    1280
+  ],
+  "method": "Compare grayscale pixel changes in a scene-specific character ROI between two interior frames, avoiding scene-transition/title regions.",
+  "min_changed_pixel_fraction": 0.0003,
+  "pixel_difference_threshold": 18,
+  "scene_count": 5,
+  "passed_scene_count": 5,
+  "failed_scenes": [],
+  "production_approved": false,
+  "scenes": [
+    {
+      "scene_id": "scene-idle",
+      "description": "whole-body idle and balance",
+      "sample_times_seconds": [
+        0.8,
+        1.5
+      ],
+      "min_changed_pixel_fraction": 0.0003,
+      "passed": true,
+      "roi_xyxy": [
+        40,
+        75,
+        680,
+        1240
+      ],
+      "roi_pixels": 745600,
+      "changed_pixels": 84213,
+      "changed_pixel_fraction": 0.11294662017167383,
+      "mean_absolute_difference": 6.847057403433476,
+      "pixel_difference_threshold": 18
+    },
+    {
+      "scene_id": "scene-bow-cycle",
+      "description": "bow arm and instrument movement",
+      "sample_times_seconds": [
+        2.85,
+        3.45
+      ],
+      "min_changed_pixel_fraction": 0.0003,
+      "passed": true,
+      "roi_xyxy": [
+        150,
+        180,
+        700,
+        760
+      ],
+      "roi_pixels": 319000,
+      "changed_pixels": 54309,
+      "changed_pixel_fraction": 0.17024764890282132,
+      "mean_absolute_difference": 11.899721003134797,
+      "pixel_difference_threshold": 18
+    },
+    {
+      "scene_id": "scene-head-turn",
+      "description": "head and neck rotation",
+      "sample_times_seconds": [
+        5.7,
+        6.7
+      ],
+      "min_changed_pixel_fraction": 0.0003,
+      "passed": true,
+      "roi_xyxy": [
+        220,
+        70,
+        520,
+        430
+      ],
+      "roi_pixels": 108000,
+      "changed_pixels": 29050,
+      "changed_pixel_fraction": 0.2689814814814815,
+      "mean_absolute_difference": 19.727305555555557,
+      "pixel_difference_threshold": 18
+    },
+    {
+      "scene_id": "scene-hip-sway",
+      "description": "pelvis and leg parent propagation",
+      "sample_times_seconds": [
+        7.3,
+        8.45
+      ],
+      "min_changed_pixel_fraction": 0.0003,
+      "passed": true,
+      "roi_xyxy": [
+        130,
+        430,
+        600,
+        1030
+      ],
+      "roi_pixels": 282000,
+      "changed_pixels": 16247,
+      "changed_pixel_fraction": 0.05761347517730497,
+      "mean_absolute_difference": 3.5750744680851065,
+      "pixel_difference_threshold": 18
+    },
+    {
+      "scene_id": "scene-knee-bend",
+      "description": "independent left and right knee flexion",
+      "sample_times_seconds": [
+        9.7,
+        11.25
+      ],
+      "min_changed_pixel_fraction": 0.0003,
+      "passed": true,
+      "roi_xyxy": [
+        120,
+        650,
+        600,
+        1240
+      ],
+      "roi_pixels": 283200,
+      "changed_pixels": 6299,
+      "changed_pixel_fraction": 0.02224223163841808,
+      "mean_absolute_difference": 1.6599929378531073,
+      "pixel_difference_threshold": 18
+    }
+  ]
+}
