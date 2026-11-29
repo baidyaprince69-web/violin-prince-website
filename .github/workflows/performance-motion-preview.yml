@@ -84,7 +84,7 @@ jobs:
             --output ../violin-prince-full-body-motion.mp4 \
             --fps 25 \
             --quality standard
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate \
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,width,height,r_frame_rate \
             -of json ../violin-prince-full-body-motion.mp4 > ../render-probe.json
 
       - name: Create lightweight looping GIF and contact sheet
