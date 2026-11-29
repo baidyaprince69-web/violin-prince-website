@@ -9,6 +9,8 @@ on:
       - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json"
       - "tools/character_performance_rig/prepare_performance_motion_preview.py"
       - "tools/character_performance_rig/test_prepare_performance_motion_preview.py"
+      - "tools/character_performance_rig/verify_rendered_motion_visibility.py"
+      - "tools/character_performance_rig/test_rendered_motion_visibility.py"
       - "autopilot/engine/animation2d/src/motion-build.mjs"
       - "autopilot/engine/animation2d/build.mjs"
       - "autopilot/engine/animation2d/test/performance-hierarchy.test.mjs"
@@ -117,6 +119,12 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,width,height,r_frame_rate \
             -of json ../violin-prince-full-body-motion.mp4 > ../render-probe.json
 
+      - name: Verify visible movement in each rendered character scene
+        run: |
+          python tools/character_performance_rig/verify_rendered_motion_visibility.py \
+            --video work/performance-rig-preview/violin-prince-full-body-motion.mp4 \
+            --output work/performance-rig-preview/rendered-motion-visibility-report.json
+
       - name: Create lightweight looping GIF and contact sheet
         run: |
           mkdir -p work/performance-rig-preview/review-output
@@ -130,6 +138,8 @@ jobs:
             work/performance-rig-preview/review-output/staging-report.json
           cp work/performance-rig-preview/composition/motion-report.json \
             work/performance-rig-preview/review-output/motion-report.json
+          cp work/performance-rig-preview/rendered-motion-visibility-report.json \
+            work/performance-rig-preview/review-output/rendered-motion-visibility-report.json
           python - <<'PY'
           import json
           from pathlib import Path
