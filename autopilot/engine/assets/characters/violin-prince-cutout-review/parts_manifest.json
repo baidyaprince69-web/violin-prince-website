@@ -125,6 +125,8 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 4441,
       "estimated_pivot_in_crop": {
         "x": 71.0,
@@ -235,6 +237,8 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 4575,
       "estimated_pivot_in_crop": {
         "x": 124.5,
@@ -268,6 +272,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 98.0,
@@ -301,6 +307,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 84.5,
@@ -334,6 +342,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 55.8,
@@ -367,6 +377,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 35.0,
@@ -395,7 +407,7 @@
         "width": 70,
         "height": 72
       },
-      "retained_foreground_pixels": 768,
+      "retained_foreground_pixels": 1170,
       "foreground_pixels_before_component_isolation": 2476,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -457,6 +469,33 @@
         ]
       ],
       "skin_pixel_isolation_used": true,
+      "grip_shaft_preserved": true,
+      "grip_shaft_polygon_source_xy": [
+        [
+          378,
+          315
+        ],
+        [
+          384,
+          316
+        ],
+        [
+          402,
+          348
+        ],
+        [
+          398,
+          354
+        ],
+        [
+          392,
+          350
+        ],
+        [
+          374,
+          323
+        ]
+      ],
       "pixels_removed_by_manual_trim": 560,
       "estimated_pivot_in_crop": {
         "x": 50.4,
@@ -466,7 +505,7 @@
           0.5
         ]
       },
-      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
+      "review_note": "Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
     },
     {
       "file": "parts/hand_open_midleft.png",
@@ -490,6 +529,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 36.5,
@@ -523,6 +564,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.1,
@@ -556,6 +599,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 50.0,
@@ -589,6 +634,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 85.2,
@@ -622,6 +669,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 13.4,
@@ -708,6 +757,8 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 848,
       "estimated_pivot_in_crop": {
         "x": 14.2,
@@ -736,7 +787,7 @@
         "width": 68,
         "height": 74
       },
-      "retained_foreground_pixels": 765,
+      "retained_foreground_pixels": 935,
       "foreground_pixels_before_component_isolation": 2341,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -798,6 +849,33 @@
         ]
       ],
       "skin_pixel_isolation_used": true,
+      "grip_shaft_preserved": true,
+      "grip_shaft_polygon_source_xy": [
+        [
+          1011,
+          404
+        ],
+        [
+          1016,
+          407
+        ],
+        [
+          1059,
+          339
+        ],
+        [
+          1054,
+          335
+        ],
+        [
+          1049,
+          342
+        ],
+        [
+          1008,
+          399
+        ]
+      ],
       "pixels_removed_by_manual_trim": 679,
       "estimated_pivot_in_crop": {
         "x": 5.4,
@@ -807,7 +885,7 @@
           0.5
         ]
       },
-      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
+      "review_note": "Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
     },
     {
       "file": "parts/hand_open_right.png",
@@ -831,6 +909,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 43.2,
@@ -864,6 +944,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 78.7,
@@ -962,6 +1044,8 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 746,
       "estimated_pivot_in_crop": {
         "x": 64.3,
@@ -995,6 +1079,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 66.5,
@@ -1028,6 +1114,8 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.5,
@@ -1061,6 +1149,8 @@
       "largest_component_fallback_used": true,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
+      "grip_shaft_preserved": false,
+      "grip_shaft_polygon_source_xy": [],
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 21.5,
