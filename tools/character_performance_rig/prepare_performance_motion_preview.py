@@ -56,7 +56,8 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         "scene-idle": ("Performance idle", "Balance and subtle whole-body breathing"),
         "scene-bow-cycle": ("Violin bowing", "Bow arm, wrist and attached bow move together"),
         "scene-head-turn": ("Head turn", "Neck pivot with torso counterbalance"),
-        "scene-hip-sway": ("Hip sway", "Pelvis motion propagates to both legs"),
+        "scene-hip-sway": ("Hip sway", "Pelvis motion propagates through both thigh and shin chains"),
+        "scene-knee-bend": ("Knee bend", "Separate shin layers articulate at both knee pivots"),
     }
     for item in spec.get("preview_scenes", []):
         scene_id = str(item["id"])
