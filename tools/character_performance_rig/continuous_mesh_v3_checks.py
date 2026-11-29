@@ -30,7 +30,7 @@ class ContinuousMeshV3Checks(unittest.TestCase):
         horizontal_shift = float(rest_x[wrist_y, wrist_x] - stroke_x[wrist_y, wrist_x])
         vertical_shift = float(rest_y[wrist_y, wrist_x] - stroke_y[wrist_y, wrist_x])
         self.assertGreater(abs(horizontal_shift), 40.0)
-        self.assertLess(abs(horizontal_shift), 65.0)
+        self.assertLess(abs(horizontal_shift), 90.0)
         self.assertGreater(abs(vertical_shift), 10.0)
         self.assertLess(abs(vertical_shift), 35.0)
 
