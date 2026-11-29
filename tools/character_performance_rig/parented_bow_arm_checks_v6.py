@@ -22,10 +22,11 @@ class ParentedBowArmV6Checks(unittest.TestCase):
     def test_rigid_group_contains_forearm_hand_and_bow_endpoints(self):
         mask = make_group_mask(1376, 768)
         self.assertGreater(int(np.count_nonzero(mask)), 5000)
-        for x, y in (BOW_TIP, BOW_FROG, BOW_GRIP):
+        for name, (x, y) in (("bow_tip", BOW_TIP), ("bow_frog", BOW_FROG), ("bow_grip", BOW_GRIP)):
             x0, x1 = max(0, int(x) - 5), min(mask.shape[1], int(x) + 6)
             y0, y1 = max(0, int(y) - 5), min(mask.shape[0], int(y) + 6)
-            self.assertGreater(int(np.max(mask[y0:y1, x0:x1])), 0)
+            with self.subTest(anchor=name, point=(x, y)):
+                self.assertGreater(int(np.max(mask[y0:y1, x0:x1])), 0)
 
     def test_hand_and_bow_share_exact_same_parent_transform(self):
         matrix, report = bow_motion(1.0 / (4.0 * 0.62))
