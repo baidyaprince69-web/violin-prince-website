@@ -34,10 +34,10 @@ WRIST = (648.0, 281.0)
 # Approximate finger-pad controls in MAIN MAIN.png source coordinates.
 # Keep the displacements small; these are finger flex cues, not independent hand redraws.
 FINGER_CONTROLS = (
-    {"name": "thumb", "pivot": (666.0, 264.0), "radius": (18.0, 17.0), "vector": (1.8, -1.6), "phase": 0.25},
-    {"name": "index", "pivot": (690.0, 250.0), "radius": (16.0, 13.0), "vector": (-0.5, 2.2), "phase": 0.0},
-    {"name": "middle", "pivot": (701.0, 253.0), "radius": (15.0, 13.0), "vector": (-1.0, 2.7), "phase": -0.20},
-    {"name": "ring", "pivot": (710.0, 260.0), "radius": (14.0, 13.0), "vector": (-1.2, 2.0), "phase": -0.35},
+    {"name": "thumb", "pivot": (666.0, 264.0), "radius": (18.0, 17.0), "vector": (1.0, -0.9), "phase": 0.25},
+    {"name": "index", "pivot": (690.0, 250.0), "radius": (16.0, 13.0), "vector": (-0.3, 1.1), "phase": 0.0},
+    {"name": "middle", "pivot": (701.0, 253.0), "radius": (15.0, 13.0), "vector": (-0.55, 1.35), "phase": -0.20},
+    {"name": "ring", "pivot": (710.0, 260.0), "radius": (14.0, 13.0), "vector": (-0.65, 1.0), "phase": -0.35},
 )
 MESH_SPACING = 4
 
@@ -88,12 +88,12 @@ def build_hand_maps(width: int, height: int, time_seconds: float,
     # Move only the palm/wrist as one locally-supported unit. Its influence fades
     # smoothly to exactly zero before leaving the hand ROI.
     root_weight = _compact_weight(mesh_x, mesh_y, HAND_ROOT, (59.0, 49.0))
-    dx += (4.2 * release * root_weight).astype(np.float32)
-    dy += (1.8 * math.sin(phase + 0.65) * root_weight).astype(np.float32)
+    dx += (2.6 * release * root_weight).astype(np.float32)
+    dy += (1.0 * math.sin(phase + 0.65) * root_weight).astype(np.float32)
 
     # A subtle wrist bend around the wrist pivot, confined to the forearm/hand junction.
     wx, wy = WRIST
-    angle = math.radians(2.8 * release)
+    angle = math.radians(1.35 * release)
     cosine, sine = math.cos(angle), math.sin(angle)
     rx, ry = mesh_x - wx, mesh_y - wy
     rotated_x = cosine * rx - sine * ry
@@ -140,8 +140,8 @@ def build_hand_maps(width: int, height: int, time_seconds: float,
         "mesh_vertices": rows * columns,
         "mesh_spacing_px": MESH_SPACING,
         "phase_radians": round(phase, 6),
-        "hand_root_peak_translation_px": 4.2,
-        "wrist_peak_rotation_degrees": 2.8,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
         "finger_controls": finger_report,
         "max_local_displacement_px": round(float(np.max(np.sqrt(dx * dx + dy * dy))), 3),
         "max_neighbor_vertex_delta_px": round(float(max(np.max(h_steps), np.max(v_steps))), 3),
