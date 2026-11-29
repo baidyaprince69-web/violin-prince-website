@@ -87,6 +87,14 @@ def _compact_weight(x: np.ndarray, y: np.ndarray,
 def make_group_mask(width: int, height: int) -> np.ndarray:
     mask = np.zeros((height, width), dtype=np.uint8)
     cv2.fillPoly(mask, [BOW_ARM_POLYGON], 255, lineType=cv2.LINE_AA)
+    cv2.line(
+        mask,
+        tuple(map(int, BOW_TIP)),
+        tuple(map(int, BOW_FROG)),
+        255,
+        thickness=8,
+        lineType=cv2.LINE_AA,
+    )
     return mask
 
 
