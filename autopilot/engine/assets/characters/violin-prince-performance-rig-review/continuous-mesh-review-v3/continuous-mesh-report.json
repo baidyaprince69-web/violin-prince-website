@@ -1,0 +1,161 @@
+{
+  "status": "RENDERED_REVIEW_PREVIEW",
+  "production_approved": false,
+  "publishing_enabled": false,
+  "source": "/home/runner/work/violin-prince-website/violin-prince-website/autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png",
+  "source_dimensions": {
+    "width": 1376,
+    "height": 768
+  },
+  "output": {
+    "mp4": "continuous-mesh-violin-performance.mp4",
+    "gif": "continuous-mesh-violin-performance.gif",
+    "contact_sheet": "continuous-mesh-contact-sheet.png",
+    "width": 720,
+    "height": 1280,
+    "fps": 25,
+    "duration_seconds": 6.0,
+    "frame_count": 150
+  },
+  "method": {
+    "type": "continuous_coarse_mesh_inverse_warp",
+    "mesh_spacing_px": 16,
+    "separate_body_cutouts_used": false,
+    "interpolation": "OpenCV cubic remap",
+    "joint_influences": [
+      "pelvis-led full-body weight shift",
+      "torso lean and breathing follow-through",
+      "head/neck phrase tilt",
+      "bow-arm shoulder/elbow/wrist continuous influence",
+      "violin-support shoulder/wrist stabilization",
+      "bow-hand rotational follow-through"
+    ]
+  },
+  "sprite_placement": {
+    "source_alpha_bbox_xyxy": [
+      519,
+      20,
+      944,
+      764
+    ],
+    "source_crop_box_xyxy": [
+      494,
+      2,
+      969,
+      768
+    ],
+    "sprite_size": [
+      633,
+      1021
+    ],
+    "scale": 1.332632
+  },
+  "motion_summary": {
+    "max_mesh_displacement_px": 72.493,
+    "min_mesh_displacement_px": 17.812,
+    "bow_wrist_peak_influence_px": 48.62,
+    "bow_wrist_vertical_peak_influence_px": 16.035,
+    "bow_elbow_peak_influence_px": 20.995,
+    "bow_grip_rotation_peak_degrees": 2.652,
+    "max_neighbor_mesh_vertex_delta_px": 6.202,
+    "minimum_mesh_jacobian": 0.573075,
+    "sample_frames": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "mesh_rows": 49,
+        "mesh_columns": 87,
+        "mesh_vertices": 4263,
+        "mesh_spacing_px": 16,
+        "stroke_phase_radians": 0.0,
+        "bow_wrist_horizontal_influence_px": -2.177,
+        "bow_elbow_horizontal_influence_px": -0.94,
+        "bow_wrist_vertical_influence_px": -16.035,
+        "bow_grip_rotation_degrees": -0.119,
+        "whole_body_phrase_influence_px": -3.67,
+        "max_mesh_displacement_px": 28.3,
+        "max_neighbor_mesh_vertex_delta_px": 2.084,
+        "minimum_mesh_jacobian": 0.822841,
+        "alpha_pixels": 124715
+      },
+      {
+        "frame": 37,
+        "time_seconds": 1.48,
+        "mesh_rows": 49,
+        "mesh_columns": 87,
+        "mesh_vertices": 4263,
+        "mesh_spacing_px": 16,
+        "stroke_phase_radians": 4.649557,
+        "bow_wrist_horizontal_influence_px": -40.685,
+        "bow_elbow_horizontal_influence_px": -17.568,
+        "bow_wrist_vertical_influence_px": 2.833,
+        "bow_grip_rotation_degrees": -2.219,
+        "whole_body_phrase_influence_px": 6.423,
+        "max_mesh_displacement_px": 51.426,
+        "max_neighbor_mesh_vertex_delta_px": 4.893,
+        "minimum_mesh_jacobian": 0.693885,
+        "alpha_pixels": 127284
+      },
+      {
+        "frame": 75,
+        "time_seconds": 3.0,
+        "mesh_rows": 49,
+        "mesh_columns": 87,
+        "mesh_vertices": 4263,
+        "mesh_spacing_px": 16,
+        "stroke_phase_radians": 9.424778,
+        "bow_wrist_horizontal_influence_px": -2.177,
+        "bow_elbow_horizontal_influence_px": -0.94,
+        "bow_wrist_vertical_influence_px": 11.965,
+        "bow_grip_rotation_degrees": -0.119,
+        "whole_body_phrase_influence_px": -5.365,
+        "max_mesh_displacement_px": 22.226,
+        "max_neighbor_mesh_vertex_delta_px": 1.678,
+        "minimum_mesh_jacobian": 0.862594,
+        "alpha_pixels": 123319
+      },
+      {
+        "frame": 112,
+        "time_seconds": 4.48,
+        "mesh_rows": 49,
+        "mesh_columns": 87,
+        "mesh_vertices": 4263,
+        "mesh_spacing_px": 16,
+        "stroke_phase_radians": 14.074335,
+        "bow_wrist_horizontal_influence_px": 47.142,
+        "bow_elbow_horizontal_influence_px": 20.357,
+        "bow_wrist_vertical_influence_px": 1.074,
+        "bow_grip_rotation_degrees": 2.571,
+        "whole_body_phrase_influence_px": 0.997,
+        "max_mesh_displacement_px": 69.588,
+        "max_neighbor_mesh_vertex_delta_px": 5.984,
+        "minimum_mesh_jacobian": 0.586987,
+        "alpha_pixels": 113277
+      },
+      {
+        "frame": 149,
+        "time_seconds": 5.96,
+        "mesh_rows": 49,
+        "mesh_columns": 87,
+        "mesh_vertices": 4263,
+        "mesh_spacing_px": 16,
+        "stroke_phase_radians": 18.723892,
+        "bow_wrist_horizontal_influence_px": -9.744,
+        "bow_elbow_horizontal_influence_px": -4.208,
+        "bow_wrist_vertical_influence_px": -15.731,
+        "bow_grip_rotation_degrees": -0.531,
+        "whole_body_phrase_influence_px": 4.0,
+        "max_mesh_displacement_px": 23.355,
+        "max_neighbor_mesh_vertex_delta_px": 2.119,
+        "minimum_mesh_jacobian": 0.842839,
+        "alpha_pixels": 125686
+      }
+    ]
+  },
+  "limitations": [
+    "This is a continuous 2D mesh deformation of the supplied drawing, not a newly drawn 3D character.",
+    "Large perspective changes and independent finger articulation are not attempted.",
+    "Review violin strings, bow straightness, hands and jacket edges at full resolution.",
+    "The original source plate and previous motion preview are not modified."
+  ]
+}
