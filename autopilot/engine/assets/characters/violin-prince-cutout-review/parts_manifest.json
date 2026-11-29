@@ -22,7 +22,7 @@
     ],
     "removed_background_pixels": 830538
   },
-  "extraction_method": "Approximate source-coordinate crops, connected-component isolation, and hand-authored trim polygons for visibly contaminated regions. No redraw, generative fill, or invented hidden anatomy.",
+  "extraction_method": "Approximate source-coordinate crops and connected-component isolation for parts; the two instrument grips use dedicated hard-edged, hand-traced pixel masks to preserve original outlines. No redraw, generative fill, or invented hidden anatomy.",
   "warnings": [
     "The source is a parts layout, not an assembled rig pose.",
     "Crop boxes, seed points and trim polygons are approximate and require visual review.",
@@ -125,8 +125,10 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 4441,
       "estimated_pivot_in_crop": {
         "x": 71.0,
@@ -237,8 +239,10 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 4575,
       "estimated_pivot_in_crop": {
         "x": 124.5,
@@ -272,8 +276,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 98.0,
@@ -307,8 +313,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 84.5,
@@ -342,8 +350,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 55.8,
@@ -377,8 +387,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 35.0,
@@ -396,19 +408,19 @@
       "source_bbox_xyxy": [
         337,
         280,
-        407,
-        352
+        453,
+        382
       ],
       "seed_source_xy": [
         369,
         315
       ],
       "crop_dimensions": {
-        "width": 70,
-        "height": 72
+        "width": 116,
+        "height": 102
       },
-      "retained_foreground_pixels": 1170,
-      "foreground_pixels_before_component_isolation": 2476,
+      "retained_foreground_pixels": 3185,
+      "foreground_pixels_before_component_isolation": 4190,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
         [
@@ -468,44 +480,154 @@
           330
         ]
       ],
-      "skin_pixel_isolation_used": true,
-      "grip_shaft_preserved": true,
-      "grip_shaft_polygon_source_xy": [
+      "skin_pixel_isolation_used": false,
+      "grip_manual_pixel_mask_used": true,
+      "grip_checkerboard_pixels_removed_inside_selection": 7621,
+      "grip_mask_polygons_source_xy": [
         [
-          378,
-          315
+          [
+            337,
+            315
+          ],
+          [
+            339,
+            302
+          ],
+          [
+            346,
+            292
+          ],
+          [
+            355,
+            287
+          ],
+          [
+            365,
+            291
+          ],
+          [
+            373,
+            300
+          ],
+          [
+            380,
+            307
+          ],
+          [
+            391,
+            310
+          ],
+          [
+            401,
+            316
+          ],
+          [
+            405,
+            326
+          ],
+          [
+            401,
+            337
+          ],
+          [
+            392,
+            346
+          ],
+          [
+            381,
+            351
+          ],
+          [
+            370,
+            348
+          ],
+          [
+            360,
+            343
+          ],
+          [
+            350,
+            337
+          ],
+          [
+            342,
+            329
+          ]
         ],
         [
-          384,
-          316
-        ],
-        [
-          402,
-          348
-        ],
-        [
-          398,
-          354
-        ],
-        [
-          392,
-          350
-        ],
-        [
-          374,
-          323
+          [
+            378,
+            307
+          ],
+          [
+            386,
+            306
+          ],
+          [
+            397,
+            316
+          ],
+          [
+            409,
+            328
+          ],
+          [
+            421,
+            341
+          ],
+          [
+            433,
+            352
+          ],
+          [
+            443,
+            363
+          ],
+          [
+            447,
+            372
+          ],
+          [
+            442,
+            380
+          ],
+          [
+            433,
+            381
+          ],
+          [
+            423,
+            374
+          ],
+          [
+            411,
+            363
+          ],
+          [
+            399,
+            350
+          ],
+          [
+            388,
+            337
+          ],
+          [
+            377,
+            322
+          ]
         ]
       ],
-      "pixels_removed_by_manual_trim": 560,
+      "grip_instrument_overlap_preserved": true,
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
-        "x": 50.4,
-        "y": 36.0,
+        "x": 83.5,
+        "y": 51.0,
         "normalized": [
           0.72,
           0.5
         ]
       },
-      "review_note": "Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
+      "review_note": "Full grip silhouette and instrument overlap retained using a crisp source-pixel mask; inspect before rig use."
     },
     {
       "file": "parts/hand_open_midleft.png",
@@ -529,8 +651,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 36.5,
@@ -564,8 +688,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.1,
@@ -599,8 +725,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 50.0,
@@ -634,8 +762,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 85.2,
@@ -669,8 +799,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 13.4,
@@ -757,8 +889,10 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 848,
       "estimated_pivot_in_crop": {
         "x": 14.2,
@@ -775,20 +909,20 @@
       "label": "Hand gripping bow",
       "source_bbox_xyxy": [
         1012,
-        335,
-        1080,
-        409
+        327,
+        1091,
+        412
       ],
       "seed_source_xy": [
         1042,
         366
       ],
       "crop_dimensions": {
-        "width": 68,
-        "height": 74
+        "width": 79,
+        "height": 85
       },
-      "retained_foreground_pixels": 935,
-      "foreground_pixels_before_component_isolation": 2341,
+      "retained_foreground_pixels": 1385,
+      "foreground_pixels_before_component_isolation": 2907,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
         [
@@ -848,44 +982,106 @@
           394
         ]
       ],
-      "skin_pixel_isolation_used": true,
-      "grip_shaft_preserved": true,
-      "grip_shaft_polygon_source_xy": [
+      "skin_pixel_isolation_used": false,
+      "grip_manual_pixel_mask_used": true,
+      "grip_checkerboard_pixels_removed_inside_selection": 4129,
+      "grip_mask_polygons_source_xy": [
         [
-          1011,
-          404
+          [
+            1015,
+            361
+          ],
+          [
+            1017,
+            349
+          ],
+          [
+            1025,
+            339
+          ],
+          [
+            1036,
+            333
+          ],
+          [
+            1046,
+            336
+          ],
+          [
+            1054,
+            343
+          ],
+          [
+            1064,
+            349
+          ],
+          [
+            1072,
+            358
+          ],
+          [
+            1073,
+            368
+          ],
+          [
+            1067,
+            377
+          ],
+          [
+            1060,
+            388
+          ],
+          [
+            1049,
+            395
+          ],
+          [
+            1038,
+            392
+          ],
+          [
+            1028,
+            387
+          ],
+          [
+            1019,
+            379
+          ],
+          [
+            1014,
+            370
+          ]
         ],
         [
-          1016,
-          407
-        ],
-        [
-          1059,
-          339
-        ],
-        [
-          1054,
-          335
-        ],
-        [
-          1049,
-          342
-        ],
-        [
-          1008,
-          399
+          [
+            1054,
+            331
+          ],
+          [
+            1061,
+            335
+          ],
+          [
+            1021,
+            405
+          ],
+          [
+            1014,
+            401
+          ]
         ]
       ],
-      "pixels_removed_by_manual_trim": 679,
+      "grip_instrument_overlap_preserved": true,
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
-        "x": 5.4,
-        "y": 37.0,
+        "x": 6.3,
+        "y": 42.5,
         "normalized": [
           0.08,
           0.5
         ]
       },
-      "review_note": "Grip hand and short instrument segment intentionally retained; check finger boundaries before rig use."
+      "review_note": "Full grip silhouette and instrument overlap retained using a crisp source-pixel mask; inspect before rig use."
     },
     {
       "file": "parts/hand_open_right.png",
@@ -909,8 +1105,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 43.2,
@@ -944,8 +1142,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 78.7,
@@ -1044,8 +1244,10 @@
         ]
       ],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 746,
       "estimated_pivot_in_crop": {
         "x": 64.3,
@@ -1079,8 +1281,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 66.5,
@@ -1114,8 +1318,10 @@
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.5,
@@ -1149,8 +1355,10 @@
       "largest_component_fallback_used": true,
       "manual_trim_polygon_source_xy": [],
       "skin_pixel_isolation_used": false,
-      "grip_shaft_preserved": false,
-      "grip_shaft_polygon_source_xy": [],
+      "grip_manual_pixel_mask_used": false,
+      "grip_checkerboard_pixels_removed_inside_selection": 0,
+      "grip_mask_polygons_source_xy": [],
+      "grip_instrument_overlap_preserved": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 21.5,
