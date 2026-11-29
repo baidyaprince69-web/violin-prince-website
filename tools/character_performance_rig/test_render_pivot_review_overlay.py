@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from render_pivot_review_overlay import build_pivot_registry, render_overlay, generate
+from render_pivot_review_overlay import build_pivot_registry, group_pivot_markers, render_overlay, generate
 
 
 class PivotReviewOverlayTests(unittest.TestCase):
@@ -28,6 +28,29 @@ class PivotReviewOverlayTests(unittest.TestCase):
         self.assertEqual(registry["node_count"], 3)
         self.assertEqual(registry["nodes"][1]["pivot"], {"x": 80.0, "y": 110.0})
         self.assertEqual(registry["nodes"][1]["group"], "bow")
+
+    def test_coincident_violin_hand_and_contact_pivots_share_one_callout(self):
+        registry = build_pivot_registry(self.spec, (200, 180))
+        registry["nodes"].extend([
+            {
+                "id": "violin_grip",
+                "label": "VIOLIN HAND",
+                "pivot": {"x": 150, "y": 120},
+                "group": "violin",
+                "color_rgba": [90, 200, 218, 255],
+            },
+            {
+                "id": "violin_body",
+                "label": "VIOLIN CONTACT",
+                "pivot": {"x": 150, "y": 120},
+                "group": "violin",
+                "color_rgba": [90, 200, 218, 255],
+            },
+        ])
+        groups = group_pivot_markers(registry["nodes"])
+        coincident = next(group for group in groups if len(group["ids"]) == 2)
+        self.assertEqual(set(coincident["ids"]), {"violin_grip", "violin_body"})
+        self.assertEqual(coincident["label"], "VIOLIN HAND / CONTACT")
 
     def test_out_of_canvas_pivot_is_rejected(self):
         spec = {

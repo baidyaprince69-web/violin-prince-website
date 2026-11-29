@@ -43,9 +43,9 @@ LABELS = {
 }
 
 LABEL_OFFSETS = {
-    "torso_jacket": (18, 17),
+    "torso_jacket": (-92, -34),
     "head_neck": (14, -30),
-    "pelvis": (12, 20),
+    "pelvis": (18, 23),
     "left_thigh": (-70, -22),
     "left_shin": (-72, -16),
     "right_thigh": (12, -22),
@@ -56,8 +56,8 @@ LABEL_OFFSETS = {
     "bow": (15, 20),
     "violin_upper_arm": (17, -24),
     "violin_forearm": (17, 8),
-    "violin_grip": (12, -32),
-    "violin_body": (20, 18),
+    "violin_grip": (18, -30),
+    "violin_body": (18, -30),
 }
 
 GROUP_COLORS = {
@@ -137,6 +137,35 @@ def build_pivot_registry(spec: dict[str, Any], canvas_size: tuple[int, int]) -> 
     }
 
 
+def group_pivot_markers(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group coincident hierarchy pivots so one marker gets one readable label."""
+    buckets: dict[tuple[float, float], list[dict[str, Any]]] = {}
+    for node in nodes:
+        pivot = node["pivot"]
+        key = (round(float(pivot["x"]), 3), round(float(pivot["y"]), 3))
+        buckets.setdefault(key, []).append(node)
+
+    groups = []
+    for (x, y), members in buckets.items():
+        ids = [item["id"] for item in members]
+        if set(ids) == {"violin_grip", "violin_body"}:
+            label = "VIOLIN HAND / CONTACT"
+        elif len(members) > 1:
+            label = " / ".join(item["label"] for item in members)
+        else:
+            label = members[0]["label"]
+        groups.append({
+            "pivot": {"x": x, "y": y},
+            "label": label,
+            "ids": ids,
+            "group": members[0]["group"],
+            "color_rgba": members[0]["color_rgba"],
+            "primary_id": members[0]["id"],
+        })
+    return groups
+
+
+
 def render_overlay(
     assembly_image: Image.Image,
     registry: dict[str, Any],
@@ -171,13 +200,11 @@ def render_overlay(
         draw.text((legend_x + 18, legend_y - 1), title, font=legend_font, fill=(250, 246, 236, 255), stroke_width=2, stroke_fill=(10, 15, 24, 255))
         legend_x += int(draw.textlength(title, font=legend_font)) + 42
 
-    for node in registry["nodes"]:
-        x = int(round(node["pivot"]["x"]))
-        y = int(round(node["pivot"]["y"]))
-        color = tuple(node["color_rgba"])
+    for marker in group_pivot_markers(registry["nodes"]):
+        x = int(round(marker["pivot"]["x"]))
+        y = int(round(marker["pivot"]["y"]))
+        color = tuple(marker["color_rgba"])
         radius = max(8, round(width / 95))
-        # Contrasting outer ring and fine crosshair keep the marker visible
-        # on both dark clothing and the checkerboard background.
         draw.ellipse(
             (x - radius - 3, y - radius - 3, x + radius + 3, y + radius + 3),
             outline=(10, 13, 22, 255),
@@ -192,9 +219,11 @@ def render_overlay(
         draw.line((x - radius - 7, y, x + radius + 7, y), fill=(250, 250, 244, 255), width=2)
         draw.line((x, y - radius - 7, x, y + radius + 7), fill=(250, 250, 244, 255), width=2)
 
-        dx, dy = LABEL_OFFSETS.get(node["id"], (14, -20))
-        label = node["label"]
-        label_x = max(4, min(width - 180, x + dx))
+        label = marker["label"]
+        offset_id = marker["primary_id"]
+        dx, dy = LABEL_OFFSETS.get(offset_id, (14, -20))
+        label_width = int(draw.textlength(label, font=label_font))
+        label_x = max(4, min(width - label_width - 8, x + dx))
         label_y = max(header_height + 24, min(height - 26, y + dy))
         draw.text(
             (label_x, label_y),
