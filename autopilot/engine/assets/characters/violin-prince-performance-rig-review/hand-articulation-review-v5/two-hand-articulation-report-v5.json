@@ -44,7 +44,7 @@
       666,
       305
     ],
-    "bow_mask_pixels": 3191,
+    "bow_mask_pixels": 4780,
     "bow_grip_hole_ellipse": [
       681,
       266,
@@ -59,12 +59,12 @@
       "middle": 5.622,
       "ring": 5.423,
       "pinky": 5.08,
-      "thumb": 4.549
+      "thumb": 4.294
     },
     "right_bow_peak_horizontal_travel_px": 30.023,
     "right_bow_peak_vertical_travel_px": 4.506,
-    "left_hand_minimum_jacobian": 0.320331,
-    "right_arm_minimum_jacobian": 0.361519,
+    "left_hand_minimum_jacobian": 0.320359,
+    "right_arm_minimum_jacobian": 0.361668,
     "right_arm_max_neighbor_vertex_delta_px": 0.8272,
     "sample_frames": [
       {
@@ -125,7 +125,7 @@
                 848.0,
                 218.0
               ],
-              "peak_flex_px": 4.549,
+              "peak_flex_px": 4.294,
               "phase_offset": 0.48
             }
           ],
@@ -203,7 +203,7 @@
         },
         "bow_translation_px": [
           0.0,
-          4.505740165710449
+          4.505739688873291
         ]
       },
       {
@@ -220,7 +220,7 @@
           "mesh_columns": 24,
           "mesh_vertices": 624,
           "mesh_spacing_px": 4,
-          "phase_radians": 2.0923,
+          "phase_radians": 3.71965,
           "finger_controls": [
             {
               "name": "index",
@@ -264,13 +264,13 @@
                 848.0,
                 218.0
               ],
-              "peak_flex_px": 4.549,
+              "peak_flex_px": 4.294,
               "phase_offset": 0.48
             }
           ],
-          "max_neighbor_vertex_delta_px": 0.7022,
-          "minimum_jacobian": 0.428285,
-          "max_displacement_px": 5.8843
+          "max_neighbor_vertex_delta_px": 0.6441,
+          "minimum_jacobian": 0.383298,
+          "max_displacement_px": 5.5211
         },
         "right_arm": {
           "roi_source_xyxy": [
@@ -283,7 +283,7 @@
           "mesh_columns": 60,
           "mesh_vertices": 2820,
           "mesh_spacing_px": 4,
-          "phase_radians": 1.78233,
+          "phase_radians": 3.40968,
           "shoulder_elbow_wrist_chain": [
             {
               "name": "shoulder",
@@ -296,8 +296,8 @@
                 90.0
               ],
               "offset": [
-                1.955420013016424,
-                -0.16796788869059384
+                -0.5297659745255625,
+                -0.7714244499350517
               ]
             },
             {
@@ -311,8 +311,8 @@
                 94.0
               ],
               "offset": [
-                5.866260039049273,
-                -0.41991972172648456
+                -1.5892979235766875,
+                -1.928561124837629
               ]
             },
             {
@@ -326,23 +326,23 @@
                 104.0
               ],
               "offset": [
-                29.33130019524636,
-                -0.9448193738845903
+                -7.946489617883437,
+                -4.339262530884666
               ]
             }
           ],
-          "wrist_rotation_degrees": 1.662,
+          "wrist_rotation_degrees": -0.45,
           "grip_translation_px": [
-            29.354,
-            -0.926
+            -7.953,
+            -4.35
           ],
-          "max_neighbor_vertex_delta_px": 0.8091,
-          "minimum_jacobian": 0.383607,
-          "max_displacement_px": 29.3752
+          "max_neighbor_vertex_delta_px": 0.2486,
+          "minimum_jacobian": 0.810174,
+          "max_displacement_px": 9.0649
         },
         "bow_translation_px": [
-          29.354394912719727,
-          -0.9264078736305237
+          -7.952844619750977,
+          -4.35018253326416
         ]
       },
       {
@@ -359,7 +359,7 @@
           "mesh_columns": 24,
           "mesh_vertices": 624,
           "mesh_spacing_px": 4,
-          "phase_radians": 4.24115,
+          "phase_radians": 7.53982,
           "finger_controls": [
             {
               "name": "index",
@@ -403,13 +403,13 @@
                 848.0,
                 218.0
               ],
-              "peak_flex_px": 4.549,
+              "peak_flex_px": 4.294,
               "phase_offset": 0.48
             }
           ],
-          "max_neighbor_vertex_delta_px": 0.5045,
-          "minimum_jacobian": 0.518063,
-          "max_displacement_px": 4.2773
+          "max_neighbor_vertex_delta_px": 0.5578,
+          "minimum_jacobian": 0.6023,
+          "max_displacement_px": 4.3701
         },
         "right_arm": {
           "roi_source_xyxy": [
@@ -422,7 +422,7 @@
           "mesh_columns": 60,
           "mesh_vertices": 2820,
           "mesh_spacing_px": 4,
-          "phase_radians": 3.61283,
+          "phase_radians": 6.9115,
           "shoulder_elbow_wrist_chain": [
             {
               "name": "shoulder",
@@ -435,8 +435,8 @@
                 90.0
               ],
               "offset": [
-                -0.9079809994790925,
-                -0.7128052193506945
+                1.1755705045849472,
+                0.6472135954999576
               ]
             },
             {
@@ -450,8 +450,8 @@
                 94.0
               ],
               "offset": [
-                -2.7239429984372774,
-                -1.7820130483767362
+                3.5267115137548415,
+                1.618033988749894
               ]
             },
             {
@@ -465,23 +465,23 @@
                 104.0
               ],
               "offset": [
-                -13.619714992186388,
-                -4.009529358847656
+                17.633557568774208,
+                3.6405764746872613
               ]
             }
           ],
-          "wrist_rotation_degrees": -0.772,
+          "wrist_rotation_degrees": 0.999,
           "grip_translation_px": [
-            -13.631,
-            -4.024
+            17.648,
+            3.657
           ],
-          "max_neighbor_vertex_delta_px": 0.3909,
-          "minimum_jacobian": 0.703508,
-          "max_displacement_px": 14.2138
+          "max_neighbor_vertex_delta_px": 0.4961,
+          "minimum_jacobian": 0.619882,
+          "max_displacement_px": 18.0254
         },
         "bow_translation_px": [
-          -13.630632400512695,
-          -4.023891925811768
+          17.647510528564453,
+          3.6570634841918945
         ]
       },
       {
@@ -498,7 +498,7 @@
           "mesh_columns": 24,
           "mesh_vertices": 624,
           "mesh_spacing_px": 4,
-          "phase_radians": 6.33345,
+          "phase_radians": 11.25947,
           "finger_controls": [
             {
               "name": "index",
@@ -542,13 +542,13 @@
                 848.0,
                 218.0
               ],
-              "peak_flex_px": 4.549,
+              "peak_flex_px": 4.294,
               "phase_offset": 0.48
             }
           ],
-          "max_neighbor_vertex_delta_px": 0.159,
-          "minimum_jacobian": 0.889963,
-          "max_displacement_px": 1.2332
+          "max_neighbor_vertex_delta_px": 0.2516,
+          "minimum_jacobian": 0.759678,
+          "max_displacement_px": 2.0892
         },
         "right_arm": {
           "roi_source_xyxy": [
@@ -561,7 +561,7 @@
           "mesh_columns": 60,
           "mesh_vertices": 2820,
           "mesh_spacing_px": 4,
-          "phase_radians": 5.39516,
+          "phase_radians": 10.32118,
           "shoulder_elbow_wrist_chain": [
             {
               "name": "shoulder",
@@ -574,8 +574,8 @@
                 90.0
               ],
               "offset": [
-                -1.5516524248090398,
-                0.5047573282414791
+                -1.5621694637569294,
+                -0.49954003907681116
               ]
             },
             {
@@ -589,8 +589,8 @@
                 94.0
               ],
               "offset": [
-                -4.654957274427119,
-                1.2618933206036977
+                -4.686508391270788,
+                -1.2488500976920278
               ]
             },
             {
@@ -604,23 +604,23 @@
                 104.0
               ],
               "offset": [
-                -23.274786372135598,
-                2.8392599713583198
+                -23.43254195635394,
+                -2.8099127198070626
               ]
             }
           ],
-          "wrist_rotation_degrees": -1.319,
+          "wrist_rotation_degrees": -1.328,
           "grip_translation_px": [
-            -23.294,
-            2.827
+            -23.451,
+            -2.829
           ],
-          "max_neighbor_vertex_delta_px": 0.6463,
-          "minimum_jacobian": 0.49653,
-          "max_displacement_px": 23.469
+          "max_neighbor_vertex_delta_px": 0.6506,
+          "minimum_jacobian": 0.50233,
+          "max_displacement_px": 23.626
         },
         "bow_translation_px": [
-          -23.29351806640625,
-          2.8270249366760254
+          -23.45140266418457,
+          -2.8294615745544434
         ]
       },
       {
@@ -637,7 +637,7 @@
           "mesh_columns": 24,
           "mesh_vertices": 624,
           "mesh_spacing_px": 4,
-          "phase_radians": 8.42575,
+          "phase_radians": 14.97911,
           "finger_controls": [
             {
               "name": "index",
@@ -681,13 +681,13 @@
                 848.0,
                 218.0
               ],
-              "peak_flex_px": 4.549,
+              "peak_flex_px": 4.294,
               "phase_offset": 0.48
             }
           ],
-          "max_neighbor_vertex_delta_px": 0.7037,
-          "minimum_jacobian": 0.418501,
-          "max_displacement_px": 5.946
+          "max_neighbor_vertex_delta_px": 0.6968,
+          "minimum_jacobian": 0.376636,
+          "max_displacement_px": 6.262
         },
         "right_arm": {
           "roi_source_xyxy": [
@@ -700,7 +700,7 @@
           "mesh_columns": 60,
           "mesh_vertices": 2820,
           "mesh_spacing_px": 4,
-          "phase_radians": 7.17749,
+          "phase_radians": 13.73085,
           "shoulder_elbow_wrist_chain": [
             {
               "name": "shoulder",
@@ -713,8 +713,8 @@
                 90.0
               ],
               "offset": [
-                1.5595504539211282,
-                0.5008476625361292
+                1.837168793625108,
+                0.31617990416345326
               ]
             },
             {
@@ -728,8 +728,8 @@
                 94.0
               ],
               "offset": [
-                4.678651361763385,
-                1.2521191563403231
+                5.511506380875324,
+                0.7904497604086331
               ]
             },
             {
@@ -743,23 +743,23 @@
                 104.0
               ],
               "offset": [
-                23.393256808816922,
-                2.817268101765727
+                27.55753190437662,
+                1.7785119609194244
               ]
             }
           ],
-          "wrist_rotation_degrees": 1.326,
+          "wrist_rotation_degrees": 1.562,
           "grip_translation_px": [
-            23.412,
-            2.837
+            27.579,
+            1.799
           ],
-          "max_neighbor_vertex_delta_px": 0.6496,
-          "minimum_jacobian": 0.503404,
-          "max_displacement_px": 23.5875
+          "max_neighbor_vertex_delta_px": 0.7614,
+          "minimum_jacobian": 0.418435,
+          "max_displacement_px": 27.6436
         },
         "bow_translation_px": [
-          23.411720275878906,
-          2.836540460586548
+          27.579246520996094,
+          1.799222707748413
         ]
       }
     ]
