@@ -8,6 +8,43 @@ const performanceSpec = JSON.parse(readFileSync(
   "utf8"
 ));
 
+
+function parseMatrix(value) {
+  const match=/^matrix\\(([^)]+)\\)$/.exec(String(value));
+  assert.ok(match,"expected a CSS matrix transform");
+  return match[1].split(",").map(Number);
+}
+
+function globalMatrix(track, layer, index) {
+  const [a,b,c,d,e,f]=parseMatrix(track.values[index]);
+  const x=Number(layer.x), y=Number(layer.y);
+  return [a,b,c,d,x+e-a*x-c*y,y+f-b*x-d*y];
+}
+
+function transformPoint(matrix, point) {
+  const [a,b,c,d,e,f]=matrix;
+  return {x:a*point.x+c*point.y+e,y:b*point.x+d*point.y+f};
+}
+
+function assertJointContinuity(tracks, sceneId, parentId, childId, anchor) {
+  const characterId=performanceSpec.id;
+  const byId=new Map(performanceSpec.layers.map(layer=>[layer.id,layer]));
+  const target=id=>sceneId+"-"+characterId+"-part-"+id;
+  const parentTrack=tracks.find(track=>track.target===target(parentId) && track.property==="transform");
+  const childTrack=tracks.find(track=>track.target===target(childId) && track.property==="transform");
+  assert.ok(parentTrack,"missing parent motion track: "+parentId);
+  assert.ok(childTrack,"missing child motion track: "+childId);
+  const frame=Math.min(
+    Math.floor(parentTrack.values.length*0.57),
+    Math.floor(childTrack.values.length*0.57)
+  );
+  const parentPoint=transformPoint(globalMatrix(parentTrack,byId.get(parentId),frame),anchor);
+  const childPoint=transformPoint(globalMatrix(childTrack,byId.get(childId),frame),anchor);
+  const gap=Math.hypot(parentPoint.x-childPoint.x,parentPoint.y-childPoint.y);
+  assert.ok(gap<0.01,
+    sceneId+" joint gap "+parentId+" -> "+childId+" is "+gap.toFixed(5)+"px");
+}
+
 function makeCharacter(overrides = {}) {
   const ids = [
     "torso_jacket", "head_neck", "pelvis",
@@ -225,6 +262,41 @@ test("actual profile knee-bend scene rotates both shin layers at the knee pivots
     assert.ok(track,"missing "+id);
     assert.ok(track.values.some(value=>value!==track.values[0]),
       part+" must visibly flex during the knee-bend scene");
+  }
+});
+
+
+test("actual full-body pivots remain connected through arm prop and knee chains", () => {
+  const project = {
+    fps:25,
+    width:performanceSpec.canvas.width,
+    height:performanceSpec.canvas.height,
+    scenes:[
+      {id:"scene-bow-cycle",start:0,duration:3},
+      {id:"scene-hip-sway",start:3,duration:2.5}
+    ],
+    characters:[performanceSpec]
+  };
+  const tracks=compileMotionTracks(project,{fps:25});
+  const jointChecks=[
+    ["scene-bow-cycle","torso_jacket","head_neck",{x:695,y:178}],
+    ["scene-bow-cycle","torso_jacket","pelvis",{x:676,y:420}],
+    ["scene-bow-cycle","torso_jacket","bow_upper_arm",{x:558,y:183}],
+    ["scene-bow-cycle","bow_upper_arm","bow_forearm",{x:613,y:253}],
+    ["scene-bow-cycle","bow_forearm","bow_grip",{x:669,y:263}],
+    ["scene-bow-cycle","bow_grip","bow",{x:669,y:263}],
+    ["scene-bow-cycle","torso_jacket","violin_upper_arm",{x:780,y:184}],
+    ["scene-bow-cycle","violin_upper_arm","violin_forearm",{x:815,y:218}],
+    ["scene-bow-cycle","violin_forearm","violin_grip",{x:844,y:216}],
+    ["scene-bow-cycle","violin_grip","violin_body",{x:844,y:216}],
+    ["scene-hip-sway","torso_jacket","pelvis",{x:676,y:420}],
+    ["scene-hip-sway","pelvis","left_thigh",{x:637,y:425}],
+    ["scene-hip-sway","left_thigh","left_shin",{x:637,y:581}],
+    ["scene-hip-sway","pelvis","right_thigh",{x:731,y:425}],
+    ["scene-hip-sway","right_thigh","right_shin",{x:731,y:581}]
+  ];
+  for(const [scene,parent,child,anchor] of jointChecks){
+    assertJointContinuity(tracks,scene,parent,child,anchor);
   }
 });
 
