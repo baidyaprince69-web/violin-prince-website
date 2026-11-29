@@ -160,14 +160,21 @@ def keep_seed_component(crop: Image.Image, box, seed_source, source_size):
         ny, nx = coords[nearest]
         target = int(labels[ny, nx])
     keep = labels == target
-    # Reject seeds that select a tiny fleck instead of the intended component.
+    # A seed may land on a disconnected antialias fragment. Since each box is
+    # tightly scoped to one source object, fall back to the largest component.
+    seed_fallback = False
     if int(keep.sum()) < max(24, int(mask.sum() * 0.04)):
-        raise RuntimeError(
-            f"Seed {seed_source} selected an unexpectedly small component "
-            f"({int(keep.sum())} of {int(mask.sum())} pixels)."
-        )
+        component_sizes = np.bincount(labels.reshape(-1))
+        component_sizes[0] = 0
+        target = int(np.argmax(component_sizes))
+        keep = labels == target
+        seed_fallback = True
+        if int(keep.sum()) < 24:
+            raise RuntimeError(
+                f"No usable foreground component found in crop {box}."
+            )
     arr[:, :, 3] = np.where(keep, arr[:, :, 3], 0).astype(np.uint8)
-    return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum())
+    return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum()), seed_fallback
 
 def build_contact_sheet(parts, path):
     cols = 4
@@ -230,7 +237,7 @@ def main():
     contact_items = []
     for filename, label, ref_box, pivot, seed in PARTS:
         box = scale_box(ref_box, width, height)
-        crop, kept_pixels, before_pixels = keep_seed_component(
+        crop, kept_pixels, before_pixels, seed_fallback = keep_seed_component(
             clean.crop(box), box, seed, (width, height)
         )
         crop.save(PARTS_DIR / filename, "PNG", optimize=True)
@@ -243,6 +250,7 @@ def main():
             "crop_dimensions": {"width": w, "height": h},
             "retained_foreground_pixels": kept_pixels,
             "foreground_pixels_before_component_isolation": before_pixels,
+            "largest_component_fallback_used": seed_fallback,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
                 "y": round(pivot[1] * h, 1),
