@@ -469,3 +469,5 @@ if __name__ == "__main__":
 # Rebuild trigger for clean two-grip pixel masks.
 
 # Rebuild trigger: inspect the exact bow-grip source contour at enlarged scale.
+
+# Rebuild trigger: larger wrist-connected bow grip contour.
