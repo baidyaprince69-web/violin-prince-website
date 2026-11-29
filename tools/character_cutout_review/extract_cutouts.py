@@ -363,6 +363,15 @@ def main():
         Image.Resampling.NEAREST,
     ).save(OUT / "bow_grip_source_zoom.png", "PNG", optimize=True)
 
+    # Inspect the other grip from the same Gemini source without resampling
+    # its original art; nearest-neighbour enlargement is diagnostic only.
+    neck_source_box = scale_box((315, 260, 470, 395), width, height)
+    clean.crop(neck_source_box).resize(
+        ((neck_source_box[2] - neck_source_box[0]) * 4,
+         (neck_source_box[3] - neck_source_box[1]) * 4),
+        Image.Resampling.NEAREST,
+    ).save(OUT / "violin_neck_grip_source_zoom.png", "PNG", optimize=True)
+
     manifest = {
         "title": "Violin Prince - Gemini source cutout review",
         "status": "REVIEW ONLY - NOT APPROVED FOR PRODUCTION RIGGING",
@@ -440,6 +449,11 @@ def main():
         (bow_part.width * 5, bow_part.height * 5),
         Image.Resampling.NEAREST,
     ).save(OUT / "bow_grip_export_zoom.png", "PNG", optimize=True)
+    neck_part = Image.open(PARTS_DIR / "hand_grip_violin_neck.png").convert("RGBA")
+    neck_part.resize(
+        (neck_part.width * 5, neck_part.height * 5),
+        Image.Resampling.NEAREST,
+    ).save(OUT / "violin_neck_grip_export_zoom.png", "PNG", optimize=True)
     build_contact_sheet(contact_items, OUT / "parts_contact_sheet.png")
     readme = """# Violin Prince - Gemini Source Cutout Review
 
