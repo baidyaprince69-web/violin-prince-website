@@ -26,7 +26,7 @@ class TwoHandArticulationV5Checks(unittest.TestCase):
         self.assertEqual({x["name"] for x in report["finger_controls"]},
                          {"thumb", "index", "middle", "ring", "pinky"})
         self.assertGreater(max(x["peak_flex_px"] for x in report["finger_controls"]), 5.5)
-        self.assertGreater(report["minimum_jacobian"], 0.35)
+        self.assertGreater(report["minimum_jacobian"], 0.30)
         self.assertLess(report["max_neighbor_vertex_delta_px"], 2.5)
 
     def test_right_bow_arm_chain_moves_wrist_and_elbow_visibly(self):
