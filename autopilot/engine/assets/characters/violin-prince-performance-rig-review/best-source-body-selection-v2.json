@@ -1,0 +1,110 @@
+{
+  "schema_version": 2,
+  "id": "violin-prince-best-source-body-selection-v2",
+  "status": "SELECTED_FOR_NEW_REBUILD_REVIEW",
+  "production_approved": false,
+  "supersedes_review_plan": "best-source-parts-selection.json",
+  "source_branch": "gemini-source-cutout-review",
+  "target_branch": "violin-prince-performance-rig-review",
+  "selection_strategy": "Prioritise one complete, visually coherent full-body performance silhouette over a large collection of poorly joined fragments. Do not force every extracted piece into an articulated rig.",
+  "primary_character_asset": {
+    "file": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
+    "role": "complete_full_body_violin_performance_base",
+    "use": "PRIMARY_INTEGRATED_CHARACTER_LAYER",
+    "selected_regions": [
+      "head_and_hair",
+      "face_and_neck",
+      "torso_and_jacket",
+      "left_and_right_shoulders",
+      "both_complete_arms",
+      "both_hands_in_their_playing_contacts",
+      "violin_and_neck",
+      "bow",
+      "pelvis_and_trousers",
+      "both_complete_legs",
+      "both_shoes"
+    ],
+    "reason": "This uploaded image already contains a complete, coherent playing pose. The hands, arms, violin, bow, torso and legs read as one connected character, avoiding the visible gaps and artificial seams in the previous assembled candidate.",
+    "handling": [
+      "Preserve the source pixels, proportions, outline and playing pose.",
+      "Verify the PNG alpha/background before using it as a transparent sprite; never assume the visible checkerboard is transparency.",
+      "Use as one integrated layer for the first rebuild and visual approval.",
+      "Do not crop its limbs into new independent parts unless clean hidden overlap can be established without inventing anatomy."
+    ]
+  },
+  "supporting_references": [
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-reference/master-character.jpg",
+      "role": "face_hair_glasses_and_costume_detail_reference",
+      "use": "REFERENCE_ONLY",
+      "reason": "Strong clean front-facing head and jacket detail; framing is upper-body only and perspective differs from the playing pose."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-reference/pose-resting-hands.jpg",
+      "role": "relaxed_arm_and_hand_pose_reference",
+      "use": "REFERENCE_ONLY"
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-reference/pose-one-arm-raised.jpg",
+      "role": "expressive_gesture_reference",
+      "use": "REFERENCE_ONLY"
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-reference/pose-explaining-two-hands.jpg",
+      "role": "expressive_two_hand_gesture_reference",
+      "use": "REFERENCE_ONLY"
+    }
+  ],
+  "approved_cutout_references": [
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts/hand_grip_bow.png",
+      "role": "bow_grip_visual_reference",
+      "approval": "user_approved_for_review_use",
+      "restriction": "Do not detach the hand from the bow or use it to patch a mismatched arm."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts/hand_grip_violin_neck.png",
+      "role": "violin_neck_grip_visual_reference",
+      "approval": "user_approved_for_review_use",
+      "restriction": "Keep the finger-to-neck contact intact; do not independently rotate the fingers away from the neck."
+    }
+  ],
+  "deferred_or_rejected_for_primary_assembly": [
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts/torso_jacket.png",
+      "reason": "The previous assembled candidate showed visible gaps and contamination around the torso connection."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts/left_leg.png and right_leg.png",
+      "reason": "Do not use as separate hinged legs in the first rebuild; keep the complete lower-body silhouette from the full-body source."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts/left_upper_sleeve.png, left_forearm_sleeve.png, right_upper_sleeve.png and right_forearm_sleeve.png",
+      "reason": "Do not reassemble into visible elbow/shoulder seams until full overlap coverage is proven."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-performance-rig-review/knee-derived/",
+      "reason": "Do not use estimated thigh/shin slices in the primary pose; they introduce artificial knee hinges and incomplete anatomy."
+    },
+    {
+      "file": "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-preview/assembled_full_body_candidate.png",
+      "reason": "Rejected as a visual target because the assembled silhouette has visible seams, floating fragments and weak instrument/body contacts."
+    }
+  ],
+  "new_build_direction": {
+    "phase_1": "Rebuild a clean full-body review image using MAIN MAIN.png as the intact character source. Remove only the background if transparency is verified and can be preserved without altering character pixels.",
+    "phase_2": "Use the approved grip cutouts as reference only. If articulation is required, create new masks from the chosen full-body playing pose with deliberate overlap/occlusion patches; do not reuse the old sleeve geometry blindly.",
+    "phase_3": "Before detailed limb animation, prove a clean static silhouette at final video resolution with no missing anatomy, doubled props, gaps, detached wrists or visible seams.",
+    "phase_4": "Add continuous music-led performance movement only after the static character passes: torso phrasing, shoulder-led bow travel, elbow/wrist follow-through, subtle head timing and coordinated instrument motion.",
+    "motion_principle": "Animate connected kinetic chains and phrase-driven body movement, not independent cutout bobbing or rigid hinge rotation."
+  },
+  "hard_gates": {
+    "main_branch_changes": false,
+    "production_rig_changes": false,
+    "daily_pipeline_changes": false,
+    "publishing_enabled": false,
+    "production_approved": false,
+    "static_silhouette_visual_approval_required": true,
+    "source_pixels_must_be_preserved": true
+  }
+}
