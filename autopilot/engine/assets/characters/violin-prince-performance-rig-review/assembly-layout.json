@@ -17,24 +17,24 @@
       "box": [
         579,
         400,
-        116,
+        112,
         359
       ],
       "z": 25,
-      "note": "Full viewer-left trouser leg; static alignment reference",
+      "note": "Viewer-left leg aligned to the left half of the pelvis; small central overlap",
       "stretch": true
     },
     {
       "id": "right_leg",
       "file": "right_leg.png",
       "box": [
-        674,
+        687,
         400,
-        114,
+        120,
         359
       ],
       "z": 26,
-      "note": "Full viewer-right trouser leg; static alignment reference",
+      "note": "Viewer-right leg shifted outward to meet the right pelvis edge and original shoe position",
       "stretch": true
     },
     {
