@@ -154,8 +154,8 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
          "offset": (2.0 * stroke, 0.8 * recovery)},
         {"name": "elbow", "pivot": (586.0, 225.0), "radii": (112.0, 94.0),
          "offset": (6.0 * stroke, 2.0 * recovery)},
-        {"name": "wrist", "pivot": BOW_HAND_ROOT, "radii": (96.0, 84.0),
-         "offset": (20.0 * stroke, 4.0 * recovery)},
+        {"name": "wrist", "pivot": BOW_HAND_ROOT, "radii": (116.0, 104.0),
+         "offset": (30.0 * stroke, 4.5 * recovery)},
     ]
     for item in controls:
         weight = compact_weight(xx, yy, item["pivot"], item["radii"])
