@@ -279,7 +279,7 @@ def render(source_path: Path, output_dir: Path,
     sprite, sprite_report = prepare_sprite(rgba)
     left, top, right, bottom = (0, 0, rgba.shape[1], rgba.shape[0])
     placement = {
-        "crop_box": [left, top, right, bottom],
+        "crop_box": sprite_report["source_crop_box_xyxy"],
         "sprite_size": list(sprite.size),
         "vertical_offset": 0
     }
