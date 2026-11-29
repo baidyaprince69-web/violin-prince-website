@@ -176,7 +176,7 @@ def scale_box(box, width, height):
         max(0, min(height, round(y1 * sy))),
     )
 
-def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_polygon=None):
+def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_polygon=None, part_filename=None):
     """Keep the connected alpha component nearest the specified source seed."""
     arr = np.asarray(crop.convert("RGBA")).copy()
     mask = (arr[:, :, 3] > 0).astype(np.uint8)
@@ -229,7 +229,7 @@ def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_p
             raise RuntimeError(
                 f"Manual trim polygon removed too much of {box}; refusing the crop."
             )
-    if filename in SKIN_ONLY_PARTS:
+    if part_filename in SKIN_ONLY_PARTS:
         rgb = arr[:, :, :3].astype(np.int16)
         red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
         skin_core = (
@@ -310,7 +310,7 @@ def main():
         box = scale_box(ref_box, width, height)
         mask_polygon = MASK_POLYGONS.get(filename)
         crop, kept_pixels, before_pixels, seed_fallback, polygon_removed = keep_seed_component(
-            clean.crop(box), box, seed, (width, height), mask_polygon
+            clean.crop(box), box, seed, (width, height), mask_polygon, filename
         )
         crop.save(PARTS_DIR / filename, "PNG", optimize=True)
         w, h = crop.size
