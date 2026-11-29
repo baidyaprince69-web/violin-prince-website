@@ -33,11 +33,11 @@ BOW_HAND_ROOT = (681.0, 266.0)
 # Approximate contact-side finger pads in the original MAIN MAIN.png source coordinates.
 # Each finger has its own phase and compact influence, rather than moving the entire hand.
 LEFT_FINGER_CONTROLS = (
-    {"name": "index", "pivot": (861.0, 190.0), "radii": (28.0, 26.0), "vector": (0.4, -7.0), "phase": 0.00},
-    {"name": "middle", "pivot": (871.0, 197.0), "radii": (28.0, 26.0), "vector": (0.6, -7.4), "phase": 0.32},
-    {"name": "ring", "pivot": (881.0, 205.0), "radii": (27.0, 25.0), "vector": (-0.6, -7.1), "phase": 0.64},
-    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (26.0, 24.0), "vector": (-1.0, -6.5), "phase": 0.96},
-    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (25.0, 24.0), "vector": (3.0, 4.5), "phase": 0.48},
+    {"name": "index", "pivot": (861.0, 190.0), "radii": (22.0, 21.0), "vector": (0.3, -5.2), "phase": 0.00},
+    {"name": "middle", "pivot": (871.0, 197.0), "radii": (22.0, 21.0), "vector": (0.5, -5.6), "phase": 0.32},
+    {"name": "ring", "pivot": (881.0, 205.0), "radii": (21.0, 20.0), "vector": (-0.5, -5.4), "phase": 0.64},
+    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (20.0, 19.0), "vector": (-0.9, -5.0), "phase": 0.96},
+    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (21.0, 19.0), "vector": (2.0, 3.8), "phase": 0.48},
 )
 
 # Bow is a rigid object. Its shaft remains straight while the complete bow follows the grip.
@@ -101,35 +101,25 @@ def build_left_finger_maps(width: int, height: int, time_seconds: float,
     if width <= right or height <= bottom:
         raise ValueError("Source is smaller than the calibrated left-hand region.")
     (xx, yy), rows, cols = mesh_grid(LEFT_HAND_ROI)
-    weighted_dx = np.zeros_like(xx, dtype=np.float32)
-    weighted_dy = np.zeros_like(yy, dtype=np.float32)
-    weight_sum = np.zeros_like(xx, dtype=np.float32)
-    phase = 2.0 * math.pi * 1.35 * (time_seconds % duration) / duration
+    dx = np.zeros_like(xx, dtype=np.float32)
+    dy = np.zeros_like(yy, dtype=np.float32)
+    phase = 2.0 * math.pi * 2.4 * (time_seconds % duration) / duration
     finger_records = []
 
     for item in LEFT_FINGER_CONTROLS:
         local_phase = phase + float(item["phase"])
-        # Smooth press-release cycle. The amplitude is deliberately visible at 720x1280.
+        # Smooth press-release cycle. Each finger has its own phase and compact joint zone.
         press = 0.5 - 0.5 * math.cos(local_phase)
         weight = compact_weight(xx, yy, item["pivot"], item["radii"])
-        active_weight = (press * weight).astype(np.float32)
         vx, vy = item["vector"]
-        weighted_dx += (float(vx) * active_weight).astype(np.float32)
-        weighted_dy += (float(vy) * active_weight).astype(np.float32)
-        weight_sum += active_weight
+        dx += (float(vx) * press * weight).astype(np.float32)
+        dy += (float(vy) * press * weight).astype(np.float32)
         finger_records.append({
             "name": item["name"],
             "pivot_source_xy": list(item["pivot"]),
             "peak_flex_px": round(math.hypot(float(vx), float(vy)), 3),
             "phase_offset": item["phase"],
         })
-
-    # When finger influence fields overlap, use a bounded weighted blend instead
-    # of adding the full movement repeatedly. This avoids local foldover while
-    # preserving distinct phase timing and separate fingertip controls.
-    normalizer = np.maximum(1.0, weight_sum)
-    dx = weighted_dx / normalizer
-    dy = weighted_dy / normalizer
 
     map_x, map_y, dense_dx, dense_dy = interpolate_roi_maps(LEFT_HAND_ROI, dx, dy)
     quality = quality_metrics(dense_dx, dense_dy)
@@ -153,7 +143,7 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
     (xx, yy), rows, cols = mesh_grid(RIGHT_ARM_ROI)
     dx = np.zeros_like(xx, dtype=np.float32)
     dy = np.zeros_like(yy, dtype=np.float32)
-    phase = 2.0 * math.pi * 1.15 * (time_seconds % duration) / duration
+    phase = 2.0 * math.pi * 2.2 * (time_seconds % duration) / duration
     stroke = math.sin(phase)
     recovery = math.cos(phase)
 
