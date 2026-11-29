@@ -7,7 +7,7 @@ on:
     paths:
       - .github/workflows/continuous-mesh-performance-preview.yml
       - tools/character_performance_rig/build_continuous_mesh_preview.py
-      - tools/character_performance_rig/test_build_continuous_mesh_preview.py
+      - tools/character_performance_rig/continuous_mesh_preview_checks.py
       - autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png
   workflow_dispatch:
 
@@ -49,7 +49,7 @@ jobs:
           python -m pip install numpy Pillow opencv-python-headless
 
       - name: Test continuous mesh and bowing movement
-        run: python tools/character_performance_rig/test_build_continuous_mesh_preview.py -v
+        run: python tools/character_performance_rig/continuous_mesh_preview_checks.py -v
 
       - name: Render six-second violin performance proof
         run: |
