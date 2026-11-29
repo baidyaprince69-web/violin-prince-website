@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "violin-prince-continuous-performance-rig-direction",
+  "status": "DIRECTION_SELECTED_IMPLEMENTATION_PENDING",
+  "production_approved": false,
+  "source_plate": "autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png",
+  "source_selection": "autopilot/engine/assets/characters/violin-prince-performance-rig-review/best-source-body-selection-v2.json",
+  "strategy": "Replace the failed independent-cutout hinge approach with a continuous textured 2D deformation mesh over the intact playing-pose character. Preserve the original drawing and its connected silhouette.",
+  "why": [
+    "The Gemini parts sheet contains useful pieces but lacks enough hidden overlap to make every shoulder, elbow, wrist, hip and knee a clean hinge.",
+    "The original MAIN MAIN.png already contains a coherent full-body violin-playing pose with complete arms, hands, instrument, legs and shoes.",
+    "The previous cutout assembly introduced visible gaps, floating fragments, duplicated overlaps and incomplete-looking joints."
+  ],
+  "anatomy_policy": {
+    "keep_continuous": [
+      "head, neck and upper torso connection",
+      "shoulders and jacket torso",
+      "upper arms, elbows and forearms",
+      "wrists and hands at their instrument contacts",
+      "pelvis and both complete legs"
+    ],
+    "do_not_split_for_first_pass": [
+      "knees",
+      "thighs and shins",
+      "individual fingers",
+      "jacket torso panels",
+      "shoulder caps"
+    ],
+    "permitted_controls": [
+      "root and centre-of-mass",
+      "pelvis and torso lean",
+      "neck and head follow-through",
+      "bow-arm shoulder, elbow and wrist",
+      "violin-arm shoulder, elbow and wrist"
+    ]
+  },
+  "instrument_constraints": {
+    "violin": "Keep body, neck, scroll and strings rigidly aligned as one instrument. The left hand must retain visible neck contact; no independent prop drift.",
+    "bow": "Keep the bow rigid as a prop. Its hand contact must remain attached while the bow travels along the string direction.",
+    "performance": "Use shoulder-led bow travel with elbow and wrist follow-through. Preserve the established violin support at the shoulder and left hand."
+  },
+  "deformation_method": {
+    "preferred": "continuous 2D triangulated mesh with smooth vertex weights and local joint controls",
+    "fallback": "piecewise smooth displacement field over the full-body RGBA plate",
+    "forbidden": [
+      "independent rigid cutout bobbing",
+      "large hinge rotations that expose cut edges",
+      "stretching the violin or bow",
+      "rotating the hand away from its grip",
+      "adding duplicate limbs or props",
+      "inventing unseen anatomy",
+      "changing the original character design"
+    ]
+  },
+  "motion_quality_gates": [
+    "No visible cracks or transparent gaps at shoulders, elbows, wrists, hips or knees.",
+    "No detached wrist or hand; all contact points stay coherent.",
+    "No double bow, doubled violin neck, duplicated fingers or floating instrument.",
+    "The full body moves as one connected performer with weight shift and phrase-led follow-through.",
+    "Bow travel is visible and musical rather than a repeated tiny oscillation.",
+    "Head and torso movement follow the performance; no repetitive bobbing.",
+    "Review at 720x1280 and at 200 percent on both light and dark backgrounds.",
+    "The still silhouette must pass before any motion preview is accepted."
+  ],
+  "implementation_sequence": [
+    "Keep the new intact source plate as the visual baseline.",
+    "Annotate shoulder, elbow, wrist, neck, torso, pelvis and leg control points on this exact plate.",
+    "Build the continuous mesh and validate neutral-pose pixel alignment against the intact source.",
+    "Render a short bowing proof with the instrument-contact constraints enabled.",
+    "Review the render manually before adding expressive body phrasing or cinematic scene integration."
+  ],
+  "safety_gates": {
+    "main_branch_changes": false,
+    "production_character_replacement": false,
+    "daily_pipeline_changes": false,
+    "publishing_enabled": false,
+    "production_approved": false
+  }
+}
