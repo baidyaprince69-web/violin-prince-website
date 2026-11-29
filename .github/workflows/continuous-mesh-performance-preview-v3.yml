@@ -1,0 +1,142 @@
+name: Violin Prince Continuous Mesh Performance Preview V3
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - .github/workflows/continuous-mesh-performance-preview.yml
+      - tools/character_performance_rig/build_continuous_mesh_preview_v3.py
+      - tools/character_performance_rig/continuous_mesh_v3_checks.py
+      - autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-continuous-mesh-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-continuous-mesh-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLISH_ENABLED: "false"
+      PRODUCTION_RIG_WRITE: "false"
+      DAILY_PIPELINE_ENABLED: "false"
+    steps:
+      - name: Check out review branch only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install raster and mesh dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy Pillow opencv-python-headless
+
+      - name: Test continuous mesh and bowing movement
+        run: python tools/character_performance_rig/continuous_mesh_v3_checks.py -v
+
+      - name: Render six-second violin performance proof
+        run: |
+          python tools/character_performance_rig/build_continuous_mesh_preview_v3.py \
+            --source "autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png" \
+            --output-dir "autopilot/engine/assets/characters/violin-prince-performance-rig-review/continuous-mesh-review-v3" \
+            --duration 6 \
+            --fps 25
+
+      - name: Verify render, mesh displacement and portrait encoding
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("autopilot/engine/assets/characters/violin-prince-performance-rig-review/continuous-mesh-review-v3")
+          report = json.loads((root / "continuous-mesh-report.json").read_text(encoding="utf-8"))
+          required = [
+              "continuous-mesh-violin-performance.mp4",
+              "continuous-mesh-violin-performance.gif",
+              "continuous-mesh-contact-sheet.png",
+              "continuous-mesh-report.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing outputs: " + ", ".join(missing))
+          for name in required:
+              if (root / name).stat().st_size < 1000:
+                  raise SystemExit(f"Output is unexpectedly small: {name}")
+
+          output = report["output"]
+          summary = report["motion_summary"]
+          if output.get("width") != 720 or output.get("height") != 1280:
+              raise SystemExit("Preview is not 720x1280 portrait.")
+          if output.get("fps") != 25 or output.get("frame_count") != 150:
+              raise SystemExit("Preview is not the expected 6-second, 25fps render.")
+          if summary.get("bow_wrist_peak_influence_px", 0) < 40:
+              raise SystemExit("Bow-hand travel is too small to read clearly.")
+          if summary.get("max_mesh_displacement_px", 0) < 10:
+              raise SystemExit("Mesh deformation does not contain meaningful movement.")
+          if summary.get("bow_wrist_vertical_peak_influence_px", 0) < 10:
+              raise SystemExit("Bow-hand diagonal travel is too small.")
+          if summary.get("max_neighbor_mesh_vertex_delta_px", 999) > 7.5:
+              raise SystemExit("Mesh control points are not moving smoothly.")
+          if summary.get("minimum_mesh_jacobian", 0) <= 0.25:
+              raise SystemExit("Mesh has a local foldover or near-singular deformation.")
+          if report.get("production_approved") is not False or report.get("publishing_enabled") is not False:
+              raise SystemExit("Preview must remain non-production and non-publishable.")
+
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,r_frame_rate,codec_name",
+               "-of", "json", str(root / "continuous-mesh-violin-performance.mp4")],
+              check=True, capture_output=True, text=True
+          )
+          stream = json.loads(probe.stdout)["streams"][0]
+          if (stream["width"], stream["height"]) != (720, 1280):
+              raise SystemExit(f"Encoded MP4 has wrong dimensions: {stream}")
+          if stream.get("codec_name") != "h264":
+              raise SystemExit(f"Expected H.264 MP4, got: {stream}")
+          print(json.dumps({
+              "status": report["status"],
+              "mp4_stream": stream,
+              "output": output,
+              "motion_summary": summary,
+              "production_approved": False,
+              "publishing_enabled": False
+          }, indent=2))
+          PY
+
+      - name: Upload visual review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-continuous-mesh-performance-review-v3
+          path: autopilot/engine/assets/characters/violin-prince-performance-rig-review/continuous-mesh-review-v3/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit preview evidence to the review branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/continuous-mesh-review-v3/
+          if git diff --cached --quiet; then
+            echo "The review preview is already current."
+            exit 0
+          fi
+          git commit -m "Render continuous mesh violin performance review"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
