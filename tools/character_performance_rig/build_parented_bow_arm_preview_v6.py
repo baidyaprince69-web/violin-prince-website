@@ -182,7 +182,8 @@ def build_left_finger_maps(width: int, height: int, time_seconds: float,
             "phase_offset": item["phase"],
         })
 
-    # Bounded blending prevents overlapping finger fields from creating a fold.
+    # Blend overlapping finger influence fields rather than summing them.
+    # Each point receives a weighted average, avoiding local foldover between fingers.
     normalizer = np.maximum(1.0, total_weight)
     dx = sum_dx / normalizer
     dy = sum_dy / normalizer
