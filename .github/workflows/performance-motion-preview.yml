@@ -1,0 +1,134 @@
+name: Violin Prince Full-body Motion Preview Render
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - ".github/workflows/performance-motion-preview.yml"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json"
+      - "tools/character_performance_rig/prepare_performance_motion_preview.py"
+      - "tools/character_performance_rig/test_prepare_performance_motion_preview.py"
+      - "autopilot/engine/animation2d/src/motion-build.mjs"
+      - "autopilot/engine/animation2d/build.mjs"
+      - "autopilot/engine/animation2d/test/performance-hierarchy.test.mjs"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-full-body-motion-preview
+  cancel-in-progress: false
+
+jobs:
+  render-full-body-motion-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: violin-prince-performance-rig-review
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image preparation dependency
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Stage portrait Motion project and cutout images
+        run: |
+          python tools/character_performance_rig/prepare_performance_motion_preview.py \
+            --output work/performance-rig-preview/staged
+
+      - name: Test staged Motion preview project
+        env:
+          PYTHONPATH: tools/character_performance_rig
+        run: python -m unittest discover -s tools/character_performance_rig -p "test_prepare_performance_motion_preview.py" -v
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Motion and HyperFrames
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Build the full-body Motion composition
+        working-directory: autopilot/engine/animation2d
+        run: |
+          node build.mjs \
+            --project ../../../work/performance-rig-preview/staged/project.json \
+            --out-dir ../../../work/performance-rig-preview/composition
+          mkdir -p ../../../work/performance-rig-preview/composition/assets/characters
+          cp -R ../../../work/performance-rig-preview/staged/assets/characters/violin-prince-performance \
+            ../../../work/performance-rig-preview/composition/assets/characters/
+
+      - name: Lint the Motion composition
+        working-directory: work/performance-rig-preview/composition
+        run: $GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes lint
+
+      - name: Install FFmpeg for review render
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Render non-production full-body motion proof
+        working-directory: work/performance-rig-preview/composition
+        run: |
+          $GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes render \
+            --output ../violin-prince-full-body-motion.mp4 \
+            --fps 25 \
+            --quality standard
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate \
+            -of json ../violin-prince-full-body-motion.mp4 > ../render-probe.json
+
+      - name: Create lightweight looping GIF and contact sheet
+        run: |
+          mkdir -p work/performance-rig-preview/review-output
+          ffmpeg -y -i work/performance-rig-preview/violin-prince-full-body-motion.mp4 \
+            -vf "fps=6,scale=360:640:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3" \
+            -loop 0 work/performance-rig-preview/review-output/full-body-motion-preview.gif
+          ffmpeg -y -i work/performance-rig-preview/violin-prince-full-body-motion.mp4 \
+            -vf "fps=1,scale=180:320:flags=lanczos,tile=4x3" -frames:v 1 \
+            work/performance-rig-preview/review-output/motion-contact-sheet.png
+          cp work/performance-rig-preview/staging-report.json \
+            work/performance-rig-preview/review-output/staging-report.json
+          cp work/performance-rig-preview/composition/motion-report.json \
+            work/performance-rig-preview/review-output/motion-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          probe = json.loads(Path("work/performance-rig-preview/render-probe.json").read_text())
+          stream = next(item for item in probe["streams"] if item.get("codec_type") == "video")
+          duration = float(probe["format"]["duration"])
+          if (stream.get("width"), stream.get("height")) != (720, 1280):
+              raise SystemExit("Motion preview render must be 720x1280.")
+          if stream.get("r_frame_rate") != "25/1":
+              raise SystemExit("Motion preview render must be 25 fps.")
+          if duration < 9 or duration > 10:
+              raise SystemExit(f"Unexpected preview duration: {duration}")
+          video = Path("work/performance-rig-preview/violin-prince-full-body-motion.mp4")
+          if not video.is_file() or video.stat().st_size < 20000:
+              raise SystemExit("Full-body Motion preview MP4 is missing or too small.")
+          print(f"Validated 720x1280, 25fps, {duration:.2f}s non-production render.")
+          PY
+
+      - name: Commit lightweight review outputs to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p autopilot/engine/assets/characters/violin-prince-performance-rig-review/motion-preview
+          cp -R work/performance-rig-preview/review-output/. \
+            autopilot/engine/assets/characters/violin-prince-performance-rig-review/motion-preview/
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/motion-preview/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add full-body performance motion preview"
+          fi
+          git fetch origin violin-prince-performance-rig-review
+          git rebase origin/violin-prince-performance-rig-review
+          git push origin HEAD:violin-prince-performance-rig-review
