@@ -12,7 +12,7 @@
     "fps": 25
   },
   "crop_x_from_assembly_canvas": 480,
-  "copied_asset_count": 13,
+  "copied_asset_count": 15,
   "copied_assets": [
     {
       "id": "pelvis",
@@ -51,32 +51,6 @@
       "size": [
         79,
         140
-      ]
-    },
-    {
-      "id": "left_leg",
-      "file": "left_leg.png",
-      "preview_src": "assets/characters/violin-prince-performance/left_leg.png",
-      "preview_xy": [
-        99,
-        401
-      ],
-      "size": [
-        116,
-        359
-      ]
-    },
-    {
-      "id": "right_leg",
-      "file": "right_leg.png",
-      "preview_src": "assets/characters/violin-prince-performance/right_leg.png",
-      "preview_xy": [
-        194,
-        401
-      ],
-      "size": [
-        114,
-        359
       ]
     },
     {
@@ -182,10 +156,62 @@
         115,
         88
       ]
+    },
+    {
+      "id": "left_thigh",
+      "file": "left_thigh.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_thigh.png",
+      "preview_xy": [
+        99,
+        401
+      ],
+      "size": [
+        116,
+        195
+      ]
+    },
+    {
+      "id": "left_shin",
+      "file": "left_shin.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_shin.png",
+      "preview_xy": [
+        99,
+        566
+      ],
+      "size": [
+        116,
+        194
+      ]
+    },
+    {
+      "id": "right_thigh",
+      "file": "right_thigh.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_thigh.png",
+      "preview_xy": [
+        194,
+        401
+      ],
+      "size": [
+        114,
+        195
+      ]
+    },
+    {
+      "id": "right_shin",
+      "file": "right_shin.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_shin.png",
+      "preview_xy": [
+        194,
+        566
+      ],
+      "size": [
+        114,
+        194
+      ]
     }
   ],
-  "scene_count": 4,
-  "duration_seconds": 9.5,
+  "scene_count": 5,
+  "duration_seconds": 11.5,
   "notes": [
     "The original full-body assembly uses a wider landscape reference canvas.",
     "The preview applies a centered horizontal crop and shifts all layer coordinates and hierarchy pivots consistently.",
