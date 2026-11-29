@@ -445,3 +445,5 @@ any existing character assets.
 
 if __name__ == "__main__":
     main()
+
+# Rebuild trigger: crisp hand-grip pixel-mask revision.
