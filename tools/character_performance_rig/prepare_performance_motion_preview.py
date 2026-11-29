@@ -69,6 +69,41 @@ def remove_checkerboard_edge_pixels(
     return rgba, removed
 
 
+
+def remove_exact_checkerboard_gray_pixels(
+    image: Image.Image,
+    palette: tuple[int, int] = (248, 200),
+    tolerance: int = 3,
+    preserve_bottom_pixels: int = 0,
+) -> tuple[Image.Image, int]:
+    """Remove near-exact neutral checkerboard shades from selected preview layers."""
+    rgba = image.convert("RGBA")
+    width, height = rgba.size
+    pixels = list(rgba.getdata())
+    keep_until_y = max(0, height - int(preserve_bottom_pixels))
+    out = []
+    removed = 0
+    for index, (red, green, blue, alpha) in enumerate(pixels):
+        x = index % width
+        y = index // width
+        neutral = max(red, green, blue) - min(red, green, blue) <= 4
+        level = (red + green + blue) / 3
+        matches_palette = any(abs(level - shade) <= tolerance for shade in palette)
+        should_remove = (
+            alpha > 0
+            and y < keep_until_y
+            and neutral
+            and matches_palette
+        )
+        if should_remove:
+            out.append((red, green, blue, 0))
+            removed += 1
+        else:
+            out.append((red, green, blue, alpha))
+    rgba.putdata(out)
+    return rgba, removed
+
+
 def remove_small_alpha_components(image: Image.Image, minimum_pixels: int = 64) -> tuple[Image.Image, int]:
     """Remove small disconnected matte fragments without touching source pixels."""
     rgba = image.convert("RGBA")
@@ -149,6 +184,11 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         "left_thigh", "right_thigh", "left_shin", "right_shin",
         "torso_jacket", "head_neck", "bow_forearm", "violin_forearm",
     }
+    palette_cleanup_layer_ids = {
+        "pelvis", "bow_upper_arm", "violin_upper_arm",
+        "left_thigh", "right_thigh", "left_shin", "right_shin",
+        "bow_forearm", "violin_forearm",
+    }
     for layer in character.get("layers", []):
         source = (source_dir / str(layer["src"])).resolve(strict=True)
         if allowed_asset_root not in source.parents:
@@ -191,13 +231,24 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             layer.pop(key, None)
         removed_small_components = 0
         removed_checkerboard_edge_pixels = 0
+        removed_exact_palette_pixels = 0
         cleanup_applied = str(layer["id"]) in cleanup_layer_ids
+        palette_cleanup_applied = str(layer["id"]) in palette_cleanup_layer_ids
         if cleanup_applied:
             with Image.open(target) as opened:
                 edge_cleaned, removed_checkerboard_edge_pixels = remove_checkerboard_edge_pixels(
                     opened, palette=(248, 200), tolerance=12
                 )
-                cleaned, removed_small_components = remove_small_alpha_components(edge_cleaned, 64)
+                if palette_cleanup_applied:
+                    palette_cleaned, removed_exact_palette_pixels = remove_exact_checkerboard_gray_pixels(
+                        edge_cleaned,
+                        palette=(248, 200),
+                        tolerance=3,
+                        preserve_bottom_pixels=64 if str(layer["id"]) in {"left_shin", "right_shin"} else 0,
+                    )
+                else:
+                    palette_cleaned = edge_cleaned
+                cleaned, removed_small_components = remove_small_alpha_components(palette_cleaned, 64)
             cleaned.save(target, "PNG", optimize=True)
 
         copied.append({
@@ -210,7 +261,9 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             "staging_method": staging_method,
             "applied_source_transform": transform_metadata,
             "small_component_cleanup_applied": cleanup_applied,
+            "palette_cleanup_applied": palette_cleanup_applied,
             "discarded_checkerboard_edge_pixels": removed_checkerboard_edge_pixels,
+            "discarded_exact_palette_pixels": removed_exact_palette_pixels,
             "discarded_small_component_pixels": removed_small_components,
         })
 
@@ -281,7 +334,15 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         "crop_x_from_assembly_canvas": crop_x,
         "copied_asset_count": len(copied),
         "small_component_cleanup_threshold": 64,
-        "checkerboard_palette_cleanup": {"palette": [248, 200], "tolerance": 12, "edge_adjacent_only": True},
+        "checkerboard_palette_cleanup": {
+            "edge_palette": [248, 200],
+            "edge_tolerance": 12,
+            "exact_neutral_palette": [248, 200],
+            "exact_tolerance": 3,
+            "edge_adjacent_only": True,
+            "applied_layers": sorted(palette_cleanup_layer_ids),
+            "preserved_lower_shoe_pixels": 64,
+        },
         "copied_assets": copied,
         "scene_count": len(scenes),
         "duration_seconds": duration,
