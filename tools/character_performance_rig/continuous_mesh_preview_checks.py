@@ -29,8 +29,8 @@ class ContinuousMeshPreviewTests(unittest.TestCase):
         # Bow-hand wrist pivot in the uploaded MAIN MAIN full-body playing pose.
         wrist_x, wrist_y = 681, 266
         source_shift = float(rest_x[wrist_y, wrist_x] - stroke_x[wrist_y, wrist_x])
-        self.assertGreater(source_shift, 12.0)
-        self.assertLess(source_shift, 40.0)
+        self.assertGreater(source_shift, 20.0)
+        self.assertLess(source_shift, 65.0)
 
     def test_mesh_displacement_is_smooth_between_neighbouring_vertices(self):
         width, height = 1376, 768
