@@ -33,11 +33,11 @@ BOW_HAND_ROOT = (681.0, 266.0)
 # Approximate contact-side finger pads in the original MAIN MAIN.png source coordinates.
 # Each finger has its own phase and compact influence, rather than moving the entire hand.
 LEFT_FINGER_CONTROLS = (
-    {"name": "index", "pivot": (861.0, 190.0), "radii": (15.0, 16.0), "vector": (0.4, -5.8), "phase": 0.00},
-    {"name": "middle", "pivot": (871.0, 197.0), "radii": (14.0, 15.0), "vector": (0.8, -6.4), "phase": 0.32},
-    {"name": "ring", "pivot": (881.0, 205.0), "radii": (13.0, 14.0), "vector": (-0.8, -5.8), "phase": 0.64},
-    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (12.0, 13.0), "vector": (-1.6, -5.0), "phase": 0.96},
-    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (17.0, 15.0), "vector": (3.4, 4.2), "phase": 0.48},
+    {"name": "index", "pivot": (861.0, 190.0), "radii": (18.0, 18.0), "vector": (0.3, -4.0), "phase": 0.00},
+    {"name": "middle", "pivot": (871.0, 197.0), "radii": (18.0, 17.0), "vector": (0.5, -4.5), "phase": 0.32},
+    {"name": "ring", "pivot": (881.0, 205.0), "radii": (17.0, 16.0), "vector": (-0.5, -4.2), "phase": 0.64},
+    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (16.0, 15.0), "vector": (-0.9, -3.8), "phase": 0.96},
+    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (19.0, 17.0), "vector": (2.0, 3.0), "phase": 0.48},
 )
 
 # Bow is a rigid object. Its shaft remains straight while the complete bow follows the grip.
@@ -150,12 +150,12 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
     # Shoulder, elbow and wrist move as one connected arm chain.
     # The torso is outside the ROI and has no deforming vertices.
     controls = [
-        {"name": "shoulder", "pivot": (565.0, 184.0), "radii": (72.0, 78.0),
-         "offset": (2.5 * stroke, 1.2 * recovery)},
-        {"name": "elbow", "pivot": (586.0, 225.0), "radii": (88.0, 76.0),
-         "offset": (9.5 * stroke, 3.0 * recovery)},
-        {"name": "wrist", "pivot": BOW_HAND_ROOT, "radii": (62.0, 58.0),
-         "offset": (27.0 * stroke, 5.5 * recovery)},
+        {"name": "shoulder", "pivot": (565.0, 184.0), "radii": (100.0, 90.0),
+         "offset": (2.0 * stroke, 0.8 * recovery)},
+        {"name": "elbow", "pivot": (586.0, 225.0), "radii": (112.0, 94.0),
+         "offset": (6.0 * stroke, 2.0 * recovery)},
+        {"name": "wrist", "pivot": BOW_HAND_ROOT, "radii": (96.0, 84.0),
+         "offset": (20.0 * stroke, 4.0 * recovery)},
     ]
     for item in controls:
         weight = compact_weight(xx, yy, item["pivot"], item["radii"])
@@ -164,7 +164,7 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
 
     # Small wrist rotation adds visible articulation while the bow remains rigid.
     wx, wy = BOW_HAND_ROOT
-    angle = math.radians(3.2 * stroke)
+    angle = math.radians(1.7 * stroke)
     cosine, sine = math.cos(angle), math.sin(angle)
     rx, ry = xx - wx, yy - wy
     rotated_x = cosine * rx - sine * ry
@@ -190,7 +190,7 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
         "mesh_spacing_px": MESH_SPACING,
         "phase_radians": round(phase, 5),
         "shoulder_elbow_wrist_chain": controls,
-        "wrist_rotation_degrees": round(3.2 * stroke, 3),
+        "wrist_rotation_degrees": round(1.7 * stroke, 3),
         "grip_translation_px": [round(bow_dx, 3), round(bow_dy, 3)],
         **quality,
     }
