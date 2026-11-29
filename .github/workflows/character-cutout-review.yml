@@ -41,10 +41,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Another queued review run may have advanced the branch after checkout.
+          # Rebase generated outputs onto the latest branch head before pushing.
+          git fetch origin gemini-source-cutout-review
+          git rebase origin/gemini-source-cutout-review
           git add autopilot/engine/assets/characters/violin-prince-cutout-review/
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
-            git commit -m "Add Gemini source character cutout review assets"
+            git commit -m "Update Gemini source character cutout review assets"
             git push origin HEAD:gemini-source-cutout-review
           fi
