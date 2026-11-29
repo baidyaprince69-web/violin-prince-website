@@ -1,0 +1,50 @@
+name: Build Gemini character cutout review assets
+
+on:
+  push:
+    branches:
+      - gemini-source-cutout-review
+    paths:
+      - ".github/workflows/character-cutout-review.yml"
+      - "tools/character_cutout_review/extract_cutouts.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gemini-source-cutout-review
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: gemini-source-cutout-review
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image-processing dependencies
+        run: python -m pip install --disable-pip-version-check pillow numpy opencv-python-headless
+
+      - name: Extract transparent component crops
+        run: python tools/character_cutout_review/extract_cutouts.py
+
+      - name: Commit review assets to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-cutout-review/
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Add Gemini source character cutout review assets"
+            git push origin HEAD:gemini-source-cutout-review
+          fi
