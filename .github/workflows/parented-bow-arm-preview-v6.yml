@@ -1,0 +1,140 @@
+name: Violin Prince Parented Bow Arm Preview V6
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - .github/workflows/parented-bow-arm-preview-v6.yml
+      - tools/character_performance_rig/build_parented_bow_arm_preview_v6.py
+      - tools/character_performance_rig/parented_bow_arm_checks_v6.py
+      - autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-parented-bow-arm-v6-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-parented-bow-arm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLISH_ENABLED: "false"
+      PRODUCTION_RIG_WRITE: "false"
+      DAILY_PIPELINE_ENABLED: "false"
+    steps:
+      - name: Check out isolated review branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install image and rig dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy Pillow opencv-python-headless
+
+      - name: Test rigid bow attachment and local finger controls
+        run: python tools/character_performance_rig/parented_bow_arm_checks_v6.py -v
+
+      - name: Render six-second parented bow-arm proof
+        run: |
+          python tools/character_performance_rig/build_parented_bow_arm_preview_v6.py \
+            --source "autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png" \
+            --output-dir "autopilot/engine/assets/characters/violin-prince-performance-rig-review/parented-bow-arm-review-v6" \
+            --duration 6 \
+            --fps 25
+
+      - name: Verify bow and hand move together, body remains locked
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("autopilot/engine/assets/characters/violin-prince-performance-rig-review/parented-bow-arm-review-v6")
+          report = json.loads((root / "parented-bow-arm-report-v6.json").read_text(encoding="utf-8"))
+          required = [
+              "parented-bow-arm-performance-v6.mp4",
+              "parented-bow-arm-performance-v6.gif",
+              "parented-bow-arm-contact-v6.png",
+              "bow-arm-and-left-fingers-zoom-v6.png",
+              "v6-extraction-and-rig-diagnostic.png",
+              "parented-bow-arm-report-v6.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing V6 outputs: " + ", ".join(missing))
+
+          if report.get("production_approved") is not False or report.get("publishing_enabled") is not False:
+              raise SystemExit("V6 must remain review-only.")
+          rig = report["rig"]
+          if rig.get("body") != "head, torso, pelvis, legs and violin body remain locked":
+              raise SystemExit("The main body must remain locked.")
+          if "same affine transform" not in rig.get("bow_hand_attachment", ""):
+              raise SystemExit("Bow must share the hand's transform.")
+          summary = report["motion_summary"]
+          if summary.get("bow_hand_group_peak_translation_px", 0) < 25:
+              raise SystemExit("Bow/hand group travel is too small.")
+          if summary.get("bow_tip_horizontal_range_px", 0) < 35:
+              raise SystemExit("Bow tip horizontal travel is too small.")
+          if summary.get("hand_bow_attachment_error_max_px") != 0:
+              raise SystemExit("Bow detached from the gripping hand.")
+          if summary.get("left_hand_minimum_jacobian", 0) < 0.55:
+              raise SystemExit("Left finger mesh is unstable.")
+          if summary.get("left_hand_changed_pixels_outside_roi") != 0:
+              raise SystemExit("Finger deformation escaped its local ROI.")
+
+          output = report["output"]
+          if (output.get("width"), output.get("height"), output.get("fps"), output.get("frame_count")) != (720, 1280, 25, 150):
+              raise SystemExit("V6 render does not match 720x1280, 25fps, 6-second contract.")
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,codec_name", "-of", "json",
+               str(root / "parented-bow-arm-performance-v6.mp4")],
+              check=True, capture_output=True, text=True
+          )
+          stream = json.loads(probe.stdout)["streams"][0]
+          if (stream["width"], stream["height"], stream["codec_name"]) != (720, 1280, "h264"):
+              raise SystemExit(f"Unexpected MP4 stream: {stream}")
+          print(json.dumps({
+              "status": report["status"],
+              "motion_summary": summary,
+              "mp4_stream": stream,
+              "production_approved": False
+          }, indent=2))
+          PY
+
+      - name: Upload V6 review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-parented-bow-arm-v6
+          path: autopilot/engine/assets/characters/violin-prince-performance-rig-review/parented-bow-arm-review-v6/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit review outputs to isolated branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/parented-bow-arm-review-v6/
+          if git diff --cached --quiet; then
+            echo "V6 preview outputs are already current."
+            exit 0
+          fi
+          git commit -m "Render parented bow arm and locked-body preview V6"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
