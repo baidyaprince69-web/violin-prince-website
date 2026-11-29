@@ -22,8 +22,11 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function gestureKeyframeCount(name) {
-  const gesture = gestureKeyframes(name);
+function gestureKeyframeCount(name, customGesture = {}) {
+  const gesture = {
+    ...gestureKeyframes(name),
+    ...(customGesture && typeof customGesture === "object" ? customGesture : {})
+  };
   return Object.values(gesture).reduce((maximum, properties) => {
     const longest = Object.values(properties || {}).reduce((count, values) =>
       Math.max(count, Array.isArray(values) ? values.length : 0), 0);
@@ -427,7 +430,13 @@ const motionSceneReports = (project.scenes || []).map((scene) => {
     presenter_gesture_keyframes: visibleCharacters.reduce((maximum, character) => {
       const action = (character.scene_actions || {})[scene.id] ||
         ((scene.character_actions || {})[character.id] || {});
-      return Math.max(maximum, gestureKeyframeCount(action.gesture));
+      return Math.max(
+        maximum,
+        gestureKeyframeCount(
+          action.gesture,
+          character.gestures?.[String(action.gesture || "").toLowerCase()]
+        )
+      );
     }, 0),
     presenter_pose_asset_count: presenterPoseAssets.length,
     presenter_pose_assets: presenterPoseAssets,
