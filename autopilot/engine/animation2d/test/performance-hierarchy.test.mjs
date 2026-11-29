@@ -10,7 +10,7 @@ const performanceSpec = JSON.parse(readFileSync(
 
 
 function parseMatrix(value) {
-  const match=/^matrix\\(([^)]+)\\)$/.exec(String(value));
+  const match = /^matrix\(([^)]+)\)$/.exec(String(value));
   assert.ok(match,"expected a CSS matrix transform");
   return match[1].split(",").map(Number);
 }
