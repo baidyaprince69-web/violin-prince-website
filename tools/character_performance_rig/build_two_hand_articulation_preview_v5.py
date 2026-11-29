@@ -252,6 +252,18 @@ def shift_bow(bow_layer: np.ndarray, translation: tuple[float, float]) -> np.nda
     )
 
 
+def alpha_composite_rgba(base: np.ndarray, overlay: np.ndarray) -> np.ndarray:
+    if base.shape != overlay.shape or base.ndim != 3 or base.shape[2] != 4:
+        raise ValueError("RGBA base and overlay must have identical dimensions.")
+    result = base.copy()
+    alpha = overlay[:, :, 3:4].astype(np.float32) / 255.0
+    base_rgb = base[:, :, :3].astype(np.float32)
+    over_rgb = overlay[:, :, :3].astype(np.float32)
+    result[:, :, :3] = np.clip(over_rgb * alpha + base_rgb * (1.0 - alpha), 0, 255).astype(np.uint8)
+    result[:, :, 3] = np.maximum(base[:, :, 3], overlay[:, :, 3])
+    return result
+
+
 def make_background(size: tuple[int, int]) -> Image.Image:
     width, height = size
     yy, xx = np.mgrid[0:height, 0:width]
@@ -332,7 +344,7 @@ def render(source_path: Path, output_dir: Path, duration: float = DURATION, fps:
         moved_bow=shift_bow(bow_layer,bow_translation)
         # Bow is composited after the body but its mask excludes the grip, keeping
         # the hand on top and visibly attached to the shaft.
-        frame=cv2.addWeighted(frame,1.0,moved_bow,1.0,0.0)
+        frame=alpha_composite_rgba(frame,moved_bow)
         composed=composite_frame(frame,stage,sprite.size,crop)
         proc.stdin.write(cv2.cvtColor(np.asarray(composed),cv2.COLOR_RGB2BGR).tobytes())
 
@@ -378,8 +390,7 @@ def render(source_path: Path, output_dir: Path, duration: float = DURATION, fps:
 
     bow_dx=[abs(v["bow_translation_px"][0]) for v in frame_reports]
     bow_dy=[abs(v["bow_translation_px"][1]) for v in frame_reports]
-    left_flex={name:max(item["peak_flex_px"] for item in LEFT_FINGER_CONTROLS if item["name"]==name)
-               for name in [x["name"] for x in LEFT_FINGER_CONTROLS]}
+    left_flex={item["name"]:round(math.hypot(*item["vector"]),3) for item in LEFT_FINGER_CONTROLS}
     report={
         "status":"TWO_HAND_ARTICULATION_REVIEW_V5",
         "production_approved":False,
