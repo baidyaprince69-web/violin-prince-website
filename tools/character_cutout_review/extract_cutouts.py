@@ -51,33 +51,40 @@ MASK_POLYGONS = {
     "head_neck.png": [
         (631, 104), (628, 79), (640, 48), (660, 26), (686, 16),
         (716, 20), (740, 45), (751, 77), (748, 110), (735, 139),
-        (729, 162), (734, 181), (720, 198), (671, 198), (656, 184),
-        (658, 160), (645, 144), (635, 124)
+        (729, 160), (727, 174), (716, 188), (671, 188),
+        (659, 175), (658, 158), (645, 144), (635, 124)
     ],
     "torso_jacket.png": [
         (552, 222), (555, 185), (578, 163), (600, 157), (624, 173),
-        (640, 190), (717, 190), (741, 173), (765, 159), (785, 173),
-        (800, 198), (803, 224), (791, 414), (778, 442), (753, 456),
-        (596, 455), (573, 442), (557, 420)
+        (640, 190), (652, 204), (720, 204), (741, 173), (765, 159),
+        (785, 173), (800, 198), (803, 224), (791, 414), (778, 442),
+        (753, 456), (596, 455), (573, 442), (557, 420)
     ],
     "hand_grip_violin_neck.png": [
         (337, 315), (337, 299), (344, 286), (354, 280), (365, 286),
-        (376, 295), (388, 301), (399, 308), (400, 318), (390, 327),
-        (382, 342), (368, 347), (355, 341), (344, 330)
+        (376, 295), (385, 301), (392, 307), (392, 316),
+        (384, 323), (380, 335), (368, 347), (355, 341), (344, 330)
     ],
     "hand_grip_bow.png": [
         (1007, 378), (1008, 359), (1017, 344), (1028, 337),
-        (1040, 341), (1050, 349), (1065, 356), (1073, 367),
-        (1070, 379), (1058, 385), (1054, 398), (1043, 407),
+        (1040, 341), (1050, 349), (1062, 356), (1068, 367),
+        (1066, 379), (1058, 385), (1053, 398), (1043, 407),
         (1029, 405), (1018, 394)
+    ],
+    "right_forearm_sleeve.png": [
+        (917, 315), (927, 297), (944, 284), (964, 289),
+        (982, 305), (999, 326), (1008, 346), (1005, 362),
+        (992, 369), (977, 362), (957, 355), (938, 346),
+        (925, 334)
     ],
     "violin_body_horizontal.png": [
         (968, 151), (980, 140), (1004, 145), (1022, 157),
-        (1048, 168), (1075, 179), (1094, 190), (1094, 215),
-        (1078, 237), (1058, 250), (1034, 257), (1011, 250),
+        (1048, 168), (1070, 178), (1083, 190), (1084, 213),
+        (1070, 234), (1055, 249), (1034, 257), (1011, 250),
         (990, 238), (975, 224), (968, 204), (964, 181)
     ]
 }
+SKIN_ONLY_PARTS = {"hand_grip_violin_neck.png", "hand_grip_bow.png"}
 def fetch_source() -> Image.Image:
     req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "ViolinPrince-Cutout-Review/1.0"})
     with urllib.request.urlopen(req, timeout=40) as response:
@@ -222,6 +229,21 @@ def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_p
             raise RuntimeError(
                 f"Manual trim polygon removed too much of {box}; refusing the crop."
             )
+    if filename in SKIN_ONLY_PARTS:
+        rgb = arr[:, :, :3].astype(np.int16)
+        red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+        skin_core = (
+            (red >= 145) & (green >= 80) & (blue >= 30)
+            & ((red - green) >= 22) & ((green - blue) >= 14)
+            & (keep > 0)
+        )
+        # Grow the skin seed mask by one pixel to retain dark ink outlines.
+        skin_edge = cv2.dilate(
+            skin_core.astype(np.uint8),
+            np.ones((3, 3), dtype=np.uint8),
+            iterations=1
+        ) > 0
+        keep = keep & skin_edge
     arr[:, :, 3] = np.where(keep, arr[:, :, 3], 0).astype(np.uint8)
     return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum()), seed_fallback, polygon_pixels_removed
 
@@ -302,6 +324,7 @@ def main():
             "foreground_pixels_before_component_isolation": before_pixels,
             "largest_component_fallback_used": seed_fallback,
             "manual_trim_polygon_source_xy": mask_polygon or [],
+            "skin_pixel_isolation_used": filename in SKIN_ONLY_PARTS,
             "pixels_removed_by_manual_trim": polygon_removed,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
