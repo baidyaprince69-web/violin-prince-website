@@ -9,7 +9,7 @@
   },
   "reference": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
   "cutout_root": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts",
-  "method": "The central head, torso and pelvis use their source-sheet coordinates and crop dimensions from parts_manifest.json. Detached upper-arm, forearm and hand parts use tighter target boxes estimated against MAIN MAIN.png. Original approved cutout pixels only; no redraw or hidden anatomy. Visual-alignment revision 2: torso/head/pelvis positions corrected from the source sheet.",
+  "method": "The central head, torso and pelvis use their source-sheet coordinates and crop dimensions from parts_manifest.json. Detached upper-arm, forearm and hand parts use tighter target boxes estimated against MAIN MAIN.png. Original approved cutout pixels only; no redraw or hidden anatomy. Visual-alignment revision 2: torso/head/pelvis positions corrected from the source sheet. The pelvis layer is cropped to a 52px waist connector to avoid a floating shorts panel; no pixels are redrawn.",
   "placements": [
     {
       "id": "left_leg",
@@ -44,10 +44,16 @@
         608,
         425,
         196,
-        97
+        52
       ],
       "z": 20,
-      "note": "Restored to the source-sheet waist/hip position"
+      "note": "Waistband-only connector crop from the top 52 pixels of the approved pelvis PNG; lower shorts area is excluded because the thighs provide the full trouser silhouette.",
+      "crop_box": [
+        0,
+        0,
+        196,
+        52
+      ]
     },
     {
       "id": "torso_jacket",

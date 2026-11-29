@@ -16,9 +16,14 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def fit_layer(source: Image.Image, box: list[int], rotation: float, stretch: bool = False) -> Image.Image:
+def fit_layer(source: Image.Image, box: list[int], rotation: float, stretch: bool = False, crop_box: list[int] | None = None) -> Image.Image:
     x, y, target_w, target_h = map(int, box)
     crop = source.convert("RGBA")
+    if crop_box is not None:
+        left, top, right, bottom = map(int, crop_box)
+        if left < 0 or top < 0 or right <= left or bottom <= top or right > crop.width or bottom > crop.height:
+            raise ValueError(f"Invalid source crop box {crop_box} for image size {crop.size}")
+        crop = crop.crop((left, top, right, bottom))
     alpha_box = crop.getchannel("A").getbbox()
     if alpha_box:
         crop = crop.crop(alpha_box)
@@ -75,7 +80,13 @@ def build(layout_path: Path, out_dir: Path) -> dict:
         source = Image.open(path).convert("RGBA")
         if source.getchannel("A").getbbox() is None:
             raise ValueError(f"Cutout is fully transparent: {placement['file']}")
-        fitted = fit_layer(source, placement["box"], placement.get("rotation", 0), placement.get("stretch", False))
+        fitted = fit_layer(
+            source,
+            placement["box"],
+            placement.get("rotation", 0),
+            placement.get("stretch", False),
+            placement.get("crop_box"),
+        )
         x, y, target_w, target_h = map(int, placement["box"])
         px = x + (target_w - fitted.width) // 2
         py = y + (target_h - fitted.height) // 2
@@ -90,6 +101,7 @@ def build(layout_path: Path, out_dir: Path) -> dict:
             "z": int(placement["z"]),
             "note": placement.get("note",""),
             "source_dimensions": list(source.size),
+            "source_crop_box": placement.get("crop_box"),
         })
 
     out_dir.mkdir(parents=True, exist_ok=True)

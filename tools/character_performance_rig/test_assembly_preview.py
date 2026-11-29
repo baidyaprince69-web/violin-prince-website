@@ -35,6 +35,24 @@ class AssemblyPreviewTests(unittest.TestCase):
         fitted = fit_layer(source, [0, 0, 40, 150], 0, stretch=True)
         self.assertEqual(fitted.size, (40, 150))
 
+
+    def test_source_crop_box_limits_pelvis_to_waistband_pixels(self):
+        from assemble_performance_preview import fit_layer
+        source = Image.new("RGBA", (196, 97), (0, 0, 0, 255))
+        pixels = source.load()
+        for y in range(52, 97):
+            for x in range(196):
+                pixels[x, y] = (220, 20, 20, 255)
+        fitted = fit_layer(
+            source,
+            [0, 0, 196, 52],
+            0,
+            stretch=False,
+            crop_box=[0, 0, 196, 52],
+        )
+        self.assertEqual(fitted.height, 52)
+        self.assertTrue(all(pixel[0] != 220 for pixel in fitted.getdata()))
+
     def test_layout_uses_only_existing_part_files(self):
         repo = Path(__file__).resolve().parents[2]
         layout = json.loads((repo / "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-layout.json").read_text())
