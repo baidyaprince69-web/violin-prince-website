@@ -266,6 +266,23 @@ test("actual profile knee-bend scene rotates both shin layers at the knee pivots
 });
 
 
+test("bow hand uses a wrist pivot while the bow prop uses a separate grip-contact pivot", () => {
+  const nodes=new Map(performanceSpec.performance_hierarchy.nodes.map(node=>[node.id,node]));
+  assert.deepEqual(nodes.get("bow_grip").pivot,{x:642.18,y:269.35});
+  assert.deepEqual(nodes.get("bow").pivot,{x:669,y:263});
+  assert.notDeepEqual(nodes.get("bow_grip").pivot,nodes.get("bow").pivot);
+  const project = {
+    fps:25,
+    width:performanceSpec.canvas.width,
+    height:performanceSpec.canvas.height,
+    scenes:[{id:"scene-bow-cycle",start:0,duration:3}],
+    characters:[performanceSpec]
+  };
+  const tracks=compileMotionTracks(project,{fps:25});
+  assertJointContinuity(tracks,"scene-bow-cycle","bow_forearm","bow_grip",{x:642.18,y:269.35});
+  assertJointContinuity(tracks,"scene-bow-cycle","bow_grip","bow",{x:669,y:263});
+});
+
 test("actual full-body pivots remain connected through arm prop and knee chains", () => {
   const project = {
     fps:25,
@@ -283,7 +300,7 @@ test("actual full-body pivots remain connected through arm prop and knee chains"
     ["scene-bow-cycle","torso_jacket","pelvis",{x:676,y:420}],
     ["scene-bow-cycle","torso_jacket","bow_upper_arm",{x:607.76,y:164.17}],
     ["scene-bow-cycle","bow_upper_arm","bow_forearm",{x:613,y:253}],
-    ["scene-bow-cycle","bow_forearm","bow_grip",{x:669,y:263}],
+    ["scene-bow-cycle","bow_forearm","bow_grip",{x:642.18,y:269.35}],
     ["scene-bow-cycle","bow_grip","bow",{x:669,y:263}],
     ["scene-bow-cycle","torso_jacket","violin_upper_arm",{x:792.98,y:166.86}],
     ["scene-bow-cycle","violin_upper_arm","violin_forearm",{x:815,y:218}],

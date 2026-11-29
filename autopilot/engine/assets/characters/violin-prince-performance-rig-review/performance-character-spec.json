@@ -387,8 +387,8 @@
         "id": "bow_grip",
         "parent": "bow_forearm",
         "pivot": {
-          "x": 669,
-          "y": 263
+          "x": 642.18,
+          "y": 269.35
         },
         "joint_name": "wrist_bow_side"
       },
@@ -872,6 +872,24 @@
       "violin_body"
     ],
     "production_approved": false,
-    "human_visual_review_required": true
+    "human_visual_review_required": true,
+    "bow_hand_socket": {
+      "status": "REVIEW_ONLY_DISTINCT_WRIST_AND_BOW_GRIP_POINTS",
+      "cutout_pixels_modified": false,
+      "previous_hand_pivot": {
+        "x": 669,
+        "y": 263
+      },
+      "hand_wrist_pivot": {
+        "x": 642.18,
+        "y": 269.35
+      },
+      "bow_contact_pivot": {
+        "x": 669,
+        "y": 263
+      },
+      "source_hint": "hand_grip_bow.png estimated_pivot_in_crop mapped through the final placed crop and fit",
+      "note": "The wrist pivot is where the sleeve cuff attaches to the forearm; the bow node keeps its separate finger-contact pivot."
+    }
   }
 }
