@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Extract review-only component crops from the Gemini character-parts sheet.
-
-This script crops existing source pixels only. It does not synthesize, redraw,
-or invent occluded anatomy. Outputs are deliberately review-only.
-"""
+"""Extract review-only component crops from the Gemini character-parts sheet."""
 from __future__ import annotations
 
 import json
@@ -24,28 +20,29 @@ REFERENCE_SIZE = (1360, 768)
 OUT = Path("autopilot/engine/assets/characters/violin-prince-cutout-review")
 PARTS_DIR = OUT / "parts"
 
-# Approximate boxes measured from the linked Gemini sheet preview (1360x768).
+# Each row: filename, label, approximate source crop, normalized pivot, seed point.
+# The seed selects the connected foreground component belonging to that item.
 PARTS = [
-    ("head_neck.png", "Head and neck", (620, 16, 760, 202), (0.50, 0.95)),
-    ("torso_jacket.png", "Torso and jacket", (548, 136, 794, 454), (0.50, 0.10)),
-    ("pelvis.png", "Pelvis", (601, 425, 795, 522), (0.50, 0.12)),
-    ("left_upper_sleeve.png", "Upper sleeve - left side of sheet", (254, 158, 356, 289), (0.82, 0.12)),
-    ("left_forearm_sleeve.png", "Forearm sleeve - left side of sheet", (246, 284, 313, 419), (0.82, 0.10)),
-    ("hand_open_left.png", "Open hand - far left", (254, 390, 323, 480), (0.50, 0.05)),
-    ("hand_grip_violin_neck.png", "Hand gripping violin neck", (333, 279, 405, 356), (0.72, 0.50)),
-    ("hand_open_midleft.png", "Open hand - middle left", (333, 383, 406, 480), (0.50, 0.05)),
-    ("violin_scroll.png", "Violin scroll - left", (367, 188, 449, 260), (0.82, 0.52)),
-    ("violin_neck.png", "Violin neck - left", (375, 278, 450, 384), (0.82, 0.54)),
-    ("left_leg.png", "Leg - left side of sheet", (378, 399, 550, 766), (0.51, 0.05)),
-    ("right_upper_sleeve.png", "Upper sleeve - right side of sheet", (863, 157, 949, 286), (0.16, 0.12)),
-    ("right_forearm_sleeve.png", "Forearm sleeve - right side of sheet", (906, 281, 1027, 386), (0.15, 0.15)),
-    ("hand_grip_bow.png", "Hand gripping bow", (990, 323, 1073, 409), (0.08, 0.50)),
-    ("hand_open_right.png", "Open hand - right", (910, 379, 1018, 478), (0.45, 0.04)),
-    ("right_leg.png", "Leg - right side of sheet", (804, 398, 970, 758), (0.48, 0.05)),
-    ("violin_body_horizontal.png", "Horizontal violin body piece", (963, 136, 1099, 263), (0.48, 0.50)),
-    ("bow_diagonal.png", "Diagonal bow", (1007, 130, 1167, 410), (0.50, 0.08)),
-    ("violin_body_vertical.png", "Vertical violin body", (1024, 426, 1159, 662), (0.50, 0.50)),
-    ("bow_vertical.png", "Vertical bow", (1181, 282, 1224, 642), (0.50, 0.08)),
+    ("head_neck.png", "Head and neck", (620, 16, 760, 202), (0.50, 0.95), (688, 112)),
+    ("torso_jacket.png", "Torso and jacket", (548, 168, 794, 454), (0.50, 0.10), (685, 302)),
+    ("pelvis.png", "Pelvis", (601, 425, 795, 522), (0.50, 0.12), (685, 471)),
+    ("left_upper_sleeve.png", "Upper sleeve - left side of sheet", (254, 158, 356, 289), (0.82, 0.12), (302, 220)),
+    ("left_forearm_sleeve.png", "Forearm sleeve - left side of sheet", (246, 284, 313, 416), (0.82, 0.10), (278, 350)),
+    ("hand_open_left.png", "Open hand - far left", (254, 390, 323, 480), (0.50, 0.05), (285, 435)),
+    ("hand_grip_violin_neck.png", "Hand gripping violin neck", (333, 280, 402, 352), (0.72, 0.50), (365, 315)),
+    ("hand_open_midleft.png", "Open hand - middle left", (333, 383, 405, 477), (0.50, 0.05), (367, 430)),
+    ("violin_scroll.png", "Violin scroll - left", (367, 188, 449, 260), (0.82, 0.52), (409, 229)),
+    ("violin_neck.png", "Violin neck - left", (390, 282, 451, 383), (0.82, 0.54), (419, 338)),
+    ("left_leg.png", "Leg - left side of sheet", (383, 410, 549, 764), (0.51, 0.05), (449, 590)),
+    ("right_upper_sleeve.png", "Upper sleeve - right side of sheet", (863, 157, 946, 285), (0.16, 0.12), (905, 222)),
+    ("right_forearm_sleeve.png", "Forearm sleeve - right side of sheet", (906, 281, 1013, 382), (0.15, 0.15), (955, 331)),
+    ("hand_grip_bow.png", "Hand gripping bow", (1000, 335, 1067, 409), (0.08, 0.50), (1030, 366)),
+    ("hand_open_right.png", "Open hand - right", (912, 383, 1007, 474), (0.45, 0.04), (963, 425)),
+    ("right_leg.png", "Leg - right side of sheet", (806, 410, 968, 757), (0.48, 0.05), (881, 583)),
+    ("violin_body_horizontal.png", "Horizontal violin body piece", (963, 136, 1095, 263), (0.48, 0.50), (1020, 199)),
+    ("bow_diagonal.png", "Diagonal bow", (1036, 130, 1167, 354), (0.50, 0.08), (1118, 236)),
+    ("violin_body_vertical.png", "Vertical violin body", (1024, 426, 1159, 662), (0.50, 0.50), (1090, 548)),
+    ("bow_vertical.png", "Vertical bow", (1181, 282, 1224, 642), (0.50, 0.08), (1202, 462)),
 ]
 
 def fetch_source() -> Image.Image:
@@ -71,9 +68,6 @@ def make_rgba_and_remove_checkerboard(source: Image.Image) -> tuple[Image.Image,
         "checkerboard_palette": [],
         "removed_background_pixels": 0,
     }
-
-    # Use genuine source alpha when present. Only attempt checkerboard removal
-    # when the source is fully opaque.
     if alpha.min() < 250:
         return Image.fromarray(arr, "RGBA"), details
 
@@ -81,7 +75,6 @@ def make_rgba_and_remove_checkerboard(source: Image.Image) -> tuple[Image.Image,
     spread = rgb.max(axis=2) - rgb.min(axis=2)
     luminance = np.rint(rgb.mean(axis=2)).astype(np.uint8)
     neutral = (spread <= 18) & (luminance >= 125)
-
     hist = np.bincount(
         (np.rint(luminance[neutral] / 4.0) * 4).astype(np.uint8),
         minlength=256,
@@ -96,12 +89,8 @@ def make_rgba_and_remove_checkerboard(source: Image.Image) -> tuple[Image.Image,
             candidates.append(value)
         if len(candidates) == 2:
             break
-
     if not candidates:
-        raise RuntimeError(
-            "Could not safely identify the checkerboard palette. "
-            "No output was generated rather than risk damaging the character."
-        )
+        raise RuntimeError("Checkerboard palette could not be identified safely.")
 
     bg_candidate = np.zeros(luminance.shape, dtype=bool)
     for value in candidates:
@@ -113,20 +102,17 @@ def make_rgba_and_remove_checkerboard(source: Image.Image) -> tuple[Image.Image,
             & (luminance >= 118)
         )
 
-    count, labels = cv2.connectedComponents(bg_candidate.astype(np.uint8), connectivity=8)
+    _, labels = cv2.connectedComponents(bg_candidate.astype(np.uint8), connectivity=8)
     border_labels = set(np.unique(np.concatenate([
         labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]
     ])))
     border_labels.discard(0)
     background = np.isin(labels, list(border_labels))
-
     fraction = float(background.mean())
     if fraction < 0.18:
         raise RuntimeError(
-            f"Checkerboard detection was uncertain (only {fraction:.1%} border-connected). "
-            "No output was generated."
+            f"Checkerboard detection uncertain ({fraction:.1%} border-connected); refusing unsafe export."
         )
-
     arr[:, :, 3] = np.where(background, 0, 255).astype(np.uint8)
     details.update({
         "background_method": "neutral checkerboard colors connected to image border",
@@ -134,6 +120,10 @@ def make_rgba_and_remove_checkerboard(source: Image.Image) -> tuple[Image.Image,
         "removed_background_pixels": int(background.sum()),
     })
     return Image.fromarray(arr, "RGBA"), details
+
+def scale_point(point, width, height):
+    return (round(point[0] * width / REFERENCE_SIZE[0]),
+            round(point[1] * height / REFERENCE_SIZE[1]))
 
 def scale_box(box, width, height):
     sx = width / REFERENCE_SIZE[0]
@@ -145,6 +135,39 @@ def scale_box(box, width, height):
         max(0, min(width, round(x1 * sx))),
         max(0, min(height, round(y1 * sy))),
     )
+
+def keep_seed_component(crop: Image.Image, box, seed_source, source_size):
+    """Keep the connected alpha component nearest the specified source seed."""
+    arr = np.asarray(crop.convert("RGBA")).copy()
+    mask = (arr[:, :, 3] > 0).astype(np.uint8)
+    if mask.sum() == 0:
+        raise RuntimeError(f"Empty crop at {box}")
+
+    sx, sy = scale_point(seed_source, *source_size)
+    lx, ly = sx - box[0], sy - box[1]
+    h, w = mask.shape
+    if not (0 <= lx < w and 0 <= ly < h):
+        raise RuntimeError(f"Seed {seed_source} falls outside crop {box}")
+
+    n, labels = cv2.connectedComponents(mask, connectivity=8)
+    target = int(labels[ly, lx])
+    if target == 0:
+        coords = np.argwhere(mask > 0)
+        distances = (coords[:, 1] - lx) ** 2 + (coords[:, 0] - ly) ** 2
+        nearest = int(np.argmin(distances))
+        if int(distances[nearest]) > 24 ** 2:
+            raise RuntimeError(f"No foreground near seed {seed_source} for crop {box}")
+        ny, nx = coords[nearest]
+        target = int(labels[ny, nx])
+    keep = labels == target
+    # Reject seeds that select a tiny fleck instead of the intended component.
+    if int(keep.sum()) < max(24, int(mask.sum() * 0.04)):
+        raise RuntimeError(
+            f"Seed {seed_source} selected an unexpectedly small component "
+            f"({int(keep.sum())} of {int(mask.sum())} pixels)."
+        )
+    arr[:, :, 3] = np.where(keep, arr[:, :, 3], 0).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum())
 
 def build_contact_sheet(parts, path):
     cols = 4
@@ -158,15 +181,13 @@ def build_contact_sheet(parts, path):
     except OSError:
         font = ImageFont.load_default()
         small = font
-
     for i, (filename, label, img, box) in enumerate(parts):
         col, row = i % cols, i // cols
         x, y = col * cell_w, row * cell_h
-        tile = 16
-        for yy in range(y + 4, y + 205, tile):
-            for xx in range(x + 4, x + cell_w - 4, tile):
-                tone = 205 if ((xx // tile) + (yy // tile)) % 2 == 0 else 235
-                draw.rectangle((xx, yy, xx + tile - 1, yy + tile - 1), fill=(tone, tone, tone))
+        for yy in range(y + 4, y + 205, 16):
+            for xx in range(x + 4, x + cell_w - 4, 16):
+                tone = 205 if ((xx // 16) + (yy // 16)) % 2 == 0 else 235
+                draw.rectangle((xx, yy, xx + 15, yy + 15), fill=(tone, tone, tone))
         thumb = img.copy()
         thumb.thumbnail((cell_w - 28, 182), Image.Resampling.LANCZOS)
         px = x + (cell_w - thumb.width) // 2
@@ -180,7 +201,6 @@ def build_contact_sheet(parts, path):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     PARTS_DIR.mkdir(parents=True, exist_ok=True)
-
     source = fetch_source()
     width, height = source.size
     clean, bg_info = make_rgba_and_remove_checkerboard(source)
@@ -194,12 +214,13 @@ def main():
         "reference_dimensions_for_boxes": {"width": REFERENCE_SIZE[0], "height": REFERENCE_SIZE[1]},
         "source_processing": bg_info,
         "extraction_method": (
-            "Pixel crops from the specified Gemini PNG. No redraw, generative fill, "
-            "or invented hidden anatomy. Parts remain approximate source-sheet crops."
+            "Approximate source-coordinate crops followed by connected-component "
+            "isolation using a point inside each intended piece. No redraw, generative "
+            "fill, or invented hidden anatomy."
         ),
         "warnings": [
             "The source is a parts layout, not an assembled rig pose.",
-            "Crop boxes are approximate and require visual review for edge contamination.",
+            "Crop boxes and seed points are approximate and require visual review.",
             "Pivot coordinates are estimates for review only, not approved rig controls.",
             "No missing or hidden anatomy was reconstructed.",
         ],
@@ -207,22 +228,27 @@ def main():
     }
 
     contact_items = []
-    for filename, label, ref_box, pivot in PARTS:
+    for filename, label, ref_box, pivot, seed in PARTS:
         box = scale_box(ref_box, width, height)
-        crop = clean.crop(box)
+        crop, kept_pixels, before_pixels = keep_seed_component(
+            clean.crop(box), box, seed, (width, height)
+        )
         crop.save(PARTS_DIR / filename, "PNG", optimize=True)
         w, h = crop.size
         manifest["parts"].append({
             "file": f"parts/{filename}",
             "label": label,
             "source_bbox_xyxy": list(box),
+            "seed_source_xy": list(scale_point(seed, width, height)),
             "crop_dimensions": {"width": w, "height": h},
+            "retained_foreground_pixels": kept_pixels,
+            "foreground_pixels_before_component_isolation": before_pixels,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
                 "y": round(pivot[1] * h, 1),
                 "normalized": list(pivot),
             },
-            "review_note": "Check crop boundaries and overlap before rig use.",
+            "review_note": "Check crop boundaries, selected component, and overlap before rig use.",
         })
         contact_items.append((filename, label, crop, box))
 
@@ -237,21 +263,19 @@ These assets were cropped from the exact Gemini-generated source image linked in
 parts_manifest.json. This is an isolated review set on a non-production branch.
 
 - parts/ contains individual transparent PNG crops.
-- transparent_source_sheet.png is the source layout with the background removed
-  or its original alpha preserved.
-- parts_contact_sheet.png is a labelled contact sheet for inspection.
-- parts_manifest.json records source boxes and estimated pivots.
+- transparent_source_sheet.png preserves the source layout with the detected
+  checkerboard background removed or its original alpha retained.
+- parts_contact_sheet.png is a labelled inspection sheet.
+- parts_manifest.json records source boxes, selection seeds and estimated pivots.
 
-No character pixels were redrawn or generatively reconstructed. Crop boundaries
-and background removal need human review. This folder is NOT approved for
-production rigging and does not replace any existing character assets.
+Only existing source pixels were used. No character pixels were redrawn or
+generatively reconstructed. Crop boundaries and component isolation need human
+review. This folder is NOT approved for production rigging and does not replace
+any existing character assets.
 """
     (OUT / "README.md").write_text(readme, encoding="utf-8")
-    print(f"Created {len(PARTS)} individual PNG crops from {width}x{height} source.")
+    print(f"Created {len(PARTS)} connected-component PNG crops from {width}x{height} source.")
     print(f"Background method: {bg_info['background_method']}")
-    print(f"Output: {OUT}")
 
 if __name__ == "__main__":
     main()
-
-# Workflow trigger commit: regenerate isolated review crops from the source sheet.
