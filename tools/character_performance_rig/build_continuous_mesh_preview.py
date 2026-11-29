@@ -86,21 +86,21 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
     # Whole-performer phrasing: small, connected weight shift from the pelvis.
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (690, 430), (3.4 * phrase, 1.2 * breath), (330, 440)
+        (690, 430), (5.0 * phrase, 1.8 * breath), (330, 440)
     )
     _add_rotation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (690, 365), math.radians(0.42 * phrase), (360, 520)
+        (690, 365), math.radians(0.70 * phrase), (360, 520)
     )
 
     # Upper-body follow-through, subtle enough to retain the recognisable pose.
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (690, 325), (0.0, -2.8 * breath), (235, 255)
+        (690, 325), (0.0, -4.0 * breath), (235, 255)
     )
     _add_rotation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (690, 174), math.radians(1.15 * math.sin(phase + 0.45)),
+        (690, 174), math.radians(1.6 * math.sin(phase + 0.45)),
         (118, 132)
     )
 
@@ -108,32 +108,32 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
     # continuous deformation rather than three independent hinge rotations.
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (585, 205), (2.8 * stroke, -1.3 * recovery), (190, 190)
+        (585, 205), (4.5 * stroke, -2.0 * recovery), (190, 190)
     )
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (555, 252), (8.5 * stroke, -1.8 * recovery), (132, 132)
+        (555, 252), (14.0 * stroke, -3.0 * recovery), (132, 132)
     )
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (681, 266), (21.5 * stroke, 2.5 * recovery), (112, 100)
+        (681, 266), (34.0 * stroke, 4.0 * recovery), (112, 100)
     )
 
     # Violin-support arm and instrument contact remain comparatively steady.
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (790, 204), (1.1 * stroke, -0.6 * recovery), (155, 140)
+        (790, 204), (1.5 * stroke, -0.8 * recovery), (155, 140)
     )
     _add_translation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (870, 218), (1.8 * stroke, 0.8 * recovery), (92, 84)
+        (870, 218), (2.2 * stroke, 1.0 * recovery), (92, 84)
     )
 
     # A very small bow-hand follow-through around the wrist keeps the bowing
     # gesture alive without swinging the prop independently.
     _add_rotation(
         displacement_x, displacement_y, mesh_x, mesh_y,
-        (681, 266), math.radians(0.65 * stroke), (210, 245)
+        (681, 266), math.radians(0.90 * stroke), (210, 245)
     )
 
     # Interpolate the coarse mesh displacement to the raster sampling grid.
@@ -163,8 +163,8 @@ def build_mesh_maps(width: int, height: int, time_seconds: float,
         "mesh_vertices": rows * columns,
         "mesh_spacing_px": spacing,
         "stroke_phase_radians": round(phase, 6),
-        "bow_wrist_horizontal_influence_px": round(21.5 * stroke, 3),
-        "bow_elbow_horizontal_influence_px": round(8.5 * stroke, 3),
+        "bow_wrist_horizontal_influence_px": round(34.0 * stroke, 3),
+        "bow_elbow_horizontal_influence_px": round(14.0 * stroke, 3),
         "whole_body_phrase_influence_px": round(3.4 * phrase, 3),
         "max_mesh_displacement_px": round(
             float(np.max(np.sqrt(displacement_x ** 2 + displacement_y ** 2))), 3
