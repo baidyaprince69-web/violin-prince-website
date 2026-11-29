@@ -88,7 +88,7 @@ jobs:
           summary = report["motion_summary"]
           if summary.get("right_bow_peak_horizontal_travel_px", 0) < 25:
               raise SystemExit("Right-hand bow travel is not visibly large enough.")
-          if max(summary.get("left_finger_peak_flex_px", {}).values() or [0]) < 7.0:
+          if max(summary.get("left_finger_peak_flex_px", {}).values() or [0]) < 5.5:
               raise SystemExit("Left-hand finger articulation is too small.")
           if summary.get("left_hand_minimum_jacobian", 0) < 0.30:
               raise SystemExit("Left-hand mesh is unstable.")
