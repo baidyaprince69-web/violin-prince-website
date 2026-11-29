@@ -26,6 +26,7 @@
         116
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 20,
       "note": "Waist/hip connector; legs overlap its lower edge",
       "source_dimensions": [
@@ -49,6 +50,7 @@
         145
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 24,
       "note": "Bow-arm upper sleeve tucked behind torso shoulder",
       "source_dimensions": [
@@ -72,6 +74,7 @@
         140
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 24,
       "note": "Violin-arm upper sleeve tucked behind torso shoulder",
       "source_dimensions": [
@@ -90,13 +93,14 @@
       ],
       "actual_composited_box": [
         579,
-        442,
+        401,
         116,
-        276
+        359
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": true,
       "z": 25,
-      "note": "Viewer-left leg overlaps pelvis at thigh root",
+      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
       "source_dimensions": [
         167,
         365
@@ -113,13 +117,14 @@
       ],
       "actual_composited_box": [
         674,
-        444,
+        401,
         114,
-        273
+        359
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": true,
       "z": 26,
-      "note": "Viewer-right leg overlaps pelvis at thigh root",
+      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
       "source_dimensions": [
         164,
         358
@@ -141,6 +146,7 @@
         302
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 30,
       "note": "Torso and jacket",
       "source_dimensions": [
@@ -164,6 +170,7 @@
         180
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 40,
       "note": "Head/neck overlaps torso neckline",
       "source_dimensions": [
@@ -187,6 +194,7 @@
         52
       ],
       "rotation_degrees": -90.0,
+      "stretched_to_target_box": false,
       "z": 43,
       "note": "Rotate vertical sleeve into the horizontal bow-arm forearm",
       "source_dimensions": [
@@ -210,6 +218,7 @@
         86
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 45,
       "note": "Native horizontal sleeve orientation",
       "source_dimensions": [
@@ -222,19 +231,20 @@
       "file": "violin_body_horizontal.png",
       "target_box": [
         680,
-        141,
-        190,
-        112
+        145,
+        165,
+        108
       ],
       "actual_composited_box": [
-        719,
-        141,
-        112,
-        112
+        680,
+        145,
+        165,
+        108
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": true,
       "z": 50,
-      "note": "Horizontal violin body; connect to attached neck within grip crop",
+      "note": "Mild horizontal expansion to match the full-width instrument in the reference pose",
       "source_dimensions": [
         134,
         127
@@ -256,6 +266,7 @@
         220
       ],
       "rotation_degrees": -43.0,
+      "stretched_to_target_box": false,
       "z": 53,
       "note": "Use the clean isolated vertical bow rotated to the playing angle; avoids violin-body contamination in bow_diagonal crop",
       "source_dimensions": [
@@ -279,6 +290,7 @@
         103
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 60,
       "note": "Approved hand/neck/scroll overlap; this crop already contains its neck and scroll segment",
       "source_dimensions": [
@@ -302,6 +314,7 @@
         88
       ],
       "rotation_degrees": 0.0,
+      "stretched_to_target_box": false,
       "z": 61,
       "note": "User-approved bow grip including wrist overlap",
       "source_dimensions": [
