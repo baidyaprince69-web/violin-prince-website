@@ -22,10 +22,10 @@
     ],
     "removed_background_pixels": 830538
   },
-  "extraction_method": "Approximate source-coordinate crops followed by connected-component isolation using a point inside each intended piece. No redraw, generative fill, or invented hidden anatomy.",
+  "extraction_method": "Approximate source-coordinate crops, connected-component isolation, and hand-authored trim polygons for visibly contaminated regions. No redraw, generative fill, or invented hidden anatomy.",
   "warnings": [
     "The source is a parts layout, not an assembled rig pose.",
-    "Crop boxes and seed points are approximate and require visual review.",
+    "Crop boxes, seed points and trim polygons are approximate and require visual review.",
     "Pivot coordinates are estimates for review only, not approved rig controls.",
     "No missing or hidden anatomy was reconstructed."
   ],
@@ -47,9 +47,84 @@
         "width": 142,
         "height": 186
       },
-      "retained_foreground_pixels": 17915,
+      "retained_foreground_pixels": 14381,
       "foreground_pixels_before_component_isolation": 18043,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [
+        [
+          631,
+          104
+        ],
+        [
+          628,
+          79
+        ],
+        [
+          640,
+          48
+        ],
+        [
+          660,
+          26
+        ],
+        [
+          686,
+          16
+        ],
+        [
+          716,
+          20
+        ],
+        [
+          740,
+          45
+        ],
+        [
+          751,
+          77
+        ],
+        [
+          748,
+          110
+        ],
+        [
+          735,
+          139
+        ],
+        [
+          729,
+          162
+        ],
+        [
+          734,
+          181
+        ],
+        [
+          720,
+          198
+        ],
+        [
+          671,
+          198
+        ],
+        [
+          656,
+          184
+        ],
+        [
+          658,
+          160
+        ],
+        [
+          645,
+          144
+        ],
+        [
+          635,
+          124
+        ]
+      ],
+      "pixels_removed_by_manual_trim": 3534,
       "estimated_pivot_in_crop": {
         "x": 71.0,
         "y": 176.7,
@@ -65,7 +140,7 @@
       "label": "Torso and jacket",
       "source_bbox_xyxy": [
         554,
-        168,
+        157,
         803,
         454
       ],
@@ -75,14 +150,89 @@
       ],
       "crop_dimensions": {
         "width": 249,
-        "height": 286
+        "height": 297
       },
-      "retained_foreground_pixels": 47389,
-      "foreground_pixels_before_component_isolation": 48552,
+      "retained_foreground_pixels": 45208,
+      "foreground_pixels_before_component_isolation": 49756,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [
+        [
+          552,
+          222
+        ],
+        [
+          555,
+          185
+        ],
+        [
+          578,
+          163
+        ],
+        [
+          600,
+          157
+        ],
+        [
+          624,
+          173
+        ],
+        [
+          640,
+          190
+        ],
+        [
+          717,
+          190
+        ],
+        [
+          741,
+          173
+        ],
+        [
+          765,
+          159
+        ],
+        [
+          785,
+          173
+        ],
+        [
+          800,
+          198
+        ],
+        [
+          803,
+          224
+        ],
+        [
+          791,
+          414
+        ],
+        [
+          778,
+          442
+        ],
+        [
+          753,
+          456
+        ],
+        [
+          596,
+          455
+        ],
+        [
+          573,
+          442
+        ],
+        [
+          557,
+          420
+        ]
+      ],
+      "pixels_removed_by_manual_trim": 3365,
       "estimated_pivot_in_crop": {
         "x": 124.5,
-        "y": 28.6,
+        "y": 29.7,
         "normalized": [
           0.5,
           0.1
@@ -110,6 +260,8 @@
       "retained_foreground_pixels": 10487,
       "foreground_pixels_before_component_isolation": 10886,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 98.0,
         "y": 11.6,
@@ -140,6 +292,8 @@
       "retained_foreground_pixels": 6489,
       "foreground_pixels_before_component_isolation": 6911,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 84.5,
         "y": 15.7,
@@ -157,7 +311,7 @@
         249,
         284,
         317,
-        416
+        402
       ],
       "seed_source_xy": [
         281,
@@ -165,14 +319,16 @@
       ],
       "crop_dimensions": {
         "width": 68,
-        "height": 132
+        "height": 118
       },
-      "retained_foreground_pixels": 5573,
-      "foreground_pixels_before_component_isolation": 5774,
+      "retained_foreground_pixels": 5068,
+      "foreground_pixels_before_component_isolation": 5269,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 55.8,
-        "y": 13.2,
+        "y": 11.8,
         "normalized": [
           0.82,
           0.1
@@ -200,6 +356,8 @@
       "retained_foreground_pixels": 3146,
       "foreground_pixels_before_component_isolation": 3208,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 35.0,
         "y": 4.5,
@@ -227,9 +385,68 @@
         "width": 70,
         "height": 72
       },
-      "retained_foreground_pixels": 2390,
+      "retained_foreground_pixels": 1948,
       "foreground_pixels_before_component_isolation": 2476,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [
+        [
+          337,
+          315
+        ],
+        [
+          337,
+          299
+        ],
+        [
+          344,
+          286
+        ],
+        [
+          354,
+          280
+        ],
+        [
+          365,
+          286
+        ],
+        [
+          376,
+          295
+        ],
+        [
+          388,
+          301
+        ],
+        [
+          399,
+          308
+        ],
+        [
+          400,
+          318
+        ],
+        [
+          390,
+          327
+        ],
+        [
+          382,
+          342
+        ],
+        [
+          368,
+          347
+        ],
+        [
+          355,
+          341
+        ],
+        [
+          344,
+          330
+        ]
+      ],
+      "pixels_removed_by_manual_trim": 442,
       "estimated_pivot_in_crop": {
         "x": 50.4,
         "y": 36.0,
@@ -260,6 +477,8 @@
       "retained_foreground_pixels": 3441,
       "foreground_pixels_before_component_isolation": 3525,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 36.5,
         "y": 4.7,
@@ -290,6 +509,8 @@
       "retained_foreground_pixels": 2396,
       "foreground_pixels_before_component_isolation": 2466,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.1,
         "y": 37.4,
@@ -320,6 +541,8 @@
       "retained_foreground_pixels": 1636,
       "foreground_pixels_before_component_isolation": 1900,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 50.0,
         "y": 54.5,
@@ -335,7 +558,7 @@
       "label": "Leg - left side of sheet",
       "source_bbox_xyxy": [
         388,
-        410,
+        399,
         555,
         764
       ],
@@ -345,14 +568,16 @@
       ],
       "crop_dimensions": {
         "width": 167,
-        "height": 354
+        "height": 365
       },
-      "retained_foreground_pixels": 21149,
-      "foreground_pixels_before_component_isolation": 22400,
+      "retained_foreground_pixels": 21309,
+      "foreground_pixels_before_component_isolation": 22662,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 85.2,
-        "y": 17.7,
+        "y": 18.2,
         "normalized": [
           0.51,
           0.05
@@ -380,6 +605,8 @@
       "retained_foreground_pixels": 5566,
       "foreground_pixels_before_component_isolation": 5852,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 13.4,
         "y": 15.4,
@@ -396,7 +623,7 @@
       "source_bbox_xyxy": [
         917,
         281,
-        1025,
+        1012,
         382
       ],
       "seed_source_xy": [
@@ -404,14 +631,16 @@
         331
       ],
       "crop_dimensions": {
-        "width": 108,
+        "width": 95,
         "height": 101
       },
-      "retained_foreground_pixels": 5119,
-      "foreground_pixels_before_component_isolation": 5332,
+      "retained_foreground_pixels": 4603,
+      "foreground_pixels_before_component_isolation": 4804,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
-        "x": 16.2,
+        "x": 14.2,
         "y": 15.1,
         "normalized": [
           0.15,
@@ -437,9 +666,68 @@
         "width": 68,
         "height": 74
       },
-      "retained_foreground_pixels": 2277,
+      "retained_foreground_pixels": 1598,
       "foreground_pixels_before_component_isolation": 2341,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [
+        [
+          1007,
+          378
+        ],
+        [
+          1008,
+          359
+        ],
+        [
+          1017,
+          344
+        ],
+        [
+          1028,
+          337
+        ],
+        [
+          1040,
+          341
+        ],
+        [
+          1050,
+          349
+        ],
+        [
+          1065,
+          356
+        ],
+        [
+          1073,
+          367
+        ],
+        [
+          1070,
+          379
+        ],
+        [
+          1058,
+          385
+        ],
+        [
+          1054,
+          398
+        ],
+        [
+          1043,
+          407
+        ],
+        [
+          1029,
+          405
+        ],
+        [
+          1018,
+          394
+        ]
+      ],
+      "pixels_removed_by_manual_trim": 679,
       "estimated_pivot_in_crop": {
         "x": 5.4,
         "y": 37.0,
@@ -470,6 +758,8 @@
       "retained_foreground_pixels": 3506,
       "foreground_pixels_before_component_isolation": 3659,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 43.2,
         "y": 3.6,
@@ -485,7 +775,7 @@
       "label": "Leg - right side of sheet",
       "source_bbox_xyxy": [
         815,
-        410,
+        399,
         979,
         757
       ],
@@ -495,14 +785,16 @@
       ],
       "crop_dimensions": {
         "width": 164,
-        "height": 347
+        "height": 358
       },
-      "retained_foreground_pixels": 22159,
-      "foreground_pixels_before_component_isolation": 24972,
+      "retained_foreground_pixels": 22343,
+      "foreground_pixels_before_component_isolation": 25780,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 78.7,
-        "y": 17.4,
+        "y": 17.9,
         "normalized": [
           0.48,
           0.05
@@ -527,9 +819,76 @@
         "width": 134,
         "height": 127
       },
-      "retained_foreground_pixels": 9035,
+      "retained_foreground_pixels": 8289,
       "foreground_pixels_before_component_isolation": 9582,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [
+        [
+          968,
+          151
+        ],
+        [
+          980,
+          140
+        ],
+        [
+          1004,
+          145
+        ],
+        [
+          1022,
+          157
+        ],
+        [
+          1048,
+          168
+        ],
+        [
+          1075,
+          179
+        ],
+        [
+          1094,
+          190
+        ],
+        [
+          1094,
+          215
+        ],
+        [
+          1078,
+          237
+        ],
+        [
+          1058,
+          250
+        ],
+        [
+          1034,
+          257
+        ],
+        [
+          1011,
+          250
+        ],
+        [
+          990,
+          238
+        ],
+        [
+          975,
+          224
+        ],
+        [
+          968,
+          204
+        ],
+        [
+          964,
+          181
+        ]
+      ],
+      "pixels_removed_by_manual_trim": 746,
       "estimated_pivot_in_crop": {
         "x": 64.3,
         "y": 63.5,
@@ -560,6 +919,8 @@
       "retained_foreground_pixels": 3479,
       "foreground_pixels_before_component_isolation": 6856,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 66.5,
         "y": 17.9,
@@ -590,6 +951,8 @@
       "retained_foreground_pixels": 21139,
       "foreground_pixels_before_component_isolation": 21725,
       "largest_component_fallback_used": false,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.5,
         "y": 118.0,
@@ -620,6 +983,8 @@
       "retained_foreground_pixels": 3596,
       "foreground_pixels_before_component_isolation": 4160,
       "largest_component_fallback_used": true,
+      "manual_trim_polygon_source_xy": [],
+      "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 21.5,
         "y": 28.8,
