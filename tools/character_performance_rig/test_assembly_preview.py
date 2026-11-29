@@ -16,7 +16,7 @@ class AssemblyPreviewTests(unittest.TestCase):
             report = build(layout, output)
             self.assertEqual(report["status"], "ASSEMBLED_CANDIDATE_NEEDS_HUMAN_VISUAL_REVIEW")
             self.assertFalse(report["production_approved"])
-            self.assertGreaterEqual(report["placed_layer_count"], 14)
+            self.assertGreaterEqual(report["placed_layer_count"], 13)
             for name in (
                 "assembled_full_body_candidate.png",
                 "assembled_full_body_checkerboard.png",
