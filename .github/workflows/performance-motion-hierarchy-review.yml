@@ -1,0 +1,35 @@
+name: Violin Prince Full-body Motion Hierarchy Review
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - ".github/workflows/performance-motion-hierarchy-review.yml"
+      - "autopilot/engine/animation2d/src/motion-build.mjs"
+      - "autopilot/engine/animation2d/test/performance-hierarchy.test.mjs"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json"
+
+permissions:
+  contents: read
+
+jobs:
+  test-performance-hierarchy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Motion dependencies
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Test full-body parent transforms and prop attachments
+        working-directory: autopilot/engine/animation2d
+        run: node --test test/performance-hierarchy.test.mjs

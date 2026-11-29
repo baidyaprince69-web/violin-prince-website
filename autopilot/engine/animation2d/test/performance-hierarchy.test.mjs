@@ -1,0 +1,151 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { compileMotionTracks } from "../src/motion-build.mjs";
+
+function makeCharacter(overrides = {}) {
+  const ids = [
+    "torso_jacket", "head_neck", "pelvis",
+    "bow_upper_arm", "bow_forearm", "bow_grip", "bow",
+    "violin_upper_arm", "violin_forearm", "violin_grip", "violin_body",
+    "left_leg", "right_leg"
+  ];
+  const layers = ids.map((id, index) => ({
+    id,
+    role: id,
+    src: id + ".png",
+    x: 20 + (index % 4) * 30,
+    y: 20 + Math.floor(index / 4) * 45,
+    width: 40,
+    height: 50,
+    pivot_x: 0.5,
+    pivot_y: 0.5,
+    z_index: index + 1
+  }));
+  const nodes = [
+    { id:"torso_jacket", parent:null, pivot:{x:100,y:135} },
+    { id:"head_neck", parent:"torso_jacket", pivot:{x:100,y:60} },
+    { id:"pelvis", parent:"torso_jacket", pivot:{x:100,y:180} },
+    { id:"left_leg", parent:"pelvis", pivot:{x:78,y:198} },
+    { id:"right_leg", parent:"pelvis", pivot:{x:122,y:198} },
+    { id:"bow_upper_arm", parent:"torso_jacket", pivot:{x:65,y:95} },
+    { id:"bow_forearm", parent:"bow_upper_arm", pivot:{x:74,y:145} },
+    { id:"bow_grip", parent:"bow_forearm", pivot:{x:102,y:152} },
+    { id:"bow", parent:"bow_grip", pivot:{x:102,y:152} },
+    { id:"violin_upper_arm", parent:"torso_jacket", pivot:{x:135,y:95} },
+    { id:"violin_forearm", parent:"violin_upper_arm", pivot:{x:145,y:140} },
+    { id:"violin_grip", parent:"violin_forearm", pivot:{x:166,y:145} },
+    { id:"violin_body", parent:"violin_grip", pivot:{x:166,y:145} }
+  ];
+  return {
+    id:"violin-prince-performance",
+    canvas:{width:200,height:300},
+    layers,
+    expressions:{},
+    performance_hierarchy:{enabled:true,nodes},
+    gestures:{
+      violin_bow:{
+        bow_upper_arm:{rotate:[0,5,0]},
+        bow_forearm:{rotate:[0,-22,10,-18,0]},
+        bow_grip:{rotate:[0,4,-3,4,0]},
+        violin_forearm:{rotate:[0,1,-1,1,0]},
+        violin_grip:{rotate:[0,1,-1,1,0]}
+      },
+      idle_performance:{
+        torso_jacket:{rotate:[0,-1,1,0]},
+        head_neck:{rotate:[0,-1.5,1.5,0]}
+      }
+    },
+    scene_actions:{
+      "scene-bow":{gesture:"violin_bow",loop:true,cycle_duration_seconds:1.4},
+      "scene-idle":{gesture:"idle_performance",loop:true,cycle_duration_seconds:2.0}
+    },
+    ...overrides
+  };
+}
+
+function projectFor(character, sceneId="scene-bow") {
+  return {
+    fps:25,
+    width:200,
+    height:300,
+    scenes:[{id:sceneId,start:0,duration:2}],
+    characters:[character]
+  };
+}
+
+test("bowing motion propagates through shoulder, elbow, wrist and the attached bow", () => {
+  const tracks=compileMotionTracks(projectFor(makeCharacter()),{fps:25});
+  const targets=new Set(tracks.filter(t=>t.property==="transform").map(t=>t.target));
+  for(const id of [
+    "scene-bow-violin-prince-performance-part-bow_upper_arm",
+    "scene-bow-violin-prince-performance-part-bow_forearm",
+    "scene-bow-violin-prince-performance-part-bow_grip",
+    "scene-bow-violin-prince-performance-part-bow"
+  ]) assert.ok(targets.has(id), "missing articulated target "+id);
+
+  const bow=tracks.find(t=>t.target==="scene-bow-violin-prince-performance-part-bow");
+  assert.ok(bow.values.some(value=>value!==bow.values[0]),
+    "the bow must inherit the gripping hand's movement");
+});
+
+test("violin and hand stay in the same wrist-attached hierarchy", () => {
+  const tracks=compileMotionTracks(projectFor(makeCharacter()),{fps:25});
+  const targets=new Set(tracks.filter(t=>t.property==="transform").map(t=>t.target));
+  for(const id of [
+    "scene-bow-violin-prince-performance-part-violin_upper_arm",
+    "scene-bow-violin-prince-performance-part-violin_forearm",
+    "scene-bow-violin-prince-performance-part-violin_grip",
+    "scene-bow-violin-prince-performance-part-violin_body"
+  ]) assert.ok(targets.has(id), "missing articulated target "+id);
+});
+
+test("unmoved hip and leg chain stays static during an arm-only bowing action", () => {
+  const tracks=compileMotionTracks(projectFor(makeCharacter()),{fps:25});
+  const targets=new Set(tracks.filter(t=>t.property==="transform").map(t=>t.target));
+  assert.ok(!targets.has("scene-bow-violin-prince-performance-part-pelvis"));
+  assert.ok(!targets.has("scene-bow-violin-prince-performance-part-left_leg"));
+  assert.ok(!targets.has("scene-bow-violin-prince-performance-part-right_leg"));
+});
+
+test("pelvis rotation propagates to both legs", () => {
+  const character=makeCharacter({
+    gestures:{body_sway:{
+      pelvis:{rotate:[0,-4,4,0]},
+    }},
+    scene_actions:{"scene-hips":{gesture:"body_sway",loop:true,cycle_duration_seconds:2}}
+  });
+  const tracks=compileMotionTracks(projectFor(character,"scene-hips"),{fps:25});
+  const targets=new Set(tracks.filter(t=>t.property==="transform").map(t=>t.target));
+  for(const id of [
+    "scene-hips-violin-prince-performance-part-pelvis",
+    "scene-hips-violin-prince-performance-part-left_leg",
+    "scene-hips-violin-prince-performance-part-right_leg"
+  ]) assert.ok(targets.has(id), "hip motion must propagate to "+id);
+});
+
+test("performance hierarchy rejects parent cycles", () => {
+  const character=makeCharacter();
+  character.performance_hierarchy.nodes.find(n=>n.id==="torso_jacket").parent="bow";
+  assert.throws(
+    ()=>compileMotionTracks(projectFor(character),{fps:25}),
+    /parent cycle/
+  );
+});
+
+test("performance hierarchy rejects missing parent layers", () => {
+  const character=makeCharacter();
+  character.performance_hierarchy.nodes.find(n=>n.id==="bow").parent="missing";
+  assert.throws(
+    ()=>compileMotionTracks(projectFor(character),{fps:25}),
+    /missing parent/
+  );
+});
+
+test("characters without the opt-in performance hierarchy retain existing behavior", () => {
+  const character=makeCharacter();
+  delete character.performance_hierarchy;
+  character.gestures={};
+  character.scene_actions={};
+  const tracks=compileMotionTracks(projectFor(character),{fps:25});
+  assert.equal(tracks.filter(t=>t.property==="transform").length,0);
+});
