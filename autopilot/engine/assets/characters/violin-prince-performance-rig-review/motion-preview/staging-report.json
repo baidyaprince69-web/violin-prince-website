@@ -37,7 +37,9 @@
       "violin_forearm",
       "violin_upper_arm"
     ],
-    "preserved_lower_shoe_pixels": 64
+    "preserved_lower_shoe_pixels": 64,
+    "small_neutral_region_tolerance": 24,
+    "small_neutral_region_max_pixels": 768
   },
   "copied_assets": [
     {
@@ -74,6 +76,7 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 0,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 63,
       "discarded_small_component_pixels": 0
     },
     {
@@ -105,7 +108,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 184,
       "discarded_exact_palette_pixels": 17,
-      "discarded_small_component_pixels": 22
+      "discarded_small_palette_regions": 461,
+      "discarded_small_component_pixels": 47
     },
     {
       "id": "violin_upper_arm",
@@ -136,7 +140,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 197,
       "discarded_exact_palette_pixels": 10,
-      "discarded_small_component_pixels": 12
+      "discarded_small_palette_regions": 467,
+      "discarded_small_component_pixels": 36
     },
     {
       "id": "left_thigh",
@@ -162,7 +167,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 397,
       "discarded_exact_palette_pixels": 0,
-      "discarded_small_component_pixels": 86
+      "discarded_small_palette_regions": 326,
+      "discarded_small_component_pixels": 82
     },
     {
       "id": "right_thigh",
@@ -188,7 +194,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 554,
       "discarded_exact_palette_pixels": 15,
-      "discarded_small_component_pixels": 113
+      "discarded_small_palette_regions": 580,
+      "discarded_small_component_pixels": 125
     },
     {
       "id": "left_shin",
@@ -214,7 +221,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 200,
       "discarded_exact_palette_pixels": 0,
-      "discarded_small_component_pixels": 75
+      "discarded_small_palette_regions": 53,
+      "discarded_small_component_pixels": 113
     },
     {
       "id": "right_shin",
@@ -240,7 +248,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 563,
       "discarded_exact_palette_pixels": 33,
-      "discarded_small_component_pixels": 120
+      "discarded_small_palette_regions": 670,
+      "discarded_small_component_pixels": 210
     },
     {
       "id": "torso_jacket",
@@ -271,6 +280,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 830,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 192
     },
     {
@@ -302,6 +312,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 208,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 29
     },
     {
@@ -333,7 +344,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 110,
       "discarded_exact_palette_pixels": 2,
-      "discarded_small_component_pixels": 18
+      "discarded_small_palette_regions": 64,
+      "discarded_small_component_pixels": 96
     },
     {
       "id": "violin_forearm",
@@ -364,7 +376,8 @@
       "palette_cleanup_applied": true,
       "discarded_checkerboard_edge_pixels": 62,
       "discarded_exact_palette_pixels": 3,
-      "discarded_small_component_pixels": 6
+      "discarded_small_palette_regions": 23,
+      "discarded_small_component_pixels": 9
     },
     {
       "id": "violin_body",
@@ -395,6 +408,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -426,6 +440,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -457,6 +472,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 0
     },
     {
@@ -488,6 +504,7 @@
       "palette_cleanup_applied": false,
       "discarded_checkerboard_edge_pixels": 0,
       "discarded_exact_palette_pixels": 0,
+      "discarded_small_palette_regions": 0,
       "discarded_small_component_pixels": 0
     }
   ],
