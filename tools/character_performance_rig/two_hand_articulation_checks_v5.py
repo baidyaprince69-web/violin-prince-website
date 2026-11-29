@@ -30,7 +30,7 @@ class TwoHandArticulationV5Checks(unittest.TestCase):
         self.assertLess(report["max_neighbor_vertex_delta_px"], 2.5)
 
     def test_right_bow_arm_chain_moves_wrist_and_elbow_visibly(self):
-        t = DURATION / (4.0 * 1.15)
+        t = DURATION / (4.0 * 2.2)
         map_x, map_y, report, bow_translation = build_right_arm_maps(1376, 768, t)
         self.assertEqual(map_x.shape, (RIGHT_ARM_ROI[3] - RIGHT_ARM_ROI[1],
                                        RIGHT_ARM_ROI[2] - RIGHT_ARM_ROI[0]))
