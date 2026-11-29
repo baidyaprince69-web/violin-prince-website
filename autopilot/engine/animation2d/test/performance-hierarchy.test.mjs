@@ -160,6 +160,53 @@ test("actual Violin Prince performance profile drives both arms and attached pro
   ]) assert.ok(targets.has(id),"hip chain missing "+id);
 });
 
+test("actual profile animates bowing parts with changing transforms, not static tracks", () => {
+  const project = {
+    fps: 25,
+    width: performanceSpec.canvas.width,
+    height: performanceSpec.canvas.height,
+    scenes: [{ id:"scene-bow-cycle", start:0, duration:3 }],
+    characters:[performanceSpec]
+  };
+  const tracks=compileMotionTracks(project,{fps:25}).filter(t=>t.property==="transform");
+  const byTarget=new Map(tracks.map(t=>[t.target,t]));
+  for(const part of [
+    "bow_upper_arm","bow_forearm","bow_grip","bow",
+    "violin_upper_arm","violin_forearm","violin_grip","violin_body"
+  ]) {
+    const id="scene-bow-cycle-violin-prince-performance-part-"+part;
+    const track=byTarget.get(id);
+    assert.ok(track,"missing "+id);
+    assert.ok(track.values.some(value=>value!==track.values[0]),
+      part+" must visibly change during the bowing scene");
+  }
+});
+
+test("actual profile animates head turn and hip sway across their parent chains", () => {
+  const scenes=[
+    {id:"scene-head-turn",start:0,duration:1.5},
+    {id:"scene-hip-sway",start:1.5,duration:2.5}
+  ];
+  const project={
+    fps:25,width:performanceSpec.canvas.width,height:performanceSpec.canvas.height,
+    scenes,characters:[performanceSpec]
+  };
+  const tracks=compileMotionTracks(project,{fps:25}).filter(t=>t.property==="transform");
+  const byTarget=new Map(tracks.map(t=>[t.target,t]));
+  for(const [sceneId,parts] of [
+    ["scene-head-turn",["head_neck","torso_jacket"]],
+    ["scene-hip-sway",["pelvis","left_leg","right_leg","torso_jacket"]]
+  ]) {
+    for(const part of parts) {
+      const id=sceneId+"-violin-prince-performance-part-"+part;
+      const track=byTarget.get(id);
+      assert.ok(track,"missing "+id);
+      assert.ok(track.values.some(value=>value!==track.values[0]),
+        sceneId+" must visibly change "+part);
+    }
+  }
+});
+
 test("performance hierarchy rejects parent cycles", () => {
   const character=makeCharacter();
   character.performance_hierarchy.nodes.find(n=>n.id==="torso_jacket").parent="bow";
