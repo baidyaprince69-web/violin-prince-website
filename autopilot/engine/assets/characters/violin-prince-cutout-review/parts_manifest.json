@@ -47,7 +47,7 @@
         "width": 142,
         "height": 186
       },
-      "retained_foreground_pixels": 14381,
+      "retained_foreground_pixels": 13474,
       "foreground_pixels_before_component_isolation": 18043,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -93,27 +93,27 @@
         ],
         [
           729,
-          162
+          160
         ],
         [
-          734,
-          181
+          727,
+          174
         ],
         [
-          720,
-          198
+          716,
+          188
         ],
         [
           671,
-          198
+          188
         ],
         [
-          656,
-          184
+          659,
+          175
         ],
         [
           658,
-          160
+          158
         ],
         [
           645,
@@ -124,7 +124,8 @@
           124
         ]
       ],
-      "pixels_removed_by_manual_trim": 3534,
+      "skin_pixel_isolation_used": false,
+      "pixels_removed_by_manual_trim": 4441,
       "estimated_pivot_in_crop": {
         "x": 71.0,
         "y": 176.7,
@@ -152,7 +153,7 @@
         "width": 249,
         "height": 297
       },
-      "retained_foreground_pixels": 45208,
+      "retained_foreground_pixels": 43998,
       "foreground_pixels_before_component_isolation": 49756,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -181,8 +182,12 @@
           190
         ],
         [
-          717,
-          190
+          652,
+          204
+        ],
+        [
+          720,
+          204
         ],
         [
           741,
@@ -229,7 +234,8 @@
           420
         ]
       ],
-      "pixels_removed_by_manual_trim": 3365,
+      "skin_pixel_isolation_used": false,
+      "pixels_removed_by_manual_trim": 4575,
       "estimated_pivot_in_crop": {
         "x": 124.5,
         "y": 29.7,
@@ -261,6 +267,7 @@
       "foreground_pixels_before_component_isolation": 10886,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 98.0,
@@ -293,6 +300,7 @@
       "foreground_pixels_before_component_isolation": 6911,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 84.5,
@@ -325,6 +333,7 @@
       "foreground_pixels_before_component_isolation": 5269,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 55.8,
@@ -357,6 +366,7 @@
       "foreground_pixels_before_component_isolation": 3208,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 35.0,
@@ -385,7 +395,7 @@
         "width": 70,
         "height": 72
       },
-      "retained_foreground_pixels": 1948,
+      "retained_foreground_pixels": 768,
       "foreground_pixels_before_component_isolation": 2476,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -414,24 +424,24 @@
           295
         ],
         [
-          388,
+          385,
           301
         ],
         [
-          399,
-          308
+          392,
+          307
         ],
         [
-          400,
-          318
+          392,
+          316
         ],
         [
-          390,
-          327
+          384,
+          323
         ],
         [
-          382,
-          342
+          380,
+          335
         ],
         [
           368,
@@ -446,7 +456,8 @@
           330
         ]
       ],
-      "pixels_removed_by_manual_trim": 442,
+      "skin_pixel_isolation_used": true,
+      "pixels_removed_by_manual_trim": 560,
       "estimated_pivot_in_crop": {
         "x": 50.4,
         "y": 36.0,
@@ -478,6 +489,7 @@
       "foreground_pixels_before_component_isolation": 3525,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 36.5,
@@ -510,6 +522,7 @@
       "foreground_pixels_before_component_isolation": 2466,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.1,
@@ -542,6 +555,7 @@
       "foreground_pixels_before_component_isolation": 1900,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 50.0,
@@ -574,6 +588,7 @@
       "foreground_pixels_before_component_isolation": 22662,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 85.2,
@@ -606,6 +621,7 @@
       "foreground_pixels_before_component_isolation": 5852,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 13.4,
@@ -634,11 +650,65 @@
         "width": 95,
         "height": 101
       },
-      "retained_foreground_pixels": 4603,
+      "retained_foreground_pixels": 3755,
       "foreground_pixels_before_component_isolation": 4804,
       "largest_component_fallback_used": false,
-      "manual_trim_polygon_source_xy": [],
-      "pixels_removed_by_manual_trim": 0,
+      "manual_trim_polygon_source_xy": [
+        [
+          917,
+          315
+        ],
+        [
+          927,
+          297
+        ],
+        [
+          944,
+          284
+        ],
+        [
+          964,
+          289
+        ],
+        [
+          982,
+          305
+        ],
+        [
+          999,
+          326
+        ],
+        [
+          1008,
+          346
+        ],
+        [
+          1005,
+          362
+        ],
+        [
+          992,
+          369
+        ],
+        [
+          977,
+          362
+        ],
+        [
+          957,
+          355
+        ],
+        [
+          938,
+          346
+        ],
+        [
+          925,
+          334
+        ]
+      ],
+      "skin_pixel_isolation_used": false,
+      "pixels_removed_by_manual_trim": 848,
       "estimated_pivot_in_crop": {
         "x": 14.2,
         "y": 15.1,
@@ -666,7 +736,7 @@
         "width": 68,
         "height": 74
       },
-      "retained_foreground_pixels": 1598,
+      "retained_foreground_pixels": 765,
       "foreground_pixels_before_component_isolation": 2341,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [
@@ -695,15 +765,15 @@
           349
         ],
         [
-          1065,
+          1062,
           356
         ],
         [
-          1073,
+          1068,
           367
         ],
         [
-          1070,
+          1066,
           379
         ],
         [
@@ -711,7 +781,7 @@
           385
         ],
         [
-          1054,
+          1053,
           398
         ],
         [
@@ -727,6 +797,7 @@
           394
         ]
       ],
+      "skin_pixel_isolation_used": true,
       "pixels_removed_by_manual_trim": 679,
       "estimated_pivot_in_crop": {
         "x": 5.4,
@@ -759,6 +830,7 @@
       "foreground_pixels_before_component_isolation": 3659,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 43.2,
@@ -791,6 +863,7 @@
       "foreground_pixels_before_component_isolation": 25780,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 78.7,
@@ -844,24 +917,24 @@
           168
         ],
         [
-          1075,
-          179
+          1070,
+          178
         ],
         [
-          1094,
+          1083,
           190
         ],
         [
-          1094,
-          215
+          1084,
+          213
         ],
         [
-          1078,
-          237
+          1070,
+          234
         ],
         [
-          1058,
-          250
+          1055,
+          249
         ],
         [
           1034,
@@ -888,6 +961,7 @@
           181
         ]
       ],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 746,
       "estimated_pivot_in_crop": {
         "x": 64.3,
@@ -920,6 +994,7 @@
       "foreground_pixels_before_component_isolation": 6856,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 66.5,
@@ -952,6 +1027,7 @@
       "foreground_pixels_before_component_isolation": 21725,
       "largest_component_fallback_used": false,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 68.5,
@@ -984,6 +1060,7 @@
       "foreground_pixels_before_component_isolation": 4160,
       "largest_component_fallback_used": true,
       "manual_trim_polygon_source_xy": [],
+      "skin_pixel_isolation_used": false,
       "pixels_removed_by_manual_trim": 0,
       "estimated_pivot_in_crop": {
         "x": 21.5,
