@@ -1,0 +1,102 @@
+name: Intact Violin Prince Source Plate Review
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - .github/workflows/intact-source-character-plate-review.yml
+      - tools/character_performance_rig/build_intact_source_plate.py
+      - tools/character_performance_rig/test_build_intact_source_plate.py
+      - autopilot/engine/assets/characters/violin-prince-performance-rig-review/best-source-body-selection-v2.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intact-source-character-plate-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-review-only-source-plate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLISH_ENABLED: "false"
+      PRODUCTION_RIG_WRITE: "false"
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image processing dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Pillow numpy
+
+      - name: Test conservative background extraction
+        run: python tools/character_performance_rig/test_build_intact_source_plate.py -v
+
+      - name: Build one-piece full-body base from the original playing pose
+        run: |
+          python tools/character_performance_rig/build_intact_source_plate.py \
+            --source "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png" \
+            --output-dir "autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review"
+
+      - name: Verify outputs and protected status
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review")
+          report = json.loads((root / "source-base-report.json").read_text(encoding="utf-8"))
+          required = [
+              "primary_full_body_plate.png",
+              "primary_full_body_plate_preview.png",
+              "source_vs_extracted_comparison.png",
+              "source-base-report.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing review outputs: " + ", ".join(missing))
+          if report.get("production_approved") is not False:
+              raise SystemExit("Review-only plate must never claim production approval.")
+          if report.get("output_dimensions") != report.get("source_dimensions"):
+              raise SystemExit("Output dimensions differ from source dimensions.")
+          print(json.dumps({
+              "status": report.get("status"),
+              "source_alpha_present": report.get("source_alpha_present"),
+              "source_dimensions": report.get("source_dimensions"),
+              "pixels": report.get("pixels"),
+              "production_approved": report.get("production_approved"),
+          }, indent=2))
+          PY
+
+      - name: Upload review evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-intact-source-plate-review
+          path: autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit generated review images and report to this branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/
+          if git diff --cached --quiet; then
+            echo "Review outputs are already up to date."
+            exit 0
+          fi
+          git commit -m "Build intact full-body source plate review"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
