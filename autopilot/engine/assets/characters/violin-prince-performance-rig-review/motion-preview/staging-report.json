@@ -1,0 +1,194 @@
+{
+  "status": "STAGED_FOR_PREVIEW_RENDER",
+  "production_approved": false,
+  "publishing": "disabled",
+  "canvas": {
+    "width": 500,
+    "height": 768
+  },
+  "composition": {
+    "width": 720,
+    "height": 1280,
+    "fps": 25
+  },
+  "crop_x_from_assembly_canvas": 480,
+  "copied_asset_count": 13,
+  "copied_assets": [
+    {
+      "id": "pelvis",
+      "file": "pelvis.png",
+      "preview_src": "assets/characters/violin-prince-performance/pelvis.png",
+      "preview_xy": [
+        108,
+        385
+      ],
+      "size": [
+        178,
+        116
+      ]
+    },
+    {
+      "id": "bow_upper_arm",
+      "file": "left_upper_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_upper_sleeve.png",
+      "preview_xy": [
+        36,
+        150
+      ],
+      "size": [
+        108,
+        145
+      ]
+    },
+    {
+      "id": "violin_upper_arm",
+      "file": "right_upper_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_upper_sleeve.png",
+      "preview_xy": [
+        286,
+        158
+      ],
+      "size": [
+        79,
+        140
+      ]
+    },
+    {
+      "id": "left_leg",
+      "file": "left_leg.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_leg.png",
+      "preview_xy": [
+        99,
+        401
+      ],
+      "size": [
+        116,
+        359
+      ]
+    },
+    {
+      "id": "right_leg",
+      "file": "right_leg.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_leg.png",
+      "preview_xy": [
+        194,
+        401
+      ],
+      "size": [
+        114,
+        359
+      ]
+    },
+    {
+      "id": "torso_jacket",
+      "file": "torso_jacket.png",
+      "preview_src": "assets/characters/violin-prince-performance/torso_jacket.png",
+      "preview_xy": [
+        57,
+        139
+      ],
+      "size": [
+        248,
+        302
+      ]
+    },
+    {
+      "id": "head_neck",
+      "file": "head_neck.png",
+      "preview_src": "assets/characters/violin-prince-performance/head_neck.png",
+      "preview_xy": [
+        156,
+        17
+      ],
+      "size": [
+        120,
+        180
+      ]
+    },
+    {
+      "id": "bow_forearm",
+      "file": "left_forearm_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/left_forearm_sleeve.png",
+      "preview_xy": [
+        104,
+        240
+      ],
+      "size": [
+        112,
+        52
+      ]
+    },
+    {
+      "id": "violin_forearm",
+      "file": "right_forearm_sleeve.png",
+      "preview_src": "assets/characters/violin-prince-performance/right_forearm_sleeve.png",
+      "preview_xy": [
+        315,
+        184
+      ],
+      "size": [
+        91,
+        86
+      ]
+    },
+    {
+      "id": "violin_body",
+      "file": "violin_body_horizontal.png",
+      "preview_src": "assets/characters/violin-prince-performance/violin_body_horizontal.png",
+      "preview_xy": [
+        200,
+        145
+      ],
+      "size": [
+        165,
+        108
+      ]
+    },
+    {
+      "id": "bow",
+      "file": "bow_vertical.png",
+      "preview_src": "assets/characters/violin-prince-performance/bow_vertical.png",
+      "preview_xy": [
+        163,
+        72
+      ],
+      "size": [
+        210,
+        220
+      ]
+    },
+    {
+      "id": "violin_grip",
+      "file": "hand_grip_violin_neck.png",
+      "preview_src": "assets/characters/violin-prince-performance/hand_grip_violin_neck.png",
+      "preview_xy": [
+        352,
+        170
+      ],
+      "size": [
+        110,
+        103
+      ]
+    },
+    {
+      "id": "bow_grip",
+      "file": "hand_grip_bow.png",
+      "preview_src": "assets/characters/violin-prince-performance/hand_grip_bow.png",
+      "preview_xy": [
+        130,
+        225
+      ],
+      "size": [
+        115,
+        88
+      ]
+    }
+  ],
+  "scene_count": 4,
+  "duration_seconds": 9.5,
+  "notes": [
+    "The original full-body assembly uses a wider landscape reference canvas.",
+    "The preview applies a centered horizontal crop and shifts all layer coordinates and hierarchy pivots consistently.",
+    "This is a render proof, not production approval or YouTube publication."
+  ]
+}
