@@ -1,0 +1,112 @@
+{
+  "status": "REVIEW_ONLY_DERIVED_FROM_APPROVED_LEG_PIXELS",
+  "production_approved": false,
+  "source_cutouts_unchanged": true,
+  "method": "Uniformly resize each approved full-leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
+  "split_fraction": 0.5,
+  "overlap_pixels": 30,
+  "parts": [
+    {
+      "id": "left_thigh",
+      "file": "left_thigh.png",
+      "source_leg": "left_leg.png",
+      "source_canvas_box": [
+        579,
+        401,
+        116,
+        195
+      ],
+      "source_crop_box_in_fitted_leg": [
+        0,
+        0,
+        116,
+        195
+      ],
+      "parent": "pelvis",
+      "pivot_canvas_xy": [
+        637.0,
+        425
+      ],
+      "joint": "left_hip",
+      "overlap_pixels": 30
+    },
+    {
+      "id": "left_shin",
+      "file": "left_shin.png",
+      "source_leg": "left_leg.png",
+      "source_canvas_box": [
+        579,
+        566,
+        116,
+        194
+      ],
+      "source_crop_box_in_fitted_leg": [
+        0,
+        165,
+        116,
+        359
+      ],
+      "parent": "left_thigh",
+      "pivot_canvas_xy": [
+        637.0,
+        581
+      ],
+      "joint": "left_knee",
+      "overlap_pixels": 30
+    },
+    {
+      "id": "right_thigh",
+      "file": "right_thigh.png",
+      "source_leg": "right_leg.png",
+      "source_canvas_box": [
+        674,
+        401,
+        114,
+        195
+      ],
+      "source_crop_box_in_fitted_leg": [
+        0,
+        0,
+        114,
+        195
+      ],
+      "parent": "pelvis",
+      "pivot_canvas_xy": [
+        731.0,
+        425
+      ],
+      "joint": "right_hip",
+      "overlap_pixels": 30
+    },
+    {
+      "id": "right_shin",
+      "file": "right_shin.png",
+      "source_leg": "right_leg.png",
+      "source_canvas_box": [
+        674,
+        566,
+        114,
+        194
+      ],
+      "source_crop_box_in_fitted_leg": [
+        0,
+        165,
+        114,
+        359
+      ],
+      "parent": "right_thigh",
+      "pivot_canvas_xy": [
+        731.0,
+        581
+      ],
+      "joint": "right_knee",
+      "overlap_pixels": 30
+    }
+  ],
+  "limitations": [
+    "Knee split line and hip/knee pivots are provisional visual estimates.",
+    "No missing or hidden anatomy was reconstructed.",
+    "This supports small knee articulation tests only; deep bending may expose the original cutout boundary.",
+    "Original left_leg.png and right_leg.png remain unchanged."
+  ]
+}
