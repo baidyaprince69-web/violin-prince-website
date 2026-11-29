@@ -128,6 +128,42 @@ class FullBodyMotionPreviewStagingTests(unittest.TestCase):
         # The caller's original image is never modified.
         self.assertEqual(image.getchannel("A").getpixel((15, 15)), 255)
 
+    def test_small_checkerboard_regions_are_removed_but_large_white_and_shoe_details_remain(self):
+        from prepare_performance_motion_preview import remove_small_checkerboard_color_regions
+        image = Image.new("RGBA", (100, 100), (30, 30, 30, 255))
+        pixels = image.load()
+        # Small enclosed checkerboard patch on a dark clothing layer.
+        for y in range(10, 15):
+            for x in range(10, 15):
+                pixels[x, y] = (248, 248, 248, 255)
+        # A larger neutral highlight must not be removed by the small-region rule.
+        for y in range(25, 55):
+            for x in range(25, 55):
+                pixels[x, y] = (248, 248, 248, 255)
+        # Warm skin-tone colors are never candidates.
+        for y in range(60, 65):
+            for x in range(10, 15):
+                pixels[x, y] = (220, 160, 120, 255)
+        # The bottom shoe/lace zone is explicitly protected.
+        for y in range(90, 95):
+            for x in range(70, 75):
+                pixels[x, y] = (248, 248, 248, 255)
+
+        cleaned, removed = remove_small_checkerboard_color_regions(
+            image,
+            palette=(248, 200),
+            tolerance=24,
+            max_component_pixels=768,
+            preserve_bottom_pixels=20,
+        )
+        alpha = cleaned.getchannel("A")
+        self.assertEqual(removed, 25)
+        self.assertEqual(alpha.getpixel((12, 12)), 0)
+        self.assertEqual(alpha.getpixel((30, 30)), 255)
+        self.assertEqual(alpha.getpixel((12, 62)), 255)
+        self.assertEqual(alpha.getpixel((72, 92)), 255)
+        self.assertEqual(image.getchannel("A").getpixel((12, 12)), 255)
+
     def test_preview_never_enables_production_or_publishing(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "staged"
