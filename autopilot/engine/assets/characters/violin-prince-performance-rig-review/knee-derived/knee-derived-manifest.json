@@ -2,7 +2,7 @@
   "status": "REVIEW_ONLY_DERIVED_FROM_APPROVED_LEG_PIXELS",
   "production_approved": false,
   "source_cutouts_unchanged": true,
-  "method": "Uniformly resize each approved full-leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
+  "method": "Remove disconnected alpha components while retaining the largest connected leg silhouette, uniformly resize the approved leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
   "split_fraction": 0.5,
   "overlap_pixels": 30,
   "parts": [
@@ -10,6 +10,7 @@
       "id": "left_thigh",
       "file": "left_thigh.png",
       "source_leg": "left_leg.png",
+      "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         579,
         401,
@@ -34,6 +35,7 @@
       "id": "left_shin",
       "file": "left_shin.png",
       "source_leg": "left_leg.png",
+      "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         579,
         566,
@@ -58,6 +60,7 @@
       "id": "right_thigh",
       "file": "right_thigh.png",
       "source_leg": "right_leg.png",
+      "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         674,
         401,
@@ -82,6 +85,7 @@
       "id": "right_shin",
       "file": "right_shin.png",
       "source_leg": "right_leg.png",
+      "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         674,
         566,
