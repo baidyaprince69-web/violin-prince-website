@@ -11,23 +11,92 @@
   "placed_layer_count": 13,
   "layers": [
     {
+      "id": "pelvis",
+      "file": "pelvis.png",
+      "target_box": [
+        588,
+        382,
+        178,
+        122
+      ],
+      "actual_composited_box": [
+        588,
+        385,
+        178,
+        116
+      ],
+      "rotation_degrees": 0.0,
+      "z": 20,
+      "note": "Waist/hip connector; legs overlap its lower edge",
+      "source_dimensions": [
+        196,
+        97
+      ]
+    },
+    {
+      "id": "bow_upper_arm",
+      "file": "left_upper_sleeve.png",
+      "target_box": [
+        508,
+        150,
+        125,
+        145
+      ],
+      "actual_composited_box": [
+        516,
+        150,
+        108,
+        145
+      ],
+      "rotation_degrees": 0.0,
+      "z": 24,
+      "note": "Bow-arm upper sleeve tucked behind torso shoulder",
+      "source_dimensions": [
+        103,
+        131
+      ]
+    },
+    {
+      "id": "violin_upper_arm",
+      "file": "right_upper_sleeve.png",
+      "target_box": [
+        748,
+        158,
+        115,
+        140
+      ],
+      "actual_composited_box": [
+        766,
+        158,
+        79,
+        140
+      ],
+      "rotation_degrees": 0.0,
+      "z": 24,
+      "note": "Violin-arm upper sleeve tucked behind torso shoulder",
+      "source_dimensions": [
+        84,
+        128
+      ]
+    },
+    {
       "id": "left_leg",
       "file": "left_leg.png",
       "target_box": [
-        575,
-        410,
+        579,
+        401,
         116,
-        350
+        359
       ],
       "actual_composited_box": [
-        575,
-        447,
+        579,
+        442,
         116,
         276
       ],
       "rotation_degrees": 0.0,
-      "z": 10,
-      "note": "Viewer-left leg; placement estimate",
+      "z": 25,
+      "note": "Viewer-left leg overlaps pelvis at thigh root",
       "source_dimensions": [
         167,
         365
@@ -37,46 +106,23 @@
       "id": "right_leg",
       "file": "right_leg.png",
       "target_box": [
-        682,
-        410,
+        674,
+        401,
         114,
-        350
+        359
       ],
       "actual_composited_box": [
-        682,
-        448,
+        674,
+        444,
         114,
         273
       ],
       "rotation_degrees": 0.0,
-      "z": 11,
-      "note": "Viewer-right leg; placement estimate",
+      "z": 26,
+      "note": "Viewer-right leg overlaps pelvis at thigh root",
       "source_dimensions": [
         164,
         358
-      ]
-    },
-    {
-      "id": "pelvis",
-      "file": "pelvis.png",
-      "target_box": [
-        585,
-        382,
-        184,
-        122
-      ],
-      "actual_composited_box": [
-        585,
-        383,
-        184,
-        120
-      ],
-      "rotation_degrees": 0.0,
-      "z": 20,
-      "note": "Raise waist/hip layer and overlap upper legs",
-      "source_dimensions": [
-        196,
-        97
       ]
     },
     {
@@ -126,29 +172,6 @@
       ]
     },
     {
-      "id": "bow_upper_arm",
-      "file": "left_upper_sleeve.png",
-      "target_box": [
-        508,
-        150,
-        125,
-        145
-      ],
-      "actual_composited_box": [
-        516,
-        150,
-        108,
-        145
-      ],
-      "rotation_degrees": 0.0,
-      "z": 42,
-      "note": "Bow-arm shoulder segment; native orientation",
-      "source_dimensions": [
-        103,
-        131
-      ]
-    },
-    {
       "id": "bow_forearm",
       "file": "left_forearm_sleeve.png",
       "target_box": [
@@ -169,29 +192,6 @@
       "source_dimensions": [
         68,
         118
-      ]
-    },
-    {
-      "id": "violin_upper_arm",
-      "file": "right_upper_sleeve.png",
-      "target_box": [
-        748,
-        158,
-        115,
-        140
-      ],
-      "actual_composited_box": [
-        766,
-        158,
-        79,
-        140
-      ],
-      "rotation_degrees": 0.0,
-      "z": 44,
-      "note": "Violin-arm shoulder segment; native orientation",
-      "source_dimensions": [
-        84,
-        128
       ]
     },
     {
