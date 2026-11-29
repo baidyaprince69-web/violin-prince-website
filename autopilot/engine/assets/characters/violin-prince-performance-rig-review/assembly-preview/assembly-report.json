@@ -88,19 +88,19 @@
       "target_box": [
         579,
         400,
-        116,
+        112,
         359
       ],
       "actual_composited_box": [
         579,
         400,
-        116,
+        112,
         359
       ],
       "rotation_degrees": 0.0,
       "stretched_to_target_box": true,
       "z": 25,
-      "note": "Full viewer-left trouser leg; static alignment reference",
+      "note": "Viewer-left leg aligned to the left half of the pelvis; small central overlap",
       "source_dimensions": [
         167,
         365
@@ -110,21 +110,21 @@
       "id": "right_leg",
       "file": "right_leg.png",
       "target_box": [
-        674,
+        687,
         400,
-        114,
+        120,
         359
       ],
       "actual_composited_box": [
-        674,
+        687,
         400,
-        114,
+        120,
         359
       ],
       "rotation_degrees": 0.0,
       "stretched_to_target_box": true,
       "z": 26,
-      "note": "Full viewer-right trouser leg; static alignment reference",
+      "note": "Viewer-right leg shifted outward to meet the right pelvis edge and original shoe position",
       "source_dimensions": [
         164,
         358
