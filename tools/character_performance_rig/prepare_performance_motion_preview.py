@@ -26,6 +26,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         raise ValueError("Performance character profile has no id.")
 
     source_dir = spec_path.parent
+    allowed_asset_root = source_dir.parent.resolve()
     output = output.resolve()
     asset_dir = output / "assets" / "characters" / character_id
     asset_dir.mkdir(parents=True, exist_ok=True)
@@ -33,8 +34,8 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
     copied = []
     for layer in character.get("layers", []):
         source = (source_dir / str(layer["src"])).resolve(strict=True)
-        if source_dir.resolve() not in source.parents:
-            raise ValueError(f"Character source asset escapes its review folder: {source}")
+        if allowed_asset_root not in source.parents:
+            raise ValueError(f"Character source asset escapes the characters asset root: {source}")
         output_name = str(layer["id"]) + ".png"
         target = asset_dir / output_name
 
