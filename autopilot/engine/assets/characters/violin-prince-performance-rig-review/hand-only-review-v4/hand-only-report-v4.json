@@ -1,0 +1,403 @@
+{
+  "status": "HAND_ONLY_REVIEW_PREVIEW",
+  "production_approved": false,
+  "publishing_enabled": false,
+  "output": {
+    "mp4": "hand-only-violin-performance-v4.mp4",
+    "gif": "hand-only-violin-performance-v4.gif",
+    "contact_sheet": "hand-only-contact-sheet-v4.png",
+    "hand_zoom_contact": "bow-hand-zoom-contact-v4.png",
+    "width": 720,
+    "height": 1280,
+    "fps": 25,
+    "duration_seconds": 6.0,
+    "frame_count": 150
+  },
+  "motion_scope": {
+    "moving_region": "bow hand, fingers and a small wrist transition only",
+    "roi_source_xyxy": [
+      620,
+      218,
+      744,
+      320
+    ],
+    "whole_body_movement": false,
+    "head_torso_pelvis_legs_moved": false,
+    "violin_support_hand_moved": false,
+    "bow_shaft_moved": false,
+    "bow_shaft_protected": true,
+    "method": "compact-support local hand mesh with Wendland C2 influences",
+    "mesh_spacing_px": 4
+  },
+  "motion_summary": {
+    "max_local_displacement_px": 2.726,
+    "max_neighbor_vertex_delta_px": 0.726,
+    "minimum_jacobian": 0.737954,
+    "max_changed_pixels_outside_hand_roi": 0,
+    "all_frames_outside_roi_pixel_identical": true,
+    "sample_frames": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "roi_xyxy": [
+          620,
+          218,
+          744,
+          320
+        ],
+        "mesh_rows": 27,
+        "mesh_columns": 32,
+        "mesh_vertices": 864,
+        "mesh_spacing_px": 4,
+        "phase_radians": 0.0,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
+        "finger_controls": [
+          {
+            "name": "thumb",
+            "pivot": [
+              666.0,
+              264.0
+            ],
+            "peak_translation_px": 1.345
+          },
+          {
+            "name": "index",
+            "pivot": [
+              690.0,
+              250.0
+            ],
+            "peak_translation_px": 1.14
+          },
+          {
+            "name": "middle",
+            "pivot": [
+              701.0,
+              253.0
+            ],
+            "peak_translation_px": 1.458
+          },
+          {
+            "name": "ring",
+            "pivot": [
+              710.0,
+              260.0
+            ],
+            "peak_translation_px": 1.193
+          }
+        ],
+        "max_local_displacement_px": 0.597,
+        "max_neighbor_vertex_delta_px": 0.1,
+        "minimum_jacobian": 0.969276,
+        "changed_pixels_inside_hand_roi": 1778,
+        "changed_pixels_outside_hand_roi": 0,
+        "outside_roi_pixel_identity": true,
+        "bow_shaft_protected": true
+      },
+      {
+        "frame": 37,
+        "time_seconds": 1.48,
+        "roi_xyxy": [
+          620,
+          218,
+          744,
+          320
+        ],
+        "mesh_rows": 27,
+        "mesh_columns": 32,
+        "mesh_vertices": 864,
+        "mesh_spacing_px": 4,
+        "phase_radians": 3.099705,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
+        "finger_controls": [
+          {
+            "name": "thumb",
+            "pivot": [
+              666.0,
+              264.0
+            ],
+            "peak_translation_px": 1.345
+          },
+          {
+            "name": "index",
+            "pivot": [
+              690.0,
+              250.0
+            ],
+            "peak_translation_px": 1.14
+          },
+          {
+            "name": "middle",
+            "pivot": [
+              701.0,
+              253.0
+            ],
+            "peak_translation_px": 1.458
+          },
+          {
+            "name": "ring",
+            "pivot": [
+              710.0,
+              260.0
+            ],
+            "peak_translation_px": 1.193
+          }
+        ],
+        "max_local_displacement_px": 1.56,
+        "max_neighbor_vertex_delta_px": 0.692,
+        "minimum_jacobian": 0.739445,
+        "changed_pixels_inside_hand_roi": 1878,
+        "changed_pixels_outside_hand_roi": 0,
+        "outside_roi_pixel_identity": true,
+        "bow_shaft_protected": true
+      },
+      {
+        "frame": 75,
+        "time_seconds": 3.0,
+        "roi_xyxy": [
+          620,
+          218,
+          744,
+          320
+        ],
+        "mesh_rows": 27,
+        "mesh_columns": 32,
+        "mesh_vertices": 864,
+        "mesh_spacing_px": 4,
+        "phase_radians": 6.283185,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
+        "finger_controls": [
+          {
+            "name": "thumb",
+            "pivot": [
+              666.0,
+              264.0
+            ],
+            "peak_translation_px": 1.345
+          },
+          {
+            "name": "index",
+            "pivot": [
+              690.0,
+              250.0
+            ],
+            "peak_translation_px": 1.14
+          },
+          {
+            "name": "middle",
+            "pivot": [
+              701.0,
+              253.0
+            ],
+            "peak_translation_px": 1.458
+          },
+          {
+            "name": "ring",
+            "pivot": [
+              710.0,
+              260.0
+            ],
+            "peak_translation_px": 1.193
+          }
+        ],
+        "max_local_displacement_px": 0.597,
+        "max_neighbor_vertex_delta_px": 0.1,
+        "minimum_jacobian": 0.969276,
+        "changed_pixels_inside_hand_roi": 1778,
+        "changed_pixels_outside_hand_roi": 0,
+        "outside_roi_pixel_identity": true,
+        "bow_shaft_protected": true
+      },
+      {
+        "frame": 112,
+        "time_seconds": 4.48,
+        "roi_xyxy": [
+          620,
+          218,
+          744,
+          320
+        ],
+        "mesh_rows": 27,
+        "mesh_columns": 32,
+        "mesh_vertices": 864,
+        "mesh_spacing_px": 4,
+        "phase_radians": 9.38289,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
+        "finger_controls": [
+          {
+            "name": "thumb",
+            "pivot": [
+              666.0,
+              264.0
+            ],
+            "peak_translation_px": 1.345
+          },
+          {
+            "name": "index",
+            "pivot": [
+              690.0,
+              250.0
+            ],
+            "peak_translation_px": 1.14
+          },
+          {
+            "name": "middle",
+            "pivot": [
+              701.0,
+              253.0
+            ],
+            "peak_translation_px": 1.458
+          },
+          {
+            "name": "ring",
+            "pivot": [
+              710.0,
+              260.0
+            ],
+            "peak_translation_px": 1.193
+          }
+        ],
+        "max_local_displacement_px": 1.56,
+        "max_neighbor_vertex_delta_px": 0.692,
+        "minimum_jacobian": 0.739445,
+        "changed_pixels_inside_hand_roi": 1878,
+        "changed_pixels_outside_hand_roi": 0,
+        "outside_roi_pixel_identity": true,
+        "bow_shaft_protected": true
+      },
+      {
+        "frame": 149,
+        "time_seconds": 5.96,
+        "roi_xyxy": [
+          620,
+          218,
+          744,
+          320
+        ],
+        "mesh_rows": 27,
+        "mesh_columns": 32,
+        "mesh_vertices": 864,
+        "mesh_spacing_px": 4,
+        "phase_radians": 12.482595,
+        "hand_root_peak_translation_px": 2.6,
+        "wrist_peak_rotation_degrees": 1.35,
+        "finger_controls": [
+          {
+            "name": "thumb",
+            "pivot": [
+              666.0,
+              264.0
+            ],
+            "peak_translation_px": 1.345
+          },
+          {
+            "name": "index",
+            "pivot": [
+              690.0,
+              250.0
+            ],
+            "peak_translation_px": 1.14
+          },
+          {
+            "name": "middle",
+            "pivot": [
+              701.0,
+              253.0
+            ],
+            "peak_translation_px": 1.458
+          },
+          {
+            "name": "ring",
+            "pivot": [
+              710.0,
+              260.0
+            ],
+            "peak_translation_px": 1.193
+          }
+        ],
+        "max_local_displacement_px": 0.569,
+        "max_neighbor_vertex_delta_px": 0.097,
+        "minimum_jacobian": 0.970587,
+        "changed_pixels_inside_hand_roi": 1877,
+        "changed_pixels_outside_hand_roi": 0,
+        "outside_roi_pixel_identity": true,
+        "bow_shaft_protected": true
+      }
+    ]
+  },
+  "finger_controls": [
+    {
+      "name": "thumb",
+      "pivot": [
+        666.0,
+        264.0
+      ],
+      "radius": [
+        18.0,
+        17.0
+      ],
+      "vector": [
+        1.0,
+        -0.9
+      ],
+      "phase": 0.25
+    },
+    {
+      "name": "index",
+      "pivot": [
+        690.0,
+        250.0
+      ],
+      "radius": [
+        16.0,
+        13.0
+      ],
+      "vector": [
+        -0.3,
+        1.1
+      ],
+      "phase": 0.0
+    },
+    {
+      "name": "middle",
+      "pivot": [
+        701.0,
+        253.0
+      ],
+      "radius": [
+        15.0,
+        13.0
+      ],
+      "vector": [
+        -0.55,
+        1.35
+      ],
+      "phase": -0.2
+    },
+    {
+      "name": "ring",
+      "pivot": [
+        710.0,
+        260.0
+      ],
+      "radius": [
+        14.0,
+        13.0
+      ],
+      "vector": [
+        -0.65,
+        1.0
+      ],
+      "phase": -0.35
+    }
+  ],
+  "limitations": [
+    "Finger pivots are initial source-coordinate estimates and need visual review.",
+    "This is a 2D local deformation, not a fully separated anatomical hand rig.",
+    "The bow is intentionally held still in this first hand-only test to isolate hand/finger quality.",
+    "Do not connect this proof to production before human approval."
+  ]
+}
