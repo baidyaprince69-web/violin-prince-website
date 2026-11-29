@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "id": "violin-prince-performance-rig",
+  "title": "Violin Prince full-body performance rig",
+  "status": "BLUEPRINT_VALIDATION_ONLY",
+  "production_approved": false,
+  "human_review_required": true,
+  "source": {
+    "cutout_branch": "gemini-source-cutout-review",
+    "cutout_asset_root": "autopilot/engine/assets/characters/violin-prince-cutout-review",
+    "cutout_manifest": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts_manifest.json",
+    "pixel_source": "autopilot/engine/assets/characters/violin-prince-reference/Gemini_Generated_Image_7a01ds7a01ds7a01.png",
+    "pose_reference": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
+    "pose_reference_usage": "POSITIONAL_REFERENCE_ONLY; all visible art pixels must come from the approved Gemini cutouts"
+  },
+  "canvas": {
+    "width": 1376,
+    "height": 768,
+    "coordinate_space": "Gemini source-sheet pixels",
+    "assembled_layer_positions": "NOT YET ASSIGNED",
+    "note": "Source-sheet bounding boxes locate cutouts on the parts sheet; they are not assembled character positions."
+  },
+  "asset_root": "autopilot/engine/assets/characters/violin-prince-cutout-review",
+  "parts": [
+    {
+      "id": "head_neck",
+      "file": "parts/head_neck.png",
+      "category": "body",
+      "use": "primary",
+      "parent": "torso_jacket",
+      "joint": "neck",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "torso_jacket",
+      "file": "parts/torso_jacket.png",
+      "category": "body",
+      "use": "primary",
+      "parent": null,
+      "joint": "root",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "pelvis",
+      "file": "parts/pelvis.png",
+      "category": "body",
+      "use": "primary",
+      "parent": "torso_jacket",
+      "joint": "waist",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "left_leg",
+      "file": "parts/left_leg.png",
+      "category": "lower_body",
+      "use": "primary",
+      "parent": "pelvis",
+      "joint": "left_hip",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "right_leg",
+      "file": "parts/right_leg.png",
+      "category": "lower_body",
+      "use": "primary",
+      "parent": "pelvis",
+      "joint": "right_hip",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "left_upper_sleeve",
+      "file": "parts/left_upper_sleeve.png",
+      "category": "arm_segment",
+      "use": "primary",
+      "parent": "torso_jacket",
+      "joint": "shoulder_violin_arm",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "left_forearm_sleeve",
+      "file": "parts/left_forearm_sleeve.png",
+      "category": "arm_segment",
+      "use": "primary",
+      "parent": "left_upper_sleeve",
+      "joint": "elbow_violin_arm",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "hand_grip_violin_neck",
+      "file": "parts/hand_grip_violin_neck.png",
+      "category": "hand_grip",
+      "use": "primary",
+      "parent": "left_forearm_sleeve",
+      "joint": "wrist_violin_arm",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "right_upper_sleeve",
+      "file": "parts/right_upper_sleeve.png",
+      "category": "arm_segment",
+      "use": "primary",
+      "parent": "torso_jacket",
+      "joint": "shoulder_bow_arm",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "right_forearm_sleeve",
+      "file": "parts/right_forearm_sleeve.png",
+      "category": "arm_segment",
+      "use": "primary",
+      "parent": "right_upper_sleeve",
+      "joint": "elbow_bow_arm",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "hand_grip_bow",
+      "file": "parts/hand_grip_bow.png",
+      "category": "hand_grip",
+      "use": "primary",
+      "parent": "right_forearm_sleeve",
+      "joint": "wrist_bow_arm",
+      "source_status": "user_approved"
+    },
+    {
+      "id": "violin_body_horizontal",
+      "file": "parts/violin_body_horizontal.png",
+      "category": "instrument",
+      "use": "performance_pose",
+      "parent": null,
+      "joint": "violin_body_anchor",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "violin_neck",
+      "file": "parts/violin_neck.png",
+      "category": "instrument",
+      "use": "performance_pose",
+      "parent": "violin_body_horizontal",
+      "joint": "violin_neck_joint",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "violin_scroll",
+      "file": "parts/violin_scroll.png",
+      "category": "instrument",
+      "use": "performance_pose",
+      "parent": "violin_neck",
+      "joint": "violin_scroll_joint",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "bow_diagonal",
+      "file": "parts/bow_diagonal.png",
+      "category": "instrument",
+      "use": "performance_pose",
+      "parent": null,
+      "joint": "bow_grip_anchor",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "hand_open_left",
+      "file": "parts/hand_open_left.png",
+      "category": "hand_variant",
+      "use": "alternate_gesture",
+      "parent": null,
+      "joint": "wrist_variant",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "hand_open_midleft",
+      "file": "parts/hand_open_midleft.png",
+      "category": "hand_variant",
+      "use": "alternate_gesture",
+      "parent": null,
+      "joint": "wrist_variant",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "hand_open_right",
+      "file": "parts/hand_open_right.png",
+      "category": "hand_variant",
+      "use": "alternate_gesture",
+      "parent": null,
+      "joint": "wrist_variant",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "violin_body_vertical",
+      "file": "parts/violin_body_vertical.png",
+      "category": "instrument_variant",
+      "use": "alternate_instrument_orientation",
+      "parent": null,
+      "joint": "violin_body_anchor",
+      "source_status": "approved_cutout"
+    },
+    {
+      "id": "bow_vertical",
+      "file": "parts/bow_vertical.png",
+      "category": "instrument_variant",
+      "use": "alternate_instrument_orientation",
+      "parent": null,
+      "joint": "bow_grip_anchor",
+      "source_status": "approved_cutout"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "violin_hand_to_neck",
+      "kind": "grip_attachment",
+      "driven_part": "hand_grip_violin_neck",
+      "attached_part": "violin_neck",
+      "status": "attachment_transform_pending",
+      "note": "Use the already approved grip image; determine the attachment transform from the assembled preview."
+    },
+    {
+      "id": "bow_hand_to_bow",
+      "kind": "grip_attachment",
+      "driven_part": "hand_grip_bow",
+      "attached_part": "bow_diagonal",
+      "status": "attachment_transform_pending",
+      "note": "The approved bow-grip crop includes wrist/sleeve overlap and a short bow segment; preserve its visible contact."
+    }
+  ],
+  "joint_plan": [
+    {
+      "id": "neck",
+      "between": [
+        "torso_jacket",
+        "head_neck"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "waist",
+      "between": [
+        "torso_jacket",
+        "pelvis"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "left_hip",
+      "between": [
+        "pelvis",
+        "left_leg"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "right_hip",
+      "between": [
+        "pelvis",
+        "right_leg"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "shoulder_violin_arm",
+      "between": [
+        "torso_jacket",
+        "left_upper_sleeve"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "elbow_violin_arm",
+      "between": [
+        "left_upper_sleeve",
+        "left_forearm_sleeve"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "wrist_violin_arm",
+      "between": [
+        "left_forearm_sleeve",
+        "hand_grip_violin_neck"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "shoulder_bow_arm",
+      "between": [
+        "torso_jacket",
+        "right_upper_sleeve"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "elbow_bow_arm",
+      "between": [
+        "right_upper_sleeve",
+        "right_forearm_sleeve"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "wrist_bow_arm",
+      "between": [
+        "right_forearm_sleeve",
+        "hand_grip_bow"
+      ],
+      "coordinate_status": "not_measured"
+    },
+    {
+      "id": "violin_hand_contact",
+      "between": [
+        "hand_grip_violin_neck",
+        "violin_neck"
+      ],
+      "coordinate_status": "attachment_transform_pending"
+    },
+    {
+      "id": "bow_hand_contact",
+      "between": [
+        "hand_grip_bow",
+        "bow_diagonal"
+      ],
+      "coordinate_status": "attachment_transform_pending"
+    }
+  ],
+  "renderer_gap_audit": {
+    "existing_character_contract": "9-layer upper-body rig with torso/head/face and two arm chains",
+    "existing_motion_hierarchy": "torso, head, left/right upper arms, forearms and hands",
+    "missing_for_this_performance_rig": [
+      "pelvis and left/right hip articulation",
+      "left/right leg hierarchy with knee and ankle joints",
+      "instrument assembly hierarchy and bow/violin grip attachment constraints",
+      "stable prop transforms during arm animation",
+      "assembled full-body preview and front-to-three-quarter review render"
+    ],
+    "implementation_rule": "Extend the renderer only behind an opt-in performance-rig feature; do not alter the existing daily presenter default."
+  },
+  "next_proof_requirements": [
+    "Assembled full-body still using only the approved Gemini cutout PNGs",
+    "Front-facing movement preview",
+    "Five-second front-facing-to-three-quarter preview",
+    "No duplicate limbs, detached hands, doubled bow or violin, visible joint gaps, or missing overlaps",
+    "Human visual approval before any production asset replacement"
+  ],
+  "safety_gates": {
+    "publish_enabled": false,
+    "production_bundle_write_enabled": false,
+    "main_branch_changes_allowed": false,
+    "existing_rig_may_be_replaced": false
+  }
+}
