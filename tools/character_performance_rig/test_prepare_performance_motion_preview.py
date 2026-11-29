@@ -61,6 +61,23 @@ class FullBodyMotionPreviewStagingTests(unittest.TestCase):
             with Image.open(self.spec_path.parent / "../violin-prince-cutout-review/parts/pelvis.png") as original:
                 self.assertEqual(original.size, (196, 97))
 
+    def test_small_detached_alpha_specks_are_removed_from_preview_only(self):
+        from prepare_performance_motion_preview import remove_small_alpha_components
+        source = Image.new("RGBA", (60, 60), (0, 0, 0, 0))
+        pixels = source.load()
+        for y in range(10, 50):
+            for x in range(10, 50):
+                pixels[x, y] = (30, 30, 30, 255)
+        for y in range(0, 4):
+            for x in range(0, 4):
+                pixels[x, y] = (248, 248, 248, 255)
+        cleaned, removed = remove_small_alpha_components(source, minimum_pixels=64)
+        self.assertEqual(removed, 16)
+        self.assertEqual(cleaned.getchannel("A").getpixel((0, 0)), 0)
+        self.assertEqual(cleaned.getchannel("A").getpixel((20, 20)), 255)
+        # The caller's source image is not mutated.
+        self.assertEqual(source.getchannel("A").getpixel((0, 0)), 255)
+
     def test_preview_never_enables_production_or_publishing(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "staged"

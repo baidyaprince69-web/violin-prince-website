@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import copy
 import json
 import shutil
@@ -11,6 +12,63 @@ from typing import Any
 
 from PIL import Image
 from assemble_performance_preview import fit_layer
+
+
+
+def remove_small_alpha_components(image: Image.Image, minimum_pixels: int = 64) -> tuple[Image.Image, int]:
+    """Remove small disconnected matte fragments without touching source pixels."""
+    rgba = image.convert("RGBA")
+    width, height = rgba.size
+    alpha = rgba.getchannel("A")
+    values = alpha.tobytes()
+    visited = bytearray(width * height)
+    keep = bytearray(width * height)
+    offsets = (-1, 0, 1)
+
+    for start, opacity in enumerate(values):
+        if opacity == 0 or visited[start]:
+            continue
+        queue = deque([start])
+        visited[start] = 1
+        component = []
+        while queue:
+            index = queue.popleft()
+            component.append(index)
+            x = index % width
+            y = index // width
+            for dy in offsets:
+                for dx in offsets:
+                    if dx == 0 and dy == 0:
+                        continue
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or nx >= width or ny < 0 or ny >= height:
+                        continue
+                    neighbor = ny * width + nx
+                    if values[neighbor] == 0 or visited[neighbor]:
+                        continue
+                    visited[neighbor] = 1
+                    queue.append(neighbor)
+        if len(component) >= int(minimum_pixels):
+            for index in component:
+                keep[index] = 1
+
+    # Keep the largest visible component if the threshold was too aggressive.
+    if not any(keep):
+        visible = [index for index, value in enumerate(values) if value > 0]
+        if visible:
+            for index in visible:
+                keep[index] = 1
+
+    cleaned_alpha = Image.new("L", (width, height), 0)
+    cleaned_pixels = cleaned_alpha.load()
+    kept = 0
+    for index, value in enumerate(values):
+        if keep[index] and value:
+            cleaned_pixels[index % width, index // width] = value
+            kept += 1
+    removed = sum(1 for value in values if value > 0) - kept
+    rgba.putalpha(cleaned_alpha)
+    return rgba, removed
 
 
 def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: int = 500) -> dict[str, Any]:
@@ -32,6 +90,11 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
     asset_dir.mkdir(parents=True, exist_ok=True)
 
     copied = []
+    cleanup_layer_ids = {
+        "pelvis", "bow_upper_arm", "violin_upper_arm",
+        "left_thigh", "right_thigh", "left_shin", "right_shin",
+        "torso_jacket", "head_neck", "bow_forearm", "violin_forearm",
+    }
     for layer in character.get("layers", []):
         source = (source_dir / str(layer["src"])).resolve(strict=True)
         if allowed_asset_root not in source.parents:
@@ -72,6 +135,13 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         layer["x"] = int(layer["x"]) - crop_x
         for key in ("source_target_box", "source_rotation_degrees", "source_stretch", "source_crop_box"):
             layer.pop(key, None)
+        removed_small_components = 0
+        cleanup_applied = str(layer["id"]) in cleanup_layer_ids
+        if cleanup_applied:
+            with Image.open(target) as opened:
+                cleaned, removed_small_components = remove_small_alpha_components(opened, 64)
+            cleaned.save(target, "PNG", optimize=True)
+
         copied.append({
             "id": layer["id"],
             "file": output_name,
@@ -81,6 +151,8 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             "size": [int(layer["width"]), int(layer["height"])],
             "staging_method": staging_method,
             "applied_source_transform": transform_metadata,
+            "small_component_cleanup_applied": cleanup_applied,
+            "discarded_small_component_pixels": removed_small_components,
         })
 
     old_width = int(character["canvas"]["width"])
@@ -149,6 +221,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         "composition": {"width": project["width"], "height": project["height"], "fps": project["fps"]},
         "crop_x_from_assembly_canvas": crop_x,
         "copied_asset_count": len(copied),
+        "small_component_cleanup_threshold": 64,
         "copied_assets": copied,
         "scene_count": len(scenes),
         "duration_seconds": duration,
