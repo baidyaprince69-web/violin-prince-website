@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { compileMotionTracks } from "../src/motion-build.mjs";
+
+const performanceSpec = JSON.parse(readFileSync(
+  new URL("../../assets/characters/violin-prince-performance-rig-review/performance-character-spec.json", import.meta.url),
+  "utf8"
+));
 
 function makeCharacter(overrides = {}) {
   const ids = [
@@ -122,6 +128,36 @@ test("pelvis rotation propagates to both legs", () => {
     "scene-hips-violin-prince-performance-part-left_leg",
     "scene-hips-violin-prince-performance-part-right_leg"
   ]) assert.ok(targets.has(id), "hip motion must propagate to "+id);
+});
+
+test("actual Violin Prince performance profile drives both arms and attached props", () => {
+  const project = {
+    fps: 25,
+    width: performanceSpec.canvas.width,
+    height: performanceSpec.canvas.height,
+    scenes: [
+      { id:"scene-bow-cycle", start:0, duration:3 },
+      { id:"scene-hip-sway", start:3, duration:2.5 }
+    ],
+    characters:[performanceSpec]
+  };
+  const tracks=compileMotionTracks(project,{fps:25});
+  const targets=new Set(tracks.filter(t=>t.property==="transform").map(t=>t.target));
+  for(const id of [
+    "scene-bow-cycle-violin-prince-performance-part-bow_upper_arm",
+    "scene-bow-cycle-violin-prince-performance-part-bow_forearm",
+    "scene-bow-cycle-violin-prince-performance-part-bow_grip",
+    "scene-bow-cycle-violin-prince-performance-part-bow",
+    "scene-bow-cycle-violin-prince-performance-part-violin_upper_arm",
+    "scene-bow-cycle-violin-prince-performance-part-violin_forearm",
+    "scene-bow-cycle-violin-prince-performance-part-violin_grip",
+    "scene-bow-cycle-violin-prince-performance-part-violin_body"
+  ]) assert.ok(targets.has(id),"actual profile missing "+id);
+  for(const id of [
+    "scene-hip-sway-violin-prince-performance-part-pelvis",
+    "scene-hip-sway-violin-prince-performance-part-left_leg",
+    "scene-hip-sway-violin-prince-performance-part-right_leg"
+  ]) assert.ok(targets.has(id),"hip chain missing "+id);
 });
 
 test("performance hierarchy rejects parent cycles", () => {
