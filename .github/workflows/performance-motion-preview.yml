@@ -110,8 +110,8 @@ jobs:
               raise SystemExit("Motion preview render must be 720x1280.")
           if stream.get("r_frame_rate") != "25/1":
               raise SystemExit("Motion preview render must be 25 fps.")
-          if duration < 9 or duration > 10:
-              raise SystemExit(f"Unexpected preview duration: {duration}")
+          if duration < 11 or duration > 12:
+              raise SystemExit(f"Unexpected 11.5-second preview duration: {duration}")
           video = Path("work/performance-rig-preview/violin-prince-full-body-motion.mp4")
           if not video.is_file() or video.stat().st_size < 20000:
               raise SystemExit("Full-body Motion preview MP4 is missing or too small.")
