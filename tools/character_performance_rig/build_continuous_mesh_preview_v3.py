@@ -397,7 +397,11 @@ def render(source_path: Path, output_dir: Path,
             "max_mesh_displacement_px": max(item["max_mesh_displacement_px"] for item in diagnostics),
             "min_mesh_displacement_px": min(item["max_mesh_displacement_px"] for item in diagnostics),
             "bow_wrist_peak_influence_px": max(abs(item["bow_wrist_horizontal_influence_px"]) for item in diagnostics),
+            "bow_wrist_vertical_peak_influence_px": max(abs(item["bow_wrist_vertical_influence_px"]) for item in diagnostics),
             "bow_elbow_peak_influence_px": max(abs(item["bow_elbow_horizontal_influence_px"]) for item in diagnostics),
+            "bow_grip_rotation_peak_degrees": max(abs(item["bow_grip_rotation_degrees"]) for item in diagnostics),
+            "max_neighbor_mesh_vertex_delta_px": max(item["max_neighbor_mesh_vertex_delta_px"] for item in diagnostics),
+            "minimum_mesh_jacobian": min(item["minimum_mesh_jacobian"] for item in diagnostics),
             "sample_frames": [diagnostics[index] for index in sample_indices]
         },
         "limitations": [
