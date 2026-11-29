@@ -1,0 +1,136 @@
+name: Violin Prince Hand-Only Mesh Preview V4
+
+on:
+  push:
+    branches:
+      - violin-prince-performance-rig-review
+    paths:
+      - .github/workflows/hand-only-mesh-preview-v4.yml
+      - tools/character_performance_rig/build_hand_only_mesh_preview_v4.py
+      - tools/character_performance_rig/hand_only_mesh_checks_v4.py
+      - autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-hand-only-v4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-hand-only-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLISH_ENABLED: "false"
+      PRODUCTION_RIG_WRITE: "false"
+      DAILY_PIPELINE_ENABLED: "false"
+    steps:
+      - name: Check out review branch only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install local deformation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy Pillow opencv-python-headless
+
+      - name: Test localized hand mesh and pixel locking
+        run: python tools/character_performance_rig/hand_only_mesh_checks_v4.py -v
+
+      - name: Render hand and finger-only movement proof
+        run: |
+          python tools/character_performance_rig/build_hand_only_mesh_preview_v4.py \
+            --source "autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png" \
+            --output-dir "autopilot/engine/assets/characters/violin-prince-performance-rig-review/hand-only-review-v4" \
+            --duration 6 \
+            --fps 25
+
+      - name: Verify body remains pixel-locked and output is valid
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("autopilot/engine/assets/characters/violin-prince-performance-rig-review/hand-only-review-v4")
+          report = json.loads((root / "hand-only-report-v4.json").read_text(encoding="utf-8"))
+          required = [
+              "hand-only-violin-performance-v4.mp4",
+              "hand-only-violin-performance-v4.gif",
+              "hand-only-contact-sheet-v4.png",
+              "bow-hand-zoom-contact-v4.png",
+              "hand-only-report-v4.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing review outputs: " + ", ".join(missing))
+          if report.get("production_approved") is not False or report.get("publishing_enabled") is not False:
+              raise SystemExit("Hand-only preview must remain non-production.")
+          scope = report["motion_scope"]
+          if scope.get("whole_body_movement") is not False:
+              raise SystemExit("Whole-body movement is forbidden in this preview.")
+          if scope.get("violin_support_hand_moved") is not False or scope.get("bow_shaft_moved") is not False:
+              raise SystemExit("Violin support hand or bow shaft moved unexpectedly.")
+          summary = report["motion_summary"]
+          if summary.get("max_changed_pixels_outside_hand_roi") != 0:
+              raise SystemExit("Pixels outside the hand ROI changed.")
+          if summary.get("all_frames_outside_roi_pixel_identical") is not True:
+              raise SystemExit("The non-hand character pixels are not locked.")
+          if summary.get("minimum_jacobian", 0) < 0.70:
+              raise SystemExit("Local hand mesh folded over or became unstable.")
+          if summary.get("max_neighbor_vertex_delta_px", 99) > 1.5:
+              raise SystemExit("Local hand mesh is not sufficiently smooth.")
+          output = report["output"]
+          if (output.get("width"), output.get("height"), output.get("fps"), output.get("frame_count")) != (720, 1280, 25, 150):
+              raise SystemExit("Preview does not match 720x1280, 25fps, 6-second contract.")
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,codec_name", "-of", "json",
+               str(root / "hand-only-violin-performance-v4.mp4")],
+              check=True, capture_output=True, text=True
+          )
+          stream = json.loads(probe.stdout)["streams"][0]
+          if (stream["width"], stream["height"], stream["codec_name"]) != (720, 1280, "h264"):
+              raise SystemExit(f"Invalid MP4 stream: {stream}")
+          print(json.dumps({
+              "status": report["status"],
+              "motion_scope": scope,
+              "motion_summary": summary,
+              "mp4_stream": stream,
+              "production_approved": False
+          }, indent=2))
+          PY
+
+      - name: Upload hand-only review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-hand-only-mesh-v4
+          path: autopilot/engine/assets/characters/violin-prince-performance-rig-review/hand-only-review-v4/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit hand-only proof to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/hand-only-review-v4/
+          if git diff --cached --quiet; then
+            echo "Hand-only review outputs are already current."
+            exit 0
+          fi
+          git commit -m "Render localized hand and finger movement proof V4"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
