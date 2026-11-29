@@ -350,6 +350,15 @@ def main():
     clean, bg_info = make_rgba_and_remove_checkerboard(source)
     clean.save(OUT / "transparent_source_sheet.png", "PNG", optimize=True)
 
+    # Temporary inspection image: 4x nearest-neighbour zoom of the exact
+    # hand-and-bow area from the Gemini source, with original pixels preserved.
+    bow_source_box = scale_box((980, 300, 1155, 435), width, height)
+    clean.crop(bow_source_box).resize(
+        ((bow_source_box[2] - bow_source_box[0]) * 4,
+         (bow_source_box[3] - bow_source_box[1]) * 4),
+        Image.Resampling.NEAREST,
+    ).save(OUT / "bow_grip_source_zoom.png", "PNG", optimize=True)
+
     manifest = {
         "title": "Violin Prince - Gemini source cutout review",
         "status": "REVIEW ONLY - NOT APPROVED FOR PRODUCTION RIGGING",
@@ -422,6 +431,11 @@ def main():
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+    bow_part = Image.open(PARTS_DIR / "hand_grip_bow.png").convert("RGBA")
+    bow_part.resize(
+        (bow_part.width * 5, bow_part.height * 5),
+        Image.Resampling.NEAREST,
+    ).save(OUT / "bow_grip_export_zoom.png", "PNG", optimize=True)
     build_contact_sheet(contact_items, OUT / "parts_contact_sheet.png")
     readme = """# Violin Prince - Gemini Source Cutout Review
 
