@@ -1,0 +1,586 @@
+{
+  "schema_version": 1,
+  "id": "violin-prince-performance",
+  "name": "Violin Prince full-body performance character",
+  "status": "PERFORMANCE_MOTION_REVIEW_ONLY",
+  "production_approved": false,
+  "human_visual_review_required": true,
+  "asset_root": "../violin-prince-cutout-review/parts",
+  "source_policy": "All visible image pixels use the approved Gemini cutout PNGs. MAIN MAIN.png is reference-only.",
+  "canvas": {
+    "width": 1360,
+    "height": 768,
+    "coordinate_space": "assembly preview canvas pixels"
+  },
+  "layers": [
+    {
+      "id": "pelvis",
+      "role": "pelvis",
+      "src": "../violin-prince-cutout-review/parts/pelvis.png",
+      "x": 588,
+      "y": 385,
+      "width": 178,
+      "height": 116,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 20
+    },
+    {
+      "id": "bow_upper_arm",
+      "role": "bow_upper_arm",
+      "src": "../violin-prince-cutout-review/parts/left_upper_sleeve.png",
+      "x": 516,
+      "y": 150,
+      "width": 108,
+      "height": 145,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 24
+    },
+    {
+      "id": "violin_upper_arm",
+      "role": "violin_upper_arm",
+      "src": "../violin-prince-cutout-review/parts/right_upper_sleeve.png",
+      "x": 766,
+      "y": 158,
+      "width": 79,
+      "height": 140,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 24
+    },
+    {
+      "id": "left_leg",
+      "role": "left_leg",
+      "src": "../violin-prince-cutout-review/parts/left_leg.png",
+      "x": 579,
+      "y": 401,
+      "width": 116,
+      "height": 359,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 25
+    },
+    {
+      "id": "right_leg",
+      "role": "right_leg",
+      "src": "../violin-prince-cutout-review/parts/right_leg.png",
+      "x": 674,
+      "y": 401,
+      "width": 114,
+      "height": 359,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 26
+    },
+    {
+      "id": "torso_jacket",
+      "role": "torso_jacket",
+      "src": "../violin-prince-cutout-review/parts/torso_jacket.png",
+      "x": 537,
+      "y": 139,
+      "width": 248,
+      "height": 302,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 30
+    },
+    {
+      "id": "head_neck",
+      "role": "head_neck",
+      "src": "../violin-prince-cutout-review/parts/head_neck.png",
+      "x": 636,
+      "y": 17,
+      "width": 120,
+      "height": 180,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 40
+    },
+    {
+      "id": "bow_forearm",
+      "role": "bow_forearm",
+      "src": "../violin-prince-cutout-review/parts/left_forearm_sleeve.png",
+      "x": 584,
+      "y": 240,
+      "width": 112,
+      "height": 52,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 43
+    },
+    {
+      "id": "violin_forearm",
+      "role": "violin_forearm",
+      "src": "../violin-prince-cutout-review/parts/right_forearm_sleeve.png",
+      "x": 795,
+      "y": 184,
+      "width": 91,
+      "height": 86,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 45
+    },
+    {
+      "id": "violin_body",
+      "role": "violin_body",
+      "src": "../violin-prince-cutout-review/parts/violin_body_horizontal.png",
+      "x": 680,
+      "y": 145,
+      "width": 165,
+      "height": 108,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 50
+    },
+    {
+      "id": "bow",
+      "role": "bow",
+      "src": "../violin-prince-cutout-review/parts/bow_vertical.png",
+      "x": 643,
+      "y": 72,
+      "width": 210,
+      "height": 220,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 53
+    },
+    {
+      "id": "violin_grip",
+      "role": "violin_grip",
+      "src": "../violin-prince-cutout-review/parts/hand_grip_violin_neck.png",
+      "x": 832,
+      "y": 170,
+      "width": 110,
+      "height": 103,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 60
+    },
+    {
+      "id": "bow_grip",
+      "role": "bow_grip",
+      "src": "../violin-prince-cutout-review/parts/hand_grip_bow.png",
+      "x": 610,
+      "y": 225,
+      "width": 115,
+      "height": 88,
+      "pivot_x": 0.5,
+      "pivot_y": 0.5,
+      "z_index": 61
+    }
+  ],
+  "performance_hierarchy": {
+    "enabled": true,
+    "pivot_coordinate_space": "character_canvas_pixels",
+    "nodes": [
+      {
+        "id": "torso_jacket",
+        "parent": null,
+        "pivot": {
+          "x": 661,
+          "y": 407
+        },
+        "joint_name": "root_body"
+      },
+      {
+        "id": "head_neck",
+        "parent": "torso_jacket",
+        "pivot": {
+          "x": 695,
+          "y": 178
+        },
+        "joint_name": "neck"
+      },
+      {
+        "id": "pelvis",
+        "parent": "torso_jacket",
+        "pivot": {
+          "x": 676,
+          "y": 420
+        },
+        "joint_name": "waist"
+      },
+      {
+        "id": "left_leg",
+        "parent": "pelvis",
+        "pivot": {
+          "x": 625,
+          "y": 424
+        },
+        "joint_name": "hip_bow_side"
+      },
+      {
+        "id": "right_leg",
+        "parent": "pelvis",
+        "pivot": {
+          "x": 731,
+          "y": 424
+        },
+        "joint_name": "hip_violin_side"
+      },
+      {
+        "id": "bow_upper_arm",
+        "parent": "torso_jacket",
+        "pivot": {
+          "x": 558,
+          "y": 183
+        },
+        "joint_name": "shoulder_bow_side"
+      },
+      {
+        "id": "bow_forearm",
+        "parent": "bow_upper_arm",
+        "pivot": {
+          "x": 613,
+          "y": 253
+        },
+        "joint_name": "elbow_bow_side"
+      },
+      {
+        "id": "bow_grip",
+        "parent": "bow_forearm",
+        "pivot": {
+          "x": 669,
+          "y": 263
+        },
+        "joint_name": "wrist_bow_side"
+      },
+      {
+        "id": "bow",
+        "parent": "bow_grip",
+        "pivot": {
+          "x": 669,
+          "y": 263
+        },
+        "joint_name": "bow_hand_attachment"
+      },
+      {
+        "id": "violin_upper_arm",
+        "parent": "torso_jacket",
+        "pivot": {
+          "x": 780,
+          "y": 184
+        },
+        "joint_name": "shoulder_violin_side"
+      },
+      {
+        "id": "violin_forearm",
+        "parent": "violin_upper_arm",
+        "pivot": {
+          "x": 815,
+          "y": 218
+        },
+        "joint_name": "elbow_violin_side"
+      },
+      {
+        "id": "violin_grip",
+        "parent": "violin_forearm",
+        "pivot": {
+          "x": 844,
+          "y": 216
+        },
+        "joint_name": "wrist_violin_side"
+      },
+      {
+        "id": "violin_body",
+        "parent": "violin_grip",
+        "pivot": {
+          "x": 844,
+          "y": 216
+        },
+        "joint_name": "violin_hand_attachment"
+      }
+    ],
+    "attachments": [
+      {
+        "id": "bow_to_bow_grip",
+        "parent": "bow_grip",
+        "child": "bow",
+        "anchor": {
+          "x": 669,
+          "y": 263
+        },
+        "status": "estimated_static_alignment"
+      },
+      {
+        "id": "violin_body_to_violin_grip",
+        "parent": "violin_grip",
+        "child": "violin_body",
+        "anchor": {
+          "x": 844,
+          "y": 216
+        },
+        "status": "estimated_static_alignment"
+      }
+    ],
+    "limitations": [
+      "Each leg is a single cutout; knee flexion is not supported until thigh and shin are separately cut.",
+      "The violin grip crop contains its own visible neck/scroll section.",
+      "Pivots and prop anchors are provisional estimates from the static assembly, not production-approved controls."
+    ]
+  },
+  "gestures": {
+    "violin_bow": {
+      "torso_jacket": {
+        "rotate": [
+          0,
+          -0.6,
+          0.6,
+          0
+        ]
+      },
+      "head_neck": {
+        "rotate": [
+          0,
+          -1.2,
+          0.6,
+          1.2,
+          0
+        ]
+      },
+      "bow_upper_arm": {
+        "rotate": [
+          0,
+          2.5,
+          -1.5,
+          2.5,
+          0
+        ]
+      },
+      "bow_forearm": {
+        "rotate": [
+          0,
+          -15,
+          10,
+          -14,
+          9,
+          0
+        ]
+      },
+      "bow_grip": {
+        "rotate": [
+          0,
+          3,
+          -2,
+          3,
+          -2,
+          0
+        ]
+      },
+      "bow": {
+        "rotate": [
+          0,
+          0.6,
+          -0.6,
+          0.6,
+          0
+        ]
+      },
+      "violin_upper_arm": {
+        "rotate": [
+          0,
+          -1.5,
+          0.8,
+          -1.5,
+          0
+        ]
+      },
+      "violin_forearm": {
+        "rotate": [
+          0,
+          1.4,
+          -0.8,
+          1.4,
+          0
+        ]
+      },
+      "violin_grip": {
+        "rotate": [
+          0,
+          0.8,
+          -0.8,
+          0.8,
+          0
+        ]
+      },
+      "violin_body": {
+        "rotate": [
+          0,
+          0.4,
+          -0.4,
+          0.4,
+          0
+        ]
+      }
+    },
+    "performance_idle": {
+      "torso_jacket": {
+        "rotate": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ]
+      },
+      "head_neck": {
+        "rotate": [
+          0,
+          0.8,
+          -0.6,
+          0
+        ]
+      },
+      "bow_upper_arm": {
+        "rotate": [
+          0,
+          0.7,
+          -0.7,
+          0
+        ]
+      },
+      "bow_forearm": {
+        "rotate": [
+          0,
+          0.8,
+          -0.8,
+          0
+        ]
+      },
+      "violin_upper_arm": {
+        "rotate": [
+          0,
+          -0.6,
+          0.6,
+          0
+        ]
+      },
+      "violin_forearm": {
+        "rotate": [
+          0,
+          0.5,
+          -0.5,
+          0
+        ]
+      },
+      "pelvis": {
+        "rotate": [
+          0,
+          -0.5,
+          0.5,
+          0
+        ]
+      }
+    },
+    "head_turn": {
+      "head_neck": {
+        "rotate": [
+          0,
+          -7,
+          5,
+          0
+        ]
+      },
+      "torso_jacket": {
+        "rotate": [
+          0,
+          1.2,
+          -0.8,
+          0
+        ]
+      }
+    },
+    "hip_sway": {
+      "pelvis": {
+        "rotate": [
+          0,
+          -3,
+          3,
+          0
+        ]
+      },
+      "left_leg": {
+        "rotate": [
+          0,
+          2,
+          -2,
+          0
+        ]
+      },
+      "right_leg": {
+        "rotate": [
+          0,
+          -2,
+          2,
+          0
+        ]
+      },
+      "torso_jacket": {
+        "rotate": [
+          0,
+          0.6,
+          -0.6,
+          0
+        ]
+      }
+    }
+  },
+  "scene_actions": {
+    "scene-bow-cycle": {
+      "gesture": "violin_bow",
+      "loop": true,
+      "cycle_duration_seconds": 1.4,
+      "expression": "neutral"
+    },
+    "scene-idle": {
+      "gesture": "performance_idle",
+      "loop": true,
+      "cycle_duration_seconds": 2,
+      "expression": "neutral"
+    },
+    "scene-head-turn": {
+      "gesture": "head_turn",
+      "loop": false,
+      "duration": 1.5,
+      "expression": "neutral"
+    },
+    "scene-hip-sway": {
+      "gesture": "hip_sway",
+      "loop": true,
+      "cycle_duration_seconds": 2.4,
+      "expression": "neutral"
+    }
+  },
+  "preview_scenes": [
+    {
+      "id": "scene-idle",
+      "start": 0,
+      "duration": 2.5,
+      "purpose": "whole-body idle and balance"
+    },
+    {
+      "id": "scene-bow-cycle",
+      "start": 2.5,
+      "duration": 3,
+      "purpose": "bow-arm and attached bow movement"
+    },
+    {
+      "id": "scene-head-turn",
+      "start": 5.5,
+      "duration": 1.5,
+      "purpose": "head/neck pivot"
+    },
+    {
+      "id": "scene-hip-sway",
+      "start": 7,
+      "duration": 2.5,
+      "purpose": "pelvis and leg parent propagation"
+    }
+  ],
+  "gates": {
+    "publishing": "disabled",
+    "daily_pipeline_enabled": false,
+    "production_bundle_write_enabled": false
+  }
+}
