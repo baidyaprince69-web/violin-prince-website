@@ -33,11 +33,11 @@ BOW_HAND_ROOT = (681.0, 266.0)
 # Approximate contact-side finger pads in the original MAIN MAIN.png source coordinates.
 # Each finger has its own phase and compact influence, rather than moving the entire hand.
 LEFT_FINGER_CONTROLS = (
-    {"name": "index", "pivot": (861.0, 190.0), "radii": (22.0, 21.0), "vector": (0.3, -5.2), "phase": 0.00},
-    {"name": "middle", "pivot": (871.0, 197.0), "radii": (22.0, 21.0), "vector": (0.5, -5.6), "phase": 0.32},
-    {"name": "ring", "pivot": (881.0, 205.0), "radii": (21.0, 20.0), "vector": (-0.5, -5.4), "phase": 0.64},
-    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (20.0, 19.0), "vector": (-0.9, -5.0), "phase": 0.96},
-    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (21.0, 19.0), "vector": (2.5, 3.8), "phase": 0.48},
+    {"name": "index", "pivot": (861.0, 190.0), "radii": (28.0, 26.0), "vector": (0.4, -7.0), "phase": 0.00},
+    {"name": "middle", "pivot": (871.0, 197.0), "radii": (28.0, 26.0), "vector": (0.6, -7.4), "phase": 0.32},
+    {"name": "ring", "pivot": (881.0, 205.0), "radii": (27.0, 25.0), "vector": (-0.6, -7.1), "phase": 0.64},
+    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (26.0, 24.0), "vector": (-1.0, -6.5), "phase": 0.96},
+    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (25.0, 24.0), "vector": (3.0, 4.5), "phase": 0.48},
 )
 
 # Bow is a rigid object. Its shaft remains straight while the complete bow follows the grip.
@@ -200,13 +200,13 @@ def build_right_arm_maps(width: int, height: int, time_seconds: float,
 def extract_bow_and_clean_plate(source_rgba: np.ndarray):
     height, width = source_rgba.shape[:2]
     mask = np.zeros((height, width), dtype=np.uint8)
-    cv2.line(mask, BOW_LINE_START, BOW_LINE_END, color=255, thickness=9, lineType=cv2.LINE_AA)
+    cv2.line(mask, BOW_LINE_START, BOW_LINE_END, color=255, thickness=17, lineType=cv2.LINE_AA)
     # Keep the hand itself on the deforming arm layer; the moving shaft passes behind it.
     protect = np.zeros_like(mask)
     cx, cy, rx, ry = BOW_GRIP_PROTECT_ELLIPSE
     cv2.ellipse(protect, (cx, cy), (rx, ry), 0, 0, 360, 255, -1, cv2.LINE_AA)
     mask[protect > 0] = 0
-    mask = cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=1)
+    mask = cv2.dilate(mask, np.ones((5, 5), np.uint8), iterations=1)
 
     alpha = source_rgba[:, :, 3]
     bow_alpha = cv2.bitwise_and(mask, alpha)
@@ -216,7 +216,7 @@ def extract_bow_and_clean_plate(source_rgba: np.ndarray):
     rgb = source_rgba[:, :, :3]
     # Heal only the narrow old bow path so it does not appear as a ghost.
     inpaint_mask = mask.copy()
-    clean_rgb = cv2.inpaint(rgb, inpaint_mask, 4, cv2.INPAINT_TELEA)
+    clean_rgb = cv2.inpaint(rgb, inpaint_mask, 6, cv2.INPAINT_TELEA)
     clean_plate = source_rgba.copy()
     clean_plate[:, :, :3] = clean_rgb
     return clean_plate, bow_layer, {
