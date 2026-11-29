@@ -9,20 +9,19 @@
   },
   "reference": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
   "cutout_root": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts",
-  "method": "Original transparent cutouts positioned with uniform scale and manual placement estimates. The approved violin-neck grip already includes its visible neck/scroll section, so separate neck and scroll crops are intentionally not layered a second time. Use the clean vertical bow cutout rotated to performance angle instead of the contaminated diagonal bow-sheet crop.",
+  "method": "The central head, torso and pelvis use their source-sheet coordinates and crop dimensions from parts_manifest.json. Detached upper-arm, forearm and hand parts use tighter target boxes estimated against MAIN MAIN.png. Original approved cutout pixels only; no redraw or hidden anatomy.",
   "placements": [
     {
       "id": "left_leg",
       "file": "left_leg.png",
       "box": [
         579,
-        401,
+        400,
         116,
         359
       ],
-      "rotation": 0,
       "z": 25,
-      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
+      "note": "Full viewer-left trouser leg; static alignment reference",
       "stretch": true
     },
     {
@@ -30,105 +29,98 @@
       "file": "right_leg.png",
       "box": [
         674,
-        401,
+        400,
         114,
         359
       ],
-      "rotation": 0,
       "z": 26,
-      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
+      "note": "Full viewer-right trouser leg; static alignment reference",
       "stretch": true
     },
     {
       "id": "pelvis",
       "file": "pelvis.png",
       "box": [
-        588,
-        382,
-        178,
-        122
+        608,
+        425,
+        196,
+        97
       ],
-      "rotation": 0,
       "z": 20,
-      "note": "Waist/hip connector; legs overlap its lower edge"
+      "note": "Restored to the source-sheet waist/hip position"
     },
     {
       "id": "torso_jacket",
       "file": "torso_jacket.png",
       "box": [
-        518,
-        139,
-        286,
-        302
+        554,
+        157,
+        249,
+        297
       ],
-      "rotation": 0,
       "z": 30,
-      "note": "Torso and jacket"
+      "note": "Restored to the source-sheet torso position and dimensions"
     },
     {
       "id": "head_neck",
       "file": "head_neck.png",
       "box": [
-        626,
-        17,
-        140,
-        180
+        627,
+        16,
+        142,
+        186
       ],
-      "rotation": 0,
       "z": 40,
-      "note": "Head/neck overlaps torso neckline"
+      "note": "Restored to the source-sheet head/neck position and dimensions"
     },
     {
       "id": "bow_upper_arm",
       "file": "left_upper_sleeve.png",
       "box": [
-        508,
-        150,
-        125,
-        145
+        518,
+        158,
+        103,
+        131
       ],
-      "rotation": 0,
       "z": 24,
-      "note": "Bow-arm upper sleeve tucked behind torso shoulder"
+      "note": "Original-size left upper sleeve aligned to viewer-left shoulder"
     },
     {
       "id": "bow_forearm",
       "file": "left_forearm_sleeve.png",
       "box": [
-        584,
-        218,
-        112,
-        96
+        600,
+        224,
+        118,
+        68
       ],
       "rotation": -90,
       "z": 43,
-      "note": "Rotate vertical sleeve into the horizontal bow-arm forearm"
+      "note": "Rotated original-size left forearm sleeve toward the bow grip"
     },
     {
       "id": "violin_upper_arm",
       "file": "right_upper_sleeve.png",
       "box": [
-        748,
-        158,
-        115,
-        140
+        773,
+        157,
+        84,
+        128
       ],
-      "rotation": 0,
       "z": 24,
-      "note": "Violin-arm upper sleeve tucked behind torso shoulder"
+      "note": "Original-size right upper sleeve aligned to viewer-right shoulder"
     },
     {
       "id": "violin_forearm",
       "file": "right_forearm_sleeve.png",
       "box": [
-        789,
-        184,
-        104,
-        86
+        790,
+        185,
+        95,
+        101
       ],
-      "rotation": 0,
       "z": 45,
-      "note": "Native horizontal sleeve orientation"
+      "note": "Original-size right forearm sleeve"
     },
     {
       "id": "violin_body",
@@ -139,9 +131,8 @@
         165,
         108
       ],
-      "rotation": 0,
       "z": 50,
-      "note": "Mild horizontal expansion to match the full-width instrument in the reference pose",
+      "note": "Horizontal violin body fitted to the reference shoulder pose",
       "stretch": true
     },
     {
@@ -155,33 +146,31 @@
       ],
       "rotation": -43,
       "z": 53,
-      "note": "Use the clean isolated vertical bow rotated to the playing angle; avoids violin-body contamination in bow_diagonal crop"
+      "note": "Isolated vertical bow rotated to playing angle"
     },
     {
       "id": "violin_grip",
       "file": "hand_grip_violin_neck.png",
       "box": [
-        828,
+        832,
         170,
-        118,
-        103
+        116,
+        102
       ],
-      "rotation": 0,
       "z": 60,
-      "note": "Approved hand/neck/scroll overlap; this crop already contains its neck and scroll segment"
+      "note": "Hand/neck crop follows the violin neck attachment"
     },
     {
       "id": "bow_grip",
       "file": "hand_grip_bow.png",
       "box": [
-        610,
-        220,
-        115,
-        98
+        622,
+        230,
+        82,
+        70
       ],
-      "rotation": 0,
       "z": 61,
-      "note": "User-approved bow grip including wrist overlap"
+      "note": "Reduced hand/wrist crop aligned to the bow-hand position"
     }
   ],
   "excluded_alternates": [
@@ -192,10 +181,9 @@
     "bow_vertical.png"
   ],
   "known_risks": [
-    "Part positions are manual estimates, not measured from joint anchors.",
-    "Arm side assignment and forearm alignment still need visual approval.",
-    "Instrument body-to-hand overlap still needs final positional tuning.",
-    "The bow uses a rotated vertical cutout and needs contact alignment with the approved grip.",
-    "No lower-body pivot or articulation is implemented in the current production renderer."
+    "Arm and hand target positions remain visual estimates and require inspection in the rebuilt comparison.",
+    "The legs are isolated to the largest connected alpha component before the thigh/shin split.",
+    "Knee split and joint pivots are provisional estimates; deep bends may expose the cut boundary.",
+    "No production renderer or publishing workflow is changed."
   ]
 }

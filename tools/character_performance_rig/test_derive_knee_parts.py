@@ -44,6 +44,37 @@ class KneePartDerivationTests(unittest.TestCase):
             manifest=json.loads((out/"knee-derived-manifest.json").read_text())
             self.assertFalse(manifest["production_approved"])
 
+
+    def test_removes_a_disconnected_hand_fragment_before_knee_split(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            cutouts=root/"parts"
+            cutouts.mkdir()
+            for name in ("left_leg.png","right_leg.png"):
+                image=Image.new("RGBA",(100,200),(0,0,0,0))
+                draw=ImageDraw.Draw(image)
+                draw.rectangle((20,5,80,195),fill=(20,20,20,255))
+                draw.rectangle((0,0,5,5),fill=(220,160,120,255))
+                image.save(cutouts/name)
+            report={"layers":[
+                {"id":"left_leg","actual_composited_box":[10,20,100,200]},
+                {"id":"right_leg","actual_composited_box":[110,20,100,200]}
+            ]}
+            report_path=root/"assembly-report.json"
+            report_path.write_text(json.dumps(report),encoding="utf-8")
+            result=derive(
+                cutout_root=cutouts,
+                assembly_report_path=report_path,
+                output_dir=root/"derived",
+                split_fraction=0.5,
+                overlap_pixels=30
+            )
+            self.assertGreater(result["parts"][0]["discarded_disconnected_pixels"],0)
+            with Image.open(root/"derived"/"left_thigh.png") as thigh:
+                alpha=thigh.getchannel("A")
+                # The isolated fragment was at the crop's far upper-left edge.
+                self.assertEqual(alpha.getpixel((0,0)),0)
+
     def test_rejects_unsafe_overlap_and_split_ranges(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

@@ -8,6 +8,7 @@ rotation can hide the cut seam without inventing hidden anatomy.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import json
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,54 @@ OVERLAP_PIXELS = 30
 
 class KneeDerivationError(RuntimeError):
     pass
+
+
+
+def isolate_largest_alpha_component(image: Image.Image) -> tuple[Image.Image, int]:
+    """Keep only the main 8-connected visible component; return removed pixels."""
+    rgba = image.convert("RGBA")
+    alpha = rgba.getchannel("A")
+    width, height = rgba.size
+    values = alpha.tobytes()
+    total = width * height
+    visited = bytearray(total)
+    best_component: list[int] = []
+    offsets = (-1, 0, 1)
+
+    for start, opacity in enumerate(values):
+        if opacity == 0 or visited[start]:
+            continue
+        queue = deque([start])
+        visited[start] = 1
+        component = []
+        while queue:
+            index = queue.popleft()
+            component.append(index)
+            x = index % width
+            y = index // width
+            for dy in offsets:
+                for dx in offsets:
+                    if dx == 0 and dy == 0:
+                        continue
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or nx >= width or ny < 0 or ny >= height:
+                        continue
+                    neighbor = ny * width + nx
+                    if values[neighbor] == 0 or visited[neighbor]:
+                        continue
+                    visited[neighbor] = 1
+                    queue.append(neighbor)
+        if len(component) > len(best_component):
+            best_component = component
+
+    visible_count = sum(1 for value in values if value > 0)
+    removed_count = visible_count - len(best_component)
+    cleaned_alpha = Image.new("L", (width, height), 0)
+    alpha_pixels = cleaned_alpha.load()
+    for index in best_component:
+        alpha_pixels[index % width, index // width] = values[index]
+    rgba.putalpha(cleaned_alpha)
+    return rgba, removed_count
 
 
 def derive(
@@ -62,9 +111,12 @@ def derive(
         if cutout_root not in source_path.parents:
             raise KneeDerivationError(f"Unsafe source leg path: {source_name}")
         with Image.open(source_path) as opened:
-            source = opened.convert("RGBA")
-        if source.getchannel("A").getbbox() is None:
+            original_source = opened.convert("RGBA")
+        if original_source.getchannel("A").getbbox() is None:
             raise KneeDerivationError(f"Source leg is fully transparent: {source_name}")
+        source, removed_component_pixels = isolate_largest_alpha_component(original_source)
+        if source.getchannel("A").getbbox() is None:
+            raise KneeDerivationError(f"No primary leg component remains: {source_name}")
 
         # Match the exact static assembly dimensions before splitting so the
         # thigh+shin composite occupies the same canvas box as the full leg.
@@ -113,7 +165,7 @@ def derive(
         "status": "REVIEW_ONLY_DERIVED_FROM_APPROVED_LEG_PIXELS",
         "production_approved": False,
         "source_cutouts_unchanged": True,
-        "method": "Uniformly resize each approved full-leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
+        "method": "Remove disconnected alpha components while retaining the largest connected leg silhouette, uniformly resize the approved leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
         "split_fraction": float(split_fraction),
         "overlap_pixels": int(overlap_pixels),
         "parts": records,
