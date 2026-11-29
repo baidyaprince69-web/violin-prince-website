@@ -24,27 +24,60 @@ PARTS_DIR = OUT / "parts"
 # The seed selects the connected foreground component belonging to that item.
 PARTS = [
     ("head_neck.png", "Head and neck", (620, 16, 760, 202), (0.50, 0.95), (688, 112)),
-    ("torso_jacket.png", "Torso and jacket", (548, 168, 794, 454), (0.50, 0.10), (685, 302)),
+    ("torso_jacket.png", "Torso and jacket", (548, 157, 794, 454), (0.50, 0.10), (685, 302)),
     ("pelvis.png", "Pelvis", (601, 425, 795, 522), (0.50, 0.12), (685, 471)),
     ("left_upper_sleeve.png", "Upper sleeve - left side of sheet", (254, 158, 356, 289), (0.82, 0.12), (302, 220)),
-    ("left_forearm_sleeve.png", "Forearm sleeve - left side of sheet", (246, 284, 313, 416), (0.82, 0.10), (278, 350)),
+    ("left_forearm_sleeve.png", "Forearm sleeve - left side of sheet", (246, 284, 313, 402), (0.82, 0.10), (278, 350)),
     ("hand_open_left.png", "Open hand - far left", (254, 390, 323, 480), (0.50, 0.05), (285, 435)),
     ("hand_grip_violin_neck.png", "Hand gripping violin neck", (333, 280, 402, 352), (0.72, 0.50), (365, 315)),
     ("hand_open_midleft.png", "Open hand - middle left", (333, 383, 405, 477), (0.50, 0.05), (367, 430)),
     ("violin_scroll.png", "Violin scroll - left", (367, 188, 449, 260), (0.82, 0.52), (409, 229)),
     ("violin_neck.png", "Violin neck - left", (390, 282, 451, 383), (0.82, 0.54), (419, 338)),
-    ("left_leg.png", "Leg - left side of sheet", (383, 410, 549, 764), (0.51, 0.05), (449, 590)),
+    ("left_leg.png", "Leg - left side of sheet", (383, 399, 549, 764), (0.51, 0.05), (449, 590)),
     ("right_upper_sleeve.png", "Upper sleeve - right side of sheet", (863, 157, 946, 285), (0.16, 0.12), (905, 222)),
-    ("right_forearm_sleeve.png", "Forearm sleeve - right side of sheet", (906, 281, 1013, 382), (0.15, 0.15), (955, 331)),
+    ("right_forearm_sleeve.png", "Forearm sleeve - right side of sheet", (906, 281, 1000, 382), (0.15, 0.15), (955, 331)),
     ("hand_grip_bow.png", "Hand gripping bow", (1000, 335, 1067, 409), (0.08, 0.50), (1030, 366)),
     ("hand_open_right.png", "Open hand - right", (912, 383, 1007, 474), (0.45, 0.04), (963, 425)),
-    ("right_leg.png", "Leg - right side of sheet", (806, 410, 968, 757), (0.48, 0.05), (881, 583)),
+    ("right_leg.png", "Leg - right side of sheet", (806, 399, 968, 757), (0.48, 0.05), (881, 583)),
     ("violin_body_horizontal.png", "Horizontal violin body piece", (963, 136, 1095, 263), (0.48, 0.50), (1020, 199)),
     ("bow_diagonal.png", "Diagonal bow", (1036, 130, 1167, 354), (0.50, 0.08), (1118, 236)),
     ("violin_body_vertical.png", "Vertical violin body", (1024, 426, 1159, 662), (0.50, 0.50), (1090, 548)),
     ("bow_vertical.png", "Vertical bow", (1181, 282, 1224, 642), (0.50, 0.08), (1202, 462)),
 ]
 
+# Trim regions are defined in the 1360x768 preview coordinate system.
+# They only remove pixels; they never add or redraw image content.
+MASK_POLYGONS = {
+    "head_neck.png": [
+        (631, 104), (628, 79), (640, 48), (660, 26), (686, 16),
+        (716, 20), (740, 45), (751, 77), (748, 110), (735, 139),
+        (729, 162), (734, 181), (720, 198), (671, 198), (656, 184),
+        (658, 160), (645, 144), (635, 124)
+    ],
+    "torso_jacket.png": [
+        (552, 222), (555, 185), (578, 163), (600, 157), (624, 173),
+        (640, 190), (717, 190), (741, 173), (765, 159), (785, 173),
+        (800, 198), (803, 224), (791, 414), (778, 442), (753, 456),
+        (596, 455), (573, 442), (557, 420)
+    ],
+    "hand_grip_violin_neck.png": [
+        (337, 315), (337, 299), (344, 286), (354, 280), (365, 286),
+        (376, 295), (388, 301), (399, 308), (400, 318), (390, 327),
+        (382, 342), (368, 347), (355, 341), (344, 330)
+    ],
+    "hand_grip_bow.png": [
+        (1007, 378), (1008, 359), (1017, 344), (1028, 337),
+        (1040, 341), (1050, 349), (1065, 356), (1073, 367),
+        (1070, 379), (1058, 385), (1054, 398), (1043, 407),
+        (1029, 405), (1018, 394)
+    ],
+    "violin_body_horizontal.png": [
+        (968, 151), (980, 140), (1004, 145), (1022, 157),
+        (1048, 168), (1075, 179), (1094, 190), (1094, 215),
+        (1078, 237), (1058, 250), (1034, 257), (1011, 250),
+        (990, 238), (975, 224), (968, 204), (964, 181)
+    ]
+}
 def fetch_source() -> Image.Image:
     req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "ViolinPrince-Cutout-Review/1.0"})
     with urllib.request.urlopen(req, timeout=40) as response:
@@ -136,7 +169,7 @@ def scale_box(box, width, height):
         max(0, min(height, round(y1 * sy))),
     )
 
-def keep_seed_component(crop: Image.Image, box, seed_source, source_size):
+def keep_seed_component(crop: Image.Image, box, seed_source, source_size, mask_polygon=None):
     """Keep the connected alpha component nearest the specified source seed."""
     arr = np.asarray(crop.convert("RGBA")).copy()
     mask = (arr[:, :, 3] > 0).astype(np.uint8)
@@ -173,8 +206,24 @@ def keep_seed_component(crop: Image.Image, box, seed_source, source_size):
             raise RuntimeError(
                 f"No usable foreground component found in crop {box}."
             )
+    polygon_pixels_removed = 0
+    if mask_polygon:
+        local_polygon = np.array([
+            [round(x * source_size[0] / REFERENCE_SIZE[0]) - box[0],
+             round(y * source_size[1] / REFERENCE_SIZE[1]) - box[1]]
+            for x, y in mask_polygon
+        ], dtype=np.int32)
+        polygon_mask = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillPoly(polygon_mask, [local_polygon], 1)
+        before_polygon = int(keep.sum())
+        keep = keep & (polygon_mask > 0)
+        polygon_pixels_removed = before_polygon - int(keep.sum())
+        if int(keep.sum()) < max(24, before_polygon * 0.35):
+            raise RuntimeError(
+                f"Manual trim polygon removed too much of {box}; refusing the crop."
+            )
     arr[:, :, 3] = np.where(keep, arr[:, :, 3], 0).astype(np.uint8)
-    return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum()), seed_fallback
+    return Image.fromarray(arr, "RGBA"), int(keep.sum()), int(mask.sum()), seed_fallback, polygon_pixels_removed
 
 def build_contact_sheet(parts, path):
     cols = 4
@@ -221,13 +270,13 @@ def main():
         "reference_dimensions_for_boxes": {"width": REFERENCE_SIZE[0], "height": REFERENCE_SIZE[1]},
         "source_processing": bg_info,
         "extraction_method": (
-            "Approximate source-coordinate crops followed by connected-component "
-            "isolation using a point inside each intended piece. No redraw, generative "
-            "fill, or invented hidden anatomy."
+            "Approximate source-coordinate crops, connected-component isolation, and "
+            "hand-authored trim polygons for visibly contaminated regions. "
+            "No redraw, generative fill, or invented hidden anatomy."
         ),
         "warnings": [
             "The source is a parts layout, not an assembled rig pose.",
-            "Crop boxes and seed points are approximate and require visual review.",
+            "Crop boxes, seed points and trim polygons are approximate and require visual review.",
             "Pivot coordinates are estimates for review only, not approved rig controls.",
             "No missing or hidden anatomy was reconstructed.",
         ],
@@ -237,8 +286,9 @@ def main():
     contact_items = []
     for filename, label, ref_box, pivot, seed in PARTS:
         box = scale_box(ref_box, width, height)
-        crop, kept_pixels, before_pixels, seed_fallback = keep_seed_component(
-            clean.crop(box), box, seed, (width, height)
+        mask_polygon = MASK_POLYGONS.get(filename)
+        crop, kept_pixels, before_pixels, seed_fallback, polygon_removed = keep_seed_component(
+            clean.crop(box), box, seed, (width, height), mask_polygon
         )
         crop.save(PARTS_DIR / filename, "PNG", optimize=True)
         w, h = crop.size
@@ -251,6 +301,8 @@ def main():
             "retained_foreground_pixels": kept_pixels,
             "foreground_pixels_before_component_isolation": before_pixels,
             "largest_component_fallback_used": seed_fallback,
+            "manual_trim_polygon_source_xy": mask_polygon or [],
+            "pixels_removed_by_manual_trim": polygon_removed,
             "estimated_pivot_in_crop": {
                 "x": round(pivot[0] * w, 1),
                 "y": round(pivot[1] * h, 1),
