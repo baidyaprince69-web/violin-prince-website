@@ -35,11 +35,12 @@ class ContinuousMeshPreviewTests(unittest.TestCase):
     def test_mesh_displacement_is_smooth_between_neighbouring_vertices(self):
         width, height = 1376, 768
         _, _, report = build_mesh_maps(width, height, DURATION / 12.0)
-        # A large adjacent-node jump would resemble a crack or hard hinge.
-        # The full raster displacement is not exposed publicly, so verify the
-        # declared mesh has moderate displacement relative to its 24px spacing.
-        self.assertLess(report["max_mesh_displacement_px"], 45.0)
+        # Adjacent control points must move smoothly; a sharp jump can create
+        # visible creases even when the image is represented as one continuous plate.
+        self.assertLess(report["max_neighbor_mesh_vertex_delta_px"], 7.5)
         self.assertGreater(report["max_mesh_displacement_px"], 10.0)
+        # A positive Jacobian away from zero prevents local mesh foldovers.
+        self.assertGreater(report["minimum_mesh_jacobian"], 0.35)
 
     def test_deformation_preserves_rgba_canvas_and_visible_character(self):
         height, width = 768, 1376
