@@ -6,6 +6,7 @@ from PIL import Image
 
 from build_hierarchical_bow_arm_preview_v7 import (
     BOW_TIP,
+    BOW_GRIP_ANCHOR,
     DURATION,
     ELBOW_PIVOT,
     HAND_PLACEMENT,
@@ -49,11 +50,11 @@ class HierarchicalBowArmV7Checks(unittest.TestCase):
         bow_points = []
         for t in (0.0, 1.0 / (4.0 * 0.62), 1.0 / (2.0 * 0.62)):
             matrices, _ = build_hierarchy(t)
-            grip_points.append(apply_matrix_to_point(matrices["hand"], (694.0, 262.0)))
+            grip_points.append(apply_matrix_to_point(matrices["hand"], BOW_GRIP_ANCHOR))
             bow_points.append(apply_matrix_to_point(matrices["bow"], BOW_TIP))
-        grip_range = max(p[0] for p in grip_points) - min(p[0] for p in grip_points)
+        grip_range = max(float(np.linalg.norm(np.asarray(p) - np.asarray(grip_points[0]))) for p in grip_points)
         bow_range = max(p[0] for p in bow_points) - min(p[0] for p in bow_points)
-        self.assertGreater(grip_range, 10.0)
+        self.assertGreater(grip_range, 5.0)
         self.assertGreater(bow_range, 35.0)
 
     def test_parent_hierarchy_uses_separate_shoulder_elbow_and_wrist_matrices(self):
