@@ -447,3 +447,5 @@ if __name__ == "__main__":
     main()
 
 # Rebuild trigger: crisp hand-grip pixel-mask revision.
+
+# Rebuild trigger for clean two-grip pixel masks.
