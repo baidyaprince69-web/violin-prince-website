@@ -253,3 +253,5 @@ production rigging and does not replace any existing character assets.
 
 if __name__ == "__main__":
     main()
+
+# Workflow trigger commit: regenerate isolated review crops from the source sheet.
