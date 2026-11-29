@@ -479,6 +479,134 @@ function addHierarchicalTransformTracks(project, sourceTracks, fps) {
   return transformTracks;
 }
 
+
+function addPerformanceHierarchyTracks(project, sourceTracks, fps) {
+  const output = [];
+  const frameRate = Math.max(1, Number(fps) || 25);
+  const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+
+  const orderedNodes = (character) => {
+    const hierarchy = character.performance_hierarchy;
+    if (!hierarchy || hierarchy.enabled !== true) return [];
+    const raw = hierarchy.nodes;
+    if (!Array.isArray(raw) || raw.length === 0) {
+      throw new TypeError("Enabled performance_hierarchy requires a non-empty nodes array.");
+    }
+    const layers = new Map((character.layers || []).map(layer => [String(layer.id), layer]));
+    const nodes = new Map();
+    for (const node of raw) {
+      const id = String(node?.id || "");
+      if (!id || nodes.has(id)) {
+        throw new TypeError("Performance hierarchy node IDs must be non-empty and unique.");
+      }
+      if (!layers.has(id)) {
+        throw new TypeError("Performance hierarchy references missing character layer: " + id);
+      }
+      const pivot = node.pivot || {};
+      const x = Number(pivot.x);
+      const y = Number(pivot.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        throw new TypeError("Performance hierarchy pivot must be finite for " + id + ".");
+      }
+      const parent = node.parent == null ? null : String(node.parent);
+      nodes.set(id, { id, parent, pivot: { x, y }, layer: layers.get(id) });
+    }
+    for (const node of nodes.values()) {
+      if (node.parent !== null && !nodes.has(node.parent)) {
+        throw new TypeError("Performance hierarchy has missing parent " + node.parent + " for " + node.id + ".");
+      }
+    }
+    const state = new Map();
+    const ordered = [];
+    const visit = id => {
+      const marker = state.get(id) || 0;
+      if (marker === 1) throw new TypeError("Performance hierarchy contains a parent cycle at " + id + ".");
+      if (marker === 2) return;
+      state.set(id, 1);
+      const node = nodes.get(id);
+      if (node.parent !== null) visit(node.parent);
+      state.set(id, 2);
+      ordered.push(node);
+    };
+    for (const id of nodes.keys()) visit(id);
+    return ordered;
+  };
+
+  for (const scene of project.scenes || []) {
+    const sceneStart = Number(scene.start) || 0;
+    const sceneDuration = Number(scene.duration) || 1;
+    for (const character of project.characters || []) {
+      const ordered = orderedNodes(character);
+      if (!ordered.length) continue;
+      if (Array.isArray(character.scene_ids) && !character.scene_ids.includes(scene.id)) continue;
+      const action = (character.scene_actions || {})[scene.id] ||
+        ((scene.character_actions || {})[character.id] || {});
+      if (action.visible === false) continue;
+
+      const prefix = scene.id + "-" + character.id;
+      const sourceWidth = Number(character.canvas?.width) || Number(project.width) || 720;
+      const sourceHeight = Number(character.canvas?.height) || Number(project.height) || 1280;
+      const { scale } = fitCharacterToCanvas(character, project.width || 720, project.height || 1280);
+      const rotationTracks = new Map();
+      for (const node of ordered) {
+        const target = prefix + "-part-" + node.id;
+        rotationTracks.set(
+          node.id,
+          sourceTracks.filter(track => track.target === target && track.property === "rotate")
+        );
+      }
+      const hasRotation = id => (rotationTracks.get(id) || []).length > 0;
+      const isAffected = node => {
+        let current = node;
+        while (current) {
+          if (hasRotation(current.id)) return true;
+          current = current.parent === null ? null : ordered.find(item => item.id === current.parent);
+        }
+        return false;
+      };
+      const animatedNodes = ordered.filter(isAffected);
+      if (!animatedNodes.length) continue;
+
+      const sampleOffsets = [];
+      for (let elapsed = 0; elapsed < sceneDuration - 1e-8; elapsed += 1 / frameRate) {
+        sampleOffsets.push(elapsed / sceneDuration);
+      }
+      sampleOffsets.push(1);
+
+      const sampled = new Map(animatedNodes.map(node => [node.id, []]));
+      for (const offset of sampleOffsets) {
+        const time = sceneStart + offset * sceneDuration;
+        const worldById = new Map();
+        for (const node of ordered) {
+          const parentWorld = node.parent === null ? identity : worldById.get(node.parent);
+          const candidates = rotationTracks.get(node.id) || [];
+          const localAngle = candidates.length
+            ? sampleRotationTrack(candidates[candidates.length - 1], time)
+            : 0;
+          const local = aroundPivot(node.pivot, localAngle);
+          worldById.set(node.id, multiplyMatrix(parentWorld || identity, local));
+        }
+        for (const node of animatedNodes) {
+          sampled.get(node.id).push(localCssMatrix(worldById.get(node.id), node.layer, scale));
+        }
+      }
+
+      for (const node of animatedNodes) {
+        output.push({
+          target: prefix + "-part-" + node.id,
+          property: "transform",
+          values: sampled.get(node.id),
+          offsets: sampleOffsets,
+          start: sceneStart,
+          duration: sceneDuration,
+          easing: "linear"
+        });
+      }
+    }
+  }
+  return output;
+}
+
 export function compileMotionTracks(project, { fps = 25 } = {}) {
   const tracks = [];
   const addSpring = (target, property, from, to, start, maxMs) => {
@@ -769,5 +897,6 @@ export function compileMotionTracks(project, { fps = 25 } = {}) {
     }
   }
   const articulated = addHierarchicalTransformTracks(project, tracks, fps);
-  return [...tracks.filter(track => track.property !== "rotate"), ...articulated];
+  const performanceArticulated = addPerformanceHierarchyTracks(project, tracks, fps);
+  return [...tracks.filter(track => track.property !== "rotate"), ...articulated, ...performanceArticulated];
 }
