@@ -321,8 +321,8 @@
       "id": "bow_grip",
       "parent": "bow_forearm",
       "current_pivot": {
-        "x": 669,
-        "y": 263
+        "x": 642.18,
+        "y": 269.35
       },
       "suggested_pivot": {
         "x": 642.178431372549,
@@ -369,8 +369,8 @@
         "stretched_to_target_box": false
       },
       "delta_from_current": {
-        "x": -26.82156862745103,
-        "y": 6.346153846153868
+        "x": -0.0015686274509789655,
+        "y": -0.0038461538461547207
       },
       "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
     },
