@@ -29,6 +29,12 @@ class AssemblyPreviewTests(unittest.TestCase):
                 self.assertEqual(image.size, (1360, 768))
                 self.assertEqual(image.mode, "RGBA")
 
+    def test_stretch_option_fits_full_leg_length_without_changing_canvas(self):
+        from assemble_performance_preview import fit_layer
+        source = Image.new("RGBA", (40, 100), (20, 20, 20, 255))
+        fitted = fit_layer(source, [0, 0, 40, 150], 0, stretch=True)
+        self.assertEqual(fitted.size, (40, 150))
+
     def test_layout_uses_only_existing_part_files(self):
         repo = Path(__file__).resolve().parents[2]
         layout = json.loads((repo / "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-layout.json").read_text())

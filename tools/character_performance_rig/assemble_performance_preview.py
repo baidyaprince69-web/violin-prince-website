@@ -16,7 +16,7 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def fit_layer(source: Image.Image, box: list[int], rotation: float) -> Image.Image:
+def fit_layer(source: Image.Image, box: list[int], rotation: float, stretch: bool = False) -> Image.Image:
     x, y, target_w, target_h = map(int, box)
     crop = source.convert("RGBA")
     alpha_box = crop.getchannel("A").getbbox()
@@ -24,6 +24,8 @@ def fit_layer(source: Image.Image, box: list[int], rotation: float) -> Image.Ima
         crop = crop.crop(alpha_box)
     if rotation:
         crop = crop.rotate(float(rotation), resample=Image.Resampling.BICUBIC, expand=True)
+    if stretch:
+        return crop.resize((target_w, target_h), Image.Resampling.LANCZOS)
     scale = min(target_w / max(1, crop.width), target_h / max(1, crop.height))
     width = max(1, round(crop.width * scale))
     height = max(1, round(crop.height * scale))
@@ -73,7 +75,7 @@ def build(layout_path: Path, out_dir: Path) -> dict:
         source = Image.open(path).convert("RGBA")
         if source.getchannel("A").getbbox() is None:
             raise ValueError(f"Cutout is fully transparent: {placement['file']}")
-        fitted = fit_layer(source, placement["box"], placement.get("rotation", 0))
+        fitted = fit_layer(source, placement["box"], placement.get("rotation", 0), placement.get("stretch", False))
         x, y, target_w, target_h = map(int, placement["box"])
         px = x + (target_w - fitted.width) // 2
         py = y + (target_h - fitted.height) // 2
@@ -84,6 +86,7 @@ def build(layout_path: Path, out_dir: Path) -> dict:
             "target_box": [x,y,target_w,target_h],
             "actual_composited_box": [px,py,fitted.width,fitted.height],
             "rotation_degrees": float(placement.get("rotation",0)),
+            "stretched_to_target_box": bool(placement.get("stretch", False)),
             "z": int(placement["z"]),
             "note": placement.get("note",""),
             "source_dimensions": list(source.size),

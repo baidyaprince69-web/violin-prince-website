@@ -22,7 +22,8 @@
       ],
       "rotation": 0,
       "z": 25,
-      "note": "Viewer-left leg overlaps pelvis at thigh root"
+      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
+      "stretch": true
     },
     {
       "id": "right_leg",
@@ -35,7 +36,8 @@
       ],
       "rotation": 0,
       "z": 26,
-      "note": "Viewer-right leg overlaps pelvis at thigh root"
+      "note": "Preserve narrow width while restoring full leg length; overlays pelvis at thigh root",
+      "stretch": true
     },
     {
       "id": "pelvis",
@@ -133,13 +135,14 @@
       "file": "violin_body_horizontal.png",
       "box": [
         680,
-        141,
-        190,
-        112
+        145,
+        165,
+        108
       ],
       "rotation": 0,
       "z": 50,
-      "note": "Horizontal violin body; connect to attached neck within grip crop"
+      "note": "Mild horizontal expansion to match the full-width instrument in the reference pose",
+      "stretch": true
     },
     {
       "id": "bow",
