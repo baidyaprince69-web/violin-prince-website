@@ -5,7 +5,7 @@ on:
     branches:
       - violin-prince-performance-rig-review
     paths:
-      - .github/workflows/continuous-mesh-performance-preview.yml
+      - .github/workflows/continuous-mesh-performance-preview-v3.yml
       - tools/character_performance_rig/build_continuous_mesh_preview_v3.py
       - tools/character_performance_rig/continuous_mesh_v3_checks.py
       - autopilot/engine/assets/characters/violin-prince-performance-rig-review/source-base-review/primary_full_body_plate.png
