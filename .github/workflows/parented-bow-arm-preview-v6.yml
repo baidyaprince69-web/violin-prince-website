@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: violin-prince-parented-bow-arm-v6-\${{ github.ref }}
+  group: violin-prince-parented-bow-arm-v6-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
       - name: Check out isolated review branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           persist-credentials: true
 
       - name: Set up Python
@@ -137,4 +137,4 @@ jobs:
             exit 0
           fi
           git commit -m "Render parented bow arm and locked-body preview V6"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
