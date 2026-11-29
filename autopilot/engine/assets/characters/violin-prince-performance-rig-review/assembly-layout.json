@@ -15,40 +15,40 @@
       "id": "left_leg",
       "file": "left_leg.png",
       "box": [
-        575,
-        410,
+        579,
+        401,
         116,
-        350
+        359
       ],
       "rotation": 0,
-      "z": 10,
-      "note": "Viewer-left leg; placement estimate"
+      "z": 25,
+      "note": "Viewer-left leg overlaps pelvis at thigh root"
     },
     {
       "id": "right_leg",
       "file": "right_leg.png",
       "box": [
-        682,
-        410,
+        674,
+        401,
         114,
-        350
+        359
       ],
       "rotation": 0,
-      "z": 11,
-      "note": "Viewer-right leg; placement estimate"
+      "z": 26,
+      "note": "Viewer-right leg overlaps pelvis at thigh root"
     },
     {
       "id": "pelvis",
       "file": "pelvis.png",
       "box": [
-        585,
+        588,
         382,
-        184,
+        178,
         122
       ],
       "rotation": 0,
       "z": 20,
-      "note": "Raise waist/hip layer and overlap upper legs"
+      "note": "Waist/hip connector; legs overlap its lower edge"
     },
     {
       "id": "torso_jacket",
@@ -86,8 +86,8 @@
         145
       ],
       "rotation": 0,
-      "z": 42,
-      "note": "Bow-arm shoulder segment; native orientation"
+      "z": 24,
+      "note": "Bow-arm upper sleeve tucked behind torso shoulder"
     },
     {
       "id": "bow_forearm",
@@ -112,8 +112,8 @@
         140
       ],
       "rotation": 0,
-      "z": 44,
-      "note": "Violin-arm shoulder segment; native orientation"
+      "z": 24,
+      "note": "Violin-arm upper sleeve tucked behind torso shoulder"
     },
     {
       "id": "violin_forearm",
