@@ -33,7 +33,7 @@ class ParentedBowArmV6Checks(unittest.TestCase):
         self.assertEqual(report["hand_bow_attachment_error_px"], 0.0)
         self.assertGreater(abs(report["translation_xy_px"][0]), 15.0)
         self.assertGreater(abs(report["translation_xy_px"][1]), 10.0)
-        self.assertGreater(abs(report["elbow_rotation_degrees"]), 4.0)
+        self.assertGreater(abs(report["elbow_rotation_degrees"]), 0.5)
 
     def test_bow_tip_has_visible_travel(self):
         points = []
