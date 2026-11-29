@@ -36,7 +36,7 @@ PARTS = [
     ("left_leg.png", "Leg - left side of sheet", (383, 399, 549, 764), (0.51, 0.05), (449, 590)),
     ("right_upper_sleeve.png", "Upper sleeve - right side of sheet", (863, 157, 946, 285), (0.16, 0.12), (905, 222)),
     ("right_forearm_sleeve.png", "Forearm sleeve - right side of sheet", (906, 281, 1000, 382), (0.15, 0.15), (955, 331)),
-    ("hand_grip_bow.png", "Hand gripping bow", (1000, 327, 1078, 412), (0.08, 0.50), (1030, 366)),
+    ("hand_grip_bow.png", "Hand gripping bow with wrist overlap", (970, 322, 1082, 416), (0.22, 0.50), (1030, 366)),
     ("hand_open_right.png", "Open hand - right", (912, 383, 1007, 474), (0.45, 0.04), (963, 425)),
     ("right_leg.png", "Leg - right side of sheet", (806, 399, 968, 757), (0.48, 0.05), (881, 583)),
     ("violin_body_horizontal.png", "Horizontal violin body piece", (963, 136, 1095, 263), (0.48, 0.50), (1020, 199)),
@@ -108,16 +108,20 @@ GRIP_OBJECT_POLYGONS = {
         ],
     ],
     "hand_grip_bow.png": [
-        # Hand silhouette
+        # Include a small section of the original black sleeve/wrist so the
+        # hand can overlap the forearm layer without a visible gap.
         [
-            (1015, 361), (1017, 349), (1025, 339), (1036, 333),
-            (1046, 336), (1054, 343), (1064, 349), (1072, 358),
-            (1073, 368), (1067, 377), (1060, 388), (1049, 395),
-            (1038, 392), (1028, 387), (1019, 379), (1014, 370)
+            (970, 324), (980, 327), (991, 332), (1001, 338),
+            (1008, 343), (1015, 342), (1022, 336), (1032, 331),
+            (1042, 333), (1052, 340), (1060, 347), (1070, 351),
+            (1078, 359), (1081, 368), (1076, 379), (1068, 390),
+            (1058, 399), (1047, 404), (1036, 401), (1025, 395),
+            (1015, 389), (1005, 385), (995, 381), (986, 374),
+            (979, 365), (974, 353)
         ],
-        # Bow shaft passing through the hand
+        # Preserve the full narrow bow/horsehair bundle through the palm.
         [
-            (1054, 331), (1061, 335), (1021, 405), (1014, 401)
+            (1051, 328), (1064, 334), (1021, 411), (1009, 405)
         ],
     ],
 }
