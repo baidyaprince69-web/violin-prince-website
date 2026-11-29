@@ -463,3 +463,5 @@ if __name__ == "__main__":
 # Rebuild trigger: crisp hand-grip pixel-mask revision.
 
 # Rebuild trigger for clean two-grip pixel masks.
+
+# Rebuild trigger: inspect the exact bow-grip source contour at enlarged scale.
