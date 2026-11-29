@@ -22,10 +22,10 @@
     ],
     "removed_background_pixels": 830538
   },
-  "extraction_method": "Pixel crops from the specified Gemini PNG. No redraw, generative fill, or invented hidden anatomy. Parts remain approximate source-sheet crops.",
+  "extraction_method": "Approximate source-coordinate crops followed by connected-component isolation using a point inside each intended piece. No redraw, generative fill, or invented hidden anatomy.",
   "warnings": [
     "The source is a parts layout, not an assembled rig pose.",
-    "Crop boxes are approximate and require visual review for edge contamination.",
+    "Crop boxes and seed points are approximate and require visual review.",
     "Pivot coordinates are estimates for review only, not approved rig controls.",
     "No missing or hidden anatomy was reconstructed."
   ],
@@ -39,10 +39,17 @@
         769,
         202
       ],
+      "seed_source_xy": [
+        696,
+        112
+      ],
       "crop_dimensions": {
         "width": 142,
         "height": 186
       },
+      "retained_foreground_pixels": 17915,
+      "foreground_pixels_before_component_isolation": 18043,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 71.0,
         "y": 176.7,
@@ -51,30 +58,37 @@
           0.95
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/torso_jacket.png",
       "label": "Torso and jacket",
       "source_bbox_xyxy": [
         554,
-        136,
+        168,
         803,
         454
       ],
+      "seed_source_xy": [
+        693,
+        302
+      ],
       "crop_dimensions": {
         "width": 249,
-        "height": 318
+        "height": 286
       },
+      "retained_foreground_pixels": 47389,
+      "foreground_pixels_before_component_isolation": 48552,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 124.5,
-        "y": 31.8,
+        "y": 28.6,
         "normalized": [
           0.5,
           0.1
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/pelvis.png",
@@ -85,10 +99,17 @@
         804,
         522
       ],
+      "seed_source_xy": [
+        693,
+        471
+      ],
       "crop_dimensions": {
         "width": 196,
         "height": 97
       },
+      "retained_foreground_pixels": 10487,
+      "foreground_pixels_before_component_isolation": 10886,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 98.0,
         "y": 11.6,
@@ -97,7 +118,7 @@
           0.12
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/left_upper_sleeve.png",
@@ -108,10 +129,17 @@
         360,
         289
       ],
+      "seed_source_xy": [
+        306,
+        220
+      ],
       "crop_dimensions": {
         "width": 103,
         "height": 131
       },
+      "retained_foreground_pixels": 6489,
+      "foreground_pixels_before_component_isolation": 6911,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 84.5,
         "y": 15.7,
@@ -120,7 +148,7 @@
           0.12
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/left_forearm_sleeve.png",
@@ -129,21 +157,28 @@
         249,
         284,
         317,
-        419
+        416
+      ],
+      "seed_source_xy": [
+        281,
+        350
       ],
       "crop_dimensions": {
         "width": 68,
-        "height": 135
+        "height": 132
       },
+      "retained_foreground_pixels": 5573,
+      "foreground_pixels_before_component_isolation": 5774,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 55.8,
-        "y": 13.5,
+        "y": 13.2,
         "normalized": [
           0.82,
           0.1
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/hand_open_left.png",
@@ -154,10 +189,17 @@
         327,
         480
       ],
+      "seed_source_xy": [
+        288,
+        435
+      ],
       "crop_dimensions": {
         "width": 70,
         "height": 90
       },
+      "retained_foreground_pixels": 3146,
+      "foreground_pixels_before_component_isolation": 3208,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 35.0,
         "y": 4.5,
@@ -166,30 +208,37 @@
           0.05
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/hand_grip_violin_neck.png",
       "label": "Hand gripping violin neck",
       "source_bbox_xyxy": [
         337,
-        279,
-        410,
-        356
+        280,
+        407,
+        352
+      ],
+      "seed_source_xy": [
+        369,
+        315
       ],
       "crop_dimensions": {
-        "width": 73,
-        "height": 77
+        "width": 70,
+        "height": 72
       },
+      "retained_foreground_pixels": 2390,
+      "foreground_pixels_before_component_isolation": 2476,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 52.6,
-        "y": 38.5,
+        "x": 50.4,
+        "y": 36.0,
         "normalized": [
           0.72,
           0.5
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/hand_open_midleft.png",
@@ -197,22 +246,29 @@
       "source_bbox_xyxy": [
         337,
         383,
-        411,
-        480
+        410,
+        477
+      ],
+      "seed_source_xy": [
+        371,
+        430
       ],
       "crop_dimensions": {
-        "width": 74,
-        "height": 97
+        "width": 73,
+        "height": 94
       },
+      "retained_foreground_pixels": 3441,
+      "foreground_pixels_before_component_isolation": 3525,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 37.0,
-        "y": 4.9,
+        "x": 36.5,
+        "y": 4.7,
         "normalized": [
           0.5,
           0.05
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/violin_scroll.png",
@@ -223,10 +279,17 @@
         454,
         260
       ],
+      "seed_source_xy": [
+        414,
+        229
+      ],
       "crop_dimensions": {
         "width": 83,
         "height": 72
       },
+      "retained_foreground_pixels": 2396,
+      "foreground_pixels_before_component_isolation": 2466,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 68.1,
         "y": 37.4,
@@ -235,53 +298,67 @@
           0.52
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/violin_neck.png",
       "label": "Violin neck - left",
       "source_bbox_xyxy": [
-        379,
-        278,
-        455,
-        384
+        395,
+        282,
+        456,
+        383
+      ],
+      "seed_source_xy": [
+        424,
+        338
       ],
       "crop_dimensions": {
-        "width": 76,
-        "height": 106
+        "width": 61,
+        "height": 101
       },
+      "retained_foreground_pixels": 1636,
+      "foreground_pixels_before_component_isolation": 1900,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 62.3,
-        "y": 57.2,
+        "x": 50.0,
+        "y": 54.5,
         "normalized": [
           0.82,
           0.54
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/left_leg.png",
       "label": "Leg - left side of sheet",
       "source_bbox_xyxy": [
-        382,
-        399,
-        556,
-        766
+        388,
+        410,
+        555,
+        764
+      ],
+      "seed_source_xy": [
+        454,
+        590
       ],
       "crop_dimensions": {
-        "width": 174,
-        "height": 367
+        "width": 167,
+        "height": 354
       },
+      "retained_foreground_pixels": 21149,
+      "foreground_pixels_before_component_isolation": 22400,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 88.7,
-        "y": 18.4,
+        "x": 85.2,
+        "y": 17.7,
         "normalized": [
           0.51,
           0.05
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/right_upper_sleeve.png",
@@ -289,22 +366,29 @@
       "source_bbox_xyxy": [
         873,
         157,
-        960,
-        286
+        957,
+        285
+      ],
+      "seed_source_xy": [
+        916,
+        222
       ],
       "crop_dimensions": {
-        "width": 87,
-        "height": 129
+        "width": 84,
+        "height": 128
       },
+      "retained_foreground_pixels": 5566,
+      "foreground_pixels_before_component_isolation": 5852,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 13.9,
-        "y": 15.5,
+        "x": 13.4,
+        "y": 15.4,
         "normalized": [
           0.16,
           0.12
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/right_forearm_sleeve.png",
@@ -312,91 +396,119 @@
       "source_bbox_xyxy": [
         917,
         281,
-        1039,
-        386
+        1025,
+        382
+      ],
+      "seed_source_xy": [
+        966,
+        331
       ],
       "crop_dimensions": {
-        "width": 122,
-        "height": 105
+        "width": 108,
+        "height": 101
       },
+      "retained_foreground_pixels": 5119,
+      "foreground_pixels_before_component_isolation": 5332,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 18.3,
-        "y": 15.8,
+        "x": 16.2,
+        "y": 15.1,
         "normalized": [
           0.15,
           0.15
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/hand_grip_bow.png",
       "label": "Hand gripping bow",
       "source_bbox_xyxy": [
-        1002,
-        323,
-        1086,
+        1012,
+        335,
+        1080,
         409
       ],
+      "seed_source_xy": [
+        1042,
+        366
+      ],
       "crop_dimensions": {
-        "width": 84,
-        "height": 86
+        "width": 68,
+        "height": 74
       },
+      "retained_foreground_pixels": 2277,
+      "foreground_pixels_before_component_isolation": 2341,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 6.7,
-        "y": 43.0,
+        "x": 5.4,
+        "y": 37.0,
         "normalized": [
           0.08,
           0.5
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/hand_open_right.png",
       "label": "Open hand - right",
       "source_bbox_xyxy": [
-        921,
-        379,
-        1030,
-        478
+        923,
+        383,
+        1019,
+        474
+      ],
+      "seed_source_xy": [
+        974,
+        425
       ],
       "crop_dimensions": {
-        "width": 109,
-        "height": 99
+        "width": 96,
+        "height": 91
       },
+      "retained_foreground_pixels": 3506,
+      "foreground_pixels_before_component_isolation": 3659,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 49.1,
-        "y": 4.0,
+        "x": 43.2,
+        "y": 3.6,
         "normalized": [
           0.45,
           0.04
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/right_leg.png",
       "label": "Leg - right side of sheet",
       "source_bbox_xyxy": [
-        813,
-        398,
-        981,
-        758
+        815,
+        410,
+        979,
+        757
+      ],
+      "seed_source_xy": [
+        891,
+        583
       ],
       "crop_dimensions": {
-        "width": 168,
-        "height": 360
+        "width": 164,
+        "height": 347
       },
+      "retained_foreground_pixels": 22159,
+      "foreground_pixels_before_component_isolation": 24972,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 80.6,
-        "y": 18.0,
+        "x": 78.7,
+        "y": 17.4,
         "normalized": [
           0.48,
           0.05
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/violin_body_horizontal.png",
@@ -404,45 +516,59 @@
       "source_bbox_xyxy": [
         974,
         136,
-        1112,
+        1108,
         263
       ],
+      "seed_source_xy": [
+        1032,
+        199
+      ],
       "crop_dimensions": {
-        "width": 138,
+        "width": 134,
         "height": 127
       },
+      "retained_foreground_pixels": 9035,
+      "foreground_pixels_before_component_isolation": 9582,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 66.2,
+        "x": 64.3,
         "y": 63.5,
         "normalized": [
           0.48,
           0.5
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/bow_diagonal.png",
       "label": "Diagonal bow",
       "source_bbox_xyxy": [
-        1019,
+        1048,
         130,
         1181,
-        410
+        354
+      ],
+      "seed_source_xy": [
+        1131,
+        236
       ],
       "crop_dimensions": {
-        "width": 162,
-        "height": 280
+        "width": 133,
+        "height": 224
       },
+      "retained_foreground_pixels": 3479,
+      "foreground_pixels_before_component_isolation": 6856,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
-        "x": 81.0,
-        "y": 22.4,
+        "x": 66.5,
+        "y": 17.9,
         "normalized": [
           0.5,
           0.08
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/violin_body_vertical.png",
@@ -453,10 +579,17 @@
         1173,
         662
       ],
+      "seed_source_xy": [
+        1103,
+        548
+      ],
       "crop_dimensions": {
         "width": 137,
         "height": 236
       },
+      "retained_foreground_pixels": 21139,
+      "foreground_pixels_before_component_isolation": 21725,
+      "largest_component_fallback_used": false,
       "estimated_pivot_in_crop": {
         "x": 68.5,
         "y": 118.0,
@@ -465,7 +598,7 @@
           0.5
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     },
     {
       "file": "parts/bow_vertical.png",
@@ -476,10 +609,17 @@
         1238,
         642
       ],
+      "seed_source_xy": [
+        1216,
+        462
+      ],
       "crop_dimensions": {
         "width": 43,
         "height": 360
       },
+      "retained_foreground_pixels": 3596,
+      "foreground_pixels_before_component_isolation": 4160,
+      "largest_component_fallback_used": true,
       "estimated_pivot_in_crop": {
         "x": 21.5,
         "y": 28.8,
@@ -488,7 +628,7 @@
           0.08
         ]
       },
-      "review_note": "Check crop boundaries and overlap before rig use."
+      "review_note": "Check crop boundaries, selected component, and overlap before rig use."
     }
   ]
 }
