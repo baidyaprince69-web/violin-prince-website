@@ -78,6 +78,33 @@ class FullBodyMotionPreviewStagingTests(unittest.TestCase):
         # The caller's source image is not mutated.
         self.assertEqual(source.getchannel("A").getpixel((0, 0)), 255)
 
+    def test_checkerboard_edge_colors_are_removed_without_erasing_internal_white_details(self):
+        from prepare_performance_motion_preview import remove_checkerboard_edge_pixels
+        image = Image.new("RGBA", (50, 50), (0, 0, 0, 0))
+        pixels = image.load()
+        # Main garment silhouette.
+        for y in range(10, 40):
+            for x in range(10, 40):
+                pixels[x, y] = (30, 30, 30, 255)
+        # Checkerboard-colored speck attached to the outer left edge.
+        for y in range(15, 19):
+            for x in range(8, 12):
+                pixels[x, y] = (248, 248, 248, 255)
+        # An internal white detail, like a shirt highlight, must be preserved.
+        for y in range(22, 25):
+            for x in range(22, 25):
+                pixels[x, y] = (248, 248, 248, 255)
+
+        cleaned, removed = remove_checkerboard_edge_pixels(
+            image, palette=(248, 200), tolerance=12
+        )
+        self.assertGreater(removed, 0)
+        self.assertEqual(cleaned.getchannel("A").getpixel((8, 15)), 0)
+        self.assertEqual(cleaned.getchannel("A").getpixel((24, 23)), 255)
+        self.assertEqual(cleaned.getchannel("A").getpixel((20, 20)), 255)
+        # Source is immutable.
+        self.assertEqual(image.getchannel("A").getpixel((8, 15)), 255)
+
     def test_preview_never_enables_production_or_publishing(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "staged"
