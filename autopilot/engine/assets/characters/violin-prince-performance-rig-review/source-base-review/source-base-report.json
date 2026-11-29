@@ -1,0 +1,40 @@
+{
+  "status": "review_candidate",
+  "production_approved": false,
+  "source_alpha_present": false,
+  "method": "border_connected_neutral_checkerboard_removal",
+  "source_dimensions": {
+    "width": 1376,
+    "height": 768
+  },
+  "pixels": {
+    "total": 1056768,
+    "source_nontransparent": 1056768,
+    "detected_border_background": 935075,
+    "output_nontransparent": 121693,
+    "output_foreground_coverage": 0.115156,
+    "removed_background_fraction": 0.884844
+  },
+  "policy": [
+    "The original source file is never modified.",
+    "No character pixels are generated or redrawn.",
+    "Only bright near-neutral pixels connected to the image border are removed when the source lacks true alpha.",
+    "Enclosed neutral details are retained because they are not connected to the border.",
+    "This is a full-body visual base, not an articulated rig."
+  ],
+  "limitations": [
+    "Inspect hair, violin strings, bow edges and dark suit outline at 200 percent.",
+    "Any checkerboard pixels enclosed by the character silhouette are deliberately retained rather than risking removal of character details.",
+    "Do not animate body fragments independently from this plate."
+  ],
+  "source_file": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
+  "outputs": [
+    "primary_full_body_plate.png",
+    "primary_full_body_plate_preview.png",
+    "source_vs_extracted_comparison.png"
+  ],
+  "output_dimensions": {
+    "width": 1376,
+    "height": 768
+  }
+}
