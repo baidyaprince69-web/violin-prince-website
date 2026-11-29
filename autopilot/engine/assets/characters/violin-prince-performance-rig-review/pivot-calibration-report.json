@@ -32,8 +32,8 @@
       "id": "head_neck",
       "parent": "torso_jacket",
       "current_pivot": {
-        "x": 695,
-        "y": 178
+        "x": 702.43,
+        "y": 206.1
       },
       "suggested_pivot": {
         "x": 702.4285714285714,
@@ -80,8 +80,8 @@
         "stretched_to_target_box": false
       },
       "delta_from_current": {
-        "x": 7.428571428571445,
-        "y": 28.09642857142856
+        "x": -0.0014285714285051654,
+        "y": -0.0035714285714334437
       },
       "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
     },
@@ -207,8 +207,8 @@
       "id": "bow_upper_arm",
       "parent": "torso_jacket",
       "current_pivot": {
-        "x": 558,
-        "y": 183
+        "x": 607.76,
+        "y": 164.17
       },
       "suggested_pivot": {
         "x": 607.7611111111111,
@@ -255,8 +255,8 @@
         "stretched_to_target_box": false
       },
       "delta_from_current": {
-        "x": 49.76111111111106,
-        "y": -18.828925619834706
+        "x": 0.001111111111072205,
+        "y": 0.0010743801653063656
       },
       "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
     },
@@ -435,8 +435,8 @@
       "id": "violin_upper_arm",
       "parent": "torso_jacket",
       "current_pivot": {
-        "x": 780,
-        "y": 184
+        "x": 792.98,
+        "y": 166.86
       },
       "suggested_pivot": {
         "x": 792.9826086956522,
@@ -483,8 +483,8 @@
         "stretched_to_target_box": false
       },
       "delta_from_current": {
-        "x": 12.982608695652175,
-        "y": -17.137704918032796
+        "x": 0.0026086956521567117,
+        "y": 0.0022950819671905265
       },
       "status": "MANIFEST_ESTIMATE_REVIEW_REQUIRED"
     },
