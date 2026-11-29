@@ -15,6 +15,60 @@ from assemble_performance_preview import fit_layer
 
 
 
+
+def remove_checkerboard_edge_pixels(
+    image: Image.Image,
+    palette: tuple[int, int] = (248, 200),
+    tolerance: int = 12,
+) -> tuple[Image.Image, int]:
+    """Remove only edge-adjacent neutral pixels matching the source checkerboard."""
+    rgba = image.convert("RGBA")
+    width, height = rgba.size
+    values = list(rgba.getdata())
+    original_alpha = [pixel[3] for pixel in values]
+    remove = bytearray(width * height)
+
+    def is_palette_pixel(pixel: tuple[int, int, int, int]) -> bool:
+        red, green, blue, alpha = pixel
+        if alpha == 0 or max(red, green, blue) - min(red, green, blue) > 9:
+            return False
+        level = (red + green + blue) / 3
+        return any(abs(level - shade) <= tolerance for shade in palette)
+
+    for index, pixel in enumerate(values):
+        if not is_palette_pixel(pixel):
+            continue
+        x = index % width
+        y = index // width
+        adjacent_to_transparent = False
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx == 0 and dy == 0:
+                    continue
+                nx, ny = x + dx, y + dy
+                if nx < 0 or nx >= width or ny < 0 or ny >= height:
+                    adjacent_to_transparent = True
+                    break
+                if original_alpha[ny * width + nx] == 0:
+                    adjacent_to_transparent = True
+                    break
+            if adjacent_to_transparent:
+                break
+        if adjacent_to_transparent:
+            remove[index] = 1
+
+    pixel_data = []
+    removed = 0
+    for index, pixel in enumerate(values):
+        if remove[index]:
+            pixel_data.append((pixel[0], pixel[1], pixel[2], 0))
+            removed += 1
+        else:
+            pixel_data.append(pixel)
+    rgba.putdata(pixel_data)
+    return rgba, removed
+
+
 def remove_small_alpha_components(image: Image.Image, minimum_pixels: int = 64) -> tuple[Image.Image, int]:
     """Remove small disconnected matte fragments without touching source pixels."""
     rgba = image.convert("RGBA")
@@ -136,10 +190,14 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         for key in ("source_target_box", "source_rotation_degrees", "source_stretch", "source_crop_box"):
             layer.pop(key, None)
         removed_small_components = 0
+        removed_checkerboard_edge_pixels = 0
         cleanup_applied = str(layer["id"]) in cleanup_layer_ids
         if cleanup_applied:
             with Image.open(target) as opened:
-                cleaned, removed_small_components = remove_small_alpha_components(opened, 64)
+                edge_cleaned, removed_checkerboard_edge_pixels = remove_checkerboard_edge_pixels(
+                    opened, palette=(248, 200), tolerance=12
+                )
+                cleaned, removed_small_components = remove_small_alpha_components(edge_cleaned, 64)
             cleaned.save(target, "PNG", optimize=True)
 
         copied.append({
@@ -152,6 +210,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
             "staging_method": staging_method,
             "applied_source_transform": transform_metadata,
             "small_component_cleanup_applied": cleanup_applied,
+            "discarded_checkerboard_edge_pixels": removed_checkerboard_edge_pixels,
             "discarded_small_component_pixels": removed_small_components,
         })
 
@@ -222,6 +281,7 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
         "crop_x_from_assembly_canvas": crop_x,
         "copied_asset_count": len(copied),
         "small_component_cleanup_threshold": 64,
+        "checkerboard_palette_cleanup": {"palette": [248, 200], "tolerance": 12, "edge_adjacent_only": True},
         "copied_assets": copied,
         "scene_count": len(scenes),
         "duration_seconds": duration,
