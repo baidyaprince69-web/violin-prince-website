@@ -9,6 +9,9 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+from assemble_performance_preview import fit_layer
+
 
 def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: int = 500) -> dict[str, Any]:
     spec_path = spec_path.resolve(strict=True)
@@ -30,16 +33,53 @@ def prepare(spec_path: Path, output: Path, *, crop_x: int = 480, canvas_width: i
     copied = []
     for layer in character.get("layers", []):
         source = (source_dir / str(layer["src"])).resolve(strict=True)
-        target = asset_dir / source.name
-        shutil.copy2(source, target)
-        layer["src"] = (Path("assets") / "characters" / character_id / source.name).as_posix()
+        if source_dir.resolve() not in source.parents:
+            raise ValueError(f"Character source asset escapes its review folder: {source}")
+        output_name = str(layer["id"]) + ".png"
+        target = asset_dir / output_name
+
+        source_target_box = layer.get("source_target_box")
+        transform_metadata = {
+            "target_box": source_target_box,
+            "rotation_degrees": float(layer.get("source_rotation_degrees", 0)),
+            "stretch": bool(layer.get("source_stretch", False)),
+            "crop_box": layer.get("source_crop_box"),
+        }
+        if source_target_box is not None:
+            with Image.open(source) as opened:
+                source_image = opened.convert("RGBA")
+            fitted = fit_layer(
+                source_image,
+                source_target_box,
+                transform_metadata["rotation_degrees"],
+                transform_metadata["stretch"],
+                transform_metadata["crop_box"],
+            )
+            expected_size = (int(layer["width"]), int(layer["height"]))
+            if fitted.size != expected_size:
+                raise ValueError(
+                    f"Assembly/staging mismatch for {layer['id']}: "
+                    f"fit produced {fitted.size}, profile expects {expected_size}"
+                )
+            fitted.save(target, "PNG", optimize=True)
+            staging_method = "same_fit_as_static_assembly"
+        else:
+            shutil.copy2(source, target)
+            staging_method = "prederived_cutout"
+
+        layer["src"] = (Path("assets") / "characters" / character_id / output_name).as_posix()
         layer["x"] = int(layer["x"]) - crop_x
+        for key in ("source_target_box", "source_rotation_degrees", "source_stretch", "source_crop_box"):
+            layer.pop(key, None)
         copied.append({
             "id": layer["id"],
-            "file": source.name,
+            "file": output_name,
+            "source_file": source.name,
             "preview_src": layer["src"],
             "preview_xy": [layer["x"], int(layer["y"])],
             "size": [int(layer["width"]), int(layer["height"])],
+            "staging_method": staging_method,
+            "applied_source_transform": transform_metadata,
         })
 
     old_width = int(character["canvas"]["width"])

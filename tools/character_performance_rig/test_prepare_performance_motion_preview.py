@@ -32,6 +32,34 @@ class FullBodyMotionPreviewStagingTests(unittest.TestCase):
             self.assertLess(character["performance_hierarchy"]["nodes"][0]["pivot"]["x"], 500)
             self.assertTrue((output / "assets" / "characters" / character["id"]).is_dir())
 
+    def test_motion_assets_apply_the_same_crop_and_rotation_as_static_assembly(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "staged"
+            report = prepare(self.spec_path, output)
+            project = json.loads((output / "project.json").read_text(encoding="utf-8"))
+            character = project["characters"][0]
+            asset_root = output / "assets" / "characters" / character["id"]
+            expected_sizes = {
+                "pelvis": (144, 52),
+                "bow_forearm": (118, 55),
+                "bow": (210, 220),
+                "head_neck": (124, 186),
+                "torso_jacket": (244, 297),
+            }
+            for layer_id, expected in expected_sizes.items():
+                layer = next(item for item in character["layers"] if item["id"] == layer_id)
+                with Image.open(asset_root / f"{layer_id}.png") as image:
+                    self.assertEqual(image.size, expected, layer_id)
+                    self.assertEqual(image.size, (layer["width"], layer["height"]))
+            pelvis_manifest = next(item for item in report["copied_assets"] if item["id"] == "pelvis")
+            self.assertEqual(pelvis_manifest["staging_method"], "same_fit_as_static_assembly")
+            self.assertEqual(pelvis_manifest["applied_source_transform"]["crop_box"], [0, 0, 196, 52])
+            bow_manifest = next(item for item in report["copied_assets"] if item["id"] == "bow")
+            self.assertEqual(bow_manifest["applied_source_transform"]["rotation_degrees"], -43)
+            # The original approved pelvis PNG must retain its original dimensions.
+            with Image.open(self.spec_path.parent / "../violin-prince-cutout-review/parts/pelvis.png") as original:
+                self.assertEqual(original.size, (196, 97))
+
     def test_preview_never_enables_production_or_publishing(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "staged"

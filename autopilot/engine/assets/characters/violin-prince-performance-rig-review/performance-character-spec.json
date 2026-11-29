@@ -17,85 +17,201 @@
       "id": "pelvis",
       "role": "pelvis",
       "src": "../violin-prince-cutout-review/parts/pelvis.png",
-      "x": 588,
-      "y": 385,
-      "width": 178,
-      "height": 116,
+      "x": 634,
+      "y": 425,
+      "width": 144,
+      "height": 52,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 20
+      "z_index": 20,
+      "source_target_box": [
+        608,
+        425,
+        196,
+        52
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": [
+        0,
+        0,
+        196,
+        52
+      ]
     },
     {
       "id": "bow_upper_arm",
       "role": "bow_upper_arm",
       "src": "../violin-prince-cutout-review/parts/left_upper_sleeve.png",
-      "x": 516,
-      "y": 150,
-      "width": 108,
-      "height": 145,
+      "x": 521,
+      "y": 158,
+      "width": 97,
+      "height": 131,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 24
+      "z_index": 24,
+      "source_target_box": [
+        518,
+        158,
+        103,
+        131
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "violin_upper_arm",
       "role": "violin_upper_arm",
       "src": "../violin-prince-cutout-review/parts/right_upper_sleeve.png",
-      "x": 766,
-      "y": 158,
-      "width": 79,
-      "height": 140,
+      "x": 779,
+      "y": 157,
+      "width": 72,
+      "height": 128,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 24
+      "z_index": 24,
+      "source_target_box": [
+        773,
+        157,
+        84,
+        128
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
+    },
+    {
+      "id": "left_thigh",
+      "role": "left_thigh",
+      "src": "knee-derived/left_thigh.png",
+      "x": 579,
+      "y": 400,
+      "width": 112,
+      "height": 195,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 25
+    },
+    {
+      "id": "right_thigh",
+      "role": "right_thigh",
+      "src": "knee-derived/right_thigh.png",
+      "x": 687,
+      "y": 400,
+      "width": 120,
+      "height": 195,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 26
+    },
+    {
+      "id": "left_shin",
+      "role": "left_shin",
+      "src": "knee-derived/left_shin.png",
+      "x": 579,
+      "y": 565,
+      "width": 112,
+      "height": 194,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 27
+    },
+    {
+      "id": "right_shin",
+      "role": "right_shin",
+      "src": "knee-derived/right_shin.png",
+      "x": 687,
+      "y": 565,
+      "width": 120,
+      "height": 194,
+      "pivot_x": 0.5,
+      "pivot_y": 0.05,
+      "z_index": 28
     },
     {
       "id": "torso_jacket",
       "role": "torso_jacket",
       "src": "../violin-prince-cutout-review/parts/torso_jacket.png",
-      "x": 537,
-      "y": 139,
-      "width": 248,
-      "height": 302,
+      "x": 556,
+      "y": 157,
+      "width": 244,
+      "height": 297,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 30
+      "z_index": 30,
+      "source_target_box": [
+        554,
+        157,
+        249,
+        297
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "head_neck",
       "role": "head_neck",
       "src": "../violin-prince-cutout-review/parts/head_neck.png",
       "x": 636,
-      "y": 17,
-      "width": 120,
-      "height": 180,
+      "y": 16,
+      "width": 124,
+      "height": 186,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 40
+      "z_index": 40,
+      "source_target_box": [
+        627,
+        16,
+        142,
+        186
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "bow_forearm",
       "role": "bow_forearm",
       "src": "../violin-prince-cutout-review/parts/left_forearm_sleeve.png",
-      "x": 584,
-      "y": 240,
-      "width": 112,
-      "height": 52,
+      "x": 600,
+      "y": 230,
+      "width": 118,
+      "height": 55,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 43
+      "z_index": 43,
+      "source_target_box": [
+        600,
+        224,
+        118,
+        68
+      ],
+      "source_rotation_degrees": -90,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "violin_forearm",
       "role": "violin_forearm",
       "src": "../violin-prince-cutout-review/parts/right_forearm_sleeve.png",
-      "x": 795,
-      "y": 184,
-      "width": 91,
-      "height": 86,
+      "x": 790,
+      "y": 191,
+      "width": 95,
+      "height": 89,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 45
+      "z_index": 45,
+      "source_target_box": [
+        790,
+        185,
+        95,
+        101
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "violin_body",
@@ -107,7 +223,16 @@
       "height": 108,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 50
+      "z_index": 50,
+      "source_target_box": [
+        680,
+        145,
+        165,
+        108
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": true,
+      "source_crop_box": null
     },
     {
       "id": "bow",
@@ -119,79 +244,58 @@
       "height": 220,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 53
+      "z_index": 53,
+      "source_target_box": [
+        643,
+        54,
+        210,
+        256
+      ],
+      "source_rotation_degrees": -43,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "violin_grip",
       "role": "violin_grip",
       "src": "../violin-prince-cutout-review/parts/hand_grip_violin_neck.png",
-      "x": 832,
+      "x": 835,
       "y": 170,
-      "width": 110,
-      "height": 103,
+      "width": 109,
+      "height": 102,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 60
+      "z_index": 60,
+      "source_target_box": [
+        832,
+        170,
+        116,
+        102
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     },
     {
       "id": "bow_grip",
       "role": "bow_grip",
       "src": "../violin-prince-cutout-review/parts/hand_grip_bow.png",
-      "x": 610,
-      "y": 225,
-      "width": 115,
-      "height": 88,
+      "x": 622,
+      "y": 233,
+      "width": 82,
+      "height": 63,
       "pivot_x": 0.5,
       "pivot_y": 0.5,
-      "z_index": 61
-    },
-    {
-      "id": "left_thigh",
-      "role": "left_thigh",
-      "src": "knee-derived/left_thigh.png",
-      "x": 579,
-      "y": 401,
-      "width": 116,
-      "height": 195,
-      "pivot_x": 0.5,
-      "pivot_y": 0.05,
-      "z_index": 25
-    },
-    {
-      "id": "left_shin",
-      "role": "left_shin",
-      "src": "knee-derived/left_shin.png",
-      "x": 579,
-      "y": 566,
-      "width": 116,
-      "height": 194,
-      "pivot_x": 0.5,
-      "pivot_y": 0.05,
-      "z_index": 27
-    },
-    {
-      "id": "right_thigh",
-      "role": "right_thigh",
-      "src": "knee-derived/right_thigh.png",
-      "x": 674,
-      "y": 401,
-      "width": 114,
-      "height": 195,
-      "pivot_x": 0.5,
-      "pivot_y": 0.05,
-      "z_index": 26
-    },
-    {
-      "id": "right_shin",
-      "role": "right_shin",
-      "src": "knee-derived/right_shin.png",
-      "x": 674,
-      "y": 566,
-      "width": 114,
-      "height": 194,
-      "pivot_x": 0.5,
-      "pivot_y": 0.05,
-      "z_index": 28
+      "z_index": 61,
+      "source_target_box": [
+        622,
+        230,
+        82,
+        70
+      ],
+      "source_rotation_degrees": 0,
+      "source_stretch": false,
+      "source_crop_box": null
     }
   ],
   "performance_hierarchy": {
@@ -229,8 +333,8 @@
         "id": "left_thigh",
         "parent": "pelvis",
         "pivot": {
-          "x": 637,
-          "y": 425
+          "x": 635,
+          "y": 424
         },
         "joint_name": "left_hip"
       },
@@ -238,8 +342,8 @@
         "id": "left_shin",
         "parent": "left_thigh",
         "pivot": {
-          "x": 637,
-          "y": 581
+          "x": 635,
+          "y": 580
         },
         "joint_name": "left_knee"
       },
@@ -247,8 +351,8 @@
         "id": "right_thigh",
         "parent": "pelvis",
         "pivot": {
-          "x": 731,
-          "y": 425
+          "x": 747,
+          "y": 424
         },
         "joint_name": "right_hip"
       },
@@ -256,8 +360,8 @@
         "id": "right_shin",
         "parent": "right_thigh",
         "pivot": {
-          "x": 731,
-          "y": 581
+          "x": 747,
+          "y": 580
         },
         "joint_name": "right_knee"
       },
@@ -367,6 +471,7 @@
       "derived_assets": "knee-derived/",
       "overlap_pixels": 30,
       "split_fraction": 0.5,
+      "derivation_revision": 2,
       "parent_chains": [
         [
           "pelvis",
