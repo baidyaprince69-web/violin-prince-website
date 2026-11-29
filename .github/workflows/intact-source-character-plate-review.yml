@@ -7,7 +7,7 @@ on:
     paths:
       - .github/workflows/intact-source-character-plate-review.yml
       - tools/character_performance_rig/build_intact_source_plate.py
-      - tools/character_performance_rig/test_build_intact_source_plate.py
+      - tools/character_performance_rig/intact_source_plate_checks.py
       - autopilot/engine/assets/characters/violin-prince-performance-rig-review/best-source-body-selection-v2.json
   workflow_dispatch:
 
@@ -43,7 +43,7 @@ jobs:
           python -m pip install Pillow numpy
 
       - name: Test conservative background extraction
-        run: python tools/character_performance_rig/test_build_intact_source_plate.py -v
+        run: python tools/character_performance_rig/intact_source_plate_checks.py -v
 
       - name: Build one-piece full-body base from the original playing pose
         run: |
