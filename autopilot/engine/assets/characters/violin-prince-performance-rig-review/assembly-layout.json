@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "status": "ASSEMBLY_CANDIDATE_MANUAL_LAYOUT",
+  "production_approved": false,
+  "human_review_required": true,
+  "canvas": {
+    "width": 1360,
+    "height": 768
+  },
+  "reference": "autopilot/engine/assets/characters/violin-prince-reference/MAIN MAIN.png",
+  "cutout_root": "autopilot/engine/assets/characters/violin-prince-cutout-review/parts",
+  "method": "Original transparent PNG cutouts positioned and uniformly scaled into manually estimated target boxes based on the full-body violin-playing pose reference. No pixels are generated or redrawn.",
+  "placements": [
+    {
+      "id": "left_leg",
+      "file": "left_leg.png",
+      "box": [
+        575,
+        410,
+        116,
+        350
+      ],
+      "rotation": 0,
+      "z": 10,
+      "note": "Viewer-left leg; placement estimate"
+    },
+    {
+      "id": "right_leg",
+      "file": "right_leg.png",
+      "box": [
+        682,
+        410,
+        114,
+        350
+      ],
+      "rotation": 0,
+      "z": 11,
+      "note": "Viewer-right leg; placement estimate"
+    },
+    {
+      "id": "pelvis",
+      "file": "pelvis.png",
+      "box": [
+        585,
+        398,
+        184,
+        122
+      ],
+      "rotation": 0,
+      "z": 20,
+      "note": "Waist/hip connector; placement estimate"
+    },
+    {
+      "id": "torso_jacket",
+      "file": "torso_jacket.png",
+      "box": [
+        518,
+        139,
+        286,
+        302
+      ],
+      "rotation": 0,
+      "z": 30,
+      "note": "Torso and jacket"
+    },
+    {
+      "id": "head_neck",
+      "file": "head_neck.png",
+      "box": [
+        626,
+        17,
+        140,
+        180
+      ],
+      "rotation": 0,
+      "z": 40,
+      "note": "Head/neck overlaps torso neckline"
+    },
+    {
+      "id": "bow_upper_arm",
+      "file": "left_upper_sleeve.png",
+      "box": [
+        512,
+        164,
+        125,
+        145
+      ],
+      "rotation": 0,
+      "z": 42,
+      "note": "Tentative bow-arm shoulder segment"
+    },
+    {
+      "id": "bow_forearm",
+      "file": "left_forearm_sleeve.png",
+      "box": [
+        594,
+        218,
+        105,
+        113
+      ],
+      "rotation": -48,
+      "z": 43,
+      "note": "Tentative bow-arm forearm; angle requires review"
+    },
+    {
+      "id": "violin_upper_arm",
+      "file": "right_upper_sleeve.png",
+      "box": [
+        747,
+        163,
+        109,
+        139
+      ],
+      "rotation": 0,
+      "z": 44,
+      "note": "Tentative violin-arm shoulder segment"
+    },
+    {
+      "id": "violin_forearm",
+      "file": "right_forearm_sleeve.png",
+      "box": [
+        789,
+        185,
+        100,
+        97
+      ],
+      "rotation": 48,
+      "z": 45,
+      "note": "Tentative violin-arm forearm; angle requires review"
+    },
+    {
+      "id": "violin_body",
+      "file": "violin_body_horizontal.png",
+      "box": [
+        679,
+        144,
+        190,
+        112
+      ],
+      "rotation": 0,
+      "z": 50,
+      "note": "Horizontal violin body"
+    },
+    {
+      "id": "violin_neck",
+      "file": "violin_neck.png",
+      "box": [
+        827,
+        171,
+        100,
+        72
+      ],
+      "rotation": -48,
+      "z": 51,
+      "note": "Connect body to hand-grip neck"
+    },
+    {
+      "id": "violin_scroll",
+      "file": "violin_scroll.png",
+      "box": [
+        891,
+        170,
+        62,
+        58
+      ],
+      "rotation": 0,
+      "z": 52,
+      "note": "Scroll/peg detail; placement estimate"
+    },
+    {
+      "id": "bow",
+      "file": "bow_diagonal.png",
+      "box": [
+        649,
+        55,
+        203,
+        254
+      ],
+      "rotation": 0,
+      "z": 53,
+      "note": "Diagonal bow; placement estimate"
+    },
+    {
+      "id": "violin_grip",
+      "file": "hand_grip_violin_neck.png",
+      "box": [
+        828,
+        174,
+        118,
+        103
+      ],
+      "rotation": 0,
+      "z": 60,
+      "note": "Approved hand/neck overlap"
+    },
+    {
+      "id": "bow_grip",
+      "file": "hand_grip_bow.png",
+      "box": [
+        610,
+        221,
+        115,
+        98
+      ],
+      "rotation": 0,
+      "z": 61,
+      "note": "User-approved bow grip including wrist overlap"
+    }
+  ],
+  "excluded_alternates": [
+    "hand_open_left.png",
+    "hand_open_midleft.png",
+    "hand_open_right.png",
+    "violin_body_vertical.png",
+    "bow_vertical.png"
+  ],
+  "known_risks": [
+    "Part positions are manual estimates, not measured from joint anchors.",
+    "Sleeve orientations and arm-side mapping may need swapping or rotation.",
+    "The violin body, neck, scroll and grip can overlap until prop attachment is calibrated.",
+    "No lower-body pivot or articulation is implemented in the current production renderer."
+  ]
+}

@@ -1,0 +1,41 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from PIL import Image
+
+from assemble_performance_preview import build
+
+
+class AssemblyPreviewTests(unittest.TestCase):
+    def test_builds_static_assembly_and_alignment_evidence(self):
+        repo = Path(__file__).resolve().parents[2]
+        layout = repo / "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-layout.json"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "preview"
+            report = build(layout, output)
+            self.assertEqual(report["status"], "ASSEMBLED_CANDIDATE_NEEDS_HUMAN_VISUAL_REVIEW")
+            self.assertFalse(report["production_approved"])
+            self.assertGreaterEqual(report["placed_layer_count"], 14)
+            for name in (
+                "assembled_full_body_candidate.png",
+                "assembled_full_body_checkerboard.png",
+                "reference_alignment_overlay.png",
+                "assembly_comparison_board.png",
+                "assembly-report.json",
+            ):
+                self.assertTrue((output / name).is_file(), name)
+            with Image.open(output / "assembled_full_body_candidate.png") as image:
+                self.assertEqual(image.size, (1360, 768))
+                self.assertEqual(image.mode, "RGBA")
+
+    def test_layout_uses_only_existing_part_files(self):
+        repo = Path(__file__).resolve().parents[2]
+        layout = json.loads((repo / "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-layout.json").read_text())
+        root = repo / layout["cutout_root"]
+        for item in layout["placements"]:
+            self.assertTrue((root / item["file"]).is_file(), item["file"])
+
+
+if __name__ == "__main__":
+    unittest.main()
