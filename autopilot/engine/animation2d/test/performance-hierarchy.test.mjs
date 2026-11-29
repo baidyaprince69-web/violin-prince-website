@@ -279,13 +279,13 @@ test("actual full-body pivots remain connected through arm prop and knee chains"
   };
   const tracks=compileMotionTracks(project,{fps:25});
   const jointChecks=[
-    ["scene-bow-cycle","torso_jacket","head_neck",{x:695,y:178}],
+    ["scene-bow-cycle","torso_jacket","head_neck",{x:702.43,y:206.10}],
     ["scene-bow-cycle","torso_jacket","pelvis",{x:676,y:420}],
-    ["scene-bow-cycle","torso_jacket","bow_upper_arm",{x:558,y:183}],
+    ["scene-bow-cycle","torso_jacket","bow_upper_arm",{x:607.76,y:164.17}],
     ["scene-bow-cycle","bow_upper_arm","bow_forearm",{x:613,y:253}],
     ["scene-bow-cycle","bow_forearm","bow_grip",{x:669,y:263}],
     ["scene-bow-cycle","bow_grip","bow",{x:669,y:263}],
-    ["scene-bow-cycle","torso_jacket","violin_upper_arm",{x:780,y:184}],
+    ["scene-bow-cycle","torso_jacket","violin_upper_arm",{x:792.98,y:166.86}],
     ["scene-bow-cycle","violin_upper_arm","violin_forearm",{x:815,y:218}],
     ["scene-bow-cycle","violin_forearm","violin_grip",{x:844,y:216}],
     ["scene-bow-cycle","violin_grip","violin_body",{x:844,y:216}],

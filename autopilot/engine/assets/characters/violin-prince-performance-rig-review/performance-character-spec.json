@@ -315,8 +315,8 @@
         "id": "head_neck",
         "parent": "torso_jacket",
         "pivot": {
-          "x": 695,
-          "y": 178
+          "x": 702.43,
+          "y": 206.1
         },
         "joint_name": "neck"
       },
@@ -369,8 +369,8 @@
         "id": "bow_upper_arm",
         "parent": "torso_jacket",
         "pivot": {
-          "x": 558,
-          "y": 183
+          "x": 607.76,
+          "y": 164.17
         },
         "joint_name": "shoulder_bow_side"
       },
@@ -405,8 +405,8 @@
         "id": "violin_upper_arm",
         "parent": "torso_jacket",
         "pivot": {
-          "x": 780,
-          "y": 184
+          "x": 792.98,
+          "y": 166.86
         },
         "joint_name": "shoulder_violin_side"
       },
@@ -816,5 +816,62 @@
     "publishing": "disabled",
     "daily_pipeline_enabled": false,
     "production_bundle_write_enabled": false
+  },
+  "pivot_calibration_review": {
+    "status": "REVIEW_ONLY_PARTIAL_APPLICATION",
+    "source_report": "pivot-calibration-report.json",
+    "applied_candidates": [
+      {
+        "id": "head_neck",
+        "previous": {
+          "x": 695,
+          "y": 178
+        },
+        "applied": {
+          "x": 702.43,
+          "y": 206.1
+        },
+        "source": "parts/head_neck.png",
+        "reason": "Manifest estimate places rotation at the base of the head/neck, rather than within the face."
+      },
+      {
+        "id": "bow_upper_arm",
+        "previous": {
+          "x": 558,
+          "y": 183
+        },
+        "applied": {
+          "x": 607.76,
+          "y": 164.17
+        },
+        "source": "parts/left_upper_sleeve.png",
+        "reason": "Manifest estimate places the pivot at the viewer-left shoulder edge."
+      },
+      {
+        "id": "violin_upper_arm",
+        "previous": {
+          "x": 780,
+          "y": 184
+        },
+        "applied": {
+          "x": 792.98,
+          "y": 166.86
+        },
+        "source": "parts/right_upper_sleeve.png",
+        "reason": "Manifest estimate places the pivot at the viewer-right shoulder edge."
+      }
+    ],
+    "retained_manual": [
+      "torso_jacket",
+      "pelvis",
+      "bow_forearm",
+      "bow_grip",
+      "bow",
+      "violin_forearm",
+      "violin_grip",
+      "violin_body"
+    ],
+    "production_approved": false,
+    "human_visual_review_required": true
   }
 }
