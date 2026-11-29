@@ -85,7 +85,7 @@ jobs:
           rig = report["rig"]
           if "fixed" not in rig.get("body", ""):
               raise SystemExit("The body must remain fixed.")
-          if "same wrist-parent transform" not in rig.get("bow", ""):
+          if "same wrist transform" not in rig.get("bow", ""):
               raise SystemExit("The bow must remain parented to the hand.")
           summary = report["motion_summary"]
           if summary.get("bow_tip_horizontal_range_px", 0) < 35:
