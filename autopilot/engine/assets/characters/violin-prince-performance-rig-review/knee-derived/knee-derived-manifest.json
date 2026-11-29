@@ -1,5 +1,6 @@
 {
   "status": "REVIEW_ONLY_DERIVED_FROM_APPROVED_LEG_PIXELS",
+  "derivation_revision": 2,
   "production_approved": false,
   "source_cutouts_unchanged": true,
   "method": "Remove disconnected alpha components while retaining the largest connected leg silhouette, uniformly resize the approved leg PNG to its assembly box, then crop upper/lower segments with a 30px shared pixel overlap at the estimated knee line.",
@@ -13,20 +14,20 @@
       "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         579,
-        401,
-        116,
+        400,
+        112,
         195
       ],
       "source_crop_box_in_fitted_leg": [
         0,
         0,
-        116,
+        112,
         195
       ],
       "parent": "pelvis",
       "pivot_canvas_xy": [
-        637.0,
-        425
+        635.0,
+        424
       ],
       "joint": "left_hip",
       "overlap_pixels": 30
@@ -38,20 +39,20 @@
       "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
         579,
-        566,
-        116,
+        565,
+        112,
         194
       ],
       "source_crop_box_in_fitted_leg": [
         0,
         165,
-        116,
+        112,
         359
       ],
       "parent": "left_thigh",
       "pivot_canvas_xy": [
-        637.0,
-        581
+        635.0,
+        580
       ],
       "joint": "left_knee",
       "overlap_pixels": 30
@@ -62,21 +63,21 @@
       "source_leg": "right_leg.png",
       "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
-        674,
-        401,
-        114,
+        687,
+        400,
+        120,
         195
       ],
       "source_crop_box_in_fitted_leg": [
         0,
         0,
-        114,
+        120,
         195
       ],
       "parent": "pelvis",
       "pivot_canvas_xy": [
-        731.0,
-        425
+        747.0,
+        424
       ],
       "joint": "right_hip",
       "overlap_pixels": 30
@@ -87,21 +88,21 @@
       "source_leg": "right_leg.png",
       "discarded_disconnected_pixels": 0,
       "source_canvas_box": [
-        674,
-        566,
-        114,
+        687,
+        565,
+        120,
         194
       ],
       "source_crop_box_in_fitted_leg": [
         0,
         165,
-        114,
+        120,
         359
       ],
       "parent": "right_thigh",
       "pivot_canvas_xy": [
-        731.0,
-        581
+        747.0,
+        580
       ],
       "joint": "right_knee",
       "overlap_pixels": 30
