@@ -8,6 +8,9 @@ on:
       - ".github/workflows/performance-pivot-calibration-review.yml"
       - "tools/character_performance_rig/calibrate_performance_pivots.py"
       - "tools/character_performance_rig/test_calibrate_performance_pivots.py"
+      - "tools/character_performance_rig/render_pivot_review_overlay.py"
+      - "tools/character_performance_rig/test_render_pivot_review_overlay.py"
+      - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-preview/assembled_full_body_checkerboard.png"
       - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-preview/assembly-report.json"
       - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/knee-derived/knee-derived-manifest.json"
       - "autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json"
@@ -46,13 +49,26 @@ jobs:
       - name: Calculate manifest-derived pivot suggestions
         run: python tools/character_performance_rig/calibrate_performance_pivots.py
 
-      - name: Commit review-only calibration report
+      - name: Test the pivot overlay generator
+        env:
+          PYTHONPATH: tools/character_performance_rig
+        run: python -m unittest discover -s tools/character_performance_rig -p "test_render_pivot_review_overlay.py" -v
+
+      - name: Render visual pivot markers over the assembled character
+        run: |
+          python tools/character_performance_rig/render_pivot_review_overlay.py \
+            --assembly-image autopilot/engine/assets/characters/violin-prince-performance-rig-review/assembly-preview/assembled_full_body_checkerboard.png \
+            --character-spec autopilot/engine/assets/characters/violin-prince-performance-rig-review/performance-character-spec.json \
+            --output-dir autopilot/engine/assets/characters/violin-prince-performance-rig-review/pivot-review
+
+      - name: Commit review-only calibration report and pivot overlay
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/pivot-calibration-report.json
+          git add autopilot/engine/assets/characters/violin-prince-performance-rig-review/pivot-review/
           if ! git diff --cached --quiet; then
-            git commit -m "Add manifest-based performance pivot calibration report"
+            git commit -m "Add manifest-based performance pivot review overlay"
           fi
           git fetch origin violin-prince-performance-rig-review
           git rebase origin/violin-prince-performance-rig-review
