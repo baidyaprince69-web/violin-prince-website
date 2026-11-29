@@ -33,11 +33,11 @@ BOW_HAND_ROOT = (681.0, 266.0)
 # Approximate contact-side finger pads in the original MAIN MAIN.png source coordinates.
 # Each finger has its own phase and compact influence, rather than moving the entire hand.
 LEFT_FINGER_CONTROLS = (
-    {"name": "index", "pivot": (861.0, 190.0), "radii": (18.0, 18.0), "vector": (0.3, -4.0), "phase": 0.00},
-    {"name": "middle", "pivot": (871.0, 197.0), "radii": (18.0, 17.0), "vector": (0.5, -4.5), "phase": 0.32},
-    {"name": "ring", "pivot": (881.0, 205.0), "radii": (17.0, 16.0), "vector": (-0.5, -4.2), "phase": 0.64},
-    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (16.0, 15.0), "vector": (-0.9, -3.8), "phase": 0.96},
-    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (19.0, 17.0), "vector": (2.0, 3.0), "phase": 0.48},
+    {"name": "index", "pivot": (861.0, 190.0), "radii": (22.0, 21.0), "vector": (0.3, -5.2), "phase": 0.00},
+    {"name": "middle", "pivot": (871.0, 197.0), "radii": (22.0, 21.0), "vector": (0.5, -5.6), "phase": 0.32},
+    {"name": "ring", "pivot": (881.0, 205.0), "radii": (21.0, 20.0), "vector": (-0.5, -5.4), "phase": 0.64},
+    {"name": "pinky", "pivot": (889.0, 215.0), "radii": (20.0, 19.0), "vector": (-0.9, -5.0), "phase": 0.96},
+    {"name": "thumb", "pivot": (848.0, 218.0), "radii": (21.0, 19.0), "vector": (2.5, 3.8), "phase": 0.48},
 )
 
 # Bow is a rigid object. Its shaft remains straight while the complete bow follows the grip.
