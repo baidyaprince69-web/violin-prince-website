@@ -1,8 +1,8 @@
 """Source-verified Master Creative Director job for GitHub Actions.
 
 This command validates one ready queue story with the same publisher and
-narration gates used by scheduled production, then asks GitHub Copilot CLI for
-the v2 director plan. It writes a director plan and a per-shot layer-generation
+narration gates used by scheduled production, then asks the selected AI provider for
+the v3 director plan. It writes a director plan and a per-shot procedural
 brief only; it never renders or publishes.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 from copilot_director_provider import (  # noqa: E402
     CopilotDirectorError,
-    generate_director_plan as generate_copilot_director_plan,
+    generate_director_plan,
     write_director_plan,
 )
 from run_daily_plan import validate_and_enrich_plan  # noqa: E402
@@ -138,7 +138,7 @@ def create_master_director_plan(
     }
     selected_provider = str(provider or "copilot").strip().casefold()
     if selected_provider == "copilot":
-        generate_provider = generate_copilot_director_plan
+        generate_provider = generate_director_plan
         provider_error = CopilotDirectorError
         provider_label = "GitHub Copilot"
     elif selected_provider == "freellmapi":
