@@ -34,12 +34,12 @@
       ],
       "narrative_style": "Curiosity-led listening science; explain one audible mechanism, distinguish reported design from measurement, and end with an original sound payoff.",
       "cover_payoff": "An original, non-creator-recorded violin-inspired note blooms into a smooth reverb tail; the visual waves illustrate reported design, not a measured room.",
-      "narration_script": "A reverb tail can feel spacious without turning into mush. Helios adds early echo density, then delays modulation. Noizefield describes its decay as natural and exponential. Digital Mixing confirms twenty new presets for exploring Helios.",
+      "narration_script": "A reverb tail can feel spacious without turning into mush. Helios introduces modulation later in the reverb tail. Noizefield describes its decay as natural and exponential. Digital Mixing reports twenty new presets for exploring Helios.",
       "narration_evidence": [
         {
           "sentence_number": 2,
-          "source_id": "S002",
-          "quote": "a high initial echo density and modulation that only arrives later in the tail."
+          "source_id": "S001",
+          "quote": "The modulation in Helios occurs later in the reverb tail."
         },
         {
           "sentence_number": 3,
@@ -49,7 +49,7 @@
         {
           "sentence_number": 4,
           "source_id": "S002",
-          "quote": "The update adds twenty presets in a folder named LATE 2026, so you can explore Helios without starting from scratch."
+          "quote": "The update adds twenty presets in a folder named LATE 2026"
         }
       ],
       "narration_asr_hotwords": [
@@ -735,7 +735,7 @@
           "slot_id": "music-secrets",
           "title": "The Reverb Secret: How Helios Builds Space",
           "topic": "Why delayed modulation can make a reverb tail feel spacious without losing clarity.",
-          "narration_script": "A reverb tail can feel spacious without turning into mush. Helios adds early echo density, then delays modulation. Noizefield describes its decay as natural and exponential. Digital Mixing confirms twenty new presets for exploring Helios."
+          "narration_script": "A reverb tail can feel spacious without turning into mush. Helios introduces modulation later in the reverb tail. Noizefield describes its decay as natural and exponential. Digital Mixing reports twenty new presets for exploring Helios."
         }
       }
     },
@@ -771,7 +771,7 @@
       ],
       "narrative_style": "Fast workflow explainer; show one text-to-effect signal path, avoid hands-on claims and prices, and finish with an original musical payoff.",
       "cover_payoff": "One generic word tile lights up, its effect tail blooms, then the phrase resolves into a short original violin-inspired note; no creator live performance is implied.",
-      "narration_script": "Vocal effects often need precise, time-consuming automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes a vocal so effects target selected words or phrases. The magazine contrasts word selection with drawn automation lanes.",
+      "narration_script": "Vocal effects often need precise, time-consuming, repetitive manual automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes vocals into selectable words and phrases on-screen. The magazine contrasts word selection with drawn automation lanes.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -781,7 +781,7 @@
         {
           "sentence_number": 3,
           "source_id": "S002",
-          "quote": "Moments trascrive la voce direttamente sulla timeline della DAW e mostra il risultato come testo: a quel punto basta selezionare una parola o una frase, regolarne i bordi con le maniglie sulla forma d’onda e assegnarle un effetto."
+          "quote": "Moments trascrive la voce direttamente sulla timeline della DAW e mostra il risultato come testo: a quel punto basta selezionare una parola o una frase"
         },
         {
           "sentence_number": 4,
@@ -1473,7 +1473,7 @@
           "slot_id": "production-tech",
           "title": "Nectar 5: Effects That Follow the Words",
           "topic": "Nectar 5 Moments: word-level vocal effects in ARA-compatible DAWs.",
-          "narration_script": "Vocal effects often need precise, time-consuming automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes a vocal so effects target selected words or phrases. The magazine contrasts word selection with drawn automation lanes."
+          "narration_script": "Vocal effects often need precise, time-consuming, repetitive manual automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes vocals into selectable words and phrases on-screen. The magazine contrasts word selection with drawn automation lanes."
         }
       }
     },
@@ -1514,12 +1514,12 @@
         {
           "sentence_number": 2,
           "source_id": "S001",
-          "quote": "The SCO released their new CD today – Mendelssohn's 'A Midsummer Night's Dream' and two sea- swept overtures."
+          "quote": "The SCO released their new CD today"
         },
         {
           "sentence_number": 3,
           "source_id": "S001",
-          "quote": "The SCO released their new CD today – Mendelssohn's 'A Midsummer Night's Dream' and two sea- swept overtures."
+          "quote": "Mendelssohn's 'A Midsummer Night's Dream' and two sea- swept overtures"
         },
         {
           "sentence_number": 4,
