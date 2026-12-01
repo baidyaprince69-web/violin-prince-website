@@ -1,0 +1,339 @@
+"""FreeLLMAPI-backed, keyless-only adapter for the Master Creative Director.
+
+The gateway runs temporarily on the same GitHub Actions runner. This adapter
+accepts only loopback URLs, verifies the ephemeral keyless provider/model
+allowlist, checks X-Routed-Via on every accepted result, and validates the
+shared Master Director v3 contract before returning a plan.
+"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from master_creative_director import (
+    DIRECTOR_CONTRACT_VERSION,
+    DirectorPlanError,
+    build_director_request,
+    require_valid_director_plan,
+)
+
+
+class FreeLLMAPIError(RuntimeError):
+    """Raised when the ephemeral FreeLLMAPI Director call cannot be trusted."""
+
+
+ALLOWED_PLATFORMS = {"kilo", "ovh", "aihorde"}
+REQUIRED_KILO_MODEL = "kilo-auto/free"
+DEFAULT_MAX_TOKENS = 7000
+EXPANDED_MAX_TOKENS = 12000
+REQUEST_TIMEOUT_SECONDS = 180
+MAX_RESPONSE_BYTES = 2_000_000
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Do not forward a local gateway inference key to a redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _read_json_file(path_value: str, label: str) -> dict[str, Any]:
+    if not path_value:
+        raise FreeLLMAPIError(f"{label} path is not configured.")
+    try:
+        payload = json.loads(Path(path_value).expanduser().read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise FreeLLMAPIError(f"Could not read {label}: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise FreeLLMAPIError(f"{label} must contain one JSON object.")
+    return payload
+
+
+def _load_runtime() -> tuple[str, list[str], str]:
+    """Load and cross-check the ephemeral config, policy and inference key."""
+    runtime = _read_json_file(os.environ.get("FREELLMAPI_RUNTIME_FILE", ""), "runtime policy")
+    config = _read_json_file(os.environ.get("FREELLMAPI_CONFIG_FILE", ""), "gateway config")
+    policy = runtime.get("costPolicy")
+    if (
+        not isinstance(policy, dict)
+        or policy.get("mode") != "keyless-only"
+        or policy.get("personalProviderKeysIncluded") is not False
+    ):
+        raise FreeLLMAPIError("The keyless-only cost policy is missing or invalid.")
+
+    platforms = policy.get("allowedPlatforms")
+    if (
+        not isinstance(platforms, list)
+        or any(not isinstance(value, str) for value in platforms)
+        or set(platforms) != ALLOWED_PLATFORMS
+        or len(platforms) != len(ALLOWED_PLATFORMS)
+    ):
+        raise FreeLLMAPIError("The runtime policy contains an unapproved provider platform.")
+
+    configured_keys = config.get("keys")
+    if not isinstance(configured_keys, list):
+        raise FreeLLMAPIError("The gateway provider-key list is missing.")
+    configured_platforms: list[str] = []
+    for entry in configured_keys:
+        if not isinstance(entry, dict):
+            raise FreeLLMAPIError("The gateway contains an invalid provider-key entry.")
+        if any(key in entry for key in ("key", "apiKey", "api_key", "token", "accessToken")):
+            raise FreeLLMAPIError("A provider credential was found; only anonymous keyless routes are allowed.")
+        configured_platforms.append(str(entry.get("platform") or ""))
+    if (
+        set(configured_platforms) != ALLOWED_PLATFORMS
+        or len(configured_platforms) != len(ALLOWED_PLATFORMS)
+    ):
+        raise FreeLLMAPIError("The gateway provider list does not match the approved anonymous platforms.")
+
+    model_ids = policy.get("allowedKiloModels")
+    configured_models = config.get("models")
+    if (
+        not isinstance(model_ids, list)
+        or not model_ids
+        or any(not isinstance(value, str) or not value.strip() for value in model_ids)
+        or len(model_ids) != len(set(model_ids))
+        or REQUIRED_KILO_MODEL not in model_ids
+        or not isinstance(configured_models, list)
+        or len(configured_models) != len(model_ids)
+    ):
+        raise FreeLLMAPIError("The live zero-priced Kilo model allowlist is missing or inconsistent.")
+    configured_ids: list[str] = []
+    for model in configured_models:
+        if (
+            not isinstance(model, dict)
+            or model.get("platform") != "kilo"
+            or model.get("fallbackEnabled") is not True
+        ):
+            raise FreeLLMAPIError("The gateway model list contains an unapproved route.")
+        model_id = model.get("modelId")
+        if not isinstance(model_id, str) or not model_id.strip():
+            raise FreeLLMAPIError("The gateway model list contains an invalid model ID.")
+        configured_ids.append(model_id)
+    if set(configured_ids) != set(model_ids):
+        raise FreeLLMAPIError("The gateway model rows do not match the live zero-price allowlist.")
+
+    api_key_path = os.environ.get("FREELLMAPI_API_KEY_FILE", "")
+    try:
+        api_key = Path(api_key_path).expanduser().read_text(encoding="utf-8").strip()
+    except OSError as exc:
+        raise FreeLLMAPIError("Could not read the temporary FreeLLMAPI inference key.") from exc
+    if not api_key.startswith("freellmapi-"):
+        raise FreeLLMAPIError("The temporary FreeLLMAPI inference key is missing or malformed.")
+
+    base_url = os.environ.get("FREELLMAPI_BASE_URL", "http://127.0.0.1:3001").rstrip("/")
+    parsed = urlparse(base_url)
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+        or parsed.path not in {"", "/"}
+    ):
+        raise FreeLLMAPIError("FreeLLMAPI must use a local loopback HTTP address; remote gateways are refused.")
+
+    # Prefer exact Kilo model IDs discovered from the live zero-price catalog.
+    # Kilo's dynamic free route is last among direct choices; FreeLLMAPI Auto is
+    # the final fallback and is still constrained by the keyless gateway config.
+    direct = [value for value in model_ids if value != REQUIRED_KILO_MODEL]
+    candidates = direct + [REQUIRED_KILO_MODEL, "auto"]
+    return base_url, candidates, api_key
+
+
+def _post_chat_completion(
+    base_url: str,
+    api_key: str,
+    payload: dict[str, Any],
+    timeout: int,
+) -> tuple[int, dict[str, Any], dict[str, str]]:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        base_url + "/v1/chat/completions",
+        data=body,
+        headers={
+            "Authorization": "Bearer " + api_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    opener = urllib.request.build_opener(_NoRedirect())
+    try:
+        response = opener.open(request, timeout=timeout)
+        status = int(response.status)
+        raw = response.read(MAX_RESPONSE_BYTES + 1)
+        headers = {str(key).casefold(): str(value) for key, value in response.headers.items()}
+    except urllib.error.HTTPError as exc:
+        status = int(exc.code)
+        raw = exc.read(MAX_RESPONSE_BYTES + 1)
+        headers = {str(key).casefold(): str(value) for key, value in exc.headers.items()}
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise FreeLLMAPIError(f"Local FreeLLMAPI request failed: {exc}") from exc
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise FreeLLMAPIError("FreeLLMAPI response exceeded the 2 MB safety limit.")
+    try:
+        data = json.loads(raw.decode("utf-8")) if raw else {}
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        data = {"error": {"message": "gateway returned a non-JSON response"}}
+    if not isinstance(data, dict):
+        data = {"error": {"message": "gateway response was not a JSON object"}}
+    return status, data, headers
+
+
+def _decode_plan(value: str) -> dict[str, Any]:
+    text = str(value or "").strip()
+    fence_token = chr(96) * 3
+    if text.startswith(fence_token):
+        lines = text.splitlines()
+        if len(lines) < 3 or lines[-1].strip() != fence_token:
+            raise FreeLLMAPIError("Director returned an incomplete JSON code fence.")
+        fence = lines[0].strip().casefold()
+        if fence not in {fence_token, fence_token + "json"}:
+            raise FreeLLMAPIError("Director returned an unsupported code-fence format.")
+        text = "\n".join(lines[1:-1]).strip()
+    try:
+        plan = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise FreeLLMAPIError(
+            f"Director response was not strict JSON: {exc.msg} at character {exc.pos}."
+        ) from exc
+    if not isinstance(plan, dict):
+        raise FreeLLMAPIError("Director response must be a JSON object.")
+    try:
+        return require_valid_director_plan(plan)
+    except DirectorPlanError as exc:
+        raise FreeLLMAPIError("Director response failed the shared v3 schema: " + str(exc)) from exc
+
+
+def generate_director_plan(
+    story_context: dict[str, Any],
+    *,
+    creator_preferences: dict[str, Any] | None = None,
+    timeout_seconds: int = REQUEST_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
+    """Generate a validated v3 plan through the temporary keyless gateway."""
+    if not isinstance(timeout_seconds, int) or timeout_seconds < 1:
+        raise FreeLLMAPIError("Director timeout must be a positive integer.")
+    try:
+        request = build_director_request(story_context, creator_preferences=creator_preferences)
+    except DirectorPlanError as exc:
+        raise FreeLLMAPIError("Story context is not ready for the Master Director: " + str(exc)) from exc
+
+    base_url, candidates, api_key = _load_runtime()
+    system = request["system"] + (
+        "\n\nYou have no external tools. Do not claim to browse or verify anything "
+        "beyond supplied sources. Return only the requested JSON object."
+    )
+    failures: list[str] = []
+    attempts: list[dict[str, Any]] = []
+
+    for model_id in candidates:
+        max_tokens = DEFAULT_MAX_TOKENS
+        expanded_retry_used = False
+        while True:
+            payload = {
+                "model": model_id,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": request["user"]},
+                ],
+                "temperature": 0.45,
+                "max_tokens": max_tokens,
+                "stream": False,
+            }
+            try:
+                status, data, headers = _post_chat_completion(
+                    base_url, api_key, payload, timeout_seconds
+                )
+            except FreeLLMAPIError as exc:
+                failures.append(model_id + ": " + str(exc)[:220])
+                attempts.append({"model": model_id, "status": "transport_error"})
+                break
+
+            route = str(headers.get("x-routed-via") or "").strip().casefold()
+            if status < 200 or status >= 300:
+                message = str((data.get("error") or {}).get("message") or "HTTP " + str(status))
+                failures.append(model_id + ": HTTP " + str(status) + " " + message[:180])
+                attempts.append({
+                    "model": model_id,
+                    "status": "http_error",
+                    "http_status": status,
+                    "routed_via": route or None,
+                })
+                if status in {401, 403}:
+                    raise FreeLLMAPIError(
+                        "FreeLLMAPI rejected the temporary inference key or provider configuration."
+                    )
+                break
+
+            if route not in ALLOWED_PLATFORMS:
+                failures.append(model_id + ": response route was missing or not on the anonymous allowlist")
+                attempts.append({
+                    "model": model_id,
+                    "status": "unapproved_route",
+                    "routed_via": route or None,
+                })
+                break
+
+            choices = data.get("choices")
+            choice = (
+                choices[0]
+                if isinstance(choices, list) and choices and isinstance(choices[0], dict)
+                else {}
+            )
+            message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
+            content = message.get("content")
+            if isinstance(content, list):
+                content = "\n".join(
+                    part if isinstance(part, str) else str(part.get("text") or "")
+                    for part in content
+                    if isinstance(part, (str, dict))
+                )
+            finish_reason = str(choice.get("finish_reason") or "")
+            if finish_reason == "length":
+                attempts.append({
+                    "model": model_id,
+                    "status": "truncated",
+                    "max_tokens": max_tokens,
+                    "routed_via": route,
+                })
+                if not expanded_retry_used:
+                    max_tokens = min(EXPANDED_MAX_TOKENS, max_tokens * 2)
+                    expanded_retry_used = True
+                    continue
+                failures.append(
+                    model_id + ": response remained truncated after the same-model expanded-token retry"
+                )
+                break
+            if not isinstance(content, str) or not content.strip():
+                failures.append(model_id + ": response contained no assistant text")
+                attempts.append({"model": model_id, "status": "empty_response", "routed_via": route})
+                break
+
+            try:
+                plan = _decode_plan(content)
+            except FreeLLMAPIError as exc:
+                failures.append(model_id + ": " + str(exc)[:260])
+                attempts.append({"model": model_id, "status": "invalid_plan", "routed_via": route})
+                break
+
+            attempts.append({"model": model_id, "status": "accepted", "routed_via": route})
+            plan["_director_provider"] = {
+                "provider": "freellmapi",
+                "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+                "model": model_id,
+                "routed_via": route,
+                "fallback_attempts": headers.get("x-fallback-attempts"),
+                "fallback_trail": headers.get("x-fallback-trail"),
+                "attempts": attempts,
+                "contract_version": DIRECTOR_CONTRACT_VERSION,
+                "tool_access": "disabled",
+                "cost_policy": "anonymous-keyless-providers-only",
+            }
+            return plan
+
+    detail = "; ".join(failures[-8:]) or "No model produced a response."
+    raise FreeLLMAPIError("All FreeLLMAPI Director model candidates failed safely: " + detail[:1400])
