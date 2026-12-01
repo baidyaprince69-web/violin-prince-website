@@ -1509,7 +1509,7 @@
       ],
       "narrative_style": "Cinematic music-history storytelling, melody-first and source-grounded; no copied score, recording or album artwork.",
       "cover_payoff": "An original violin-inspired motif flickers through a midnight forest and resolves into a warm ensemble-like cadence; no Mendelssohn recording or score is copied.",
-      "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released new Mendelssohn recordings. Edinburgh Music Review says the album pairs overture with sea-swept works. The Guardian still finds plenty of character throughout.",
+      "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released a new Mendelssohn recording. Edinburgh Music Review says it pairs overture with sea-swept works. The Guardian still finds plenty of character throughout.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -2211,7 +2211,7 @@
           "slot_id": "melody-stories",
           "title": "How Mendelssohn's Fairy Music Feels New Again",
           "topic": "A new Scottish Chamber Orchestra recording revisits Mendelssohn's A Midsummer Night's Dream and two sea-swept overtures.",
-          "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released new Mendelssohn recordings. Edinburgh Music Review says the album pairs overture with sea-swept works. The Guardian still finds plenty of character throughout."
+          "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released a new Mendelssohn recording. Edinburgh Music Review says it pairs overture with sea-swept works. The Guardian still finds plenty of character throughout."
         }
       }
     },
