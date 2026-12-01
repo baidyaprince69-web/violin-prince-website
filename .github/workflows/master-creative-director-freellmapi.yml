@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: violin-prince-freellmapi-director-${ inputs.batch_path }}-${ inputs.slot_id }}
+  group: violin-prince-freellmapi-director-${{ inputs.batch_path }}-${{ inputs.slot_id }}
   cancel-in-progress: false
 
 jobs:
@@ -93,11 +93,11 @@ jobs:
         env:
           PYTHONPATH: autopilot/engine
           MASTER_DIRECTOR_PROVIDER: freellmapi
-          FREELLMAPI_RUNTIME_FILE: ${ runner.temp }}/freellmapi-runtime.json
-          FREELLMAPI_CONFIG_FILE: ${ runner.temp }}/freellmapi-config.json
-          FREELLMAPI_API_KEY_FILE: ${ runner.temp }}/freellmapi-api-key.txt
-          BATCH_PATH: ${ inputs.batch_path }}
-          SLOT_ID: ${ inputs.slot_id }}
+          FREELLMAPI_RUNTIME_FILE: ${{ runner.temp }}/freellmapi-runtime.json
+          FREELLMAPI_CONFIG_FILE: ${{ runner.temp }}/freellmapi-config.json
+          FREELLMAPI_API_KEY_FILE: ${{ runner.temp }}/freellmapi-api-key.txt
+          BATCH_PATH: ${{ inputs.batch_path }}
+          SLOT_ID: ${{ inputs.slot_id }}
         run: |
           set -euo pipefail
           python autopilot/engine/create_master_director_plan.py \
@@ -111,15 +111,15 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: |
           python autopilot/engine/render_procedural_director_preview.py \
-            --plan "work/freellmapi-director/${ inputs.slot_id }}/master-director-plan.json" \
-            --output-dir "work/freellmapi-director/${ inputs.slot_id }}/preview" \
+            --plan "work/freellmapi-director/${{ inputs.slot_id }}/master-director-plan.json" \
+            --output-dir "work/freellmapi-director/${{ inputs.slot_id }}/preview" \
             --rig-bundle-dir "autopilot/engine/assets/characters/violin-prince-rig"
 
       - name: Report what was actually produced
         if: always()
         env:
-          PLAN_PATH: work/freellmapi-director/${ inputs.slot_id }}/master-director-plan.json
-          PREVIEW_PATH: work/freellmapi-director/${ inputs.slot_id }}/preview/procedural-preview-report.json
+          PLAN_PATH: work/freellmapi-director/${{ inputs.slot_id }}/master-director-plan.json
+          PREVIEW_PATH: work/freellmapi-director/${{ inputs.slot_id }}/preview/procedural-preview-report.json
         run: |
           python - <<'PY'
           import json
@@ -165,9 +165,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: freellmapi-master-director-${ inputs.slot_id }}-${ github.run_number }}
+          name: freellmapi-master-director-${{ inputs.slot_id }}-${{ github.run_number }}
           path: |
-            work/freellmapi-director/${ inputs.slot_id }}/
+            work/freellmapi-director/${{ inputs.slot_id }}/
           if-no-files-found: warn
           retention-days: 14
 
