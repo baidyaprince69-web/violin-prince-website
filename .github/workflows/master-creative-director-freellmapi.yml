@@ -1,0 +1,181 @@
+name: FreeLLMAPI Master Director — Procedural Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_path:
+        description: "Path to an existing source-verified daily batch JSON"
+        required: true
+        type: string
+      slot_id:
+        description: "Ready story slot to direct"
+        required: true
+        type: choice
+        options:
+          - music-secrets
+          - production-tech
+          - melody-stories
+          - real-performance
+
+permissions:
+  contents: read
+
+concurrency:
+  group: violin-prince-freellmapi-director-${ inputs.batch_path }}-${ inputs.slot_id }}
+  cancel-in-progress: false
+
+jobs:
+  direct-render-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      PUBLISH_ENABLED: "false"
+      FREELLMAPI_BASE_URL: http://127.0.0.1:3001
+
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install render and validation dependencies
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "requests>=2.32,<3" "Pillow>=10.4,<12" "soundfile>=0.12,<1" \
+            "numpy>=1.26,<3" "cryptography>=43,<48" "fonttools[woff]>=4.50,<5"
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Install Motion and HyperFrames
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Check FreeLLMAPI bootstrap syntax and run offline provider tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          node --check autopilot/engine/freellmapi/bootstrap.mjs
+          node --check autopilot/engine/freellmapi/get-gateway-key.mjs
+          python -m unittest discover -s autopilot/engine/tests \
+            -p "test_freellmapi_director_provider.py" -v
+
+      - name: Discover live zero-price Kilo text models and write temporary keyless config
+        run: node autopilot/engine/freellmapi/bootstrap.mjs
+
+      - name: Pull and start temporary FreeLLMAPI gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull ghcr.io/tashfeenahmed/freellmapi:latest
+          ENCRYPTION_KEY="$(node -e 'const fs=require("node:fs"); const p=process.env.RUNNER_TEMP + "/freellmapi-runtime.json"; process.stdout.write(JSON.parse(fs.readFileSync(p, "utf8")).encryptionKey);')"
+          docker run -d \
+            --name freellmapi-vp-director \
+            --publish 127.0.0.1:3001:3001 \
+            --env PORT=3001 \
+            --env ENCRYPTION_KEY="$ENCRYPTION_KEY" \
+            --env FREEAPI_CONFIG_PATH=/run/secrets/freellmapi-config.json \
+            --mount "type=bind,src=${RUNNER_TEMP}/freellmapi-config.json,dst=/run/secrets/freellmapi-config.json,readonly" \
+            ghcr.io/tashfeenahmed/freellmapi:latest
+
+      - name: Obtain temporary local inference key
+        run: node autopilot/engine/freellmapi/get-gateway-key.mjs
+
+      - name: Generate source-verified Director plan through FreeLLMAPI
+        env:
+          PYTHONPATH: autopilot/engine
+          MASTER_DIRECTOR_PROVIDER: freellmapi
+          FREELLMAPI_RUNTIME_FILE: ${ runner.temp }}/freellmapi-runtime.json
+          FREELLMAPI_CONFIG_FILE: ${ runner.temp }}/freellmapi-config.json
+          FREELLMAPI_API_KEY_FILE: ${ runner.temp }}/freellmapi-api-key.txt
+          BATCH_PATH: ${ inputs.batch_path }}
+          SLOT_ID: ${ inputs.slot_id }}
+        run: |
+          set -euo pipefail
+          python autopilot/engine/create_master_director_plan.py \
+            --batch "$BATCH_PATH" \
+            --slot-id "$SLOT_ID" \
+            --provider freellmapi \
+            --output-dir "work/freellmapi-director/$SLOT_ID"
+
+      - name: Render the AI-directed plan with the existing Motion and HyperFrames engine
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python autopilot/engine/render_procedural_director_preview.py \
+            --plan "work/freellmapi-director/${ inputs.slot_id }}/master-director-plan.json" \
+            --output-dir "work/freellmapi-director/${ inputs.slot_id }}/preview" \
+            --rig-bundle-dir "autopilot/engine/assets/characters/violin-prince-rig"
+
+      - name: Report what was actually produced
+        if: always()
+        env:
+          PLAN_PATH: work/freellmapi-director/${ inputs.slot_id }}/master-director-plan.json
+          PREVIEW_PATH: work/freellmapi-director/${ inputs.slot_id }}/preview/procedural-preview-report.json
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          lines = ["## FreeLLMAPI → Master Director → Motion/HyperFrames", ""]
+          plan_path = Path(os.environ["PLAN_PATH"])
+          preview_path = Path(os.environ["PREVIEW_PATH"])
+          if plan_path.is_file():
+              plan = json.loads(plan_path.read_text(encoding="utf-8"))
+              provider = plan.get("_director_provider") or {}
+              lines += [
+                  f"- Director provider: {provider.get('provider', 'unknown')}",
+                  f"- Model: {provider.get('model', 'not recorded')}",
+                  f"- Actual routed provider: {provider.get('routed_via', 'not recorded')}",
+                  f"- Storyboard shots: {len(plan.get('storyboard', {}).get('shots') or [])}",
+              ]
+          else:
+              lines.append("- Director plan: not produced")
+          if preview_path.is_file():
+              preview = json.loads(preview_path.read_text(encoding="utf-8"))
+              lines += [
+                  f"- Render status: {preview.get('status')}",
+                  f"- Duration: {preview.get('duration_seconds')} seconds",
+                  f"- Articulated presenter scenes: {(preview.get('motion_report') or {}).get('animated_presenter_count')}",
+                  "- Rendered with the existing Motion + HyperFrames compositor",
+              ]
+          else:
+              lines.append("- MP4 preview: not produced")
+          lines += [
+              "",
+              "- Publishing: disabled",
+              "- Voice/audio: synthetic preview scaffolding only; not a creator recording",
+              "- Character: current upper-body presenter rig; this does not yet prove the full-body violin performance rig",
+              "- This workflow is an engineering integration preview, not production approval.",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Retain Director plan and rendered preview for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freellmapi-master-director-${ inputs.slot_id }}-${ github.run_number }}
+          path: |
+            work/freellmapi-director/${ inputs.slot_id }}/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop gateway and delete temporary credentials
+        if: always()
+        shell: bash
+        run: |
+          docker rm -f freellmapi-vp-director >/dev/null 2>&1 || true
+          rm -f "${RUNNER_TEMP}/freellmapi-config.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-runtime.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-api-key.txt"
