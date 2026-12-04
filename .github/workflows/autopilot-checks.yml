@@ -15,6 +15,7 @@ on:
       - ".github/workflows/publisher-fallback.yml"
       - ".github/workflows/youtube-connection-check.yml"
       - ".github/workflows/autopilot-checks.yml"
+      - ".github/workflows/global-director-daily-batch.yml"
   pull_request:
     paths:
       - "autopilot/**"
@@ -25,6 +26,7 @@ on:
       - ".github/workflows/publisher-fallback.yml"
       - ".github/workflows/youtube-connection-check.yml"
       - ".github/workflows/autopilot-checks.yml"
+      - ".github/workflows/global-director-daily-batch.yml"
 
 permissions:
   contents: read
@@ -96,6 +98,18 @@ jobs:
           python -m unittest discover -s autopilot/engine/tests -p "test_scheduled_procedural_daily_path.py" -v
 
 
+
+      - name: Run FreeLLMAPI text-provider safety and routing tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_text_provider.py" -v
+
+      - name: Run unattended Global Director batch generator tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python -m unittest discover -s autopilot/engine/tests -p "test_global_director_batch.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_global_director_workflow_contract.py" -v
 
       - name: Run GitHub Copilot Master Director provider tests
         env:
