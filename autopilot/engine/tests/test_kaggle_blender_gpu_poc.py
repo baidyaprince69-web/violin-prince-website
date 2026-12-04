@@ -1,6 +1,7 @@
 """Static contract tests for the isolated Kaggle Blender CUDA proof of concept."""
 from __future__ import annotations
 
+import ast
 import json
 import unittest
 from pathlib import Path
@@ -14,6 +15,10 @@ README = POC / "README.md"
 
 
 class KaggleBlenderCudaPocTests(unittest.TestCase):
+    def test_python_sources_parse_without_syntax_errors(self):
+        ast.parse(HOST.read_text(encoding="utf-8"), filename=str(HOST))
+        ast.parse(SCENE.read_text(encoding="utf-8"), filename=str(SCENE))
+
     def test_kernel_requests_private_t4_gpu_and_internet(self):
         metadata = json.loads(METADATA.read_text(encoding="utf-8"))
         self.assertEqual(metadata["kernel_type"], "script")
