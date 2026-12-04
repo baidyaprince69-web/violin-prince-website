@@ -120,9 +120,9 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
         }), encoding="utf-8")
         calls = []
 
-        def should_not_research(*args, **kwargs):
-            calls.append(kwargs)
-            raise AssertionError("recovered story should bypass new research")
+        def track_other_slots(*args, **kwargs):
+            calls.append(kwargs.get("slot_id"))
+            return self._fake_builder(*args, **kwargs)
 
         with patch.object(builder, "_make_director_plan", side_effect=self._fake_director), patch.object(
             builder, "_existing_director_is_valid", return_value=True
@@ -131,11 +131,12 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
                 self.root,
                 self.production_date,
                 now=self.now,
-                slot_builder=should_not_research,
+                slot_builder=track_other_slots,
                 batch_publisher=lambda root, path, prod_date: True,
             )
 
-        self.assertEqual(calls, [])
+        self.assertNotIn(slot_id, calls)
+        self.assertEqual(len(calls), 3)
         payload = json.loads(self.final_path.read_text(encoding="utf-8"))
         recovered = next(item for item in payload["plans"] if item["slot_id"] == slot_id)
         self.assertEqual(recovered["title"], "Recovered source-verified story")
@@ -156,11 +157,17 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
             "slot_id": slot_id,
         }), encoding="utf-8")
 
+        calls = []
+
+        def track_other_slots(*args, **kwargs):
+            calls.append(kwargs.get("slot_id"))
+            return self._fake_builder(*args, **kwargs)
+
         result = builder.prepare_daily_batch(
             self.root,
             self.production_date,
             now=self.now,
-            slot_builder=lambda *args, **kwargs: self.fail("must not repeat research"),
+            slot_builder=track_other_slots,
             batch_publisher=lambda root, path, prod_date: True,
         )
         payload = json.loads(self.final_path.read_text(encoding="utf-8"))
@@ -168,6 +175,8 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
         self.assertEqual(selected["slot_status"], "blocked")
         self.assertIn("not repeated", selected["blocked_reason"])
         self.assertEqual(result["slot_count"], 4)
+        self.assertNotIn(slot_id, calls)
+        self.assertEqual(len(calls), 3)
 
     def test_idempotent_rerun_does_not_call_provider_or_publish_again(self):
         payload = builder._empty_batch(self.production_date)
