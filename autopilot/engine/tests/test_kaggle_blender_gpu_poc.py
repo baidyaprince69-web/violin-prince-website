@@ -16,14 +16,20 @@ README = POC / "README.md"
 
 class KaggleBlenderCudaPocTests(unittest.TestCase):
     def test_python_sources_parse_without_syntax_errors(self):
-        ast.parse(HOST.read_text(encoding="utf-8"), filename=str(HOST))
+        host_tree = ast.parse(HOST.read_text(encoding="utf-8"), filename=str(HOST))
         ast.parse(SCENE.read_text(encoding="utf-8"), filename=str(SCENE))
+        embedded = next(
+            node.value for node in host_tree.body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "BLENDER_SCENE_SOURCE" for target in node.targets)
+        )
+        self.assertEqual(ast.literal_eval(embedded), SCENE.read_text(encoding="utf-8"))
 
     def test_kernel_requests_private_t4_gpu_and_internet(self):
         metadata = json.loads(METADATA.read_text(encoding="utf-8"))
         self.assertEqual(metadata["kernel_type"], "script")
         self.assertEqual(metadata["language"], "python")
-        self.assertIs(metadata["is_private"], True)
+        self.assertEqual(metadata["is_private"], "true")
         self.assertEqual(metadata["enable_gpu"], "true")
         self.assertEqual(metadata["enable_internet"], "true")
         self.assertEqual(metadata["machine_shape"], "NvidiaTeslaT4")
