@@ -1,0 +1,111 @@
+name: Violin Prince — Daily Global Director Batch
+
+on:
+  schedule:
+    # Prepare the complete four-slot batch before the first 05:30 IST production run.
+    - cron: "0 2 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+    inputs:
+      production_date:
+        description: "Asia/Kolkata date to prepare (must be today's date)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-global-director-daily-batch
+  cancel-in-progress: false
+
+jobs:
+  prepare-four-slot-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PUBLISH_ENABLED: "false"
+      VIOLIN_TEXT_PLANNER_PROVIDER: freellmapi
+      FREELLMAPI_BASE_URL: http://127.0.0.1:3001
+      FRELLMAPI_UNUSED: ""
+      GIT_TERMINAL_PROMPT: "0"
+
+    steps:
+      - name: Check out main with permission to commit research ledgers and the completed batch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python 3.11 and Node.js 22
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install the evidence-first research dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r autopilot/engine/requirements.txt
+
+      - name: Validate temporary FreeLLMAPI bootstrap and provider tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          node --check autopilot/engine/freellmapi/bootstrap.mjs
+          node --check autopilot/engine/freellmapi/get-gateway-key.mjs
+          python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_text_provider.py" -v
+
+      - name: Resolve today's Asia/Kolkata batch date
+        id: batch_date
+        shell: bash
+        env:
+          REQUESTED_DATE: ${{ inputs.production_date }}
+        run: |
+          set -euo pipefail
+          TODAY="$(TZ=Asia/Kolkata date +%F)"
+          DATE_VALUE="${REQUESTED_DATE:-$TODAY}"
+          if [[ "$DATE_VALUE" != "$TODAY" ]]; then
+            echo "::error::The daily batch job may prepare today's Asia/Kolkata date only. Expected $TODAY; got $DATE_VALUE."
+            exit 1
+          fi
+          echo "production_date=$DATE_VALUE" >> "$GITHUB_OUTPUT"
+          echo "Preparing the four-slot batch for $DATE_VALUE (Asia/Kolkata)."
+
+      - name: Discover explicitly zero-priced Kilo text models and write runner-local keyless config
+        run: node autopilot/engine/freellmapi/bootstrap.mjs
+
+      - name: Start the temporary loopback-only FreeLLMAPI gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull ghcr.io/tashfeenahmed/freellmapi:latest
+          ENCRYPTION_KEY="$(node -e 'const fs=require("node:fs"); const p=process.env.RUNNER_TEMP + "/freellmapi-runtime.json"; process.stdout.write(JSON.parse(fs.readFileSync(p, "utf8")).encryptionKey);')"
+          docker run -d             --name freellmapi-vp-daily-batch             --publish 127.0.0.1:3001:3001             --env PORT=3001             --env ENCRYPTION_KEY="$ENCRYPTION_KEY"             --env FREEAPI_CONFIG_PATH=/run/secrets/freellmapi-config.json             --mount "type=bind,src=${RUNNER_TEMP}/freellmapi-config.json,dst=/run/secrets/freellmapi-config.json,readonly"             ghcr.io/tashfeenahmed/freellmapi:latest
+
+      - name: Obtain a temporary local inference key
+        run: node autopilot/engine/freellmapi/get-gateway-key.mjs
+
+      - name: Research four slots and create source-verified v3 Master Director plans
+        env:
+          PYTHONPATH: autopilot/engine
+          FREELLMAPI_RUNTIME_FILE: ${{ runner.temp }}/freellmapi-runtime.json
+          FREELLMAPI_CONFIG_FILE: ${{ runner.temp }}/freellmapi-config.json
+          FREELLMAPI_API_KEY_FILE: ${{ runner.temp }}/freellmapi-api-key.txt
+          PRODUCTION_DATE: ${{ steps.batch_date.outputs.production_date }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python autopilot/engine/global_director_batch_builder.py             --root .             --production-date "$PRODUCTION_DATE"
+
+      - name: Stop the gateway and delete temporary credentials
+        if: always()
+        shell: bash
+        run: |
+          docker rm -f freellmapi-vp-daily-batch >/dev/null 2>&1 || true
+          rm -f "${RUNNER_TEMP}/freellmapi-config.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-runtime.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-api-key.txt"
