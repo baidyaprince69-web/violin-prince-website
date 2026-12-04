@@ -102,7 +102,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "sources": [],
             }
 
-        def director_plan(plan, *, production_date, slot_id, batch_sha256):
+        def director_plan(plan, *, production_date, slot_id):
             return {
                 "schema_version": 2,
                 "render_mode": "procedural_2d",
