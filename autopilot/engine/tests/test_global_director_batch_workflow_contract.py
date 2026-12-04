@@ -25,7 +25,7 @@ class GlobalDirectorBatchWorkflowContractTests(unittest.TestCase):
         self.assertIn("VIOLIN_TEXT_PLANNER_PROVIDER: freellmapi", self.daily)
         self.assertIn("freellmapi/bootstrap.mjs", self.daily)
         self.assertIn("freellmapi/get-gateway-key.mjs", self.daily)
-        self.assertIn("freellmapi_director", self.daily)
+        self.assertIn("global_director_batch_builder.py", self.daily)
         self.assertNotIn("COPILOT_GITHUB_TOKEN", self.daily)
         self.assertNotIn("@github/copilot", self.daily)
 
