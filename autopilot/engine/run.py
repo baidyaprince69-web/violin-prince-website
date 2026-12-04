@@ -2903,20 +2903,33 @@ def require_approved_illustration_provider(approval_file=None):
 
 
 def ai(model, payload, timeout=180):
-    """Use isolated Copilot JSON planning; image generation remains a separate gated system."""
+    """Route text-only editorial planning through the explicitly selected provider."""
     if "image" in str(model).lower() or "illustration" in str(model).lower():
         raise PipelineError(
             "Remote image generation is disabled; approved scene plates must use the local vector illustrator."
         )
-    require_approved_text_provider()
+    provider = str(os.environ.get("VIOLIN_TEXT_PLANNER_PROVIDER", "copilot")).strip().casefold()
     try:
-        from copilot_text_provider import (
-            CopilotTextProviderError,
-            generate_text_completion,
-        )
-        response = generate_text_completion(payload, timeout_seconds=int(timeout))
-    except (CopilotTextProviderError, TypeError, ValueError) as exc:
-        raise PipelineError("Isolated Copilot text planning failed: " + str(exc)[:1000]) from exc
+        if provider == "freellmapi":
+            from freellmapi_text_provider import (
+                FreeLLMAPITextError,
+                generate_text_completion,
+            )
+            response = generate_text_completion(payload, timeout_seconds=int(timeout))
+        elif provider == "copilot":
+            require_approved_text_provider()
+            from copilot_text_provider import (
+                CopilotTextProviderError,
+                generate_text_completion,
+            )
+            response = generate_text_completion(payload, timeout_seconds=int(timeout))
+        else:
+            raise PipelineError("Unsupported text-planning provider: " + provider)
+    except PipelineError:
+        raise
+    except Exception as exc:
+        label = "FreeLLMAPI" if provider == "freellmapi" else "Copilot"
+        raise PipelineError(label + " text planning failed: " + str(exc)[:1000]) from exc
     return {"response": response}
 
 

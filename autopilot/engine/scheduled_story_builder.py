@@ -162,16 +162,17 @@ def _persist_records(
     history: dict[str, Any],
     *,
     dry_run: bool = False,
+    persist_batch: bool = True,
 ) -> None:
     _write_json(batch_path, batch)
     _write_json(history_path, history)
     if dry_run:
         return
 
-    relative_paths = [
-        str(batch_path.relative_to(repository_root)),
-        str(history_path.relative_to(repository_root)),
-    ]
+    relative_paths = []
+    if persist_batch:
+        relative_paths.append(str(batch_path.relative_to(repository_root)))
+    relative_paths.append(str(history_path.relative_to(repository_root)))
     subprocess.run(["git", "add", "--", *relative_paths], cwd=repository_root, check=True)
     staged = subprocess.run(
         ["git", "diff", "--cached", "--quiet"],
@@ -227,6 +228,8 @@ def build_scheduled_batch(
     slot_id: str,
     now: datetime | None = None,
     dry_run: bool = False,
+    batch_work_path: str | Path | None = None,
+    defer_batch_publish: bool = False,
 ) -> dict[str, Any]:
     import run as engine
 
@@ -242,7 +245,8 @@ def build_scheduled_batch(
     identity = f"{production_date}-{slot_id}"
     attempt_path = root / ".autopilot" / "public-youtube-attempts" / f"{identity}.json"
     receipt_path = root / ".autopilot" / "public-youtube-receipts" / f"{identity}.json"
-    batch_path = root / ".autopilot" / "daily-batches" / f"{production_date}.json"
+    published_batch_path = root / ".autopilot" / "daily-batches" / f"{production_date}.json"
+    batch_path = Path(batch_work_path).expanduser().resolve() if batch_work_path else published_batch_path
     history_path = root / ".autopilot" / "research-history" / f"{identity}.json"
 
     if attempt_path.exists() or receipt_path.exists():
@@ -289,7 +293,10 @@ def build_scheduled_batch(
         "story_groups": [],
         "selected_topic": "",
     }
-    _persist_records(root, batch_path, history_path, batch, research_claim, dry_run=dry_run)
+    _persist_records(
+        root, batch_path, history_path, batch,
+        research_claim, dry_run=dry_run, persist_batch=not defer_batch_publish,
+    )
 
     workspace = root / "work" / "scheduled-research" / production_date / slot_id
     engine.WORK = workspace / "work"
@@ -430,8 +437,21 @@ def build_scheduled_batch(
             ),
             "",
         ),
+        # Persist the completed editorial package so an interrupted daily
+        # Director run can recover it without repeating source discovery.
+        "selected_plan": next(
+            (
+                dict(plan)
+                for plan in batch["plans"]
+                if plan.get("slot_id") == slot_id and plan.get("slot_status") == "ready"
+            ),
+            None,
+        ),
     }
-    _persist_records(root, batch_path, history_path, batch, history, dry_run=dry_run)
+    _persist_records(
+        root, batch_path, history_path, batch,
+        history, dry_run=dry_run, persist_batch=not defer_batch_publish,
+    )
     return {
         "status": research_status,
         "slot_id": slot_id,
