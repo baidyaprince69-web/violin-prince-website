@@ -204,7 +204,8 @@ def main() -> int:
     }
     try:
         report["runtime"]["nvidia_smi"] = gpu_inventory()
-        blender, blender_info = ensure_blender(work)
+        cache_root = Path("/kaggle/temp") if Path("/kaggle/temp").is_dir() else Path("/tmp")
+        blender, blender_info = ensure_blender(cache_root / "violin-prince-blender-runtime")
         report["blender"] = blender_info
         blend_file = output / "violin-studio-poc.blend"
         build_seconds = run_logged(
