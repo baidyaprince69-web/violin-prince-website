@@ -123,7 +123,7 @@ def build_scene(output_path: Path):
     root = bpy.data.objects.new("Turntable animation root", None)
     bpy.context.collection.objects.link(root)
     instrument = [
-        sphere("Violin lower bout", (0, 0, 1.05), (0.78, 0.19, 0.93), maple),
+        sphere("Violin lower bout", (0, 0, 1.18), (0.78, 0.19, 0.90), maple),
         sphere("Violin upper bout", (0, 0, 2.18), (0.66, 0.18, 0.67), maple),
         sphere("Violin waist", (0, -0.006, 1.66), (0.455, 0.185, 0.64), maple),
         bevelled_cube("Violin neck", (0, 0.02, 3.13), (0.19, 0.16, 1.5), ebony),
@@ -169,11 +169,6 @@ def build_scene(output_path: Path):
     root.keyframe_insert(data_path="rotation_euler", frame=1)
     root.rotation_euler.z = math.radians(5)
     root.keyframe_insert(data_path="rotation_euler", frame=24)
-    if root.animation_data and root.animation_data.action:
-        for action_curve in root.animation_data.action.fcurves:
-            for key in action_curve.keyframe_points:
-                key.interpolation = "LINEAR"
-
     bpy.ops.mesh.primitive_cylinder_add(
         vertices=96, radius=1.28, depth=0.18, location=(0, 0, 0.16)
     )
