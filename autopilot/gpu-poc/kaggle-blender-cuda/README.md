@@ -55,7 +55,7 @@ The run writes to /kaggle/working/violin-prince-blender-cuda-poc/:
 - cpu/ and cuda/ — the three rendered PNG frames and per-mode metrics.
 - blender-build.log, blender-cpu-render.log and blender-cuda-render.log — diagnostic logs.
 
-The first run downloads an approximately 384 MB official Blender archive. The archive is cached in the Kaggle working directory during the current live session; a fresh session downloads it again.
+The first run downloads an approximately 384 MB official Blender archive. The archive and extracted Blender runtime are cached under Kaggle's temporary directory during the current live session, outside the collected output folder; a fresh session downloads it again.
 
 ## Pass criteria before step 3
 
