@@ -335,6 +335,10 @@ def prepare_daily_batch(
         blocked_count = 0
         researched_count = 0
         for slot_id in SLOT_CATALOG:
+            # Research builder reads/writes the temporary batch path. Persist the
+            # previous slot's in-memory Director result there before the next
+            # slot starts, or its reload would discard the earlier storyboard.
+            _write_json(work_batch_path, batch)
             current = _slot_plan(batch, slot_id)
             if _existing_director_is_valid(current):
                 # A plan previously marked blocked only because production gates
