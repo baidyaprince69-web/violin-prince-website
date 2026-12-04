@@ -131,7 +131,6 @@ def _director_for_plan(
     *,
     production_date: str,
     slot_id: str,
-    batch_sha256: str,
 ) -> dict[str, Any]:
     verified_plan, verified_sources = validate_and_enrich_plan(plan)
     source_context = {
@@ -163,9 +162,8 @@ def _director_for_plan(
         "topic": str(verified_plan.get("topic") or ""),
         "narration_script": str(verified_plan.get("narration_script") or ""),
     }
-    # The renderer assigns its own trusted provider marker from this explicit
-    # batch origin; it does not rely on model-returned provider metadata.
-    verified_plan["director_origin"] = "unattended_global_director"
+    # The caller marks the daily slot as Global Director-authored; the renderer
+    # assigns its own trusted provider marker rather than trusting model output.
     return director
 
 
@@ -349,8 +347,8 @@ def build_global_director_batch(
                 plan,
                 production_date=production_date,
                 slot_id=slot_id,
-                batch_sha256=hashlib.sha256(batch_path.read_bytes()).hexdigest(),
             )
+            plan["director_origin"] = "unattended_global_director"
             plan["master_director_plan"] = director
             plan["slot_status"] = "ready"
             plan.pop("blocked_reason", None)
