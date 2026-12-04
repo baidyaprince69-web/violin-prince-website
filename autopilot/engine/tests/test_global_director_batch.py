@@ -112,6 +112,13 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     "routed_via": "kilo",
                 },
                 "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
+                "production_binding": {
+                    "production_date": production_date,
+                    "slot_id": slot_id,
+                    "title": plan["title"],
+                    "topic": plan["topic"],
+                    "narration_script": plan["narration_script"],
+                },
             }
 
         with (
@@ -154,6 +161,67 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         self.assertTrue(all(item["slot_status"] == "blocked" for item in plans))
         self.assertTrue(all(item.get("blocked_reason") for item in plans))
+
+
+    def test_master_director_plan_is_bound_to_story_and_renderer_labels_batch_origin(self):
+        from procedural_daily_renderer import _validated_batch_director_plan
+
+        story = {
+            "production_date": "2026-12-04",
+            "slot_id": "music-secrets",
+            "title": "A verified sound story",
+            "topic": "How a violin bridge transfers string energy",
+            "narration_script": "A four sentence, source-checked story for the audience.",
+            "sources": [
+                {"source_id": "S001", "publisher_domain": "publisher-one.example"},
+                {"source_id": "S002", "publisher_domain": "publisher-two.example"},
+            ],
+        }
+        sources = list(story["sources"])
+        director = {
+            "schema_version": 2,
+            "render_mode": "procedural_2d",
+            "_director_provider": {
+                "provider": "freellmapi",
+                "contract_version": DIRECTOR_CONTRACT_VERSION,
+                "model": "sample-free-model",
+                "routed_via": "kilo",
+            },
+            "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
+        }
+        with patch.object(generator, "validate_and_enrich_plan", return_value=(story, sources)), \
+             patch.object(generator, "generate_director_plan", return_value=director):
+            result = generator._director_for_plan(
+                story, production_date="2026-12-04", slot_id="music-secrets"
+            )
+
+        self.assertEqual(result["production_binding"], {
+            "production_date": "2026-12-04",
+            "slot_id": "music-secrets",
+            "title": story["title"],
+            "topic": story["topic"],
+            "narration_script": story["narration_script"],
+        })
+        story_with_director = {
+            **story,
+            "director_origin": "unattended_global_director",
+            "master_director_plan": result,
+        }
+        renderer_plan = _validated_batch_director_plan(story_with_director)
+        self.assertEqual(
+            renderer_plan["_director_provider"]["provider"],
+            "unattended-global-director",
+        )
+        self.assertEqual(
+            renderer_plan["_director_provider"]["model_selection"],
+            "ephemeral-keyless-FreeLLMAPI-batch",
+        )
+
+        legacy = _validated_batch_director_plan({
+            **story,
+            "master_director_plan": result,
+        })
+        self.assertEqual(legacy["_director_provider"]["provider"], "chatgpt-global-director")
 
     def test_date_must_be_canonical(self):
         with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "YYYY-MM-DD"):
