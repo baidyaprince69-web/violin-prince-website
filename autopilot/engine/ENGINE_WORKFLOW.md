@@ -508,3 +508,16 @@ The default YouTube Data API quota documents 100 `videos.insert` calls per day f
 - The scheduled workflow does not invoke `publish_daily_short.py`, does not create a public GitHub Release or Upload-Post queue entry, and does not persist private video IDs or URLs in public receipts or logs.
 - Blocked slots and failed production, provenance, media-quality, channel-identity or upload-visibility checks stop that slot's upload.
 - Public publishing remains the final operating goal, but enabling scheduled public visibility requires a separate implementation change after the commissioning cycle and nightly review.
+
+## Isolated Kaggle Blender CUDA experiment — not production-integrated
+
+**Status: proof-of-concept harness authored; a real Kaggle GPU execution and visual inspection are still required.**
+
+The optional experiment lives under `autopilot/gpu-poc/kaggle-blender-cuda/`. It downloads a pinned Blender 5.2.5 LTS Linux archive, verifies the published SHA-256, builds a small stylised violin-studio scene, and renders the same three frames on Kaggle CPU and Cycles CUDA. It records device discovery, per-frame and total render timing, image-difference metrics, checksums, logs and a side-by-side contact sheet.
+
+The Kaggle kernel is private by default and targets the currently documented NvidiaTeslaT4 accelerator. The CUDA branch fails closed if Blender cannot detect an active CUDA device; it must never report a CPU fallback as a successful GPU run.
+
+**Boundaries:** this experiment is separate from the live Motion + HyperFrames renderer. It does not render daily stories, modify FFmpeg finishing, publish, dispatch a worker, or create production approvals. CPU-vs-CUDA timings compare the same Blender scene on the same Kaggle session; they are not a direct apples-to-apples comparison with the existing Motion + HyperFrames end-to-end production route.
+
+Do not implement the persistent worker or GitHub Actions dispatch integration until a Kaggle run produces a successful report, the CPU/CUDA image pairs are visually inspected, and the measured result justifies proceeding. The experiment's report and contact sheet are evidence, not production approval.
+
