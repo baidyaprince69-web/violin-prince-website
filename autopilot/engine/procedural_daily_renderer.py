@@ -407,11 +407,14 @@ def _validated_batch_director_plan(plan: dict[str, Any]) -> dict[str, Any]:
             )
 
     director_plan = copy.deepcopy(supplied)
-    # Never accept a provider identity or contract marker from the editable
-    # daily batch. The renderer assigns a fixed, auditable source label.
+    # Never accept a model-returned provider identity from the editable batch.
+    # The renderer assigns an auditable label from the batch-generation mode.
+    unattended = plan.get("director_origin") == "unattended_global_director"
     director_plan["_director_provider"] = {
-        "provider": "chatgpt-global-director",
-        "model_selection": "pre-authored-daily-batch",
+        "provider": "unattended-global-director" if unattended else "chatgpt-global-director",
+        "model_selection": (
+            "ephemeral-keyless-FreeLLMAPI-batch" if unattended else "pre-authored-daily-batch"
+        ),
         "contract_version": DIRECTOR_CONTRACT_VERSION,
         "tool_access": "not-applicable",
         "source": "validated-main-branch-daily-batch",

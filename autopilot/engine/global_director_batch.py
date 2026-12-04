@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Build one unattended, evidence-first four-slot Global Director batch.
+
+This job prepares plans only. It never renders, publishes, or changes approval
+records. Research is collected once, each slot uses a distinct verified source
+group, and each ready story receives a validated procedural Master Director plan.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+ENGINE_DIR = Path(__file__).resolve().parent
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+import run as engine  # noqa: E402
+from freellmapi_director_provider import generate_director_plan  # noqa: E402
+from master_creative_director import DIRECTOR_CONTRACT_VERSION  # noqa: E402
+from run_daily_plan import validate_and_enrich_plan  # noqa: E402
+from scheduled_story_builder import SLOT_STORY_TYPES, _build_ready_plan  # noqa: E402
+from slot_registry import SLOT_CATALOG, SlotContractError, load_daily_batch  # noqa: E402
+
+TIMEZONE = "Asia/Kolkata"
+
+
+class GlobalDirectorBatchError(RuntimeError):
+    """Raised when the batch cannot be created without risking a duplicate."""
+
+
+def _blocked_plan(production_date: str, slot_id: str, reason: str) -> dict[str, Any]:
+    return {
+        "production_date": production_date,
+        "slot_id": slot_id,
+        "slot_status": "blocked",
+        "blocked_reason": str(reason).strip()[:1200]
+        or "Global Director could not complete this slot safely.",
+    }
+
+
+def _empty_batch(production_date: str) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "production_date": production_date,
+        "generation_mode": "unattended_global_director",
+        "plans": [
+            _blocked_plan(
+                production_date,
+                slot_id,
+                "Global Director batch generation has not completed; this slot is not eligible to publish.",
+            )
+            for slot_id in SLOT_CATALOG
+        ],
+    }
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def _commit_paths(root: Path, paths: list[Path], message: str, *, dry_run: bool) -> None:
+    """Persist a durable claim before network research, then persist the final batch."""
+    if dry_run:
+        return
+    relative_paths = [str(path.relative_to(root)) for path in paths]
+    subprocess.run(["git", "add", "--", *relative_paths], cwd=root, check=True)
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--quiet"],
+        cwd=root,
+        check=False,
+    )
+    if staged.returncode == 0:
+        return
+    if staged.returncode != 1:
+        raise GlobalDirectorBatchError("Could not inspect staged Global Director records.")
+    subprocess.run(
+        [
+            "git", "-c", "user.name=github-actions[bot]",
+            "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+            "commit", "-m", message,
+        ],
+        cwd=root,
+        check=True,
+    )
+    last_error = ""
+    for _attempt in range(3):
+        subprocess.run(["git", "fetch", "origin", "main"], cwd=root, check=True)
+        rebased = subprocess.run(
+            ["git", "rebase", "origin/main"],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if rebased.returncode != 0:
+            subprocess.run(["git", "rebase", "--abort"], cwd=root, check=False)
+            raise GlobalDirectorBatchError(
+                "Could not rebase Global Director records: " + (rebased.stderr or "")[-1000:]
+            )
+        pushed = subprocess.run(
+            ["git", "push", "origin", "HEAD:main"],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if pushed.returncode == 0:
+            return
+        last_error = pushed.stderr or pushed.stdout
+    raise GlobalDirectorBatchError(
+        "Could not push Global Director records after three attempts: " + str(last_error)[-1000:]
+    )
+
+
+def _director_for_plan(
+    plan: dict[str, Any],
+    *,
+    production_date: str,
+    slot_id: str,
+) -> dict[str, Any]:
+    verified_plan, verified_sources = validate_and_enrich_plan(plan)
+    source_context = {
+        "topic": str(verified_plan.get("topic") or verified_plan.get("core_claim") or ""),
+        "title": str(verified_plan.get("title") or ""),
+        "hook": str(verified_plan.get("hook") or ""),
+        "core_claim": str(verified_plan.get("core_claim") or ""),
+        "narration_script": str(verified_plan.get("narration_script") or ""),
+        "verified_sources": verified_sources,
+        "target_duration_seconds": verified_plan.get("target_duration_seconds"),
+        "slot_id": slot_id,
+        "content_category": SLOT_CATALOG[slot_id],
+    }
+    director = generate_director_plan(source_context)
+    if director.get("render_mode") != "procedural_2d":
+        raise GlobalDirectorBatchError(
+            "Master Director must return render_mode='procedural_2d'; static-image plans are not accepted."
+        )
+    provider = director.get("_director_provider")
+    if not isinstance(provider, dict) or provider.get("provider") != "freellmapi":
+        raise GlobalDirectorBatchError("Master Director provider provenance is missing or unexpected.")
+    if str(provider.get("contract_version") or "") != DIRECTOR_CONTRACT_VERSION:
+        raise GlobalDirectorBatchError("Master Director contract version does not match the renderer.")
+
+    director["production_binding"] = {
+        "production_date": production_date,
+        "slot_id": slot_id,
+        "title": str(verified_plan.get("title") or ""),
+        "topic": str(verified_plan.get("topic") or ""),
+        "narration_script": str(verified_plan.get("narration_script") or ""),
+    }
+    # The caller marks the daily slot as Global Director-authored; the renderer
+    # assigns its own trusted provider marker rather than trusting model output.
+    return director
+
+
+def build_global_director_batch(
+    root: str | Path,
+    *,
+    production_date: str,
+    now: datetime | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    root = Path(root).resolve()
+    try:
+        if datetime.strptime(production_date, "%Y-%m-%d").date().isoformat() != production_date:
+            raise ValueError("not canonical")
+    except ValueError as exc:
+        raise GlobalDirectorBatchError("production_date must use canonical YYYY-MM-DD.") from exc
+
+    if os.environ.get("AUTOPILOT_TEXT_PROVIDER", "").strip().casefold() != "freellmapi":
+        raise GlobalDirectorBatchError(
+            "Global Director batch requires AUTOPILOT_TEXT_PROVIDER=freellmapi; Copilot is not used."
+        )
+    if os.environ.get("MASTER_DIRECTOR_PROVIDER", "").strip().casefold() not in {"", "freellmapi"}:
+        raise GlobalDirectorBatchError("Global Director batch does not permit a non-FreeLLMAPI Director provider.")
+
+    batch_path = root / ".autopilot" / "daily-batches" / f"{production_date}.json"
+    run_path = root / ".autopilot" / "global-director-runs" / f"{production_date}.json"
+    if batch_path.exists():
+        try:
+            existing = load_daily_batch(batch_path, expected_date=production_date)
+            ready_count = sum(1 for item in existing if item.get("slot_status", "ready") == "ready")
+        except (SlotContractError, OSError):
+            ready_count = 0
+        return {
+            "status": "existing_batch_preserved",
+            "production_date": production_date,
+            "ready_slots": ready_count,
+            "reason": "A batch already exists for this date; the unattended generator will not overwrite it.",
+        }
+    if run_path.exists():
+        return {
+            "status": "reconciliation_required",
+            "production_date": production_date,
+            "reason": "A durable Global Director run claim already exists; refusing to repeat research or generation.",
+        }
+
+    now = now or datetime.now(ZoneInfo(TIMEZONE))
+    batch = _empty_batch(production_date)
+    run_record: dict[str, Any] = {
+        "schema_version": 1,
+        "production_date": production_date,
+        "status": "researching",
+        "started_at": now.isoformat(),
+        "generation_mode": "unattended_global_director",
+        "text_provider": "freellmapi",
+        "master_director_provider": "freellmapi",
+        "cost_policy": "anonymous_keyless_providers_only_live_zero_price_catalog",
+        "copilot_dependency": False,
+        "publishing_enabled": False,
+    }
+    _write_json(batch_path, batch)
+    _write_json(run_path, run_record)
+    _commit_paths(
+        root, [batch_path, run_path],
+        f"Claim Global Director batch {production_date}",
+        dry_run=dry_run,
+    )
+
+    workspace = root / "work" / "global-director" / production_date
+    engine.WORK = workspace / "work"
+    engine.OUT = workspace / "output"
+    engine.IMAGES = workspace / "images"
+    engine.WORK.mkdir(parents=True, exist_ok=True)
+
+    all_topics = engine.all_researched_topics()
+    recent_topics = list(all_topics[-100:])
+    run_record["existing_topic_count"] = len(all_topics)
+    raw_research: list[dict[str, Any]] = []
+    research_items: list[dict[str, Any]] = []
+    story_groups: list[dict[str, Any]] = []
+    discovery_error = ""
+
+    try:
+        engine.log(f"Global Director research started for {production_date}.")
+        raw_research = engine.research()
+        from select_public_queue import _same_story_topic
+
+        for item in raw_research:
+            if not isinstance(item, dict):
+                continue
+            headline = str(item.get("title") or item.get("headline") or "").strip()
+            if headline and any(_same_story_topic(headline, old) for old in all_topics):
+                continue
+            research_items.append(item)
+
+        discovered = engine.discover_source_first_story_groups(
+            research_items,
+            max_seed_queries=3,
+            max_phrases=4,
+            as_of=now,
+        )
+        for group in discovered:
+            topic_hint = str(group.get("topic_hint") or "").strip()
+            if topic_hint and any(_same_story_topic(topic_hint, old) for old in all_topics):
+                continue
+            story_groups.append(group)
+        if not story_groups:
+            discovery_error = (
+                "Fresh research did not find enough distinct eligible story groups with "
+                "two independent, readable and date-verified publisher sources."
+            )
+    except Exception as exc:
+        discovery_error = str(exc).strip()[:1000] or exc.__class__.__name__
+
+    history_groups = [
+        {
+            "group_id": group.get("group_id"),
+            "topic_hint": group.get("topic_hint"),
+            "source_ids": group.get("source_ids", []),
+            "publisher_families": group.get("publisher_families", []),
+            "sources": [
+                {
+                    "title": source.get("title"),
+                    "url": source.get("url"),
+                    "publisher_domain": source.get("publisher_domain"),
+                    "published_at": source.get("published_at") or source.get("date"),
+                }
+                for source in group.get("sources", [])
+            ],
+        }
+        for group in story_groups
+    ]
+    used_group_ids: set[str] = set()
+    slot_results: list[dict[str, Any]] = []
+
+    for slot_id in SLOT_CATALOG:
+        if discovery_error:
+            batch["plans"] = [
+                _blocked_plan(production_date, slot_id, discovery_error)
+                if item["slot_id"] == slot_id else item
+                for item in batch["plans"]
+            ]
+            slot_results.append({"slot_id": slot_id, "status": "blocked", "reason": discovery_error})
+            continue
+
+        slot_workspace = workspace / slot_id
+        engine.WORK = slot_workspace / "work"
+        engine.OUT = slot_workspace / "output"
+        engine.IMAGES = slot_workspace / "images"
+        engine.WORK.mkdir(parents=True, exist_ok=True)
+        available_groups = [
+            group for group in story_groups
+            if str(group.get("group_id") or "") not in used_group_ids
+        ]
+        try:
+            if not available_groups:
+                raise GlobalDirectorBatchError(
+                    "No distinct verified source group remains for this category; no topic will be reused."
+                )
+            plan = _build_ready_plan(
+                slot_id,
+                production_date,
+                research_items,
+                available_groups,
+                recent_topics,
+                now,
+            )
+            group_id = str((plan.get("source_group") or {}).get("group_id") or "")
+            if not group_id or group_id not in {str(item.get("group_id") or "") for item in available_groups}:
+                raise GlobalDirectorBatchError("Story planner did not bind the story to a remaining verified source group.")
+            used_group_ids.add(group_id)
+            topic = str(plan.get("topic") or plan.get("core_claim") or "").strip()
+            title = str(plan.get("title") or "").strip()
+            if not topic or not title:
+                raise GlobalDirectorBatchError("Story planner returned an empty topic or title.")
+            if any(
+                _same_story_topic(topic, previous)
+                for previous in recent_topics
+            ):
+                raise GlobalDirectorBatchError("Story topic duplicates a prior batch or another slot.")
+            director = _director_for_plan(
+                plan,
+                production_date=production_date,
+                slot_id=slot_id,
+            )
+            plan["director_origin"] = "unattended_global_director"
+            plan["master_director_plan"] = director
+            plan["slot_status"] = "ready"
+            plan.pop("blocked_reason", None)
+            batch["plans"] = [
+                plan if item["slot_id"] == slot_id else item
+                for item in batch["plans"]
+            ]
+            recent_topics.extend([topic, title])
+            slot_results.append({
+                "slot_id": slot_id,
+                "status": "ready",
+                "title": title,
+                "source_group_id": group_id,
+                "source_count": len(plan.get("sources", [])),
+                "director_shot_count": len(director.get("storyboard", {}).get("shots") or []),
+                "director_model": (director.get("_director_provider") or {}).get("model"),
+                "director_route": (director.get("_director_provider") or {}).get("routed_via"),
+            })
+        except Exception as exc:
+            reason = str(exc).strip() or exc.__class__.__name__
+            batch["plans"] = [
+                _blocked_plan(production_date, slot_id, reason)
+                if item["slot_id"] == slot_id else item
+                for item in batch["plans"]
+            ]
+            slot_results.append({
+                "slot_id": slot_id,
+                "status": "blocked",
+                "reason": reason[:1000],
+            })
+
+    # Validate the complete date/slot contract before it is made visible to cron.
+    _write_json(batch_path, batch)
+    try:
+        load_daily_batch(batch_path, expected_date=production_date)
+    except SlotContractError as exc:
+        raise GlobalDirectorBatchError("Generated four-slot batch failed the shared contract: " + str(exc)) from exc
+
+    ready_count = sum(1 for item in batch["plans"] if item.get("slot_status") == "ready")
+    run_record.update({
+        "status": "completed" if ready_count == 4 else "completed_with_blocked_slots",
+        "completed_at": datetime.now(ZoneInfo("UTC")).isoformat(),
+        "research_item_count": len(raw_research),
+        "eligible_research_item_count": len(research_items),
+        "verified_story_group_count": len(story_groups),
+        "selected_story_group_ids": sorted(used_group_ids),
+        "research_items": [
+            {
+                "title": item.get("title") or item.get("headline") or "",
+                "url": item.get("url") or item.get("link") or "",
+                "publisher_domain": item.get("publisher_domain") or item.get("domain") or "",
+                "published_at": item.get("published_at") or item.get("published") or item.get("date") or "",
+            }
+            for item in raw_research if isinstance(item, dict)
+        ],
+        "story_groups": history_groups,
+        "slots": slot_results,
+        "blocked_slots": [item["slot_id"] for item in slot_results if item["status"] != "ready"],
+        "batch_sha256": hashlib.sha256(batch_path.read_bytes()).hexdigest(),
+        "rendered": False,
+        "published": False,
+    })
+    _write_json(run_path, run_record)
+    _commit_paths(
+        root, [batch_path, run_path],
+        f"Complete Global Director batch {production_date}",
+        dry_run=dry_run,
+    )
+    return {
+        "status": run_record["status"],
+        "production_date": production_date,
+        "ready_slots": ready_count,
+        "blocked_slots": run_record["blocked_slots"],
+        "batch_path": str(batch_path.relative_to(root)),
+        "run_record_path": str(run_path.relative_to(root)),
+        "publishing_enabled": False,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--production-date", default="")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    production_date = args.production_date.strip() or datetime.now(ZoneInfo(TIMEZONE)).date().isoformat()
+    try:
+        result = build_global_director_batch(
+            args.root,
+            production_date=production_date,
+            dry_run=args.dry_run,
+        )
+    except Exception as exc:
+        print("GLOBAL_DIRECTOR_BATCH_ERROR=" + str(exc)[:1400], file=sys.stderr)
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
