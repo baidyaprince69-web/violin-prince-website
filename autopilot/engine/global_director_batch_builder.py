@@ -38,7 +38,7 @@ def _read_batch(path: Path, production_date: str) -> dict[str, Any]:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, SlotContractError) as exc:
         raise GlobalDirectorBatchError("Existing daily batch is invalid: " + str(exc)) from exc
     return {
-        **{key: value for key, value in payload.items() if key not in {"plans", "global_director"}},
+        **payload,
         "schema_version": 1,
         "production_date": production_date,
         "plans": [dict(plan) for plan in plans],
@@ -92,6 +92,19 @@ def _existing_director_is_valid(plan: dict[str, Any]) -> bool:
     except (ImportError, ValueError, RuntimeError):
         return False
     return supplied.get("render_mode") == "procedural_2d"
+
+
+def _is_terminal_batch(batch: dict[str, Any]) -> bool:
+    """True only when every slot is already directed or safely terminal-blocked."""
+    for plan in batch.get("plans", []):
+        if _existing_director_is_valid(plan):
+            continue
+        reason = str(plan.get("blocked_reason") or "").strip()
+        placeholder = "has not run yet" in reason.casefold()
+        if plan.get("slot_status") == "blocked" and reason and not placeholder and not _has_story_package(plan):
+            continue
+        return False
+    return len(batch.get("plans", [])) == len(SLOT_CATALOG)
 
 
 def _recover_story_from_history(root: Path, production_date: str, slot_id: str) -> dict[str, Any] | None:
@@ -275,6 +288,48 @@ def prepare_daily_batch(
         else:
             _write_json(work_batch_path, _empty_batch(production_date))
         batch = _read_batch(work_batch_path, production_date)
+
+        # Reconcile legacy batches whose editorial/director content is complete
+        # but whose slot flag was incorrectly set blocked by production approval
+        # gates. The existing daily_readiness job remains the approval authority.
+        normalized_existing = False
+        for existing_plan in batch["plans"]:
+            if _existing_director_is_valid(existing_plan) and existing_plan.get("slot_status") == "blocked":
+                existing_plan["slot_status"] = "ready"
+                existing_plan.pop("blocked_reason", None)
+                normalized_existing = True
+
+        if _is_terminal_batch(batch):
+            if normalized_existing:
+                _write_json(final_path, batch)
+                if not dry_run:
+                    publisher = batch_publisher or _publish_batch
+                    changed = publisher(root, final_path, production_date)
+                else:
+                    changed = False
+                return {
+                    "status": "reconciled_existing_batch",
+                    "production_date": production_date,
+                    "path": str(final_path.relative_to(root)),
+                    "slot_count": 4,
+                    "director_plans_ready": sum(
+                        1 for item in batch["plans"] if _existing_director_is_valid(item)
+                    ),
+                    "blocked_slots": sum(1 for item in batch["plans"] if item.get("slot_status") == "blocked"),
+                    "publishing_enabled": False,
+                    "batch_changed": bool(changed),
+                }
+            return {
+                "status": "already_complete",
+                "production_date": production_date,
+                "path": str(final_path.relative_to(root)),
+                "slot_count": 4,
+                "director_plans_ready": sum(
+                    1 for item in batch["plans"] if _existing_director_is_valid(item)
+                ),
+                "blocked_slots": sum(1 for item in batch["plans"] if item.get("slot_status") == "blocked"),
+                "publishing_enabled": False,
+            }
 
         completed_director_count = 0
         blocked_count = 0
