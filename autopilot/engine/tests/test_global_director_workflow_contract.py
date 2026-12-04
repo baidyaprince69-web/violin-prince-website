@@ -12,7 +12,7 @@ PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "violin-prince-autopilot.yml
 class GlobalDirectorWorkflowContractTests(unittest.TestCase):
     def test_batch_generator_is_scheduled_once_before_first_ist_slot(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn('cron: "0 4 * * *"', workflow)
+        self.assertIn('cron: "17 4 * * *"', workflow)
         self.assertIn('timezone: "Asia/Kolkata"', workflow)
         self.assertIn("global_director_batch.py", workflow)
 
