@@ -27,7 +27,6 @@ jobs:
       PUBLISH_ENABLED: "false"
       VIOLIN_TEXT_PLANNER_PROVIDER: freellmapi
       FREELLMAPI_BASE_URL: http://127.0.0.1:3001
-      FRELLMAPI_UNUSED: ""
       GIT_TERMINAL_PROMPT: "0"
 
     steps:
