@@ -437,6 +437,16 @@ def build_scheduled_batch(
             ),
             "",
         ),
+        # Persist the completed editorial package so an interrupted daily
+        # Director run can recover it without repeating source discovery.
+        "selected_plan": next(
+            (
+                dict(plan)
+                for plan in batch["plans"]
+                if plan.get("slot_id") == slot_id and plan.get("slot_status") == "ready"
+            ),
+            None,
+        ),
     }
     _persist_records(
         root, batch_path, history_path, batch,
