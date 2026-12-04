@@ -1,0 +1,148 @@
+name: Global Director — Daily Four-Slot Batch
+
+on:
+  schedule:
+    # Prepare today's four story packages before the first 05:30 IST slot.
+    - cron: "0 4 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+    inputs:
+      production_date:
+        description: "Production date in Asia/Kolkata (YYYY-MM-DD); blank means today"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: violin-prince-global-director-daily-batch
+  cancel-in-progress: false
+
+jobs:
+  prepare-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      FREELLMAPI_BASE_URL: http://127.0.0.1:3001
+      AUTOPILOT_TEXT_PROVIDER: freellmapi
+      MASTER_DIRECTOR_PROVIDER: freellmapi
+
+    steps:
+      - name: Check out the production repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install evidence-first research dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -r autopilot/engine/requirements.txt
+
+      - name: Resolve requested Asia/Kolkata production date
+        id: production_date
+        env:
+          REQUESTED_DATE: ${{ inputs.production_date }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import date, datetime
+          from zoneinfo import ZoneInfo
+
+          requested = os.environ.get("REQUESTED_DATE", "").strip()
+          if requested:
+              try:
+                  resolved = date.fromisoformat(requested).isoformat()
+              except ValueError as exc:
+                  raise SystemExit("production_date must use YYYY-MM-DD.") from exc
+              if resolved != requested:
+                  raise SystemExit("production_date must use canonical YYYY-MM-DD.")
+          else:
+              resolved = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("value=" + resolved + "\n")
+          print("Preparing Global Director batch for " + resolved + " Asia/Kolkata.")
+          PY
+
+      - name: Discover current zero-priced Kilo text models and create an anonymous-only gateway config
+        run: node autopilot/engine/freellmapi/bootstrap.mjs
+
+      - name: Start the temporary runner-local FreeLLMAPI gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull ghcr.io/tashfeenahmed/freellmapi:latest
+          ENCRYPTION_KEY="$(node -e 'const fs=require("node:fs"); const p=process.env.RUNNER_TEMP + "/freellmapi-runtime.json"; process.stdout.write(JSON.parse(fs.readFileSync(p, "utf8")).encryptionKey);')"
+          docker run -d \
+            --name violin-prince-global-director-gateway \
+            --publish 127.0.0.1:3001:3001 \
+            --env PORT=3001 \
+            --env ENCRYPTION_KEY="$ENCRYPTION_KEY" \
+            --env FREEAPI_CONFIG_PATH=/run/secrets/freellmapi-config.json \
+            --mount "type=bind,src=${RUNNER_TEMP}/freellmapi-config.json,dst=/run/secrets/freellmapi-config.json,readonly" \
+            ghcr.io/tashfeenahmed/freellmapi:latest
+
+      - name: Obtain the temporary local inference credential
+        run: node autopilot/engine/freellmapi/get-gateway-key.mjs
+
+      - name: Generate and validate the complete four-slot batch
+        env:
+          FREELLMAPI_RUNTIME_FILE: ${{ runner.temp }}/freellmapi-runtime.json
+          FREELLMAPI_CONFIG_FILE: ${{ runner.temp }}/freellmapi-config.json
+          FREELLMAPI_API_KEY_FILE: ${{ runner.temp }}/freellmapi-api-key.txt
+          PRODUCTION_DATE: ${{ steps.production_date.outputs.value }}
+        run: |
+          set -euo pipefail
+          python autopilot/engine/global_director_batch.py \
+            --production-date "$PRODUCTION_DATE"
+
+      - name: Report batch result without rendering or publishing
+        if: always()
+        env:
+          PRODUCTION_DATE: ${{ steps.production_date.outputs.value }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          production_date = os.environ.get("PRODUCTION_DATE", "")
+          batch_path = Path(".autopilot/daily-batches") / (production_date + ".json")
+          ledger_path = Path(".autopilot/global-director-runs") / (production_date + ".json")
+          lines = ["## Global Director batch preparation", ""]
+          if batch_path.is_file():
+              batch = json.loads(batch_path.read_text(encoding="utf-8"))
+              plans = batch.get("plans", [])
+              lines.append("- Production date: " + production_date)
+              lines.append("- Ready slot plans: " + str(sum(1 for item in plans if item.get("slot_status") == "ready")))
+              lines.append("- Blocked slot plans: " + str(sum(1 for item in plans if item.get("slot_status") == "blocked")))
+              for plan in plans:
+                  lines.append("- " + str(plan.get("slot_id")) + ": " + str(plan.get("title") or plan.get("blocked_reason") or "no result"))
+          else:
+              lines.append("- Daily batch file was not created.")
+          if ledger_path.is_file():
+              ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+              lines.append("- Generator status: " + str(ledger.get("status")))
+              lines.append("- Research provider: " + str(ledger.get("text_provider")))
+              lines.append("- Copilot dependency: " + str(ledger.get("copilot_dependency")))
+          lines += ["", "- Rendering: not performed", "- YouTube publishing: not performed", "- Existing production approval gates remain unchanged."]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+              output.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Stop the gateway and remove all temporary runtime credentials
+        if: always()
+        shell: bash
+        run: |
+          docker rm -f violin-prince-global-director-gateway >/dev/null 2>&1 || true
+          rm -f "${RUNNER_TEMP}/freellmapi-config.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-runtime.json"
+          rm -f "${RUNNER_TEMP}/freellmapi-api-key.txt"
