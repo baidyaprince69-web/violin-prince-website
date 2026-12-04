@@ -59,16 +59,17 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
 
     def _fake_director(self, plan, production_date, slot_id, **kwargs):
         result = dict(plan)
-        result["master_director_plan"] = {"production_binding": builder._director_binding(plan)}
+        fixture_path = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
+        director_plan = json.loads(fixture_path.read_text(encoding="utf-8"))
+        director_plan["production_binding"] = builder._director_binding(plan)
+        result["master_director_plan"] = director_plan
         result["slot_status"] = "ready"
         result.pop("blocked_reason", None)
         return result
 
     def test_prepares_exactly_four_slots_and_publishes_one_complete_batch(self):
         publishes = []
-        with patch.object(builder, "_make_director_plan", side_effect=self._fake_director), patch.object(
-            builder, "_existing_director_is_valid", side_effect=lambda plan: isinstance(plan.get("master_director_plan"), dict)
-        ):
+        with patch.object(builder, "_make_director_plan", side_effect=self._fake_director):
             result = builder.prepare_daily_batch(
                 self.root,
                 self.production_date,
@@ -163,13 +164,14 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
             calls.append(kwargs.get("slot_id"))
             return self._fake_builder(*args, **kwargs)
 
-        result = builder.prepare_daily_batch(
-            self.root,
-            self.production_date,
-            now=self.now,
-            slot_builder=track_other_slots,
-            batch_publisher=lambda root, path, prod_date: True,
-        )
+        with patch.object(builder, "_make_director_plan", side_effect=self._fake_director):
+            result = builder.prepare_daily_batch(
+                self.root,
+                self.production_date,
+                now=self.now,
+                slot_builder=track_other_slots,
+                batch_publisher=lambda root, path, prod_date: True,
+            )
         payload = json.loads(self.final_path.read_text(encoding="utf-8"))
         selected = next(item for item in payload["plans"] if item["slot_id"] == slot_id)
         self.assertEqual(selected["slot_status"], "blocked")
