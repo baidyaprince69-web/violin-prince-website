@@ -10,6 +10,25 @@ IST = ZoneInfo("Asia/Kolkata")
 
 
 class ScheduledSlotDateTests(unittest.TestCase):
+    def test_early_0530_trigger_within_two_minute_grace_uses_current_batch_date(self):
+        # GitHub run #772 was created 29 seconds before the 05:30 IST slot.
+        now = datetime(2026, 12, 4, 5, 29, 31, tzinfo=IST)
+        result = resolve_scheduled_production_date("30 5 * * *", now=now)
+
+        self.assertEqual(result["production_date"], "2026-12-04")
+        self.assertEqual(result["scheduled_slot_ist"], "2026-12-04 05:30 IST")
+        self.assertEqual(result["slot_id"], "music-secrets")
+        self.assertEqual(result["delay_minutes"], 0)
+
+    def test_trigger_more_than_two_minutes_early_resolves_previous_occurrence(self):
+        now = datetime(2026, 12, 4, 5, 27, 59, tzinfo=IST)
+        result = resolve_scheduled_production_date("30 5 * * *", now=now)
+
+        self.assertEqual(result["production_date"], "2026-12-03")
+        self.assertEqual(result["scheduled_slot_ist"], "2026-12-03 05:30 IST")
+        self.assertEqual(result["slot_id"], "music-secrets")
+        self.assertEqual(result["delay_minutes"], 1437)
+
     def test_late_2330_ist_trigger_after_midnight_keeps_previous_local_date(self):
         now = datetime(2026, 11, 22, 0, 12, tzinfo=IST)
         result = resolve_scheduled_production_date("30 23 * * *", now=now)

@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 TIMEZONE = "Asia/Kolkata"
 IST = ZoneInfo(TIMEZONE)
 MAX_UNAMBIGUOUS_DELAY = timedelta(days=1)
+EARLY_TRIGGER_GRACE = timedelta(minutes=2)
 CRON_TO_IST_SLOT = {
     "30 5 * * *": time(5, 30),
     "30 11 * * *": time(11, 30),
@@ -58,9 +59,14 @@ def resolve_scheduled_production_date(
     local_now = instant.astimezone(IST)
     scheduled_local = datetime.combine(local_now.date(), slot_time, tzinfo=IST)
     if scheduled_local > local_now:
-        scheduled_local -= timedelta(days=1)
+        early_by = scheduled_local - local_now
+        if early_by > EARLY_TRIGGER_GRACE:
+            scheduled_local -= timedelta(days=1)
 
-    delay = local_now - scheduled_local
+    # A small negative offset is allowed only to absorb observed scheduler jitter.
+    # Report it as zero minutes late; larger early offsets still resolve to the
+    # previous daily occurrence and retain the existing fail-closed recurrence check.
+    delay = max(timedelta(0), local_now - scheduled_local)
     if delay >= MAX_UNAMBIGUOUS_DELAY:
         raise ValueError(
             f"Scheduled slot {cron!r} is at least one daily recurrence old "
