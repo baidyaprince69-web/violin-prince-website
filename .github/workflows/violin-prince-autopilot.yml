@@ -121,7 +121,19 @@ jobs:
           SCHEDULE_CRON: ${{ github.event.schedule }}
         run: python autopilot/engine/scheduled_slot_date.py --cron "$SCHEDULE_CRON"
 
-      - name: Select the pre-authored public-ready plan for this exact scheduled category
+      - name: Build a fresh research-backed plan for this exact scheduled slot
+        env:
+          PYTHONPATH: autopilot/engine
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          SCHEDULED_PRODUCTION_DATE: ${{ steps.schedule_context.outputs.production_date }}
+        run: |
+          set -euo pipefail
+          python autopilot/engine/scheduled_story_builder.py \
+            --root . \
+            --cron "$SCHEDULE_CRON" \
+            --production-date "$SCHEDULED_PRODUCTION_DATE"
+
+      - name: Select the freshly researched public-ready plan for this exact scheduled category
         id: batch
         env:
           PYTHONPATH: autopilot/engine
