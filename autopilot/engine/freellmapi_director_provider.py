@@ -389,12 +389,12 @@ def generate_text_completion(
             + ". Function description: "
             + str(function.get("description") or "")
             + ". Return a JSON object matching this schema exactly. Do not return "
-            "a function call, markdown fence, explanation, or extra properties.\\n"
+            "a function call, markdown fence, explanation, or extra properties.\n"
             + json.dumps(function["parameters"], ensure_ascii=False, separators=(",", ":"))
         )
         first = request_payload["messages"][0]
         if str(first.get("role") or "").casefold() == "system":
-            first["content"] = str(first.get("content") or "") + "\\n\\n" + schema_instruction
+            first["content"] = str(first.get("content") or "") + "\n\n" + schema_instruction
         else:
             request_payload["messages"].insert(
                 0, {"role": "system", "content": schema_instruction}
@@ -451,7 +451,7 @@ def generate_text_completion(
             message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
             content = message.get("content")
             if isinstance(content, list):
-                content = "\\n".join(
+                content = "\n".join(
                     part if isinstance(part, str) else str(part.get("text") or "")
                     for part in content
                     if isinstance(part, (str, dict))
