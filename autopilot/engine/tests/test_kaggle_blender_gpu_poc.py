@@ -77,6 +77,8 @@ class KaggleBlenderCudaPocTests(unittest.TestCase):
         self.assertIn("blender-{BLENDER_VERSION}.sha256", host)
         self.assertIn("SHA-256 verification failed", host)
         self.assertIn("download.blender.org/release/Blender5.2", host)
+        self.assertIn('Path("/kaggle/temp")', host)
+        self.assertIn('cache_root / "violin-prince-blender-runtime"', host)
 
 
 if __name__ == "__main__":
