@@ -2,8 +2,8 @@ name: Global Director — Daily Four-Slot Batch
 
 on:
   schedule:
-    # Prepare today's four story packages before the first 05:30 IST slot.
-    - cron: "0 4 * * *"
+    # Prepare today's four story packages before the first 05:30 IST slot, away from the busy top-of-hour boundary.
+    - cron: "17 4 * * *"
       timezone: "Asia/Kolkata"
   workflow_dispatch:
     inputs:
