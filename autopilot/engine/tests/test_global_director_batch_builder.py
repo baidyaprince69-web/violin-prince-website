@@ -67,7 +67,7 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
     def test_prepares_exactly_four_slots_and_publishes_one_complete_batch(self):
         publishes = []
         with patch.object(builder, "_make_director_plan", side_effect=self._fake_director), patch.object(
-            builder, "_existing_director_is_valid", return_value=True
+            builder, "_existing_director_is_valid", side_effect=lambda plan: isinstance(plan.get("master_director_plan"), dict)
         ):
             result = builder.prepare_daily_batch(
                 self.root,
@@ -125,7 +125,7 @@ class GlobalDirectorBatchBuilderTests(unittest.TestCase):
             return self._fake_builder(*args, **kwargs)
 
         with patch.object(builder, "_make_director_plan", side_effect=self._fake_director), patch.object(
-            builder, "_existing_director_is_valid", return_value=True
+            builder, "_existing_director_is_valid", side_effect=lambda plan: isinstance(plan.get("master_director_plan"), dict)
         ):
             builder.prepare_daily_batch(
                 self.root,
