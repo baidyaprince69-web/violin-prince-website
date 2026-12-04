@@ -156,23 +156,16 @@ def _director_for_plan(
     if str(provider.get("contract_version") or "") != DIRECTOR_CONTRACT_VERSION:
         raise GlobalDirectorBatchError("Master Director contract version does not match the renderer.")
 
-    director["production_context"] = {
+    director["production_binding"] = {
         "production_date": production_date,
         "slot_id": slot_id,
-        "production_identity": production_date + ":" + slot_id,
-        "batch_sha256": batch_sha256,
-        "original_title": str(verified_plan.get("title") or ""),
+        "title": str(verified_plan.get("title") or ""),
         "topic": str(verified_plan.get("topic") or ""),
         "narration_script": str(verified_plan.get("narration_script") or ""),
-        "source_ids": [str(source.get("source_id") or "") for source in verified_sources],
-        "source_publishers": sorted({
-            str(source.get("publisher_domain") or "")
-            for source in verified_sources
-            if source.get("publisher_domain")
-        }),
-        "verified_at_utc": datetime.now(ZoneInfo("UTC")).isoformat(),
-        "research_gate": "passed_existing_two_publisher_quote_narration_and_story_coherence_checks",
     }
+    # The renderer assigns its own trusted provider marker from this explicit
+    # batch origin; it does not rely on model-returned provider metadata.
+    verified_plan["director_origin"] = "unattended_global_director"
     return director
 
 
