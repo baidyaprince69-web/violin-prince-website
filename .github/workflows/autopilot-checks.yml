@@ -155,6 +155,7 @@ jobs:
         run: |
           python -m unittest discover -s autopilot/engine/tests -p "test_scheduled_story_builder.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_text_provider.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_director_provider.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_global_director_batch_builder.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_global_director_batch_workflow_contract.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_copilot_text_provider.py" -v
