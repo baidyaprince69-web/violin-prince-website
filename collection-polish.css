@@ -567,6 +567,12 @@ body {
 .music-section .video-thumb {
   background: #0a1a27;
 }
+/* Keep the large catalogue grid lightweight: its panels retain glass styling without per-card backdrop blur. */
+.music-section .music-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 
 .music-section .video-thumb img {
   filter: saturate(.94) contrast(1.025);
@@ -678,7 +684,6 @@ body {
     backdrop-filter: blur(10px);
   }
 
-  .music-section .music-card,
   .mood-section .mood-card,
   .tradition-card,
   .connect-section .vp-social-card {
