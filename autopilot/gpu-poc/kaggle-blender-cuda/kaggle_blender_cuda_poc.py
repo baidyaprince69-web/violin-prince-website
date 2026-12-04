@@ -160,7 +160,7 @@ def compare_images(cpu_dir: Path, cuda_dir: Path, output_dir: Path) -> list[dict
             raise PocError(f"CPU/CUDA image dimensions differ for frame {frame}.")
         diff = np.abs(np.asarray(cpu, dtype=np.int16) - np.asarray(cuda, dtype=np.int16))
         mae = float(diff.mean())
-        mse = float(np.square(diff, dtype=np.float64).mean())
+        mse = float((diff.astype(np.float64) ** 2).mean())
         psnr = 99.0 if mse == 0 else float(20 * np.log10(255.0 / np.sqrt(mse)))
         rows.append({
             "frame": frame,
