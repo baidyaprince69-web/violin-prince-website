@@ -4,7 +4,7 @@
   "code_file": "kaggle_blender_cuda_poc.py",
   "language": "python",
   "kernel_type": "script",
-  "is_private": true,
+  "is_private": "true",
   "enable_gpu": "true",
   "enable_internet": "true",
   "machine_shape": "NvidiaTeslaT4"
