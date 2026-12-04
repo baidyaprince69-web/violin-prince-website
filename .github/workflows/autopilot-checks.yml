@@ -102,6 +102,11 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: python -m unittest discover -s autopilot/engine/tests -p "test_copilot_director_provider.py" -v
 
+      - name: Run FreeLLMAPI Master Director provider safety and fallback tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_director_provider.py" -v
+
       - name: Run shot-led Master Director render project tests
         env:
           PYTHONPATH: autopilot/engine
@@ -170,6 +175,7 @@ jobs:
           files = [
               ".github/workflows/autopilot-checks.yml",
               ".github/workflows/master-creative-director.yml",
+              ".github/workflows/master-creative-director-freellmapi.yml",
               ".github/workflows/violin-prince-autopilot.yml",
               ".github/workflows/violin-prince-run-now.yml",
               ".github/workflows/publisher-fallback.yml",
@@ -197,6 +203,9 @@ jobs:
           test -s autopilot/engine/character_rig.py
           test -s autopilot/engine/character_autorig.py
           test -s autopilot/engine/character_rig_test.py
+          test -s autopilot/engine/freellmapi_director_provider.py
+          test -s autopilot/engine/freellmapi/bootstrap.mjs
+          test -s autopilot/engine/freellmapi/get-gateway-key.mjs
 
 
       - name: Confirm the production runners contain no Cloudflare or Worker credentials
@@ -237,6 +246,8 @@ jobs:
         run: |
           node --check .github/voice-tests/private-runner/decrypt_vprvoice.mjs
           node --check .github/voice-tests/private-runner/tests/decrypt_vprvoice.test.mjs
+          node --check autopilot/engine/freellmapi/bootstrap.mjs
+          node --check autopilot/engine/freellmapi/get-gateway-key.mjs
 
       - name: Test encrypted voice-package decryption using synthetic audio
         run: node --test .github/voice-tests/private-runner/tests/decrypt_vprvoice.test.mjs
