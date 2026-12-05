@@ -126,6 +126,33 @@
                   <button type="button" class="motion-preset" data-motion-preset="drift" aria-pressed="false" disabled>Drift</button>
                 </div>
               </div>
+              <div class="motion-path-block">
+                <div class="motion-preset-heading"><span>INDEPENDENT PATHS</span><span>PER PART</span></div>
+                <div class="motion-path-grid">
+                  <label class="motion-path-row" for="motion-enter-style">
+                    <span>Entrance</span>
+                    <select id="motion-enter-style" disabled>
+                      <option value="profile">Original path</option>
+                      <option value="glide">Glide</option>
+                      <option value="lift">Lift</option>
+                      <option value="sweep">Sweep</option>
+                      <option value="orbit">Orbit</option>
+                      <option value="twist">Twist</option>
+                    </select>
+                  </label>
+                  <label class="motion-path-row" for="motion-exit-style">
+                    <span>Exit</span>
+                    <select id="motion-exit-style" disabled>
+                      <option value="profile">Original path</option>
+                      <option value="glide">Glide</option>
+                      <option value="lift">Lift</option>
+                      <option value="sweep">Sweep</option>
+                      <option value="orbit">Orbit</option>
+                      <option value="twist">Twist</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
               <label class="motion-tuning-row" for="motion-distance"><span>Travel distance</span><output id="motion-distance-value" for="motion-distance">1.00×</output></label>
               <input id="motion-distance" class="motion-range" type="range" min="0.50" max="2.75" step="0.05" value="1" disabled>
               <label class="motion-tuning-row" for="motion-rotation"><span>Rotation amount</span><output id="motion-rotation-value" for="motion-rotation">1.00×</output></label>
