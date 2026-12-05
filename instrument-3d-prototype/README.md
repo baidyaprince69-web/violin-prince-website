@@ -27,7 +27,7 @@ Collection: Virtual Museums of Małopolska / Sketchfab
 Licence: CC0 1.0 Universal (public domain)  
 Source preview: a traditional wooden acoustic violin with a bow laid across the strings.
 
-This replaces the rejected Vinish.Dev asset. The museum scan is a real, conventional violin rather than a stylised or newly designed interpretation. The model source is credited in the page footer even though CC0 does not require attribution.
+The museum scan is a real, conventional violin rather than a stylised or newly designed interpretation. The model source is credited in the page footer even though CC0 does not require attribution.
 
 Open the Sketchfab page and download the original model. Load the GLB or the complete Sketchfab glTF ZIP with the file button, or drop it into the viewer. The archive and its textures are unpacked and parsed locally in the browser; nothing is uploaded to this repository or sent to a server.
 
