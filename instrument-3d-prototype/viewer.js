@@ -17,6 +17,8 @@ const partsCount = $("#part-count");
 const partsState = $("#parts-state");
 const partsIntro = $("#parts-intro");
 const selectedPart = $("#selected-part");
+const selectedPartInButton = $("#selected-part-in");
+const selectedPartOutButton = $("#selected-part-out");
 const labelsButton = $("#labels-btn");
 const assembleButton = $("#assemble-btn");
 const explodeButton = $("#explode-btn");
@@ -40,6 +42,7 @@ let activeIslandButton = null;
 let candidateAssemblyReady = false;
 let regionMotionGroups = [];
 let componentSequenceMotion = null;
+let selectedCandidateRegionId = null;
 let activeComponentHighlights = [];
 
 const candidateRegions = [
@@ -1214,6 +1217,9 @@ function selectCandidateRegion(region, button) {
 
   activeIslandButton = button;
   button.classList.add("is-active");
+  selectedCandidateRegionId = region.id;
+  selectedPartInButton.disabled = false;
+  selectedPartOutButton.disabled = false;
 
   selectedPart.querySelector(".selected-index").textContent =
     String(selectedIslands).padStart(2, "0");
@@ -1445,12 +1451,18 @@ function selectPart(record) {
   selectedPart.querySelector(".selected-index").textContent = String(record.index + 1).padStart(2, "0");
   selectedPart.querySelector(".selected-copy strong").textContent = record.label;
   selectedPart.querySelector(".selected-copy small").textContent = describeRawNode(record);
+  selectedCandidateRegionId = null;
+  selectedPartInButton.disabled = true;
+  selectedPartOutButton.disabled = true;
 }
 
 function deselectPart() {
   if (candidateAssemblyReady) clearCandidateRegionHighlight();
   if (selectedRecord) clearHighlight(selectedRecord);
   selectedRecord = null;
+  selectedCandidateRegionId = null;
+  selectedPartInButton.disabled = true;
+  selectedPartOutButton.disabled = true;
   for (const part of partRecords) {
     part.row?.classList.remove("is-selected");
     if (part.marker) {
@@ -1511,7 +1523,7 @@ function setExploded(exploded) {
   explodeButton.setAttribute("aria-pressed", String(exploded));
 }
 
-function playComponentSequence(mode) {
+function playComponentSequence(mode, targetRegionId = null) {
   if (mode !== "enter" && mode !== "exit") return;
   if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
   if (!candidateAssemblyReady) return;
@@ -1530,6 +1542,7 @@ function playComponentSequence(mode) {
   const reduceMotion = prefersReducedMotion();
   let totalDuration = 0;
   for (const motion of regionMotionGroups) {
+    if (targetRegionId && motion.region.id !== targetRegionId) continue;
     const profile = motion.animation;
     const isEntrance = mode === "enter";
     const from = isEntrance
@@ -1541,14 +1554,14 @@ function playComponentSequence(mode) {
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
-    motion.sequenceDelay = reduceMotion ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay);
+    motion.sequenceDelay = reduceMotion ? 0 : (targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay));
     motion.sequenceDuration = reduceMotion ? 1 : profile.duration;
     totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
     motion.group.position.copy(from);
     setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
   }
 
-  componentSequenceMotion = { mode, startedAt: now, duration: totalDuration };
+  componentSequenceMotion = { mode, targetRegionId, startedAt: now, duration: totalDuration };
   setStatus(mode === "enter" ? "PLAYING · COMPONENT ENTRANCE" : "PLAYING · COMPONENT EXIT", "loading");
 }
 
@@ -1592,7 +1605,7 @@ function resetView() {
 }
 
 function setModelControlsEnabled(enabled) {
-  [assembleButton, explodeButton, incomingButton, outgoingButton, labelsButton, resetButton].forEach((button) => {
+  [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
   });
 }
@@ -1680,6 +1693,9 @@ function installModel(gltf, fileName) {
   activeComponentHighlights = [];
   partRecords = [];
   selectedRecord = null;
+  selectedCandidateRegionId = null;
+  selectedPartInButton.disabled = true;
+  selectedPartOutButton.disabled = true;
   modelScene = gltf.scene;
   modelWrapper.add(modelScene);
 
@@ -1933,6 +1949,7 @@ function animate() {
   if (candidateAssemblyReady && componentSequenceMotion) {
     const sequence = componentSequenceMotion;
     for (const motion of regionMotionGroups) {
+      if (sequence.targetRegionId && motion.region.id !== sequence.targetRegionId) continue;
       const localTime = now - sequence.startedAt - motion.sequenceDelay;
       const rawProgress = clamp(localTime / motion.sequenceDuration, 0, 1);
       const progress = sequence.mode === "enter"
@@ -1947,6 +1964,7 @@ function animate() {
 
     if (now >= sequence.startedAt + sequence.duration) {
       for (const motion of regionMotionGroups) {
+        if (sequence.targetRegionId && motion.region.id !== sequence.targetRegionId) continue;
         motion.group.position.copy(motion.sequenceTo);
         setRegionLabelProgress(motion.region, sequence.mode === "enter" ? 1 : 0);
       }
@@ -1991,6 +2009,12 @@ assembleButton.addEventListener("click", () => setExploded(false));
 explodeButton.addEventListener("click", () => setExploded(true));
 incomingButton.addEventListener("click", () => playComponentSequence("enter"));
 outgoingButton.addEventListener("click", () => playComponentSequence("exit"));
+selectedPartInButton.addEventListener("click", () => {
+  if (selectedCandidateRegionId) playComponentSequence("enter", selectedCandidateRegionId);
+});
+selectedPartOutButton.addEventListener("click", () => {
+  if (selectedCandidateRegionId) playComponentSequence("exit", selectedCandidateRegionId);
+});
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
