@@ -41,77 +41,132 @@ let activeComponentHighlights = [];
 
 const candidateRegions = [
   {
-    id: "top-plate",
-    label: "Top plate",
-    shortLabel: "TOP PLATE",
+    id: "top-plate", label: "Top plate", shortLabel: "TOP PLATE",
     confidence: "Visual match · provisional",
     note: "Front body plate with the two f-hole openings",
     expectedTriangles: 26172,
     members: [{ meshIndex: 0, ranks: [1, 23, 24] }]
   },
   {
-    id: "back-plate",
-    label: "Back plate",
-    shortLabel: "BACK PLATE",
+    id: "back-plate", label: "Back plate", shortLabel: "BACK PLATE",
     confidence: "Visual match · provisional",
     note: "Matching rear body plate without f-hole openings",
     expectedTriangles: 20096,
     members: [{ meshIndex: 0, ranks: [2] }]
   },
   {
-    id: "ribs",
-    label: "Ribs / side walls",
-    shortLabel: "RIBS",
+    id: "ribs", label: "Ribs / side walls", shortLabel: "RIBS",
     confidence: "Likely · visual review needed",
     note: "Narrow side surfaces around the body perimeter",
     expectedTriangles: 1360,
     members: [{ meshIndex: 0, ranks: [25, 26] }]
   },
   {
-    id: "neck",
-    label: "Neck / fingerboard / strings",
-    shortLabel: "NECK + STRINGS",
+    id: "neck", label: "Neck / fingerboard", shortLabel: "NECK",
     confidence: "Visual match · provisional",
-    note: "Long central assembly between the body and pegbox",
-    expectedTriangles: 35027,
-    members: [{ meshIndex: 0, ranks: [3, 4, 5, 6, 7, 9, 31, 35, 59] }]
+    note: "Central neck and fingerboard surfaces between body and pegbox",
+    expectedTriangles: 11201,
+    members: [{ meshIndex: 0, ranks: [3, 9, 31, 35, 59] }]
   },
   {
-    id: "scroll",
-    label: "Scroll / pegbox & tuners",
-    shortLabel: "SCROLL + PEGS",
+    id: "string-1", label: "String candidate 1", shortLabel: "STRING 1",
+    confidence: "Likely · topology candidate",
+    note: "First long-axis string-like geometry strip",
+    expectedTriangles: 7608,
+    labelOffset: [0.018, 0.012, -0.012],
+    members: [{ meshIndex: 0, ranks: [4] }]
+  },
+  {
+    id: "string-2", label: "String candidate 2", shortLabel: "STRING 2",
+    confidence: "Likely · topology candidate",
+    note: "Second long-axis string-like geometry strip",
+    expectedTriangles: 7290,
+    labelOffset: [-0.018, -0.008, -0.004],
+    members: [{ meshIndex: 0, ranks: [5] }]
+  },
+  {
+    id: "string-3", label: "String candidate 3", shortLabel: "STRING 3",
+    confidence: "Likely · topology candidate",
+    note: "Third long-axis string-like geometry strip",
+    expectedTriangles: 4656,
+    labelOffset: [0.018, 0.008, 0.004],
+    members: [{ meshIndex: 0, ranks: [6] }]
+  },
+  {
+    id: "string-4", label: "String candidate 4", shortLabel: "STRING 4",
+    confidence: "Likely · topology candidate",
+    note: "Fourth long-axis string-like geometry strip",
+    expectedTriangles: 4272,
+    labelOffset: [-0.018, -0.012, 0.012],
+    members: [{ meshIndex: 0, ranks: [7] }]
+  },
+  {
+    id: "scroll", label: "Scroll / pegbox housing", shortLabel: "SCROLL",
     confidence: "Visual match · provisional",
-    note: "Upper scroll, pegbox and associated tuning hardware",
-    expectedTriangles: 13400,
+    note: "Upper scroll and pegbox housing, with the small auxiliary mesh",
+    expectedTriangles: 3932,
     members: [
-      { meshIndex: 0, ranks: [11, 13, 14, 15, 16, 18, 28, 29, 30, 33, 34, 36, 37] },
+      { meshIndex: 0, ranks: [11, 18] },
       { meshIndex: 1, ranks: [1, 2, 3, 4, 5, 6, 7, 8, 9] }
     ]
   },
   {
-    id: "bridge",
-    label: "Bridge",
-    shortLabel: "BRIDGE",
-    confidence: "Visual match · provisional",
-    note: "Transverse part and small connected bridge-area details",
-    expectedTriangles: 10127,
-    members: [{ meshIndex: 0, ranks: [8, 10, 27, 32, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48] }]
+    id: "peg-a", label: "Tuning peg assembly A", shortLabel: "PEG A",
+    confidence: "Likely · spatially paired islands",
+    note: "Upper-left tuning-peg candidate assembly",
+    expectedTriangles: 2536,
+    labelOffset: [-0.015, 0.008, -0.02],
+    members: [{ meshIndex: 0, ranks: [13, 28, 36] }]
   },
   {
-    id: "tailpiece",
-    label: "Tailpiece",
-    shortLabel: "TAILPIECE",
+    id: "peg-b", label: "Tuning peg assembly B", shortLabel: "PEG B",
+    confidence: "Likely · spatially paired islands",
+    note: "Lower-left tuning-peg candidate assembly",
+    expectedTriangles: 1860,
+    labelOffset: [-0.015, -0.008, -0.02],
+    members: [{ meshIndex: 0, ranks: [16, 37] }]
+  },
+  {
+    id: "peg-c", label: "Tuning peg assembly C", shortLabel: "PEG C",
+    confidence: "Likely · spatially paired islands",
+    note: "Upper-right tuning-peg candidate assembly",
+    expectedTriangles: 2536,
+    labelOffset: [0.015, 0.008, 0.02],
+    members: [{ meshIndex: 0, ranks: [15, 30, 33] }]
+  },
+  {
+    id: "peg-d", label: "Tuning peg assembly D", shortLabel: "PEG D",
+    confidence: "Likely · spatially paired islands",
+    note: "Lower-right tuning-peg candidate assembly",
+    expectedTriangles: 2536,
+    labelOffset: [0.015, -0.008, 0.02],
+    members: [{ meshIndex: 0, ranks: [14, 29, 34] }]
+  },
+  {
+    id: "bridge", label: "Bridge", shortLabel: "BRIDGE",
     confidence: "Visual match · provisional",
-    note: "Lower-end central fitting and nearby connected details",
+    note: "Main transverse bridge geometry",
+    expectedTriangles: 6919,
+    members: [{ meshIndex: 0, ranks: [8, 10, 27, 32] }]
+  },
+  {
+    id: "tailpiece-fittings", label: "Tailpiece fittings", shortLabel: "T. FITTINGS",
+    confidence: "Likely · hardware candidate",
+    note: "Small string-side fittings immediately above the tailpiece body",
+    expectedTriangles: 3208,
+    members: [{ meshIndex: 0, ranks: [38, 39, 40, 41, 42, 43, 44, 45, 47, 48] }]
+  },
+  {
+    id: "tailpiece", label: "Tailpiece", shortLabel: "TAILPIECE",
+    confidence: "Visual match · provisional",
+    note: "Lower-end central tailpiece body and end hardware candidates",
     expectedTriangles: 7128,
     members: [{ meshIndex: 0, ranks: [12, 17, 19, 20, 21, 22] }]
   },
   {
-    id: "unclassified",
-    label: "Other / unclassified details",
-    shortLabel: "OTHER DETAILS",
+    id: "unclassified", label: "Other / unclassified details", shortLabel: "OTHER DETAILS",
     confidence: "Unclassified",
-    note: "Remaining small geometry not assigned to a physical component",
+    note: "Remaining small geometry not assigned to a named candidate group",
     expectedTriangles: 3984,
     members: [],
     unclassified: true
@@ -697,6 +752,9 @@ function createRegionLabel(region, group) {
   group.worldToLocal(center);
   const marker = new CSS2DObject(button);
   marker.position.copy(center);
+  if (region.labelOffset) {
+    marker.position.add(new THREE.Vector3(...region.labelOffset));
+  }
   group.add(marker);
   region.labelElement = button;
   return marker;
@@ -857,8 +915,17 @@ function buildCandidateAssembly() {
       "back-plate": [-1, 0.12, -0.12],
       ribs: [0, 0, 1],
       neck: [0.85, 0.35, -0.15],
+      "string-1": [0.95, 0.18, -0.28],
+      "string-2": [0.95, 0.18, -0.08],
+      "string-3": [-0.95, 0.18, 0.08],
+      "string-4": [-0.95, 0.18, 0.28],
       scroll: [0.75, 0.65, 0.55],
+      "peg-a": [-1, 0.55, -0.8],
+      "peg-b": [-1, -0.1, 0.8],
+      "peg-c": [1, 0.55, 0.8],
+      "peg-d": [1, -0.1, -0.8],
       bridge: [0.95, -0.2, 0.1],
+      "tailpiece-fittings": [0.75, -0.25, -0.7],
       tailpiece: [0.85, -0.7, 0.2],
       unclassified: [-0.35, -1, 0.45]
     };
@@ -883,8 +950,8 @@ function buildCandidateAssembly() {
 
     candidateAssemblyReady = true;
     sceneAudit.open = true;
-    partsIntro.textContent = "Eight geometry groups are now independently movable. The original GLB meshes are preserved but hidden while the separated view is active.";
-    setStatus("CANDIDATE COMPONENTS READY · 8 GROUPS", "ready");
+    partsIntro.textContent = "Seventeen geometry groups are independently movable, including four separate string candidates and four spatially paired tuning-peg candidates. The original GLB meshes are preserved but hidden while the separated view is active.";
+    setStatus("CANDIDATE COMPONENTS READY · 17 GROUPS", "ready");
     return true;
   } catch (error) {
     for (const group of createdRegionGroups) {
