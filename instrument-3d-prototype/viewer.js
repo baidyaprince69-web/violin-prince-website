@@ -1361,7 +1361,7 @@ function applySelectedMotionPreset(presetId) {
   if (!selectedCandidateRegionId) return;
   const preset = MOTION_PRESETS[presetId];
   if (!preset) return;
-  const tuning = { ...preset, presetId };
+  const tuning = { ...getComponentTuning(selectedCandidateRegionId), ...preset, presetId };
   delete tuning.label;
   componentTuningOverrides.set(selectedCandidateRegionId, tuning);
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
