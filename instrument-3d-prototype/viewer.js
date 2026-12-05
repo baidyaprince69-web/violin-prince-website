@@ -34,27 +34,54 @@ const animationClips = $("#animation-clips");
 const geometryIslands = $("#geometry-islands");
 let activeIslandOverlays = [];
 let activeIslandButton = null;
+let candidateAssemblyReady = false;
+let regionMotionGroups = [];
+let activeComponentHighlights = [];
 
 const candidateRegions = [
   {
-    id: "body",
-    label: "Body surface candidates",
-    confidence: "High · region only",
-    note: "Two dominant body surfaces and paired outer-side candidates",
-    members: [{ meshIndex: 0, ranks: [1, 2, 25, 26] }]
+    id: "top-plate",
+    label: "Top plate",
+    shortLabel: "TOP PLATE",
+    confidence: "Visual match · provisional",
+    note: "Front body plate with the two f-hole openings",
+    expectedTriangles: 26172,
+    members: [{ meshIndex: 0, ranks: [1, 23, 24] }]
+  },
+  {
+    id: "back-plate",
+    label: "Back plate",
+    shortLabel: "BACK PLATE",
+    confidence: "Visual match · provisional",
+    note: "Matching rear body plate without f-hole openings",
+    expectedTriangles: 20096,
+    members: [{ meshIndex: 0, ranks: [2] }]
+  },
+  {
+    id: "ribs",
+    label: "Ribs / side walls",
+    shortLabel: "RIBS",
+    confidence: "Likely · visual review needed",
+    note: "Narrow side surfaces around the body perimeter",
+    expectedTriangles: 1360,
+    members: [{ meshIndex: 0, ranks: [25, 26] }]
   },
   {
     id: "neck",
-    label: "Neck / string-path candidates",
-    confidence: "Medium · region only",
-    note: "Elongated islands following the instrument's long axis",
+    label: "Neck / fingerboard / strings",
+    shortLabel: "NECK + STRINGS",
+    confidence: "Visual match · provisional",
+    note: "Long central assembly between the body and pegbox",
+    expectedTriangles: 35027,
     members: [{ meshIndex: 0, ranks: [3, 4, 5, 6, 7, 9, 31, 35, 59] }]
   },
   {
     id: "scroll",
-    label: "Scroll / pegbox candidates",
-    confidence: "Medium · region only",
-    note: "Dense cluster around the upper scroll and pegbox end",
+    label: "Scroll / pegbox & tuners",
+    shortLabel: "SCROLL + PEGS",
+    confidence: "Visual match · provisional",
+    note: "Upper scroll, pegbox and associated tuning hardware",
+    expectedTriangles: 13400,
     members: [
       { meshIndex: 0, ranks: [11, 13, 14, 15, 16, 18, 28, 29, 30, 33, 34, 36, 37] },
       { meshIndex: 1, ranks: [1, 2, 3, 4, 5, 6, 7, 8, 9] }
@@ -62,24 +89,31 @@ const candidateRegions = [
   },
   {
     id: "bridge",
-    label: "Bridge-area candidates",
-    confidence: "Low · visual review needed",
-    note: "Small transverse islands near the central string crossing",
+    label: "Bridge",
+    shortLabel: "BRIDGE",
+    confidence: "Visual match · provisional",
+    note: "Transverse part and small connected bridge-area details",
+    expectedTriangles: 10127,
     members: [{ meshIndex: 0, ranks: [8, 10, 27, 32, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48] }]
   },
   {
-    id: "f-holes",
-    label: "F-hole-area candidates",
-    confidence: "Low · visual review needed",
-    note: "Paired curved surfaces in the central body region",
-    members: [{ meshIndex: 0, ranks: [23, 24] }]
+    id: "tailpiece",
+    label: "Tailpiece",
+    shortLabel: "TAILPIECE",
+    confidence: "Visual match · provisional",
+    note: "Lower-end central fitting and nearby connected details",
+    expectedTriangles: 7128,
+    members: [{ meshIndex: 0, ranks: [12, 17, 19, 20, 21, 22] }]
   },
   {
-    id: "tail",
-    label: "Tail-end candidates",
-    confidence: "Medium · region only",
-    note: "Lower-end cluster including a long central surface",
-    members: [{ meshIndex: 0, ranks: [12, 17, 19, 20, 21, 22] }]
+    id: "unclassified",
+    label: "Other / unclassified details",
+    shortLabel: "OTHER DETAILS",
+    confidence: "Unclassified",
+    note: "Remaining small geometry not assigned to a physical component",
+    expectedTriangles: 3984,
+    members: [],
+    unclassified: true
   }
 ];
 
@@ -578,6 +612,322 @@ function renderAnimationControls(clips) {
   });
 }
 
+function createGeometryFromVertexIndices(sourceGeometry, vertexIndices) {
+  if (!vertexIndices.length) return null;
+  const geometry = new THREE.BufferGeometry();
+
+  for (const [name, attribute] of Object.entries(sourceGeometry.attributes)) {
+    if (attribute.isInterleavedBufferAttribute) {
+      throw new Error("Interleaved vertex attributes are not supported by the candidate splitter.");
+    }
+
+    const ArrayType = attribute.array.constructor;
+    const output = new ArrayType(vertexIndices.length * attribute.itemSize);
+
+    for (let i = 0; i < vertexIndices.length; i++) {
+      const sourceOffset = vertexIndices[i] * attribute.itemSize;
+      const targetOffset = i * attribute.itemSize;
+      for (let component = 0; component < attribute.itemSize; component++) {
+        output[targetOffset + component] = attribute.array[sourceOffset + component];
+      }
+    }
+
+    geometry.setAttribute(
+      name,
+      new THREE.BufferAttribute(output, attribute.itemSize, attribute.normalized)
+    );
+  }
+
+  if (!geometry.attributes.position) {
+    geometry.dispose();
+    throw new Error("A separated geometry group has no position attribute.");
+  }
+
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function candidateRegionAssignments() {
+  const rootAssignments = partRecords.map(() => new Map());
+
+  for (const region of candidateRegions) {
+    if (region.unclassified) continue;
+
+    for (const member of region.members) {
+      const record = partRecords[member.meshIndex];
+      if (!record?.geometryIslands?.largest) {
+        throw new Error("Missing source mesh for region " + region.label);
+      }
+
+      for (const rank of member.ranks) {
+        const island = record.geometryIslands.largest[rank - 1];
+        if (!island) {
+          throw new Error("Missing topology island " + rank + " for " + region.label);
+        }
+        if (rootAssignments[member.meshIndex].has(island.root)) {
+          throw new Error("A topology island was assigned to more than one candidate region.");
+        }
+        rootAssignments[member.meshIndex].set(island.root, region.id);
+      }
+    }
+  }
+
+  return rootAssignments;
+}
+
+function createRegionLabel(region, group) {
+  if (region.unclassified) return null;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "model-pin model-pin-region";
+  button.textContent = region.shortLabel;
+  button.setAttribute("aria-label", "Select " + region.label);
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    selectCandidateRegion(region, region.button || button);
+  });
+
+  const bounds = new THREE.Box3().setFromObject(group);
+  if (bounds.isEmpty()) return null;
+
+  const center = bounds.getCenter(new THREE.Vector3());
+  group.worldToLocal(center);
+  const marker = new CSS2DObject(button);
+  marker.position.copy(center);
+  group.add(marker);
+  region.labelElement = button;
+  return marker;
+}
+
+function buildCandidateAssembly() {
+  if (candidateAssemblyReady) return true;
+
+  const expectedSignature = [
+    { triangles: 116821, islands: 581 },
+    { triangles: 473, islands: 9 }
+  ];
+
+  if (partRecords.length !== expectedSignature.length) {
+    setStatus("COMPONENT MAP DOES NOT MATCH THIS GLB", "error");
+    return false;
+  }
+
+  for (let i = 0; i < expectedSignature.length; i++) {
+    const record = partRecords[i];
+    const expected = expectedSignature[i];
+    if (
+      record.triangleCount !== expected.triangles ||
+      record.geometryIslands.islandCount !== expected.islands ||
+      record.mesh.isSkinnedMesh ||
+      Object.values(record.mesh.geometry.morphAttributes || {}).some((items) => items.length)
+    ) {
+      setStatus("COMPONENT SPLIT REQUIRES THE INSPECTED STATIC GLB", "error");
+      return false;
+    }
+    if (!record.mesh.geometry.index) {
+      setStatus("COMPONENT SPLIT REQUIRES INDEXED GEOMETRY", "error");
+      return false;
+    }
+  }
+
+  const rootAssignments = candidateRegionAssignments();
+  const plans = [];
+  const generatedGeometries = [];
+  const createdRegionGroups = [];
+
+  try {
+    for (let meshIndex = 0; meshIndex < partRecords.length; meshIndex++) {
+      const record = partRecords[meshIndex];
+      const sourceGeometry = record.mesh.geometry;
+      const indexArray = sourceGeometry.index.array;
+      const faceRoots = record.geometryIslands.faceRoots;
+      const faceBuckets = new Map(candidateRegions.map((region) => [region.id, []]));
+      const assignedRoots = rootAssignments[meshIndex];
+
+      for (let face = 0; face < faceRoots.length; face++) {
+        const regionId = assignedRoots.get(faceRoots[face]) || "unclassified";
+        const bucket = faceBuckets.get(regionId);
+        if (!bucket) throw new Error("Unknown candidate region " + regionId);
+        const offset = face * 3;
+        bucket.push(indexArray[offset], indexArray[offset + 1], indexArray[offset + 2]);
+      }
+
+      const regionCounts = new Map();
+      const regionGeometries = new Map();
+
+      for (const region of candidateRegions) {
+        const vertices = faceBuckets.get(region.id);
+        const triangles = vertices.length / 3;
+        regionCounts.set(region.id, triangles);
+
+        if (triangles > 0) {
+          const geometry = createGeometryFromVertexIndices(sourceGeometry, vertices);
+          generatedGeometries.push(geometry);
+          regionGeometries.set(region.id, geometry);
+        }
+      }
+
+      plans.push({ record, regionCounts, regionGeometries, sourceGeometry });
+    }
+
+    for (const region of candidateRegions) {
+      const actual = plans.reduce(
+        (sum, plan) => sum + (plan.regionCounts.get(region.id) || 0),
+        0
+      );
+      if (actual !== region.expectedTriangles) {
+        throw new Error(
+          region.label + " triangle audit failed. Expected " +
+          region.expectedTriangles + ", found " + actual + "."
+        );
+      }
+    }
+
+    const totalActual = plans.reduce(
+      (sum, plan) => sum + [...plan.regionCounts.values()].reduce((a, b) => a + b, 0),
+      0
+    );
+    if (totalActual !== 117294) {
+      throw new Error("Component split coverage failed. Expected 117294 triangles, found " + totalActual + ".");
+    }
+
+    modelScene.updateMatrixWorld(true);
+    const modelInverse = modelScene.matrixWorld.clone().invert();
+    const newRegionGroups = new Map();
+
+    for (const region of candidateRegions) {
+      const group = new THREE.Group();
+      group.name = "Candidate component · " + region.label;
+      group.userData.regionId = region.id;
+      modelScene.add(group);
+      createdRegionGroups.push(group);
+      newRegionGroups.set(region.id, group);
+    }
+
+    for (const plan of plans) {
+      const { record, regionGeometries } = plan;
+      record.originalGeometry = plan.sourceGeometry;
+      record.regionMeshes = new Map();
+      record.regionByRoot = rootAssignments[record.index];
+
+      record.mesh.updateWorldMatrix(true, false);
+      const relativeMatrix = modelInverse.clone().multiply(record.mesh.matrixWorld.clone());
+
+      for (const [regionId, geometry] of regionGeometries) {
+        const region = candidateRegions.find((item) => item.id === regionId);
+        const mesh = new THREE.Mesh(geometry, record.mesh.material);
+        mesh.name = region.label + " · " + (record.rawName || "source mesh " + (record.index + 1));
+        mesh.castShadow = record.mesh.castShadow;
+        mesh.receiveShadow = record.mesh.receiveShadow;
+        mesh.frustumCulled = record.mesh.frustumCulled;
+        mesh.renderOrder = record.mesh.renderOrder;
+        mesh.matrixAutoUpdate = false;
+        mesh.matrix.copy(relativeMatrix);
+        mesh.matrixWorldNeedsUpdate = true;
+
+        newRegionGroups.get(regionId).add(mesh);
+        record.regionMeshes.set(regionId, mesh);
+      }
+
+      if (record.marker) {
+        record.mesh.remove(record.marker);
+        record.marker.element.remove();
+        record.marker = null;
+      }
+      record.mesh.visible = false;
+    }
+
+    const explosionDistance = clamp(modelRadius * 0.38, 0.12, 0.24);
+    const directions = {
+      "top-plate": [0, 0.18, 1],
+      "back-plate": [0, 0.12, -1],
+      ribs: [-1, 0, 0],
+      neck: [-1, 0.35, 0],
+      scroll: [1, 0.65, 0],
+      bridge: [0, -0.2, 1],
+      tailpiece: [0.75, -0.7, 0],
+      unclassified: [0, -1, 0.45]
+    };
+
+    regionMotionGroups = [];
+    for (const region of candidateRegions) {
+      const group = newRegionGroups.get(region.id);
+      group.updateMatrixWorld(true);
+
+      const direction = new THREE.Vector3(...directions[region.id]).normalize();
+      const motion = {
+        region,
+        group,
+        basePosition: group.position.clone(),
+        explodedPosition: direction.multiplyScalar(explosionDistance)
+      };
+      group.userData.basePosition = motion.basePosition.clone();
+      group.userData.explodedPosition = motion.explodedPosition.clone();
+      regionMotionGroups.push(motion);
+      createRegionLabel(region, group);
+    }
+
+    candidateAssemblyReady = true;
+    setStatus("CANDIDATE COMPONENTS READY · 8 GROUPS", "ready");
+    return true;
+  } catch (error) {
+    for (const group of createdRegionGroups) {
+      group.parent?.remove(group);
+      for (const object of group.children) {
+        if (object.isCSS2DObject) object.element?.remove();
+      }
+    }
+    for (const geometry of generatedGeometries) geometry.dispose();
+    for (const record of partRecords) {
+      record.mesh.visible = true;
+      record.originalGeometry = null;
+      record.regionMeshes = null;
+      record.regionByRoot = null;
+    }
+    candidateAssemblyReady = false;
+    regionMotionGroups = [];
+    console.error("Candidate component assembly failed:", error);
+    setStatus("COMPONENT SPLIT FAILED · ORIGINAL MODEL PRESERVED", "error");
+    return false;
+  }
+}
+
+function clearCandidateRegionHighlight() {
+  for (const entry of activeComponentHighlights) {
+    entry.mesh.material = entry.original;
+    if (Array.isArray(entry.highlight)) {
+      entry.highlight.forEach((material) => material.dispose());
+    } else {
+      entry.highlight.dispose();
+    }
+  }
+  activeComponentHighlights = [];
+}
+
+function highlightCandidateRegion(regionId) {
+  clearCandidateRegionHighlight();
+  const motion = regionMotionGroups.find((entry) => entry.region.id === regionId);
+  if (!motion) return;
+
+  motion.group.traverse((object) => {
+    if (!object.isMesh || !object.material) return;
+    const original = object.material;
+    const cloneOne = (material) => {
+      const clone = material.clone();
+      if (clone.emissive) {
+        clone.emissive.set(0x176b62);
+        clone.emissiveIntensity = 0.65;
+      }
+      return clone;
+    };
+    const highlight = Array.isArray(original) ? original.map(cloneOne) : cloneOne(original);
+    object.material = highlight;
+    activeComponentHighlights.push({ mesh: object, original, highlight });
+  });
+}
+
 function clearGeometryIslandSelection() {
   for (const entry of activeIslandOverlays) {
     entry.parent.remove(entry.object);
@@ -587,16 +937,10 @@ function clearGeometryIslandSelection() {
   activeIslandOverlays = [];
   activeIslandButton?.classList.remove("is-active");
   activeIslandButton = null;
-
-  selectedPart.querySelector(".selected-index").textContent = "—";
-  selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
-  selectedPart.querySelector(".selected-copy small").textContent =
-    "Select a mesh, candidate zone, or topology island to inspect it.";
-  setStatus("MODEL READY", "ready");
 }
 
 function buildIslandOverlay(record, island) {
-  const source = record.mesh.geometry;
+  const source = record.originalGeometry || record.mesh.geometry;
   const sourcePositions = source.attributes.position;
   const sourceNormals = source.attributes.normal;
   const sourceIndices = source.index.array;
@@ -654,13 +998,18 @@ function buildIslandOverlay(record, island) {
 function attachIslandOverlay(record, island) {
   const overlay = buildIslandOverlay(record, island);
   if (!overlay) return false;
-  record.mesh.add(overlay);
-  activeIslandOverlays.push({ parent: record.mesh, object: overlay });
+  const regionId = record.regionByRoot?.get(island.root);
+  const parent = candidateAssemblyReady
+    ? (record.regionMeshes?.get(regionId || "unclassified") || record.mesh)
+    : record.mesh;
+  parent.add(overlay);
+  activeIslandOverlays.push({ parent, object: overlay });
   return true;
 }
 
 function selectGeometryIsland(record, island, button) {
   clearGeometryIslandSelection();
+  clearCandidateRegionHighlight();
   if (!attachIslandOverlay(record, island)) return;
 
   activeIslandButton = button;
@@ -684,21 +1033,34 @@ function selectGeometryIsland(record, island, button) {
 
 function selectCandidateRegion(region, button) {
   clearGeometryIslandSelection();
+  clearCandidateRegionHighlight();
 
   let selectedTriangles = 0;
   let selectedIslands = 0;
 
-  for (const member of region.members) {
-    const record = partRecords[member.meshIndex];
-    if (!record?.geometryIslands?.largest) continue;
+  if (candidateAssemblyReady) {
+    highlightCandidateRegion(region.id);
+    selectedTriangles = region.expectedTriangles;
+    selectedIslands = region.members.reduce((sum, member) => sum + member.ranks.length, 0);
+    if (region.unclassified) selectedIslands = 1;
+  } else {
+    for (const member of region.members) {
+      const record = partRecords[member.meshIndex];
+      if (!record?.geometryIslands?.largest) continue;
 
-    for (const rank of member.ranks) {
-      const island = record.geometryIslands.largest[rank - 1];
-      if (!island) continue;
-      if (attachIslandOverlay(record, island)) {
-        selectedTriangles += island.triangles;
-        selectedIslands++;
+      for (const rank of member.ranks) {
+        const island = record.geometryIslands.largest[rank - 1];
+        if (!island) continue;
+        if (attachIslandOverlay(record, island)) {
+          selectedTriangles += island.triangles;
+          selectedIslands++;
+        }
       }
+    }
+
+    if (region.unclassified) {
+      selectedTriangles = region.expectedTriangles;
+      selectedIslands = 1;
     }
   }
 
@@ -714,10 +1076,10 @@ function selectCandidateRegion(region, button) {
     String(selectedIslands).padStart(2, "0");
   selectedPart.querySelector(".selected-copy strong").textContent = region.label;
   selectedPart.querySelector(".selected-copy small").textContent =
-    selectedIslands + " topology islands · " + selectedTriangles.toLocaleString() +
+    selectedIslands + " geometry groups · " + selectedTriangles.toLocaleString() +
     " triangles · " + region.confidence;
 
-  setStatus(region.id.toUpperCase() + " REGION HIGHLIGHTED", "ready");
+  setStatus(region.id.toUpperCase() + " REGION SELECTED", "ready");
 }
 
 function renderGeometryIslandAudit(records) {
@@ -740,7 +1102,9 @@ function renderGeometryIslandAudit(records) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "geometry-region-button";
+    button.dataset.regionId = region.id;
     button.title = region.note + " · " + region.confidence;
+    region.button = button;
 
     const name = document.createElement("strong");
     name.textContent = region.label;
@@ -957,6 +1321,8 @@ function getCurrentExplosion(now) {
 }
 
 function setExploded(exploded) {
+  if (exploded && !candidateAssemblyReady && !buildCandidateAssembly()) return;
+
   const now = performance.now();
   const current = getCurrentExplosion(now);
   explosionMotion = {
@@ -1006,6 +1372,7 @@ function resetView() {
   setExploded(false);
   deselectPart();
   clearGeometryIslandSelection();
+  clearCandidateRegionHighlight();
   fitCamera(true);
 }
 
@@ -1017,13 +1384,26 @@ function setModelControlsEnabled(enabled) {
 
 function disposeObjectTree(root) {
   if (!root) return;
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+
   root.traverse((object) => {
-    if (object.geometry) object.geometry.dispose();
+    if (object.geometry && !geometries.has(object.geometry)) {
+      geometries.add(object.geometry);
+      object.geometry.dispose();
+    }
+
     if (object.material) {
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      for (const material of materials) {
+      const list = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of list) {
+        if (!material || materials.has(material)) continue;
+        materials.add(material);
         for (const value of Object.values(material)) {
-          if (value && value.isTexture) value.dispose();
+          if (value?.isTexture && !textures.has(value)) {
+            textures.add(value);
+            value.dispose();
+          }
         }
         material.dispose();
       }
@@ -1047,6 +1427,9 @@ function installModel(gltf, fileName) {
     disposeObjectTree(modelScene);
   }
 
+  candidateAssemblyReady = false;
+  regionMotionGroups = [];
+  activeComponentHighlights = [];
   partRecords = [];
   selectedRecord = null;
   modelScene = gltf.scene;
@@ -1292,8 +1675,17 @@ function animate() {
   const now = performance.now();
   currentExplosion = getCurrentExplosion(now);
 
-  for (const record of partRecords) {
-    record.mesh.position.lerpVectors(record.basePosition, record.explodedPosition, currentExplosion);
+  if (candidateAssemblyReady) {
+    for (const motion of regionMotionGroups) {
+      motion.group.position.lerpVectors(motion.basePosition, motion.explodedPosition, currentExplosion);
+      if (motion.region.labelElement) {
+        motion.region.labelElement.style.opacity = String(clamp((currentExplosion - 0.08) / 0.42, 0, 1));
+      }
+    }
+  } else {
+    for (const record of partRecords) {
+      record.mesh.position.lerpVectors(record.basePosition, record.explodedPosition, currentExplosion);
+    }
   }
 
   if (controls) controls.update();
