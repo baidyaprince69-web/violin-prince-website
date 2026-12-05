@@ -32,6 +32,8 @@ const sceneStats = $("#scene-stats");
 const hierarchyReport = $("#hierarchy-report");
 const animationClips = $("#animation-clips");
 const geometryIslands = $("#geometry-islands");
+let activeIslandOverlay = null;
+let activeIslandButton = null;
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -322,18 +324,46 @@ function analyseGeometryIslands(geometry) {
     triangleCounts.set(root, (triangleCounts.get(root) || 0) + 1);
   }
 
+  const vertexBounds = new Map();
+  for (let i = 0; i < vertexCount; i++) {
+    const root = roots[i];
+    let bounds = vertexBounds.get(root);
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    if (!bounds) {
+      bounds = { min: [x, y, z], max: [x, y, z] };
+      vertexBounds.set(root, bounds);
+    } else {
+      bounds.min[0] = Math.min(bounds.min[0], x);
+      bounds.min[1] = Math.min(bounds.min[1], y);
+      bounds.min[2] = Math.min(bounds.min[2], z);
+      bounds.max[0] = Math.max(bounds.max[0], x);
+      bounds.max[1] = Math.max(bounds.max[1], y);
+      bounds.max[2] = Math.max(bounds.max[2], z);
+    }
+  }
+
+  const faceRoots = new Int32Array(indices.length / 3);
   const largest = [...triangleCounts.entries()]
     .map(([root, triangles]) => ({
+      root,
       triangles,
-      vertices: vertexCounts.get(root) || 0
+      vertices: vertexCounts.get(root) || 0,
+      bounds: vertexBounds.get(root) || null
     }))
     .sort((a, b) => b.triangles - a.triangles)
-    .slice(0, 8);
+    .slice(0, 30);
+
+  for (let face = 0; face < faceRoots.length; face++) {
+    faceRoots[face] = find(indices[face * 3]);
+  }
 
   return {
     connected: true,
     islandCount: triangleCounts.size,
-    largest
+    largest,
+    faceRoots
   };
 }
 
@@ -498,7 +528,155 @@ function renderAnimationControls(clips) {
   });
 }
 
+function clearGeometryIslandSelection() {
+  if (activeIslandOverlay) {
+    const parent = activeIslandOverlay.parent;
+    parent?.remove(activeIslandOverlay);
+    activeIslandOverlay.geometry.dispose();
+    activeIslandOverlay.material.dispose();
+  }
+  activeIslandOverlay = null;
+  activeIslandButton?.classList.remove("is-active");
+  activeIslandButton = null;
+}
+
+function selectGeometryIsland(record, island, button) {
+  clearGeometryIslandSelection();
+
+  const source = record.mesh.geometry;
+  const sourcePositions = source.attributes.position;
+  const sourceNormals = source.attributes.normal;
+  const sourceIndices = source.index.array;
+  const faceRoots = record.geometryIslands.faceRoots;
+  const vertexTriples = [];
+
+  for (let face = 0; face < faceRoots.length; face++) {
+    if (faceRoots[face] !== island.root) continue;
+    const offset = face * 3;
+    vertexTriples.push(
+      sourceIndices[offset],
+      sourceIndices[offset + 1],
+      sourceIndices[offset + 2]
+    );
+  }
+
+  if (!vertexTriples.length) return;
+
+  const positions = new Float32Array(vertexTriples.length * 3);
+  const normals = sourceNormals ? new Float32Array(vertexTriples.length * 3) : null;
+
+  for (let i = 0; i < vertexTriples.length; i++) {
+    const vertex = vertexTriples[i];
+    positions[i * 3] = sourcePositions.getX(vertex);
+    positions[i * 3 + 1] = sourcePositions.getY(vertex);
+    positions[i * 3 + 2] = sourcePositions.getZ(vertex);
+
+    if (normals) {
+      normals[i * 3] = sourceNormals.getX(vertex);
+      normals[i * 3 + 1] = sourceNormals.getY(vertex);
+      normals[i * 3 + 2] = sourceNormals.getZ(vertex);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  if (normals) geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  geometry.computeBoundingSphere();
+
+  const material = new THREE.MeshBasicMaterial({
+    color: 0x69e0d1,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
+  });
+
+  const overlay = new THREE.Mesh(geometry, material);
+  overlay.name = "Selected topology island " + String(island.rank).padStart(2, "0");
+  overlay.renderOrder = 10;
+  overlay.frustumCulled = false;
+  record.mesh.add(overlay);
+
+  activeIslandOverlay = overlay;
+  activeIslandButton = button;
+  button.classList.add("is-active");
+
+  const dimensions = island.bounds
+    ? island.bounds.min.map((value, axis) =>
+        (island.bounds.max[axis] - value).toFixed(3)
+      ).join(" × ")
+    : "bounds unavailable";
+
+  selectedPart.querySelector(".selected-index").textContent =
+    String(island.rank).padStart(2, "0");
+  selectedPart.querySelector(".selected-copy strong").textContent =
+    "Topology island " + String(island.rank).padStart(2, "0");
+  selectedPart.querySelector(".selected-copy small").textContent =
+    island.triangles.toLocaleString() + " triangles · local span " + dimensions;
+
+  setStatus("ISLAND " + String(island.rank).padStart(2, "0") + " HIGHLIGHTED", "ready");
+}
+
 function renderGeometryIslandAudit(records) {
+  geometryIslands.replaceChildren();
+
+  const note = document.createElement("p");
+  note.className = "geometry-island-note";
+  note.textContent = "Select a large connected island to highlight it on the model. These are topology IDs, not confirmed physical-part names. Showing the 30 largest of each mesh.";
+  geometryIslands.appendChild(note);
+
+  for (const record of records) {
+    const result = record.geometryIslands;
+    const meshHeading = document.createElement("strong");
+    meshHeading.className = "geometry-island-mesh";
+    meshHeading.textContent = (record.rawName || "Unnamed mesh") + " · " +
+      (result.connected ? result.islandCount.toLocaleString() + " islands" : "connectivity unavailable");
+    geometryIslands.appendChild(meshHeading);
+
+    if (!result.connected || !result.largest.length) continue;
+
+    const list = document.createElement("div");
+    list.className = "geometry-island-list";
+
+    result.largest.forEach((island, index) => {
+      island.rank = index + 1;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "geometry-island-button";
+      button.title = "Highlight topology island " + island.rank +
+        ". This is not a confirmed semantic violin part.";
+
+      const rank = document.createElement("span");
+      rank.className = "geometry-island-rank";
+      rank.textContent = String(island.rank).padStart(2, "0");
+
+      const detail = document.createElement("span");
+      detail.className = "geometry-island-button-copy";
+
+      const count = document.createElement("strong");
+      count.textContent = island.triangles.toLocaleString() + " triangles";
+
+      const span = document.createElement("small");
+      span.textContent = island.bounds
+        ? "Span " + island.bounds.min.map((value, axis) =>
+            (island.bounds.max[axis] - value).toFixed(3)
+          ).join(" × ")
+        : "Dimensions unavailable";
+
+      detail.append(count, span);
+      button.append(rank, detail);
+      button.addEventListener("click", () => selectGeometryIsland(record, island, button));
+      list.appendChild(button);
+    });
+
+    geometryIslands.appendChild(list);
+  }
+}
+
+
   geometryIslands.replaceChildren();
 
   const note = document.createElement("p");
@@ -723,6 +901,7 @@ function updateScrollExperience() {
 function resetView() {
   setExploded(false);
   deselectPart();
+  clearGeometryIslandSelection();
   fitCamera(true);
 }
 
@@ -749,6 +928,7 @@ function disposeObjectTree(root) {
 }
 
 function installModel(gltf, fileName) {
+  clearGeometryIslandSelection();
   deselectPart();
   if (modelMixer && modelScene) {
     modelMixer.stopAllAction();
