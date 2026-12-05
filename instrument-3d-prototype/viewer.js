@@ -1529,6 +1529,7 @@ function selectCandidateRegion(region, button) {
   selectedCandidateRegionId = region.id;
   selectedPartInButton.disabled = false;
   selectedPartOutButton.disabled = false;
+  sceneAudit.open = false;
   syncMotionTuningControls(region.id);
 
   selectedPart.querySelector(".selected-index").textContent =
