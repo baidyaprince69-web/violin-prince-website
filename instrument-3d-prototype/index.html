@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11110f">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="An isolated Three.js study of an acoustic violin, with model inspection and assembly controls.">
+  <meta name="description" content="An isolated Three.js study of an acoustic violin, with independent component animation, model inspection and assembly controls.">
   <title>Violin Model Lab — Violin Prince</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="./styles.css">
@@ -79,6 +79,10 @@
           <div class="assembly-control" role="group" aria-label="Assembly state">
             <button type="button" id="assemble-btn" class="mode-button is-active" aria-pressed="true">Assemble</button>
             <button type="button" id="explode-btn" class="mode-button" aria-pressed="false">Explode parts</button>
+          </div>
+          <div class="sequence-control" role="group" aria-label="Component animation sequences">
+            <button type="button" id="incoming-btn" class="sequence-button" aria-pressed="false" disabled>Part entrance</button>
+            <button type="button" id="outgoing-btn" class="sequence-button" aria-pressed="false" disabled>Part exit</button>
           </div>
           <button type="button" id="labels-btn" class="utility-button" aria-pressed="true" title="Show or hide component markers">
             <span class="control-symbol" aria-hidden="true">◎</span>
