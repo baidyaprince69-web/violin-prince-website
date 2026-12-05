@@ -72,20 +72,27 @@ The two mesh nodes are generic rather than named physical parts. The primary mes
 
 **Conclusion:** this upload is a usable visual/texture reference for the violin, but it is not a validated rigged asset and cannot provide the advertised embedded animation preview. The current mesh-level Assemble / Explode interaction does not yet create a true component-aware exploded view. The prototype now reports geometry-island counts and explicitly avoids assigning invented component names.
 
-## Candidate region grouping — first pass
+## Candidate component separation — first physical grouping
 
-The prototype exposes six selectable candidate zones. These are manually curated topology-rank groups based on the uploaded GLB's measured extents and spatial map; they are deliberately not presented as final physical-part segmentation.
+A four-view topology inspection separated the two largest body islands. Main-mesh island 1 is the front/top plate: its surface contains the two f-hole openings. Main-mesh island 2 is the matching back plate and has no f-hole openings. Islands 25 and 26 are narrower body-side surfaces and are grouped provisionally as ribs/side walls.
 
-| Candidate zone | Island IDs | Islands | Triangles | Basis |
-|---|---|---:|---:|---|
-| Body surface | Main mesh 1, 2, 25, 26 | 4 | 46,132 | Two dominant full body surfaces plus paired outer/body-side candidates |
-| Neck / string path | Main mesh 3–7, 9, 31, 35, 59 | 9 | 35,027 | Long-axis geometry extending from body toward scroll |
-| Scroll / pegbox | Main mesh 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | 22 | 13,400 | Cluster around the upper scroll/pegbox end |
-| Bridge area | Main mesh 8, 10, 27, 32, 38–45, 47–48 | 14 | 10,127 | Small transverse geometry near the central string crossing |
-| F-hole area | Main mesh 23–24 | 2 | 1,496 | Paired curved surfaces in the central body projection |
-| Tail-end | Main mesh 12, 17, 19–22 | 6 | 7,128 | Lower-end geometry cluster |
+The prototype now separates all 117,294 indexed triangles into eight geometry groups. The first seven are provisional named physical groups; the remainder stays visible as **Other / unclassified details** rather than being silently discarded.
 
-Selecting a candidate zone overlays its listed indexed triangles in teal without moving or modifying the source meshes. The interface reports the zone's island and triangle counts. Individual island selection remains available for closer inspection. The confidence labels describe only the spatial grouping, not proof of the component identity. Visual confirmation is still required before renaming a zone to a physical part.
+| Candidate component | Topology IDs | Triangles |
+|---|---|---:|
+| Top plate + f-hole edges | Main mesh 1, 23, 24 | 26,172 |
+| Back plate | Main mesh 2 | 20,096 |
+| Ribs / side walls | Main mesh 25, 26 | 1,360 |
+| Neck / fingerboard / strings | Main mesh 3–7, 9, 31, 35, 59 | 35,027 |
+| Scroll / pegbox & tuners | Main mesh 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | 13,400 |
+| Bridge | Main mesh 8, 10, 27, 32, 38–45, 47–48 | 10,127 |
+| Tailpiece | Main mesh 12, 17, 19–22 | 7,128 |
+| Other / unclassified details | All remaining geometry | 3,984 |
+| **Total** | **Both meshes** | **117,294** |
+
+The **Explode components** control lazily builds separate non-indexed BufferGeometries from the original indexed triangles while copying the source vertex attributes (positions, normals, UVs and any other supported per-vertex attributes). The original source meshes are hidden, not deleted; the newly separated meshes retain the source material and transforms. **Assemble** returns the eight groups to their exact source transforms. Region labels appear as the assembly opens.
+
+The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473 triangles, 581 and 9 islands), and by a per-group triangle-count check. If any group count differs from the audited totals, the split aborts and the original model remains visible. These groups are a visually supported first pass, not a substitute for a future artist-approved component review.
 
 ## Important validation boundary
 
