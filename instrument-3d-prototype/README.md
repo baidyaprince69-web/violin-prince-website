@@ -90,9 +90,9 @@ The prototype now separates all 117,294 indexed triangles into eight geometry gr
 | Other / unclassified details | All remaining geometry | 3,984 |
 | **Total** | **Both meshes** | **117,294** |
 
-The **Explode components** control lazily builds separate non-indexed BufferGeometries from the original indexed triangles while copying the source vertex attributes (positions, normals, UVs and any other supported per-vertex attributes). The original source meshes are hidden, not deleted; the newly separated meshes retain the source material and transforms. **Assemble** returns the eight groups to their exact source transforms. Region labels appear as the assembly opens.
+The **Explode components** control lazily builds separate non-indexed BufferGeometries from the original indexed triangles while copying every source per-vertex attribute by its original vertex index. The delivered GLB has 11 attributes per mesh: `POSITION`, `NORMAL`, `TANGENT`, and `TEXCOORD_0` through `TEXCOORD_7`. The original source meshes are hidden, not deleted; the newly separated meshes retain the source material, texture coordinates, normals, tangents, and relative transforms. **Assemble** returns the eight groups to their exact source transforms. Region labels appear as the assembly opens.
 
-The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473 triangles, 581 and 9 islands), and by a per-group triangle-count check. If any group count differs from the audited totals, the split aborts and the original model remains visible. These groups are a visually supported first pass, not a substitute for a future artist-approved component review.
+The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473 triangles, 581 and 9 islands), and by a per-group triangle-count check. An independent local partition check confirmed that every original face is assigned exactly once, that the eight totals sum to 117,294, and that all 11 original per-vertex attributes are present in both source meshes. If any group count differs from the audited totals, the split aborts and the original model remains visible. These groups are a visually supported first pass, not a substitute for a future artist-approved component review. Browser rendering, pointer interaction, and desktop/mobile layout still require a visual run.
 
 ## Important validation boundary
 
@@ -112,6 +112,16 @@ A spatial review image was generated locally from the uploaded GLB to compare fr
 | 17, 19–22 | Lower body/tail-end region | Medium; tailpiece/end-button grouping not confirmed |
 
 Physical component grouping, meaningful exploded offsets, and desktop/mobile review remain future work. This PR remains a draft until those steps are completed and the model is approved.
+
+## Verification record — component split
+
+- JavaScript syntax parse: passed.
+- Main mesh: 116,821 triangles / 581 indexed connected islands.
+- Auxiliary mesh: 473 triangles / 9 indexed connected islands.
+- Seven provisional physical groups + one unclassified group: 117,294 triangles total.
+- Independent partition audit: all source faces assigned once; no dropped or duplicated triangles.
+- Vertex attributes copied: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`–`TEXCOORD_7`.
+- Browser interaction and visual appearance: not yet verified in an actual browser session.
 
 ## Isolation
 
