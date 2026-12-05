@@ -743,12 +743,13 @@ function buildCandidateAssembly() {
   selectedPart.querySelector(".selected-copy small").textContent =
     "Select a candidate group or topology island to inspect it.";
 
-  const rootAssignments = candidateRegionAssignments();
   const plans = [];
   const generatedGeometries = [];
   const createdRegionGroups = [];
 
   try {
+    const rootAssignments = candidateRegionAssignments();
+
     for (let meshIndex = 0; meshIndex < partRecords.length; meshIndex++) {
       const record = partRecords[meshIndex];
       const sourceGeometry = record.mesh.geometry;
