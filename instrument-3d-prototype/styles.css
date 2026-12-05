@@ -1004,3 +1004,96 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   background: rgba(105, 224, 209, .19);
   box-shadow: inset 0 0 0 1px rgba(105, 224, 209, .14);
 }
+
+/* Per-component In / Hold / Out editor */
+.component-timeline {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(238, 224, 200, .12);
+}
+.component-timeline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #a79d8e;
+  font: 8px var(--mono);
+  letter-spacing: .12em;
+}
+.component-timeline-heading output {
+  color: var(--brass-light);
+  font: 8px var(--mono);
+  letter-spacing: .04em;
+}
+.timeline-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.timeline-stage {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 7px 7px;
+  border: 1px solid rgba(238, 224, 200, .11);
+  border-radius: 6px;
+}
+.timeline-stage legend {
+  padding: 0 4px;
+  color: var(--brass-light);
+  font: 8px var(--mono);
+  letter-spacing: .1em;
+}
+.timeline-stage label {
+  display: block;
+  margin: 3px 0 2px;
+  color: #9d9588;
+  font: 8px var(--sans);
+}
+.timeline-stage input {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 3px 5px;
+  border: 1px solid rgba(238, 224, 200, .16);
+  border-radius: 4px;
+  outline: none;
+  color: #e8dfcf;
+  background: rgba(0, 0, 0, .22);
+  font: 9px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-stage input:focus { border-color: rgba(236, 212, 168, .65); }
+.timeline-stage input:disabled { opacity: .38; cursor: not-allowed; }
+.timeline-stage-note {
+  display: block;
+  margin-top: 5px;
+  color: #756f64;
+  font: 7px var(--mono);
+}
+.timeline-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 9px;
+  border: 1px solid rgba(229, 211, 180, .22);
+  border-radius: 5px;
+  color: #e5d8c2;
+  background: rgba(205, 171, 112, .06);
+  cursor: pointer;
+  font: 9px var(--sans);
+  transition: border-color .18s ease, background .18s ease;
+}
+.timeline-preview:hover:not(:disabled) {
+  border-color: rgba(229, 211, 180, .48);
+  background: rgba(205, 171, 112, .12);
+}
+.timeline-preview:disabled { opacity: .38; cursor: not-allowed; }
+@media (max-width: 700px) {
+  .motion-tuning-body { max-height: 340px; }
+  .timeline-stages { gap: 5px; }
+  .timeline-stage { padding: 5px; }
+  .timeline-stage input { height: 23px; font-size: 8px; }
+}
