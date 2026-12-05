@@ -3,8 +3,6 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 
-const MODEL_URL = "https://models.vinish.dev/instruments/violin.glb";
-
 const $ = (selector) => document.querySelector(selector);
 const viewer = $("#viewer");
 const experience = $("#experience");
@@ -25,6 +23,10 @@ const resetButton = $("#reset-btn");
 const modelError = $("#model-error");
 const errorCopy = $("#model-error-copy");
 const scrollState = $("#scroll-state");
+const fileInput = $("#model-file");
+const chooseFileButton = $("#choose-file-btn");
+const errorChooseFileButton = $("#choose-file-error-btn");
+const loadingKicker = $("#loading-kicker");
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -460,73 +462,160 @@ function resetView() {
   fitCamera(true);
 }
 
-function showLoadError(error) {
-  console.error("Violin GLB load failed:", error);
-  loadingCard.classList.add("is-hidden");
-  modelError.hidden = false;
-  setStatus("MODEL UNAVAILABLE", "error");
-  errorCopy.textContent = "The browser could not load the original GLB from models.vinish.dev. This can be a network or cross-origin restriction. The viewer has not substituted a different model.";
+function setModelControlsEnabled(enabled) {
+  [assembleButton, explodeButton, labelsButton, resetButton].forEach((button) => {
+    button.disabled = !enabled;
+  });
 }
 
-function loadModel() {
+function disposeObjectTree(root) {
+  if (!root) return;
+  root.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        for (const value of Object.values(material)) {
+          if (value && value.isTexture) value.dispose();
+        }
+        material.dispose();
+      }
+    }
+  });
+}
+
+function installModel(gltf, fileName) {
+  deselectPart();
+  if (modelScene) {
+    modelWrapper.remove(modelScene);
+    disposeObjectTree(modelScene);
+  }
+
+  partRecords = [];
+  selectedRecord = null;
+  modelScene = gltf.scene;
+  modelWrapper.add(modelScene);
+
+  const boundsBeforeCenter = new THREE.Box3().setFromObject(modelScene);
+  const center = boundsBeforeCenter.getCenter(new THREE.Vector3());
+  modelScene.position.sub(center);
+  modelScene.updateMatrixWorld(true);
+
+  const centeredBounds = new THREE.Box3().setFromObject(modelScene);
+  const sphere = centeredBounds.getBoundingSphere(new THREE.Sphere());
+  modelRadius = Math.max(sphere.radius, 0.2);
+
+  const measured = collectParts(modelScene);
+  buildInspector();
+  fitCamera(true);
+  updateScrollExperience();
+  setLabelsVisible(true);
+  setModelControlsEnabled(partRecords.length > 0);
+
+  loadingCard.classList.add("is-hidden");
+  modelError.hidden = true;
+
+  if (!partRecords.length) {
+    setStatus("GLB LOADED · NO MESH NODES", "error");
+  } else {
+    setStatus("ORIGINAL GLB · " + partRecords.length + " MESH NODES", "ready");
+  }
+
+  console.info("Original violin GLB loaded", {
+    fileName,
+    meshNodeCount: partRecords.length,
+    modelSize: measured.size,
+    nodeNames: partRecords.map((part) => part.rawName || "(unnamed)"),
+    assetCopyright: gltf.parser?.json?.asset?.copyright || "(not provided in asset metadata)"
+  });
+
+  if (partRecords.length) selectPart(partRecords[0]);
+  partsIntro.textContent = "Loaded from " + fileName + ". Names are read directly from the original GLB scene.";
+}
+
+function showLoadError(error) {
+  console.error("Original violin GLB parse failed:", error);
+  loadingCard.classList.add("is-hidden");
+  modelError.hidden = false;
+  setStatus("GLB COULD NOT BE READ", "error");
+  errorCopy.textContent = "This file could not be parsed as a valid GLB. Return to the publisher's model page and choose the GLB download, not the ZIP, OBJ or STL.";
+  setModelControlsEnabled(Boolean(partRecords.length));
+}
+
+async function loadModelFile(file) {
+  if (!file) return;
+
+  const isGlb = /\.glb$/i.test(file.name) || file.type === "model/gltf-binary";
+  if (!isGlb) {
+    showLoadError(new Error("Expected a .glb file"));
+    return;
+  }
+
+  if (file.size > 25 * 1024 * 1024) {
+    showLoadError(new Error("The selected file is unexpectedly large for this prototype."));
+    return;
+  }
+
   const attempt = ++loadAttempt;
   modelError.hidden = true;
   loadingCard.classList.remove("is-hidden");
-  loadingTitle.textContent = "Preparing the violin";
-  loadingCopy.textContent = "Loading the original GLB model and reading its component hierarchy.";
-  setStatus("CONNECTING TO MODEL", "loading");
+  loadingKicker.textContent = "READING ORIGINAL ASSET";
+  loadingTitle.textContent = "Opening " + file.name;
+  loadingCopy.textContent = "Parsing the selected GLB locally in this browser. The file is not uploaded to the website or GitHub.";
+  setStatus("READING ORIGINAL GLB", "loading");
+  setModelControlsEnabled(false);
 
-  const loader = new GLTFLoader();
-  loader.load(
-    MODEL_URL,
-    (gltf) => {
-      if (attempt !== loadAttempt) return;
+  try {
+    const buffer = await file.arrayBuffer();
+    if (attempt !== loadAttempt) return;
 
-      if (modelScene) {
-        modelWrapper.remove(modelScene);
+    const loader = new GLTFLoader();
+    loader.parse(
+      buffer,
+      "",
+      (gltf) => {
+        if (attempt !== loadAttempt) return;
+        try {
+          installModel(gltf, file.name);
+        } catch (error) {
+          showLoadError(error);
+        }
+      },
+      (error) => {
+        if (attempt === loadAttempt) showLoadError(error);
       }
-      modelScene = gltf.scene;
-      modelWrapper.add(modelScene);
+    );
+  } catch (error) {
+    if (attempt === loadAttempt) showLoadError(error);
+  }
+}
 
-      const boundsBeforeCenter = new THREE.Box3().setFromObject(modelScene);
-      const center = boundsBeforeCenter.getCenter(new THREE.Vector3());
-      modelScene.position.sub(center);
-      modelScene.updateMatrixWorld(true);
+function openModelPicker() {
+  fileInput.click();
+}
 
-      const centeredBounds = new THREE.Box3().setFromObject(modelScene);
-      const sphere = centeredBounds.getBoundingSphere(new THREE.Sphere());
-      modelRadius = Math.max(sphere.radius, 0.2);
+function installDropTarget() {
+  viewer.addEventListener("dragenter", (event) => {
+    event.preventDefault();
+    viewer.classList.add("is-dragging");
+  });
 
-      const measured = collectParts(modelScene);
-      buildInspector();
-      fitCamera(true);
-      updateScrollExperience();
-      loadingCard.classList.add("is-hidden");
+  viewer.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    viewer.classList.add("is-dragging");
+  });
 
-      if (!partRecords.length) {
-        setStatus("MODEL LOADED · NO MESHES", "error");
-      } else {
-        setStatus("MODEL LOADED · " + partRecords.length + " MESH NODES", "ready");
-      }
+  viewer.addEventListener("dragleave", (event) => {
+    if (event.target === viewer) viewer.classList.remove("is-dragging");
+  });
 
-      console.info("Violin GLB loaded", {
-        source: MODEL_URL,
-        meshNodeCount: partRecords.length,
-        modelSize: measured.size,
-        nodeNames: partRecords.map((part) => part.rawName || "(unnamed)")
-      });
-
-      if (partRecords.length) selectPart(partRecords[0]);
-    },
-    (event) => {
-      if (attempt !== loadAttempt || !event.total) return;
-      const percent = Math.round((event.loaded / event.total) * 100);
-      loadingTitle.textContent = "Loading the violin · " + percent + "%";
-    },
-    (error) => {
-      if (attempt === loadAttempt) showLoadError(error);
-    }
-  );
+  viewer.addEventListener("drop", (event) => {
+    event.preventDefault();
+    viewer.classList.remove("is-dragging");
+    const file = event.dataTransfer?.files?.[0];
+    if (file) loadModelFile(file);
+  });
 }
 
 function animate() {
@@ -547,14 +636,22 @@ assembleButton.addEventListener("click", () => setExploded(false));
 explodeButton.addEventListener("click", () => setExploded(true));
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
-$("#retry-btn").addEventListener("click", loadModel);
+chooseFileButton.addEventListener("click", openModelPicker);
+errorChooseFileButton.addEventListener("click", openModelPicker);
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files?.[0];
+  if (file) loadModelFile(file);
+  fileInput.value = "";
+});
 window.addEventListener("scroll", updateScrollExperience, { passive: true });
 window.addEventListener("resize", updateScrollExperience, { passive: true });
 
 try {
   createThreeScene();
   updateScrollExperience();
-  loadModel();
+  setStatus("WAITING FOR ORIGINAL GLB", "idle");
+  setModelControlsEnabled(false);
+  installDropTarget();
   animate();
 } catch (error) {
   console.error(error);
