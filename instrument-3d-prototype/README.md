@@ -124,7 +124,7 @@ Browser rendering, actual pointer interactions, label collisions, component appe
 - Independent partition audit: all source faces assigned once; no dropped or duplicated triangles.
 - Vertex attributes copied: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`–`TEXCOORD_7`.
 - Resource lifecycle unit check: shared mock geometry, material, texture, and ImageBitmap references were each disposed/closed exactly once; stale-parse disposal and selection-cancellation order passed static checks.
-- Component choreography: all 17 component IDs have an explicit entrance/exit profile; the schedule has a 1.8–2.0 second staggered duration, with per-group transforms and label opacity controlled independently.
+- Component choreography: all 17 component IDs have an explicit entrance/exit profile; the schedule runs for up to 2.1 seconds, with per-group transforms and label opacity controlled independently.
 - Browser interaction and visual appearance: not yet verified in an actual browser session.
 
 ## Isolation
