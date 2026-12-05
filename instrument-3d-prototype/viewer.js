@@ -852,14 +852,14 @@ function buildCandidateAssembly() {
 
     const explosionDistance = clamp(modelRadius * 0.38, 0.12, 0.24);
     const directions = {
-      "top-plate": [0, 0.18, 1],
-      "back-plate": [0, 0.12, -1],
-      ribs: [-1, 0, 0],
-      neck: [-1, 0.35, 0],
-      scroll: [1, 0.65, 0],
-      bridge: [0, -0.2, 1],
-      tailpiece: [0.75, -0.7, 0],
-      unclassified: [0, -1, 0.45]
+      "top-plate": [1, 0.18, 0.12],
+      "back-plate": [-1, 0.12, -0.12],
+      ribs: [0, 0, 1],
+      neck: [0.85, 0.35, -0.15],
+      scroll: [0.75, 0.65, 0.55],
+      bridge: [0.95, -0.2, 0.1],
+      tailpiece: [0.85, -0.7, 0.2],
+      unclassified: [-0.35, -1, 0.45]
     };
 
     regionMotionGroups = [];
