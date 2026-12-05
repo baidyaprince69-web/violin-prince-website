@@ -72,27 +72,36 @@ The two mesh nodes are generic rather than named physical parts. The primary mes
 
 **Conclusion:** this upload is a usable visual/texture reference for the violin, but it is not a validated rigged asset and cannot provide the advertised embedded animation preview. The current mesh-level Assemble / Explode interaction does not yet create a true component-aware exploded view. The prototype now reports geometry-island counts and explicitly avoids assigning invented component names.
 
-## Candidate component separation — first physical grouping
+## Fine-grained candidate component separation
 
-A four-view topology inspection separated the two largest body islands. Main-mesh island 1 is the front/top plate: its surface contains the two f-hole openings. Main-mesh island 2 is the matching back plate and has no f-hole openings. Islands 25 and 26 are narrower body-side surfaces and are grouped provisionally as ribs/side walls.
+The topology atlas shows distinct string-like islands and spatially paired peg geometry inside the earlier neck and scroll groups. The prototype now exposes **17 independently movable geometry groups**. Names remain provisional where connected islands do not uniquely prove a mechanical identity.
 
-The prototype now separates all 117,294 indexed triangles into eight geometry groups. The first seven are provisional named physical groups; the remainder stays visible as **Other / unclassified details** rather than being silently discarded.
+| Candidate component | Main-mesh island ranks | Auxiliary-mesh ranks | Triangles |
+|---|---|---|---:|
+| Top plate + f-hole edges | 1, 23, 24 | — | 26,172 |
+| Back plate | 2 | — | 20,096 |
+| Ribs / side walls | 25, 26 | — | 1,360 |
+| Neck / fingerboard | 3, 9, 31, 35, 59 | — | 11,201 |
+| String candidate 1 | 4 | — | 7,608 |
+| String candidate 2 | 5 | — | 7,290 |
+| String candidate 3 | 6 | — | 4,656 |
+| String candidate 4 | 7 | — | 4,272 |
+| Scroll / pegbox housing | 11, 18 | 1–9 | 3,932 |
+| Tuning peg assembly A | 13, 28, 36 | — | 2,536 |
+| Tuning peg assembly B | 16, 37 | — | 1,860 |
+| Tuning peg assembly C | 15, 30, 33 | — | 2,536 |
+| Tuning peg assembly D | 14, 29, 34 | — | 2,536 |
+| Bridge | 8, 10, 27, 32 | — | 6,919 |
+| Tailpiece fittings | 38–45, 47–48 | — | 3,208 |
+| Tailpiece | 12, 17, 19–22 | — | 7,128 |
+| Other / unclassified details | All remaining islands | — | 3,984 |
+| **Total** | **All source geometry** | **Both meshes** | **117,294** |
 
-| Candidate component | Topology IDs | Triangles |
-|---|---|---:|
-| Top plate + f-hole edges | Main mesh 1, 23, 24 | 26,172 |
-| Back plate | Main mesh 2 | 20,096 |
-| Ribs / side walls | Main mesh 25, 26 | 1,360 |
-| Neck / fingerboard / strings | Main mesh 3–7, 9, 31, 35, 59 | 35,027 |
-| Scroll / pegbox & tuners | Main mesh 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | 13,400 |
-| Bridge | Main mesh 8, 10, 27, 32, 38–45, 47–48 | 10,127 |
-| Tailpiece | Main mesh 12, 17, 19–22 | 7,128 |
-| Other / unclassified details | All remaining geometry | 3,984 |
-| **Total** | **Both meshes** | **117,294** |
+The four string candidates are separate long-axis indexed islands. The four peg assemblies are spatial pairings of peg-like islands on opposite sides of the pegbox. Their A–D labels are neutral identifiers, not left/right or pitch-string assignments. The small tailpiece-fittings group is kept separate from the bridge and tailpiece body because those islands sit below the bridge near the string-anchor end; exact fine-tuner identities still need visual confirmation.
 
-The **Explode components** control lazily builds separate non-indexed BufferGeometries from the original indexed triangles while copying every source per-vertex attribute by its original vertex index. The delivered GLB has 11 attributes per mesh: `POSITION`, `NORMAL`, `TANGENT`, and `TEXCOORD_0` through `TEXCOORD_7`. The original source meshes are hidden, not deleted; the newly separated meshes retain the source material, texture coordinates, normals, tangents, and relative transforms. **Assemble** returns the eight groups to their exact source transforms. Region labels appear as the assembly opens.
+The **Explode parts** control lazily builds separate non-indexed BufferGeometries from the original indexed triangles while copying every source per-vertex attribute by its original vertex index. The delivered GLB has 11 attributes per mesh: POSITION, NORMAL, TANGENT, and TEXCOORD_0 through TEXCOORD_7. The original source meshes are hidden, not deleted; the new separated meshes retain source material, texture coordinates, normals, tangents, and relative transforms. **Assemble** returns all 17 groups to their exact source transforms. Labels appear as the parts separate, with staggered offsets for string and peg labels.
 
-The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473 triangles, 581 and 9 islands), and by a per-group triangle-count check. An independent local partition check confirmed that every original face is assigned exactly once, that the eight totals sum to 117,294, and that all 11 original per-vertex attributes are present in both source meshes. If any group count differs from the audited totals, the split aborts and the original model remains visible. These groups are a visually supported first pass, not a substitute for a future artist-approved component review. Browser rendering, pointer interaction, and desktop/mobile layout still require a visual run.
+The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473 triangles, 581 and 9 islands) and by a per-group triangle-count check. An independent partition check confirms that every original face is assigned exactly once, that the 17 totals sum to 117,294, and that all 11 original per-vertex attributes are available in the source meshes. If any group count differs from the audited totals, the split aborts and the original model remains visible. These are topology-backed candidate groups, not final artist-approved mechanical segmentation.
 
 ## Important validation boundary
 
@@ -118,7 +127,7 @@ Physical component grouping, meaningful exploded offsets, and desktop/mobile rev
 - JavaScript syntax parse: passed.
 - Main mesh: 116,821 triangles / 581 indexed connected islands.
 - Auxiliary mesh: 473 triangles / 9 indexed connected islands.
-- Seven provisional physical groups + one unclassified group: 117,294 triangles total.
+- Sixteen provisional named groups + one unclassified group: 117,294 triangles total.
 - Independent partition audit: all source faces assigned once; no dropped or duplicated triangles.
 - Vertex attributes copied: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`–`TEXCOORD_7`.
 - Browser interaction and visual appearance: not yet verified in an actual browser session.
