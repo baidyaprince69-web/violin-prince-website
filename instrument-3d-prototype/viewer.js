@@ -961,13 +961,23 @@ function buildCandidateAssembly() {
       }
     }
     for (const geometry of generatedGeometries) geometry.dispose();
+    for (const region of candidateRegions) {
+      region.labelElement?.remove();
+      region.labelElement = null;
+      region.button?.classList.remove("is-active");
+    }
     for (const record of partRecords) {
+      if (record.marker) {
+        record.mesh.remove(record.marker);
+        record.marker.element?.remove();
+      }
       record.mesh.visible = true;
       record.marker = null;
       record.originalGeometry = null;
       record.regionMeshes = null;
       record.regionByRoot = null;
     }
+    for (const record of partRecords) addPartMarker(record);
     candidateAssemblyReady = false;
     regionMotionGroups = [];
     console.error("Candidate component assembly failed:", error);
