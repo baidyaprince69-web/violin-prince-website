@@ -1729,6 +1729,8 @@ async function parseSketchfabZip(buffer) {
 async function loadModelFile(file) {
   if (!file) return;
 
+  // Any new selection supersedes an older parse, including rejected files.
+  const attempt = ++loadAttempt;
   const extension = file.name.split(".").pop()?.toLowerCase();
   const isGlb = extension === "glb" || file.type === "model/gltf-binary";
   const isZip = extension === "zip" ||
@@ -1745,7 +1747,6 @@ async function loadModelFile(file) {
     return;
   }
 
-  const attempt = ++loadAttempt;
   modelError.hidden = true;
   loadingCard.classList.remove("is-hidden");
   loadingKicker.textContent = "READING ORIGINAL ASSET";
