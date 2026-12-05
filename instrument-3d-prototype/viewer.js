@@ -412,7 +412,7 @@ function resizeRenderer() {
 function fitCamera(resetTarget) {
   if (!camera || !controls || !modelWrapper) return;
   const portraitFactor = camera.aspect < 0.78 ? 1.16 : 1;
-  const distance = Math.max(1.15, modelRadius * 3.45 * portraitFactor);
+  const distance = Math.max(1.45, modelRadius * 4.25 * portraitFactor);
   const direction = new THREE.Vector3(1, 0.18, 0.4).normalize();
   defaultCameraPosition.copy(direction.multiplyScalar(distance));
   defaultTarget.set(0, 0, 0);
@@ -2107,6 +2107,18 @@ function installModel(gltf, fileName) {
   modelScene = gltf.scene;
   modelWrapper.add(modelScene);
 
+  // The page's scroll experience may already have scaled or shifted modelWrapper.
+  // Bounds must be measured in the model's own coordinate space, not under that
+  // presentation transform, otherwise the root is offset twice and the violin
+  // can be pushed out of the camera frustum.
+  const presentationPosition = modelWrapper.position.clone();
+  const presentationQuaternion = modelWrapper.quaternion.clone();
+  const presentationScale = modelWrapper.scale.clone();
+  modelWrapper.position.set(0, 0, 0);
+  modelWrapper.quaternion.identity();
+  modelWrapper.scale.set(1, 1, 1);
+  modelWrapper.updateMatrixWorld(true);
+
   const boundsBeforeCenter = new THREE.Box3().setFromObject(modelScene);
   const center = boundsBeforeCenter.getCenter(new THREE.Vector3());
   modelScene.position.sub(center);
@@ -2115,6 +2127,11 @@ function installModel(gltf, fileName) {
   const centeredBounds = new THREE.Box3().setFromObject(modelScene);
   const sphere = centeredBounds.getBoundingSphere(new THREE.Sphere());
   modelRadius = Math.max(sphere.radius, 0.2);
+
+  modelWrapper.position.copy(presentationPosition);
+  modelWrapper.quaternion.copy(presentationQuaternion);
+  modelWrapper.scale.copy(presentationScale);
+  modelWrapper.updateMatrixWorld(true);
 
   const measured = collectParts(modelScene);
   modelAnimations = Array.isArray(gltf.animations) ? gltf.animations : [];
