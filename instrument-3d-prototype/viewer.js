@@ -1528,6 +1528,18 @@ function playComponentSequence(mode, targetRegionId = null) {
   if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
   if (!candidateAssemblyReady) return;
 
+  if (targetRegionId) {
+    const targetRegion = candidateRegions.find((region) => region.id === targetRegionId);
+    if (!targetRegion) return;
+    selectCandidateRegion(targetRegion, targetRegion.button);
+  }
+
+  const previousPresetExpanded = componentSequenceMotion
+    ? (componentSequenceMotion.targetRegionId
+      ? componentSequenceMotion.previousPresetExpanded
+      : componentSequenceMotion.mode === "exit")
+    : explodeButton.classList.contains("is-active");
+
   explosionMotion.active = false;
   incomingButton.classList.toggle("is-active", mode === "enter");
   outgoingButton.classList.toggle("is-active", mode === "exit");
@@ -1561,7 +1573,13 @@ function playComponentSequence(mode, targetRegionId = null) {
     setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
   }
 
-  componentSequenceMotion = { mode, targetRegionId, startedAt: now, duration: totalDuration };
+  componentSequenceMotion = {
+    mode,
+    targetRegionId,
+    previousPresetExpanded,
+    startedAt: now,
+    duration: totalDuration
+  };
   setStatus(mode === "enter" ? "PLAYING · COMPONENT ENTRANCE" : "PLAYING · COMPONENT EXIT", "loading");
 }
 
@@ -1973,10 +1991,13 @@ function animate() {
       outgoingButton.classList.remove("is-active");
       incomingButton.setAttribute("aria-pressed", "false");
       outgoingButton.setAttribute("aria-pressed", "false");
-      assembleButton.classList.toggle("is-active", sequence.mode === "enter");
-      explodeButton.classList.toggle("is-active", sequence.mode === "exit");
-      assembleButton.setAttribute("aria-pressed", String(sequence.mode === "enter"));
-      explodeButton.setAttribute("aria-pressed", String(sequence.mode === "exit"));
+      const presetExpanded = sequence.targetRegionId
+        ? sequence.previousPresetExpanded
+        : sequence.mode === "exit";
+      assembleButton.classList.toggle("is-active", !presetExpanded);
+      explodeButton.classList.toggle("is-active", presetExpanded);
+      assembleButton.setAttribute("aria-pressed", String(!presetExpanded));
+      explodeButton.setAttribute("aria-pressed", String(presetExpanded));
       setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
     }
   } else if (candidateAssemblyReady && explosionMotion.active) {
