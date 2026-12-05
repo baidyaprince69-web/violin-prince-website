@@ -20,18 +20,16 @@ The prototype uses browser ES modules, an import map, Three.js 0.170.0, and the 
 
 ## Model source and attribution
 
-The viewer loads the original GLB from:
-
-    https://models.vinish.dev/instruments/violin.glb
-
 Model: “Violin and Bow” by vinish.dev  
-Source: https://vinish.dev/free-3d-models/  
+Source and download page: https://vinish.dev/free-3d-models/musical-instruments  
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)  
 Licence text: https://creativecommons.org/licenses/by/4.0/
 
-The required attribution is also visible in the page footer. The model file is not copied into this repository; the viewer currently requests it from the publisher's host.
+The publisher confirms that the model is 26,565 triangles, about 1.2 MB, and that model-part tags correspond to separate node names. The publisher also identifies models.vinish.dev as its file host, but the public page does not document a stable per-model GLB URL. This prototype therefore does not guess one.
 
-If the model host blocks cross-origin browser requests, place a properly attributed copy of the GLB in this prototype directory and change MODEL_URL near the top of viewer.js to the local relative path. Do not silently replace it with a different model.
+Open the publisher's page, choose the “Violin and Bow” model, and download its GLB. Use “Load downloaded GLB” or drag the original .glb file into the viewer. The file is parsed locally in the browser; it is not uploaded to this repository or sent to a server.
+
+The required attribution is visible in the page footer. Do not silently replace the original asset with a different model.
 
 ## What the prototype does
 
@@ -47,7 +45,7 @@ If the model host blocks cross-origin browser requests, place a properly attribu
 
 ## Important validation boundary
 
-The GLB endpoint was not retrievable from the development execution environment when this prototype was authored. Therefore, the code deliberately reports the node names and mesh count only after the browser successfully loads the real file. No internal component names or counts are hard-coded as verified facts.
+The browser viewer requires the original downloaded GLB to be selected locally. The code reports node names and mesh count only after that real file has parsed successfully. No internal component names or counts are hard-coded as verified facts.
 
 The visual grouping, label placement, and exploded offsets still require a browser review against the loaded model, especially on a narrow mobile viewport. If the file contains a single mesh or merged geometry, the inspector will report that honestly rather than inventing separate violin parts.
 
