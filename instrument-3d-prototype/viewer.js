@@ -207,7 +207,6 @@ let partRecords = [];
 let selectedRecord = null;
 let labelsVisible = true;
 let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: false, expanded: false };
-let currentExplosion = 0;
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
 let modelRadius = 0.4;
