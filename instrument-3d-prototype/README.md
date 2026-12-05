@@ -76,7 +76,9 @@ The two mesh nodes are generic rather than named physical parts. The primary mes
 
 The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, skin data, animation clips, and indexed geometry-island counts are read from the loaded asset.
 
-The topology audit does not equate disconnected islands with physical violin parts. Component grouping, semantic labels, and exploded offsets still require visual classification against the actual geometry, followed by desktop and mobile review. This PR remains a draft until that work is completed and the model is approved.
+The topology explorer now lists the 30 largest connected islands per mesh. Selecting an entry adds a temporary highlighted overlay to that exact indexed triangle group and reports its triangle count and local bounding-box span. The selection is an inspection aid only; it does not detach or move the island, and does not claim that the island is a complete physical violin part.
+
+A spatial review image was generated locally from the uploaded GLB to compare front and side projections. The largest islands are concentrated in the body surfaces, neck/scroll assembly, bridge area, f-hole region, and tail-end region. This is a location-based observation, not a verified semantic decomposition. Physical component grouping, meaningful exploded offsets, and desktop/mobile review remain future work. This PR remains a draft until those steps are completed and the model is approved.
 
 ## Isolation
 
