@@ -76,14 +76,14 @@ The two mesh nodes are generic rather than named physical parts. The primary mes
 
 The prototype exposes six selectable candidate zones. These are manually curated topology-rank groups based on the uploaded GLB's measured extents and spatial map; they are deliberately not presented as final physical-part segmentation.
 
-| Candidate zone | Main-mesh island ranks | Basis |
-|---|---|---|
-| Body surface | 1, 2, 25, 26 | Two dominant full body surfaces plus paired outer/body-side candidates |
-| Neck / string path | 3–7, 9, 31, 35, 59 | Long-axis geometry extending from body toward scroll |
-| Scroll / pegbox | 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | Cluster around the upper scroll/pegbox end |
-| Bridge area | 8, 10, 27, 32, 38–45, 47–48 | Small transverse geometry near the central string crossing |
-| F-hole area | 23–24 | Paired curved surfaces in the central body projection |
-| Tail-end | 12, 17, 19–22 | Lower-end geometry cluster |
+| Candidate zone | Island IDs | Islands | Triangles | Basis |
+|---|---|---:|---:|---|
+| Body surface | Main mesh 1, 2, 25, 26 | 4 | 46,132 | Two dominant full body surfaces plus paired outer/body-side candidates |
+| Neck / string path | Main mesh 3–7, 9, 31, 35, 59 | 9 | 35,027 | Long-axis geometry extending from body toward scroll |
+| Scroll / pegbox | Main mesh 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | 22 | 13,400 | Cluster around the upper scroll/pegbox end |
+| Bridge area | Main mesh 8, 10, 27, 32, 38–45, 47–48 | 14 | 10,127 | Small transverse geometry near the central string crossing |
+| F-hole area | Main mesh 23–24 | 2 | 1,496 | Paired curved surfaces in the central body projection |
+| Tail-end | Main mesh 12, 17, 19–22 | 6 | 7,128 | Lower-end geometry cluster |
 
 Selecting a candidate zone overlays its listed indexed triangles in teal without moving or modifying the source meshes. The interface reports the zone's island and triangle counts. Individual island selection remains available for closer inspection. The confidence labels describe only the spatial grouping, not proof of the component identity. Visual confirmation is still required before renaming a zone to a physical part.
 
