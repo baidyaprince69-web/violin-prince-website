@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11110f">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="An isolated Three.js study of a full-size violin and bow, with component inspection and assembly controls.">
+  <meta name="description" content="An isolated Three.js study of an acoustic violin, with model inspection and assembly controls.">
   <title>Violin Model Lab — Violin Prince</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="./styles.css">
@@ -31,7 +31,7 @@
       <div class="intro-copy" id="top">
         <p class="eyebrow">A closer look at the instrument</p>
         <h1 id="intro-title">Every part has<br><em>a purpose.</em></h1>
-        <p class="intro-description">A real-time 3D study of the violin and bow. Rotate the instrument, inspect its model nodes, and move between assembled and exploded views.</p>
+        <p class="intro-description">A real-time 3D study of the acoustic violin. Rotate the instrument, inspect its model nodes, and move between assembled and exploded views.</p>
         <a class="scroll-cue" href="#experience">
           <span>SCROLL TO EXPLORE</span>
           <span class="scroll-cue-mark" aria-hidden="true">↓</span>
@@ -52,7 +52,7 @@
           <div class="loading-card" id="loading-card" aria-live="polite">
             <span class="loading-kicker" id="loading-kicker">ORIGINAL MODEL REQUIRED</span>
             <span class="loading-title" id="loading-title">Bring the violin into view.</span>
-            <span class="loading-copy" id="loading-copy">Use the fully rigged acoustic violin model. Open its Sketchfab page, download the original model, then load the GLB or ZIP here. You can also drop the file onto this viewer.</span>
+            <span class="loading-copy" id="loading-copy">Open the Sketchfab model page, download the original asset, then load the GLB or ZIP here. You can also drop the file onto this viewer.</span>
             <a class="model-source-button" href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">Open rigged violin model ↗</a>
             <button type="button" id="choose-file-btn" class="load-file-button">Load GLB / Sketchfab ZIP <span aria-hidden="true">↑</span></button>
             <span class="loading-meter"><span></span></span>
@@ -70,7 +70,7 @@
         </header>
 
         <div class="stage-heading">
-          <p class="eyebrow">01 / VIOLIN &amp; BOW</p>
+          <p class="eyebrow">01 / VIOLIN MODEL</p>
           <h2>Explore the<br><em>construction.</em></h2>
           <p>Drag to rotate · Scroll to zoom</p>
         </div>
@@ -126,7 +126,7 @@
         <div class="model-error" id="model-error" hidden>
           <p class="eyebrow">MODEL LOAD FAILED</p>
           <h3>The GLB did not reach this viewer.</h3>
-          <p id="model-error-copy">The original museum model could not be parsed. Choose the original GLB or the full Sketchfab ZIP download. No substitute model is shown.</p>
+          <p id="model-error-copy">The original model could not be parsed. Choose the original GLB or the full Sketchfab ZIP download. No substitute model is shown.</p>
           <a href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">Open the rigged violin model page ↗</a>
           <button type="button" id="choose-file-error-btn">Choose a GLB file</button>
         </div>
