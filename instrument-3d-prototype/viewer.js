@@ -1283,6 +1283,8 @@ function updateSelectedTimeline(key, rawValue) {
 
 function previewSelectedTimeline() {
   if (!selectedCandidateRegionId) return;
+  if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
+  syncMotionTuningControls(selectedCandidateRegionId);
   const timeline = getComponentTimeline(selectedCandidateRegionId);
   playComponentSequence("enter", selectedCandidateRegionId, {
     cycle: {
@@ -2274,6 +2276,10 @@ function animate() {
         setRegionLabelProgress(motion.region, sequence.mode === "enter" ? 1 : 0);
       }
       if (sequence.cycle && sequence.mode === "enter") {
+        incomingButton.classList.remove("is-active");
+        outgoingButton.classList.remove("is-active");
+        incomingButton.setAttribute("aria-pressed", "false");
+        outgoingButton.setAttribute("aria-pressed", "false");
         componentSequenceMotion = {
           mode: "hold",
           targetRegionId: sequence.targetRegionId,
