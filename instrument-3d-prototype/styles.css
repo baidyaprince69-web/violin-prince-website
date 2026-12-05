@@ -706,3 +706,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   opacity: .38;
   pointer-events: none;
 }
+
+.mode-button:disabled, .utility-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
