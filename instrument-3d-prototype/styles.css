@@ -737,27 +737,69 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   padding: 0 8px 10px;
 }
 .geometry-island-note {
-  margin: 0 0 8px;
+  margin: 0 0 9px;
   color: #8f8679;
   font-size: 8px;
   line-height: 1.55;
 }
-.geometry-island-item {
-  display: grid;
-  gap: 3px;
-  padding: 7px 8px;
-  border: 1px solid rgba(231, 214, 186, .10);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, .12);
-}
-.geometry-island-item + .geometry-island-item { margin-top: 5px; }
-.geometry-island-title {
+.geometry-island-mesh {
+  display: block;
+  margin: 8px 0 5px;
   color: #e0d2b9;
   font: 8px var(--mono);
 }
-.geometry-island-detail {
-  color: #9e9485;
-  font: 7px/1.5 var(--mono);
+.geometry-island-list {
+  display: grid;
+  gap: 4px;
+  max-height: 180px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205, 171, 112, .32) transparent;
+}
+.geometry-island-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 7px;
+  text-align: left;
+  border: 1px solid rgba(231, 214, 186, .10);
+  border-radius: 7px;
+  color: #c9c0b1;
+  background: rgba(0, 0, 0, .12);
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.geometry-island-button:hover,
+.geometry-island-button.is-active {
+  color: #e9fff9;
+  border-color: rgba(105, 224, 209, .55);
+  background: rgba(105, 224, 209, .10);
+}
+.geometry-island-rank {
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(105, 224, 209, .35);
+  border-radius: 50%;
+  color: #9af0e5;
+  font: 8px var(--mono);
+}
+.geometry-island-button-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.geometry-island-button-copy strong {
+  font: 8px var(--mono);
+  color: inherit;
+}
+.geometry-island-button-copy small {
+  color: #948b7d;
+  font: 7px var(--mono);
 }
 .animation-clips {
   display: flex;
@@ -802,8 +844,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .scene-stats { padding: 0 5px 8px; font-size: 8px; }
   .geometry-islands { padding: 0 5px 8px; }
   .geometry-island-note { font-size: 7px; }
-  .geometry-island-title { font-size: 7px; }
-  .geometry-island-detail { font-size: 6px; }
+  .geometry-island-mesh { font-size: 7px; }
+  .geometry-island-list { max-height: 130px; }
+  .geometry-island-button { min-height: 30px; padding: 4px 5px; }
+  .geometry-island-rank { width: 22px; height: 22px; flex-basis: 22px; }
+  .geometry-island-button-copy strong { font-size: 7px; }
+  .geometry-island-button-copy small { font-size: 6px; }
   .animation-clips { padding: 0 5px 8px; }
   .hierarchy-report { max-height: 110px; margin: 0 5px 8px; font-size: 7px; }
 }
