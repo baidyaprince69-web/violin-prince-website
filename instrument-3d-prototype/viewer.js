@@ -462,6 +462,7 @@ function addPartMarker(record) {
   markerObject.position.y += Math.max(0.006, modelRadius * 0.014);
   record.mesh.add(markerObject);
   record.marker = marker;
+  record.markerObject = markerObject;
 }
 
 function getTriangleCount(geometry) {
@@ -1003,9 +1004,10 @@ function buildCandidateAssembly() {
       }
 
       if (record.marker) {
-        record.mesh.remove(record.marker);
-        record.marker.element.remove();
+        record.mesh.remove(record.markerObject);
+        record.marker.remove();
         record.marker = null;
+        record.markerObject = null;
       }
       record.mesh.visible = false;
     }
@@ -1097,11 +1099,12 @@ function buildCandidateAssembly() {
     }
     for (const record of partRecords) {
       if (record.marker) {
-        record.mesh.remove(record.marker);
-        record.marker.element?.remove();
+        record.mesh.remove(record.markerObject);
+        record.marker.remove();
       }
       record.mesh.visible = true;
       record.marker = null;
+      record.markerObject = null;
       record.originalGeometry = null;
       record.regionMeshes = null;
       record.regionByRoot = null;
