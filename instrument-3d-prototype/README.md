@@ -135,6 +135,8 @@ Browser rendering, actual pointer interactions, label collisions, component appe
 - Rotation boundary: bounding-box-center rotations are presentation effects only and do not claim mechanically correct part hinges.
 - Selected-component tuning: three independent range controls set travel distance (0.50×–2.75×), rotation amount (0×–2.50×), and speed (0.50×–2.00×) for the currently selected candidate group. The override map is keyed by region ID, survives candidate selection changes, resets one part at a time, and clears when a new model is installed.
 - Tuning application: distance and rotation multipliers apply to Part in / Part out and global Assemble / Explode transitions; speed adjusts each component's transition duration and choreography delay. Slider changes are saved for the next movement rather than interrupting an animation already in progress.
+- Per-component timeline: independent In delay/duration, Hold duration, and Out delay/duration values are stored by candidate-region ID. Preview runs one selected part through entrance, hold, and exit; custom In/Out timing values are also used by the corresponding global sequence. Reset restores motion and timeline defaults.
+- Cycle preview timing: the timeline total is calculated from all five editable stages; the preview waits at the assembled position for the configured hold and exit delay before beginning the exit.
 - Browser interaction and visual appearance: not yet verified in an actual browser session.
 
 ## Isolation
