@@ -35,6 +35,8 @@ Open the Sketchfab page and download the original GLB or glTF ZIP, then load it 
 
 The page footer credits the model creator and links to the source. The viewer parses the selected file locally in the browser and does not upload it to this repository or another server.
 
+Model replacement is also handled locally: when a new asset replaces the previous scene, the viewer disposes shared geometries, materials, and textures without double-disposing shared resources. ImageBitmap-backed texture buffers are explicitly closed after their GPU textures are released. If a newer file selection supersedes an in-progress parse, the stale parsed scene is disposed rather than being left allocated in memory.
+
 ## What the prototype does
 
 - Loads the original GLB with GLTFLoader.
