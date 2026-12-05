@@ -413,7 +413,7 @@ function fitCamera(resetTarget) {
   if (!camera || !controls || !modelWrapper) return;
   const portraitFactor = camera.aspect < 0.78 ? 1.16 : 1;
   const distance = Math.max(1.15, modelRadius * 3.45 * portraitFactor);
-  const direction = new THREE.Vector3(0.53, 0.18, 1).normalize();
+  const direction = new THREE.Vector3(1, 0.18, 0.4).normalize();
   defaultCameraPosition.copy(direction.multiplyScalar(distance));
   defaultTarget.set(0, 0, 0);
 
