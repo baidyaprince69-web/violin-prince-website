@@ -20,16 +20,18 @@ The prototype uses browser ES modules, an import map, Three.js 0.170.0, and the 
 
 ## Model source and attribution
 
-Model: “Violin and Bow” by vinish.dev  
-Source and download page: https://vinish.dev/free-3d-models/musical-instruments  
-Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)  
-Licence text: https://creativecommons.org/licenses/by/4.0/
+Selected replacement candidate: **Violin (Interwar period)** by Virtual Museums of Małopolska.
 
-The publisher confirms that the model is 26,565 triangles, about 1.2 MB, and that model-part tags correspond to separate node names. The publisher also identifies models.vinish.dev as its file host, but the public page does not document a stable per-model GLB URL. This prototype therefore does not guess one.
+Model page: https://sketchfab.com/3d-models/violin-a784af0713a643b19ffcf65194bc0fbf  
+Collection: Virtual Museums of Małopolska / Sketchfab  
+Licence: CC0 1.0 Universal (public domain)  
+Source preview: a traditional wooden acoustic violin with a bow laid across the strings.
 
-Open the publisher's page, choose the “Violin and Bow” model, and download its GLB. Use “Load downloaded GLB” or drag the original .glb file into the viewer. The file is parsed locally in the browser; it is not uploaded to this repository or sent to a server.
+This replaces the rejected Vinish.Dev asset. The museum scan is a real, conventional violin rather than a stylised or newly designed interpretation. The model source is credited in the page footer even though CC0 does not require attribution.
 
-The required attribution is visible in the page footer. Do not silently replace the original asset with a different model.
+Open the Sketchfab page and download the original model. Load the GLB with “Load downloaded GLB” or drop it into the viewer. The file is parsed locally in the browser; it is not uploaded to this repository or sent to a server.
+
+**Important:** A photogrammetric museum scan can be one continuous mesh. The actual GLB hierarchy must be inspected before promising individual component separation. If the bow or violin parts are merged into one mesh, the next step is to assess whether the original source provides separated objects or whether careful manual segmentation is needed. Do not invent mesh names or imply that a scanned surface already has mechanical assembly parts.
 
 ## What the prototype does
 
