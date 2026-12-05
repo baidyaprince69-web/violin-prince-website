@@ -105,7 +105,7 @@ The **Explode parts** control lazily builds separate non-indexed BufferGeometrie
 
 ### Independent entrance and exit motion paths
 
-The selected-part Motion settings now include two independent path selectors: **Entrance** and **Exit**. Each can use the original component-specific arc or one of five authored movement styles: **Glide**, **Lift**, **Sweep**, **Orbit**, or **Twist**. The selectors are stored independently per candidate component. Path styles adjust the curved travel path and rotation profile while retaining each component's own base direction, travel distance multiplier, speed, timeline timings, and easing preset. They apply to targeted Part in / Part out actions and to the corresponding global Assemble / Explode and Part entrance / Part exit transitions. Reset restores the component's original path profiles.
+The selected-part Motion settings now include two independent path selectors: **Entrance** and **Exit**. Each can use the original component-specific arc or one of five authored movement styles: **Glide**, **Lift**, **Sweep**, **Orbit**, or **Twist**. The selectors are stored independently per candidate component. Path styles adjust the curved travel path and rotation profile while retaining each component's own base direction, travel distance multiplier, speed, timeline timings, and easing preset. They apply to targeted Part in / Part out actions and to the corresponding global Assemble / Explode and Part entrance / Part exit transitions. Reset restores the component's original path profiles. Changing the distance/speed motion preset preserves the separately selected entrance and exit styles.
 
 ### Per-component animation timeline
 
