@@ -20,6 +20,7 @@ const selectedPart = $("#selected-part");
 const selectedPartInButton = $("#selected-part-in");
 const selectedPartOutButton = $("#selected-part-out");
 const motionTuning = $("#motion-tuning");
+const partsPanel = $(".parts-panel");
 const motionDistanceInput = $("#motion-distance");
 const motionRotationInput = $("#motion-rotation");
 const motionSpeedInput = $("#motion-speed");
@@ -838,9 +839,13 @@ function createRegionPivot(group) {
 function createRegionLabel(region, group) {
   if (region.unclassified) return null;
 
+  const anchor = document.createElement("div");
+  anchor.className = "model-pin-region-anchor";
+  anchor.style.pointerEvents = "none";
   const button = document.createElement("button");
   button.type = "button";
   button.className = "model-pin model-pin-region";
+  anchor.appendChild(button);
   button.textContent = region.shortLabel;
   button.setAttribute("aria-label", "Select " + region.label);
   button.style.opacity = "0";
@@ -856,13 +861,14 @@ function createRegionLabel(region, group) {
 
   const center = bounds.getCenter(new THREE.Vector3());
   group.worldToLocal(center);
-  const marker = new CSS2DObject(button);
+  const marker = new CSS2DObject(anchor);
   marker.position.copy(center);
   if (region.labelOffset) {
     marker.position.add(new THREE.Vector3(...region.labelOffset));
   }
   group.add(marker);
   region.labelElement = button;
+  region.labelAnchorElement = anchor;
   return marker;
 }
 
@@ -1097,7 +1103,9 @@ function buildCandidateAssembly() {
     }
     for (const geometry of generatedGeometries) geometry.dispose();
     for (const region of candidateRegions) {
+      region.labelAnchorElement?.remove();
       region.labelElement?.remove();
+      region.labelAnchorElement = null;
       region.labelElement = null;
       region.button?.classList.remove("is-active");
     }
@@ -2062,7 +2070,9 @@ function installModel(gltf, fileName) {
 
   if (modelScene) {
     for (const region of candidateRegions) {
+      region.labelAnchorElement?.remove();
       region.labelElement?.remove();
+      region.labelAnchorElement = null;
       region.labelElement = null;
       region.button = null;
     }
@@ -2483,6 +2493,15 @@ for (const [key, input] of Object.entries(timelineInputs)) {
   });
 }
 timelinePreviewButton.addEventListener("click", previewSelectedTimeline);
+motionTuning.addEventListener("toggle", () => {
+  if (!motionTuning.open) return;
+  requestAnimationFrame(() => {
+    partsPanel.scrollTo({
+      top: partsPanel.scrollHeight,
+      behavior: prefersReducedMotion() ? "auto" : "smooth"
+    });
+  });
+});
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
