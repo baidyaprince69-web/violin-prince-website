@@ -107,27 +107,18 @@ The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473
 
 The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, skin data, animation clips, and indexed geometry-island counts are read from the loaded asset.
 
-The topology explorer now lists the 30 largest connected islands per mesh. Selecting an entry adds a temporary highlighted overlay to that exact indexed triangle group and reports its triangle count and local bounding-box span. The selection is an inspection aid only; it does not detach or move the island, and does not claim that the island is a complete physical violin part.
+The topology explorer shows up to the 80 largest connected islands per mesh, including every island used in the 17-group candidate split. Selecting an entry highlights its exact indexed triangles and reports its triangle count and local bounding-box span. The selection is an inspection aid; it does not by itself prove the mechanical identity of a physical violin part.
 
-A spatial review image was generated locally from the uploaded GLB to compare front and side projections. The largest islands are concentrated in the body surfaces, neck/scroll assembly, bridge area, f-hole region, and tail-end region. This is a location-based observation, not a verified semantic decomposition.
+The 17-group mapping is documented above. Four long-axis islands are presented as separate string candidates, and four spatially paired peg assemblies are presented with neutral A–D identifiers. Tailpiece fittings remain a spatial candidate cluster rather than a confirmed fine-tuner identification. Only the mapped islands are assigned to named candidate groups; 533 of the main mesh's 581 connected islands remain in the explicit unclassified group. The original model has no working skin or animation clips, and no separately named bow mesh.
 
-| Topology ranks | Observed region | Interpretation confidence |
-|---|---|---|
-| 1–2 | Main body surfaces | High for body location; front/back naming not established |
-| 3, 9, 11, 13–18, 28–37 | Scroll and pegbox area | High for region; individual peg/scroll labels not verified |
-| 4–7 | Long narrow geometry following the neck/string path | Medium; likely neck/fingerboard/string-related geometry, exact grouping unconfirmed |
-| 8, 10, 27 | Central crosswise geometry around the bridge position | Medium; bridge-area candidate only |
-| 23–26 | Upper body, including the f-hole and side/rib region | Medium; several surfaces overlap in projection |
-| 17, 19–22 | Lower body/tail-end region | Medium; tailpiece/end-button grouping not confirmed |
-
-Physical component grouping, meaningful exploded offsets, and desktop/mobile review remain future work. This PR remains a draft until those steps are completed and the model is approved.
+Browser rendering, actual pointer interactions, label collisions, component appearance, and desktop/mobile layouts still require a real browser review. Candidate names and explosion directions must be visually approved before this prototype is considered finished.
 
 ## Verification record — component split
 
 - JavaScript syntax parse: passed.
 - Main mesh: 116,821 triangles / 581 indexed connected islands.
 - Auxiliary mesh: 473 triangles / 9 indexed connected islands.
-- Sixteen provisional named groups + one unclassified group: 117,294 triangles total.
+- Sixteen provisional named candidate groups + one unclassified group: 117,294 triangles total.
 - Independent partition audit: all source faces assigned once; no dropped or duplicated triangles.
 - Vertex attributes copied: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`–`TEXCOORD_7`.
 - Browser interaction and visual appearance: not yet verified in an actual browser session.
