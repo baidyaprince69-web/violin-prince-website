@@ -711,3 +711,69 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   opacity: .35;
   cursor: not-allowed;
 }
+
+
+/* Live node hierarchy and rig diagnostics */
+.scene-audit {
+  margin: 0 12px 12px;
+  border-top: 1px solid var(--line);
+  color: #d9d0c1;
+}
+.scene-audit summary {
+  padding: 11px 8px 9px;
+  color: var(--brass-light);
+  cursor: pointer;
+  list-style-position: inside;
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.scene-stats {
+  padding: 0 8px 10px;
+  color: #b7ad9d;
+  font: 9px/1.7 var(--mono);
+}
+.animation-clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px 10px;
+}
+.animation-clip-button {
+  padding: 7px 9px;
+  border: 1px solid rgba(205, 171, 112, .28);
+  border-radius: 7px;
+  color: #e5d5b9;
+  background: rgba(205, 171, 112, .08);
+  font-size: 9px;
+  cursor: pointer;
+}
+.animation-clip-button:hover {
+  border-color: rgba(236, 212, 168, .6);
+  background: rgba(205, 171, 112, .16);
+}
+.animation-clip-button.is-active {
+  color: #18140e;
+  background: var(--brass-light);
+}
+.hierarchy-report {
+  max-height: 170px;
+  margin: 0 8px 11px;
+  padding: 9px;
+  overflow: auto;
+  border: 1px solid rgba(231, 214, 186, .12);
+  border-radius: 7px;
+  color: #b7ad9d;
+  background: rgba(0, 0, 0, .22);
+  font: 8px/1.55 var(--mono);
+  white-space: pre;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205, 171, 112, .32) transparent;
+}
+@media (max-width: 700px) {
+  .scene-audit { margin: 0 8px 8px; }
+  .scene-audit summary { padding: 8px 5px; font-size: 8px; }
+  .scene-stats { padding: 0 5px 8px; font-size: 8px; }
+  .animation-clips { padding: 0 5px 8px; }
+  .hierarchy-report { max-height: 110px; margin: 0 5px 8px; font-size: 7px; }
+}
