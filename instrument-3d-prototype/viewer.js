@@ -1604,7 +1604,10 @@ function setExploded(exploded) {
 
   for (const motion of regionMotionGroups) {
     motion.transitionFrom = motion.group.position.clone();
-    motion.transitionTo = (exploded ? motion.explodedPosition : motion.basePosition).clone();
+    motion.transitionTo = exploded
+      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, motion.tuning.distance)
+      : motion.basePosition.clone();
+    motion.transitionDuration = (prefersReducedMotion() ? 1 : 900) / motion.tuning.speed;
     const opacity = Number.parseFloat(motion.region.labelElement?.style.opacity ?? "0");
     motion.transitionLabelFrom = Number.isFinite(opacity) ? opacity : (exploded ? 0 : 1);
     motion.transitionLabelTo = exploded ? 1 : 0;
@@ -1613,7 +1616,11 @@ function setExploded(exploded) {
       motion.pivot.rotation.y,
       motion.pivot.rotation.z
     );
-    motion.transitionRotationTo = new THREE.Vector3(...(exploded ? motion.animation.exitRotation : [0, 0, 0]));
+    motion.transitionRotationTo = new THREE.Vector3(
+      ...(exploded
+        ? motion.animation.exitRotation.map((angle) => angle * motion.tuning.rotation)
+        : [0, 0, 0])
+    );
   }
 
   explosionMotion = {
@@ -1667,11 +1674,11 @@ function playComponentSequence(mode, targetRegionId = null) {
     const currentPosition = motion.group.position.clone();
     const isAtRest = currentPosition.distanceTo(motion.basePosition) < explosionDistance * 0.06;
     const from = isEntrance && isAtRest
-      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset)
+      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * motion.tuning.distance)
       : currentPosition;
     const to = isEntrance
       ? motion.basePosition.clone()
-      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset);
+      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset * motion.tuning.distance);
     const currentRotation = new THREE.Vector3(
       motion.pivot.rotation.x,
       motion.pivot.rotation.y,
@@ -1680,15 +1687,15 @@ function playComponentSequence(mode, targetRegionId = null) {
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
-    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(explosionDistance);
+    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(explosionDistance * motion.tuning.distance);
     motion.sequenceRotationFrom = isEntrance && isAtRest
-      ? new THREE.Vector3(...profile.enterRotation)
+      ? new THREE.Vector3(...profile.enterRotation.map((angle) => angle * motion.tuning.rotation))
       : currentRotation;
     motion.sequenceRotationTo = isEntrance
       ? new THREE.Vector3(0, 0, 0)
-      : new THREE.Vector3(...profile.exitRotation);
-    motion.sequenceDelay = reduceMotion ? 0 : (targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay));
-    motion.sequenceDuration = reduceMotion ? 1 : profile.duration;
+      : new THREE.Vector3(...profile.exitRotation.map((angle) => angle * motion.tuning.rotation));
+    motion.sequenceDelay = reduceMotion ? 0 : (targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay) / motion.tuning.speed);
+    motion.sequenceDuration = reduceMotion ? 1 : profile.duration / motion.tuning.speed;
     totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
     motion.group.position.copy(from);
     setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
@@ -2135,8 +2142,10 @@ function animate() {
       setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
     }
   } else if (candidateAssemblyReady && explosionMotion.active) {
-    const amount = getCurrentExplosion(now);
+    let allTransitionsComplete = true;
     for (const motion of regionMotionGroups) {
+      const elapsed = clamp((now - explosionMotion.startedAt) / motion.transitionDuration, 0, 1);
+      const amount = easeOutCubic(elapsed);
       motion.group.position.lerpVectors(motion.transitionFrom, motion.transitionTo, amount);
       setRegionLabelProgress(
         motion.region,
@@ -2147,8 +2156,9 @@ function animate() {
         lerp(motion.transitionRotationFrom.y, motion.transitionRotationTo.y, amount),
         lerp(motion.transitionRotationFrom.z, motion.transitionRotationTo.z, amount)
       );
+      if (elapsed < 1) allTransitionsComplete = false;
     }
-    if (amount >= 1) explosionMotion.active = false;
+    if (allTransitionsComplete) explosionMotion.active = false;
   } else if (!candidateAssemblyReady) {
     const amount = explosionMotion.active ? getCurrentExplosion(now) : explosionMotion.to;
     for (const record of partRecords) {
