@@ -32,8 +32,56 @@ const sceneStats = $("#scene-stats");
 const hierarchyReport = $("#hierarchy-report");
 const animationClips = $("#animation-clips");
 const geometryIslands = $("#geometry-islands");
-let activeIslandOverlay = null;
+let activeIslandOverlays = [];
 let activeIslandButton = null;
+
+const candidateRegions = [
+  {
+    id: "body",
+    label: "Body surface candidates",
+    confidence: "High · region only",
+    note: "Two dominant body surfaces and paired outer-side candidates",
+    members: [{ meshIndex: 0, ranks: [1, 2, 25, 26] }]
+  },
+  {
+    id: "neck",
+    label: "Neck / string-path candidates",
+    confidence: "Medium · region only",
+    note: "Elongated islands following the instrument's long axis",
+    members: [{ meshIndex: 0, ranks: [3, 4, 5, 6, 7, 9, 31, 35, 59] }]
+  },
+  {
+    id: "scroll",
+    label: "Scroll / pegbox candidates",
+    confidence: "Medium · region only",
+    note: "Dense cluster around the upper scroll and pegbox end",
+    members: [
+      { meshIndex: 0, ranks: [11, 13, 14, 15, 16, 18, 28, 29, 30, 33, 34, 36, 37] },
+      { meshIndex: 1, ranks: [1, 2, 3, 4, 5, 6, 7, 8, 9] }
+    ]
+  },
+  {
+    id: "bridge",
+    label: "Bridge-area candidates",
+    confidence: "Low · visual review needed",
+    note: "Small transverse islands near the central string crossing",
+    members: [{ meshIndex: 0, ranks: [8, 10, 27, 32, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48] }]
+  },
+  {
+    id: "f-holes",
+    label: "F-hole-area candidates",
+    confidence: "Low · visual review needed",
+    note: "Paired curved surfaces in the central body region",
+    members: [{ meshIndex: 0, ranks: [23, 24] }]
+  },
+  {
+    id: "tail",
+    label: "Tail-end candidates",
+    confidence: "Medium · region only",
+    note: "Lower-end cluster including a long central surface",
+    members: [{ meshIndex: 0, ranks: [12, 17, 19, 20, 21, 22] }]
+  }
+];
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -355,7 +403,7 @@ function analyseGeometryIslands(geometry) {
       bounds: vertexBounds.get(root) || null
     }))
     .sort((a, b) => b.triangles - a.triangles)
-    .slice(0, 30);
+    .slice(0, 80);
 
   for (let face = 0; face < faceRoots.length; face++) {
     faceRoots[face] = find(indices[face * 3]);
@@ -531,67 +579,58 @@ function renderAnimationControls(clips) {
 }
 
 function clearGeometryIslandSelection() {
-  const hadSelection = Boolean(activeIslandOverlay);
-  if (activeIslandOverlay) {
-    const parent = activeIslandOverlay.parent;
-    parent?.remove(activeIslandOverlay);
-    activeIslandOverlay.geometry.dispose();
-    activeIslandOverlay.material.dispose();
+  for (const entry of activeIslandOverlays) {
+    entry.parent.remove(entry.object);
+    entry.object.geometry.dispose();
+    entry.object.material.dispose();
   }
-  activeIslandOverlay = null;
+  activeIslandOverlays = [];
   activeIslandButton?.classList.remove("is-active");
   activeIslandButton = null;
 
-  if (hadSelection) {
-    selectedPart.querySelector(".selected-index").textContent = "—";
-    selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
-    selectedPart.querySelector(".selected-copy small").textContent =
-      "Select a marker, mesh, or topology island to inspect it.";
-    setStatus("MODEL READY", "ready");
-  }
+  selectedPart.querySelector(".selected-index").textContent = "—";
+  selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
+  selectedPart.querySelector(".selected-copy small").textContent =
+    "Select a mesh, candidate zone, or topology island to inspect it.";
+  setStatus("MODEL READY", "ready");
 }
 
-function selectGeometryIsland(record, island, button) {
-  clearGeometryIslandSelection();
-
+function buildIslandOverlay(record, island) {
   const source = record.mesh.geometry;
   const sourcePositions = source.attributes.position;
   const sourceNormals = source.attributes.normal;
   const sourceIndices = source.index.array;
   const faceRoots = record.geometryIslands.faceRoots;
-  const vertexTriples = [];
+  const positions = new Float32Array(island.triangles * 9);
+  const normals = sourceNormals ? new Float32Array(island.triangles * 9) : null;
+  let cursor = 0;
 
   for (let face = 0; face < faceRoots.length; face++) {
     if (faceRoots[face] !== island.root) continue;
     const offset = face * 3;
-    vertexTriples.push(
-      sourceIndices[offset],
-      sourceIndices[offset + 1],
-      sourceIndices[offset + 2]
-    );
-  }
-
-  if (!vertexTriples.length) return;
-
-  const positions = new Float32Array(vertexTriples.length * 3);
-  const normals = sourceNormals ? new Float32Array(vertexTriples.length * 3) : null;
-
-  for (let i = 0; i < vertexTriples.length; i++) {
-    const vertex = vertexTriples[i];
-    positions[i * 3] = sourcePositions.getX(vertex);
-    positions[i * 3 + 1] = sourcePositions.getY(vertex);
-    positions[i * 3 + 2] = sourcePositions.getZ(vertex);
-
-    if (normals) {
-      normals[i * 3] = sourceNormals.getX(vertex);
-      normals[i * 3 + 1] = sourceNormals.getY(vertex);
-      normals[i * 3 + 2] = sourceNormals.getZ(vertex);
+    for (let corner = 0; corner < 3; corner++) {
+      const vertex = sourceIndices[offset + corner];
+      positions[cursor] = sourcePositions.getX(vertex);
+      positions[cursor + 1] = sourcePositions.getY(vertex);
+      positions[cursor + 2] = sourcePositions.getZ(vertex);
+      if (normals) {
+        normals[cursor] = sourceNormals.getX(vertex);
+        normals[cursor + 1] = sourceNormals.getY(vertex);
+        normals[cursor + 2] = sourceNormals.getZ(vertex);
+      }
+      cursor += 3;
     }
   }
 
+  if (!cursor) return null;
+
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  if (normals) geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions.subarray(0, cursor), 3));
+  if (normals) {
+    geometry.setAttribute("normal", new THREE.BufferAttribute(normals.subarray(0, cursor), 3));
+  } else {
+    geometry.computeVertexNormals();
+  }
   geometry.computeBoundingSphere();
 
   const material = new THREE.MeshBasicMaterial({
@@ -606,12 +645,24 @@ function selectGeometryIsland(record, island, button) {
   });
 
   const overlay = new THREE.Mesh(geometry, material);
-  overlay.name = "Selected topology island " + String(island.rank).padStart(2, "0");
+  overlay.name = "Topology island " + String(island.rank).padStart(2, "0");
   overlay.renderOrder = 10;
   overlay.frustumCulled = false;
-  record.mesh.add(overlay);
+  return overlay;
+}
 
-  activeIslandOverlay = overlay;
+function attachIslandOverlay(record, island) {
+  const overlay = buildIslandOverlay(record, island);
+  if (!overlay) return false;
+  record.mesh.add(overlay);
+  activeIslandOverlays.push({ parent: record.mesh, object: overlay });
+  return true;
+}
+
+function selectGeometryIsland(record, island, button) {
+  clearGeometryIslandSelection();
+  if (!attachIslandOverlay(record, island)) return;
+
   activeIslandButton = button;
   button.classList.add("is-active");
 
@@ -631,13 +682,86 @@ function selectGeometryIsland(record, island, button) {
   setStatus("ISLAND " + String(island.rank).padStart(2, "0") + " HIGHLIGHTED", "ready");
 }
 
+function selectCandidateRegion(region, button) {
+  clearGeometryIslandSelection();
+
+  let selectedTriangles = 0;
+  let selectedIslands = 0;
+
+  for (const member of region.members) {
+    const record = partRecords[member.meshIndex];
+    if (!record?.geometryIslands?.largest) continue;
+
+    for (const rank of member.ranks) {
+      const island = record.geometryIslands.largest[rank - 1];
+      if (!island) continue;
+      if (attachIslandOverlay(record, island)) {
+        selectedTriangles += island.triangles;
+        selectedIslands++;
+      }
+    }
+  }
+
+  if (!selectedIslands) {
+    setStatus("CANDIDATE REGION NOT AVAILABLE", "error");
+    return;
+  }
+
+  activeIslandButton = button;
+  button.classList.add("is-active");
+
+  selectedPart.querySelector(".selected-index").textContent =
+    String(selectedIslands).padStart(2, "0");
+  selectedPart.querySelector(".selected-copy strong").textContent = region.label;
+  selectedPart.querySelector(".selected-copy small").textContent =
+    selectedIslands + " topology islands · " + selectedTriangles.toLocaleString() +
+    " triangles · " + region.confidence;
+
+  setStatus(region.id.toUpperCase() + " REGION HIGHLIGHTED", "ready");
+}
+
 function renderGeometryIslandAudit(records) {
   geometryIslands.replaceChildren();
 
   const note = document.createElement("p");
   note.className = "geometry-island-note";
-  note.textContent = "Select a large connected island to highlight it on the model. These are topology IDs, not confirmed physical-part names. Showing the 30 largest of each mesh.";
+  note.textContent = "Candidate zones group topology IDs by measured position and shape. They are inspection aids, not approved physical-part labels.";
   geometryIslands.appendChild(note);
+
+  const regionHeading = document.createElement("strong");
+  regionHeading.className = "geometry-island-mesh";
+  regionHeading.textContent = "CANDIDATE REGIONS";
+  geometryIslands.appendChild(regionHeading);
+
+  const regionList = document.createElement("div");
+  regionList.className = "geometry-region-list";
+
+  for (const region of candidateRegions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "geometry-region-button";
+    button.title = region.note + " · " + region.confidence;
+
+    const name = document.createElement("strong");
+    name.textContent = region.label;
+
+    const confidence = document.createElement("small");
+    confidence.textContent = region.confidence;
+
+    const detail = document.createElement("span");
+    detail.textContent = region.note;
+
+    button.append(name, confidence, detail);
+    button.addEventListener("click", () => selectCandidateRegion(region, button));
+    regionList.appendChild(button);
+  }
+
+  geometryIslands.appendChild(regionList);
+
+  const islandHeading = document.createElement("strong");
+  islandHeading.className = "geometry-island-mesh";
+  islandHeading.textContent = "INDIVIDUAL ISLANDS";
+  geometryIslands.appendChild(islandHeading);
 
   for (const record of records) {
     const result = record.geometryIslands;
@@ -652,7 +776,7 @@ function renderGeometryIslandAudit(records) {
     const list = document.createElement("div");
     list.className = "geometry-island-list";
 
-    result.largest.forEach((island, index) => {
+    result.largest.slice(0, 30).forEach((island, index) => {
       island.rank = index + 1;
       const button = document.createElement("button");
       button.type = "button";
