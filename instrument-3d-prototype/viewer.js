@@ -32,6 +32,7 @@ const sceneStats = $("#scene-stats");
 const hierarchyReport = $("#hierarchy-report");
 const animationClips = $("#animation-clips");
 const geometryIslands = $("#geometry-islands");
+const sceneAudit = $("#scene-audit");
 let activeIslandOverlays = [];
 let activeIslandButton = null;
 let candidateAssemblyReady = false;
@@ -876,6 +877,7 @@ function buildCandidateAssembly() {
     }
 
     candidateAssemblyReady = true;
+    sceneAudit.open = true;
     partsIntro.textContent = "Eight geometry groups are now independently movable. The original GLB meshes are preserved but hidden while the separated view is active.";
     setStatus("CANDIDATE COMPONENTS READY · 8 GROUPS", "ready");
     return true;
@@ -1457,6 +1459,11 @@ function installModel(gltf, fileName) {
   modelAnimations = [];
 
   if (modelScene) {
+    for (const region of candidateRegions) {
+      region.labelElement?.remove();
+      region.labelElement = null;
+      region.button = null;
+    }
     modelWrapper.remove(modelScene);
     disposeObjectTree(modelScene);
   }
