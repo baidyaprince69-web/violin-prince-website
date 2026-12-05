@@ -78,7 +78,18 @@ The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. 
 
 The topology explorer now lists the 30 largest connected islands per mesh. Selecting an entry adds a temporary highlighted overlay to that exact indexed triangle group and reports its triangle count and local bounding-box span. The selection is an inspection aid only; it does not detach or move the island, and does not claim that the island is a complete physical violin part.
 
-A spatial review image was generated locally from the uploaded GLB to compare front and side projections. The largest islands are concentrated in the body surfaces, neck/scroll assembly, bridge area, f-hole region, and tail-end region. This is a location-based observation, not a verified semantic decomposition. Physical component grouping, meaningful exploded offsets, and desktop/mobile review remain future work. This PR remains a draft until those steps are completed and the model is approved.
+A spatial review image was generated locally from the uploaded GLB to compare front and side projections. The largest islands are concentrated in the body surfaces, neck/scroll assembly, bridge area, f-hole region, and tail-end region. This is a location-based observation, not a verified semantic decomposition.
+
+| Topology ranks | Observed region | Interpretation confidence |
+|---|---|---|
+| 1–2 | Main body surfaces | High for body location; front/back naming not established |
+| 3, 9, 11, 13–18, 28–37 | Scroll and pegbox area | High for region; individual peg/scroll labels not verified |
+| 4–7 | Long narrow geometry following the neck/string path | Medium; likely neck/fingerboard/string-related geometry, exact grouping unconfirmed |
+| 8, 10, 27 | Central crosswise geometry around the bridge position | Medium; bridge-area candidate only |
+| 23–26 | Upper body, including the f-hole and side/rib region | Medium; several surfaces overlap in projection |
+| 17, 19–22 | Lower body/tail-end region | Medium; tailpiece/end-button grouping not confirmed |
+
+Physical component grouping, meaningful exploded offsets, and desktop/mobile review remain future work. This PR remains a draft until those steps are completed and the model is approved.
 
 ## Isolation
 
