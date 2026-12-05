@@ -732,6 +732,12 @@ function buildCandidateAssembly() {
     }
   }
 
+  clearGeometryIslandSelection();
+  clearCandidateRegionHighlight();
+  if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
+  for (const record of partRecords) clearHighlight(record);
+  selectedRecord = null;
+
   const rootAssignments = candidateRegionAssignments();
   const plans = [];
   const generatedGeometries = [];
@@ -817,7 +823,7 @@ function buildCandidateAssembly() {
 
       for (const [regionId, geometry] of regionGeometries) {
         const region = candidateRegions.find((item) => item.id === regionId);
-        const mesh = new THREE.Mesh(geometry, record.mesh.material);
+        const mesh = new THREE.Mesh(geometry, record.originalMaterial || record.mesh.material);
         mesh.name = region.label + " · " + (record.rawName || "source mesh " + (record.index + 1));
         mesh.castShadow = record.mesh.castShadow;
         mesh.receiveShadow = record.mesh.receiveShadow;
@@ -870,6 +876,7 @@ function buildCandidateAssembly() {
     }
 
     candidateAssemblyReady = true;
+    partsIntro.textContent = "Eight geometry groups are now independently movable. The original GLB meshes are preserved but hidden while the separated view is active.";
     setStatus("CANDIDATE COMPONENTS READY · 8 GROUPS", "ready");
     return true;
   } catch (error) {
@@ -882,6 +889,7 @@ function buildCandidateAssembly() {
     for (const geometry of generatedGeometries) geometry.dispose();
     for (const record of partRecords) {
       record.mesh.visible = true;
+      record.marker = null;
       record.originalGeometry = null;
       record.regionMeshes = null;
       record.regionByRoot = null;
@@ -906,25 +914,29 @@ function clearCandidateRegionHighlight() {
   activeComponentHighlights = [];
 }
 
+function highlightComponentMesh(mesh) {
+  if (!mesh?.material) return;
+  const original = mesh.material;
+  const cloneOne = (material) => {
+    const clone = material.clone();
+    if (clone.emissive) {
+      clone.emissive.set(0x176b62);
+      clone.emissiveIntensity = 0.65;
+    }
+    return clone;
+  };
+  const highlight = Array.isArray(original) ? original.map(cloneOne) : cloneOne(original);
+  mesh.material = highlight;
+  activeComponentHighlights.push({ mesh, original, highlight });
+}
+
 function highlightCandidateRegion(regionId) {
   clearCandidateRegionHighlight();
   const motion = regionMotionGroups.find((entry) => entry.region.id === regionId);
   if (!motion) return;
 
   motion.group.traverse((object) => {
-    if (!object.isMesh || !object.material) return;
-    const original = object.material;
-    const cloneOne = (material) => {
-      const clone = material.clone();
-      if (clone.emissive) {
-        clone.emissive.set(0x176b62);
-        clone.emissiveIntensity = 0.65;
-      }
-      return clone;
-    };
-    const highlight = Array.isArray(original) ? original.map(cloneOne) : cloneOne(original);
-    object.material = highlight;
-    activeComponentHighlights.push({ mesh: object, original, highlight });
+    if (object.isMesh) highlightComponentMesh(object);
   });
 }
 
@@ -1010,6 +1022,8 @@ function attachIslandOverlay(record, island) {
 function selectGeometryIsland(record, island, button) {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
+  if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
+  selectedRecord = null;
   if (!attachIslandOverlay(record, island)) return;
 
   activeIslandButton = button;
@@ -1034,6 +1048,13 @@ function selectGeometryIsland(record, island, button) {
 function selectCandidateRegion(region, button) {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
+  if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
+  selectedRecord = null;
+
+  if (region.unclassified && !candidateAssemblyReady) {
+    setStatus("EXPLODE COMPONENTS TO INSPECT UNCLASSIFIED DETAILS", "error");
+    return;
+  }
 
   let selectedTriangles = 0;
   let selectedIslands = 0;
@@ -1269,10 +1290,16 @@ function applyHighlight(record) {
 
 function selectPart(record) {
   clearGeometryIslandSelection();
+  clearCandidateRegionHighlight();
   if (selectedRecord && selectedRecord !== record) clearHighlight(selectedRecord);
   selectedRecord = record;
   clearHighlight(record);
-  applyHighlight(record);
+
+  if (candidateAssemblyReady && record.regionMeshes) {
+    for (const mesh of record.regionMeshes.values()) highlightComponentMesh(mesh);
+  } else {
+    applyHighlight(record);
+  }
 
   for (const part of partRecords) {
     const isSelected = part === record;
@@ -1299,6 +1326,7 @@ function selectPart(record) {
 }
 
 function deselectPart() {
+  if (candidateAssemblyReady) clearCandidateRegionHighlight();
   if (selectedRecord) clearHighlight(selectedRecord);
   selectedRecord = null;
   for (const part of partRecords) {
