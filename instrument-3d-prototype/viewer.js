@@ -738,6 +738,10 @@ function buildCandidateAssembly() {
   if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
   for (const record of partRecords) clearHighlight(record);
   selectedRecord = null;
+  selectedPart.querySelector(".selected-index").textContent = "—";
+  selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
+  selectedPart.querySelector(".selected-copy small").textContent =
+    "Select a candidate group or topology island to inspect it.";
 
   const rootAssignments = candidateRegionAssignments();
   const plans = [];
