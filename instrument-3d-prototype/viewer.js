@@ -1188,7 +1188,7 @@ function renderGeometryIslandAudit(records) {
 
   const note = document.createElement("p");
   note.className = "geometry-island-note";
-  note.textContent = "Candidate zones group topology IDs by measured position and shape. They are inspection aids, not approved physical-part labels.";
+  note.textContent = "Select a connected island to highlight its exact triangles. These are topology IDs, not approved physical-part names. Showing up to 80 large islands per mesh.";
   geometryIslands.appendChild(note);
 
   const regionHeading = document.createElement("strong");
@@ -1241,7 +1241,7 @@ function renderGeometryIslandAudit(records) {
     const list = document.createElement("div");
     list.className = "geometry-island-list";
 
-    result.largest.slice(0, 30).forEach((island, index) => {
+    result.largest.slice(0, 80).forEach((island, index) => {
       island.rank = index + 1;
       const button = document.createElement("button");
       button.type = "button";
