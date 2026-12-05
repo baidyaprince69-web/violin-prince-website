@@ -1022,7 +1022,10 @@ function attachIslandOverlay(record, island) {
 function selectGeometryIsland(record, island, button) {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
-  if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
+  if (selectedRecord) {
+    selectedRecord.row?.classList.remove("is-selected");
+    clearHighlight(selectedRecord);
+  }
   selectedRecord = null;
   if (!attachIslandOverlay(record, island)) return;
 
@@ -1048,7 +1051,10 @@ function selectGeometryIsland(record, island, button) {
 function selectCandidateRegion(region, button) {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
-  if (selectedRecord) selectedRecord.row?.classList.remove("is-selected");
+  if (selectedRecord) {
+    selectedRecord.row?.classList.remove("is-selected");
+    clearHighlight(selectedRecord);
+  }
   selectedRecord = null;
 
   if (region.unclassified && !candidateAssemblyReady) {
