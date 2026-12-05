@@ -27,6 +27,8 @@ const motionDistanceValue = $("#motion-distance-value");
 const motionRotationValue = $("#motion-rotation-value");
 const motionSpeedValue = $("#motion-speed-value");
 const motionResetButton = $("#motion-reset");
+const motionPresetName = $("#motion-preset-name");
+const motionPresetButtons = [...document.querySelectorAll("[data-motion-preset]")];
 const labelsButton = $("#labels-btn");
 const assembleButton = $("#assemble-btn");
 const explodeButton = $("#explode-btn");
@@ -52,7 +54,16 @@ let regionMotionGroups = [];
 let componentSequenceMotion = null;
 let selectedCandidateRegionId = null;
 const componentTuningOverrides = new Map();
-const DEFAULT_COMPONENT_TUNING = Object.freeze({ distance: 1, rotation: 1, speed: 1 });
+const DEFAULT_COMPONENT_TUNING = Object.freeze({
+  presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1
+});
+const MOTION_PRESETS = Object.freeze({
+  studio: Object.freeze({ label: "Studio", distance: 1, rotation: 1, speed: 1, arc: 1 }),
+  glide: Object.freeze({ label: "Glide", distance: 0.92, rotation: 0.55, speed: 0.78, arc: 1.3 }),
+  orbit: Object.freeze({ label: "Orbit", distance: 1.12, rotation: 1.55, speed: 0.9, arc: 1.7 }),
+  pulse: Object.freeze({ label: "Pulse", distance: 0.76, rotation: 0.38, speed: 1.45, arc: 0.55 }),
+  drift: Object.freeze({ label: "Drift", distance: 1.32, rotation: 0.72, speed: 0.68, arc: 1.8 })
+});
 let activeComponentHighlights = [];
 
 const candidateRegions = [
@@ -1203,6 +1214,13 @@ function syncMotionTuningControls(regionId = null) {
   motionRotationInput.disabled = !enabled;
   motionSpeedInput.disabled = !enabled;
   motionResetButton.disabled = !enabled;
+  motionPresetName.value = MOTION_PRESETS[values.presetId]?.label || "Custom";
+  motionPresetButtons.forEach((button) => {
+    const isActive = button.dataset.motionPreset === values.presetId;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+    button.disabled = !enabled;
+  });
   motionTuning.setAttribute("aria-label", enabled
     ? "Motion settings for " + regionId
     : "Select a candidate component to edit its motion settings");
@@ -1216,11 +1234,26 @@ function updateSelectedMotionTuning(key, rawValue) {
   const value = clamp(Number(rawValue), range[0], range[1]);
   const tuning = getComponentTuning(selectedCandidateRegionId);
   tuning[key] = value;
+  tuning.presetId = "custom";
+  tuning.arc = 1;
   componentTuningOverrides.set(selectedCandidateRegionId, tuning);
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...tuning };
   syncMotionTuningControls(selectedCandidateRegionId);
   setStatus("MOTION SETTINGS SAVED · NEXT MOVEMENT", "ready");
+}
+
+function applySelectedMotionPreset(presetId) {
+  if (!selectedCandidateRegionId) return;
+  const preset = MOTION_PRESETS[presetId];
+  if (!preset) return;
+  const tuning = { ...preset, presetId };
+  delete tuning.label;
+  componentTuningOverrides.set(selectedCandidateRegionId, tuning);
+  const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
+  if (motion) motion.tuning = { ...tuning };
+  syncMotionTuningControls(selectedCandidateRegionId);
+  setStatus("PRESET APPLIED · " + preset.label.toUpperCase(), "ready");
 }
 
 function resetSelectedMotionTuning() {
@@ -1229,7 +1262,26 @@ function resetSelectedMotionTuning() {
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...DEFAULT_COMPONENT_TUNING };
   syncMotionTuningControls(selectedCandidateRegionId);
-  setStatus("MOTION SETTINGS RESET", "ready");
+  setStatus("STUDIO DEFAULT RESTORED", "ready");
+}
+
+function getPresetProgress(progress, mode, presetId) {
+  const t = clamp(progress, 0, 1);
+  switch (presetId) {
+    case "glide":
+      return t * t * (3 - 2 * t);
+    case "orbit":
+      return 0.5 - Math.cos(Math.PI * t) * 0.5;
+    case "pulse":
+      return mode === "enter"
+        ? 1 - Math.pow(1 - t, 4)
+        : Math.pow(t, 4);
+    case "drift":
+      return t * t * t * (t * (t * 6 - 15) + 10);
+    case "studio":
+    default:
+      return mode === "enter" ? easeOutCubic(t) : easeInCubic(t);
+  }
 }
 
 function selectGeometryIsland(record, island, button) {
@@ -1687,7 +1739,10 @@ function playComponentSequence(mode, targetRegionId = null) {
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
-    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(explosionDistance * motion.tuning.distance);
+    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(
+      explosionDistance * motion.tuning.distance * motion.tuning.arc
+    );
+    motion.sequencePresetId = motion.tuning.presetId;
     motion.sequenceRotationFrom = isEntrance && isAtRest
       ? new THREE.Vector3(...profile.enterRotation.map((angle) => angle * motion.tuning.rotation))
       : currentRotation;
@@ -2100,9 +2155,7 @@ function animate() {
       if (sequence.targetRegionId && motion.region.id !== sequence.targetRegionId) continue;
       const localTime = now - sequence.startedAt - motion.sequenceDelay;
       const rawProgress = clamp(localTime / motion.sequenceDuration, 0, 1);
-      const progress = sequence.mode === "enter"
-        ? easeOutCubic(rawProgress)
-        : easeInCubic(rawProgress);
+      const progress = getPresetProgress(rawProgress, sequence.mode, motion.sequencePresetId);
       motion.group.position.lerpVectors(motion.sequenceFrom, motion.sequenceTo, progress);
       motion.group.position.addScaledVector(motion.sequenceArc, Math.sin(Math.PI * progress));
       motion.pivot.rotation.set(
@@ -2145,7 +2198,11 @@ function animate() {
     let allTransitionsComplete = true;
     for (const motion of regionMotionGroups) {
       const elapsed = clamp((now - explosionMotion.startedAt) / motion.transitionDuration, 0, 1);
-      const amount = easeOutCubic(elapsed);
+      const amount = getPresetProgress(
+        elapsed,
+        explosionMotion.expanded ? "exit" : "enter",
+        motion.tuning.presetId
+      );
       motion.group.position.lerpVectors(motion.transitionFrom, motion.transitionTo, amount);
       setRegionLabelProgress(
         motion.region,
@@ -2189,6 +2246,9 @@ motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("
 motionRotationInput.addEventListener("input", () => updateSelectedMotionTuning("rotation", motionRotationInput.value));
 motionSpeedInput.addEventListener("input", () => updateSelectedMotionTuning("speed", motionSpeedInput.value));
 motionResetButton.addEventListener("click", resetSelectedMotionTuning);
+motionPresetButtons.forEach((button) => {
+  button.addEventListener("click", () => applySelectedMotionPreset(button.dataset.motionPreset));
+});
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
