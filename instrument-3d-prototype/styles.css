@@ -748,6 +748,43 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   color: #e0d2b9;
   font: 8px var(--mono);
 }
+.geometry-region-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 5px 0 10px;
+}
+.geometry-region-button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  text-align: left;
+  border: 1px solid rgba(105, 224, 209, .20);
+  border-radius: 8px;
+  color: #d7e8e2;
+  background: rgba(105, 224, 209, .045);
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.geometry-region-button:hover,
+.geometry-region-button.is-active {
+  border-color: rgba(105, 224, 209, .62);
+  background: rgba(105, 224, 209, .13);
+  color: #f1fffb;
+}
+.geometry-region-button strong {
+  font: 8px/1.35 var(--mono);
+}
+.geometry-region-button small {
+  color: #9ce7db;
+  font: 7px var(--mono);
+}
+.geometry-region-button span {
+  color: #928d81;
+  font-size: 7px;
+  line-height: 1.4;
+}
 .geometry-island-list {
   display: grid;
   gap: 4px;
@@ -845,6 +882,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .geometry-islands { padding: 0 5px 8px; }
   .geometry-island-note { font-size: 7px; }
   .geometry-island-mesh { font-size: 7px; }
+  .geometry-region-list { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .geometry-region-button { padding: 6px; }
+  .geometry-region-button strong { font-size: 7px; }
+  .geometry-region-button small,
+  .geometry-region-button span { font-size: 6px; }
   .geometry-island-list { max-height: 130px; }
   .geometry-island-button { min-height: 30px; padding: 4px 5px; }
   .geometry-island-rank { width: 22px; height: 22px; flex-basis: 22px; }
