@@ -127,6 +127,8 @@ Browser rendering, actual pointer interactions, label collisions, component appe
 - Component choreography: all 17 component IDs have distinct configured curved-path and entry/exit rotation vectors, along with their individual timing profiles; position, rotation, and label opacity are animated independently.
 - Pivot preservation: each split group's child mesh matrix is premultiplied by the inverse bounding-center translation under a pivot translated to that center, algebraically preserving its assembled world transform.
 - Rotation boundary: bounding-box-center rotations are presentation effects only and do not claim mechanically correct part hinges.
+- Selected-component tuning: three independent range controls set travel distance (0.50×–2.75×), rotation amount (0×–2.50×), and speed (0.50×–2.00×) for the currently selected candidate group. The override map is keyed by region ID, survives candidate selection changes, resets one part at a time, and clears when a new model is installed.
+- Tuning application: distance and rotation multipliers apply to Part in / Part out and global Assemble / Explode transitions; speed adjusts each component's transition duration and choreography delay. Slider changes are saved for the next movement rather than interrupting an animation already in progress.
 - Browser interaction and visual appearance: not yet verified in an actual browser session.
 
 ## Isolation
