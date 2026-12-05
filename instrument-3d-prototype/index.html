@@ -132,6 +132,35 @@
               <input id="motion-rotation" class="motion-range" type="range" min="0" max="2.50" step="0.05" value="1" disabled>
               <label class="motion-tuning-row" for="motion-speed"><span>Animation speed</span><output id="motion-speed-value" for="motion-speed">1.00×</output></label>
               <input id="motion-speed" class="motion-range" type="range" min="0.50" max="2.00" step="0.05" value="1" disabled>
+              <div class="component-timeline" aria-label="Selected component animation timeline">
+                <div class="component-timeline-heading">
+                  <span>PART TIMELINE</span>
+                  <output id="timeline-total">3.10s CYCLE</output>
+                </div>
+                <div class="timeline-stages">
+                  <fieldset class="timeline-stage">
+                    <legend>IN</legend>
+                    <label for="timeline-enter-delay">Delay</label>
+                    <input id="timeline-enter-delay" type="number" min="0" max="4000" step="50" value="0" disabled>
+                    <label for="timeline-enter-duration">Move</label>
+                    <input id="timeline-enter-duration" type="number" min="100" max="3000" step="50" value="650" disabled>
+                  </fieldset>
+                  <fieldset class="timeline-stage">
+                    <legend>HOLD</legend>
+                    <label for="timeline-hold-duration">Stay</label>
+                    <input id="timeline-hold-duration" type="number" min="0" max="6000" step="50" value="800" disabled>
+                    <span class="timeline-stage-note">At rest</span>
+                  </fieldset>
+                  <fieldset class="timeline-stage">
+                    <legend>OUT</legend>
+                    <label for="timeline-exit-delay">Delay</label>
+                    <input id="timeline-exit-delay" type="number" min="0" max="4000" step="50" value="0" disabled>
+                    <label for="timeline-exit-duration">Move</label>
+                    <input id="timeline-exit-duration" type="number" min="100" max="3000" step="50" value="650" disabled>
+                  </fieldset>
+                </div>
+                <button type="button" id="timeline-preview" class="timeline-preview" disabled>Preview full cycle <span aria-hidden="true">↗</span></button>
+              </div>
               <div class="motion-tuning-footer"><span>Applies to the next movement of this part</span><button type="button" id="motion-reset" class="motion-reset" disabled>Reset</button></div>
             </div>
           </details>
