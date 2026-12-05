@@ -291,6 +291,30 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   border-color: rgba(229, 211, 180, .42);
   color: var(--brass-light);
 }
+.sequence-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sequence-button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(229, 211, 180, .22);
+  border-radius: 100px;
+  background: rgba(15, 15, 13, .64);
+  color: #d4cbbb;
+  cursor: pointer;
+  backdrop-filter: blur(18px);
+  font: 10px var(--mono);
+  letter-spacing: .015em;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+.sequence-button:hover, .sequence-button.is-active {
+  border-color: rgba(229, 211, 180, .58);
+  color: var(--brass-light);
+  background: rgba(92, 68, 38, .34);
+}
+.sequence-button:disabled { opacity: .42; cursor: not-allowed; }
 .control-symbol { font-size: 16px; line-height: 1; }
 
 .parts-panel {
@@ -612,6 +636,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   }
   .mode-button { min-height: 34px; padding: 0 13px; font-size: 10px; }
   .utility-button { min-height: 34px; padding: 0 10px; gap: 5px; font-size: 10px; }
+  .sequence-control { gap: 4px; }
+  .sequence-button { min-height: 34px; padding: 0 9px; font-size: 8px; }
   .parts-panel {
     left: 12px;
     right: 12px;
