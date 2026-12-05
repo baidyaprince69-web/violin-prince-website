@@ -741,6 +741,39 @@ function candidateRegionAssignments() {
   return rootAssignments;
 }
 
+function createRegionPivot(group) {
+  group.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(group);
+  if (bounds.isEmpty()) throw new Error("Cannot create an animation pivot for an empty component.");
+
+  const pivotCenter = bounds.getCenter(new THREE.Vector3());
+  group.worldToLocal(pivotCenter);
+
+  const pivot = new THREE.Group();
+  pivot.name = "Animation pivot · " + group.name;
+  pivot.position.copy(pivotCenter);
+
+  // Re-parent every separated mesh without changing its assembled world transform.
+  // The inverse center translation makes the new pivot rotate around the component itself.
+  const inverseCenter = new THREE.Matrix4().makeTranslation(
+    -pivotCenter.x,
+    -pivotCenter.y,
+    -pivotCenter.z
+  );
+
+  for (const child of [...group.children]) {
+    const originalMatrix = child.matrix.clone();
+    group.remove(child);
+    child.matrix.copy(inverseCenter).multiply(originalMatrix);
+    child.matrixWorldNeedsUpdate = true;
+    pivot.add(child);
+  }
+
+  group.add(pivot);
+  group.updateMatrixWorld(true);
+  return pivot;
+}
+
 function createRegionLabel(region, group) {
   if (region.unclassified) return null;
 
@@ -943,23 +976,23 @@ function buildCandidateAssembly() {
     };
 
     const animationProfiles = {
-      "top-plate": { enterDelay: 0, exitDelay: 1280, duration: 820, enterOffset: 2.15, exitOffset: 2.25 },
-      "back-plate": { enterDelay: 90, exitDelay: 1190, duration: 820, enterOffset: 2.1, exitOffset: 2.2 },
-      ribs: { enterDelay: 180, exitDelay: 1100, duration: 660, enterOffset: 2.05, exitOffset: 2.2 },
-      neck: { enterDelay: 260, exitDelay: 1020, duration: 760, enterOffset: 2.2, exitOffset: 2.3 },
-      "string-1": { enterDelay: 360, exitDelay: 840, duration: 540, enterOffset: 2.25, exitOffset: 2.35 },
-      "string-2": { enterDelay: 430, exitDelay: 770, duration: 560, enterOffset: 2.2, exitOffset: 2.3 },
-      "string-3": { enterDelay: 500, exitDelay: 700, duration: 580, enterOffset: 2.15, exitOffset: 2.25 },
-      "string-4": { enterDelay: 570, exitDelay: 630, duration: 600, enterOffset: 2.1, exitOffset: 2.2 },
-      scroll: { enterDelay: 670, exitDelay: 560, duration: 700, enterOffset: 2.3, exitOffset: 2.4 },
-      "peg-a": { enterDelay: 760, exitDelay: 490, duration: 580, enterOffset: 2.35, exitOffset: 2.45 },
-      "peg-b": { enterDelay: 820, exitDelay: 430, duration: 600, enterOffset: 2.3, exitOffset: 2.4 },
-      "peg-c": { enterDelay: 880, exitDelay: 370, duration: 620, enterOffset: 2.25, exitOffset: 2.35 },
-      "peg-d": { enterDelay: 940, exitDelay: 310, duration: 640, enterOffset: 2.2, exitOffset: 2.3 },
-      bridge: { enterDelay: 1040, exitDelay: 220, duration: 660, enterOffset: 2.15, exitOffset: 2.25 },
-      "tailpiece-fittings": { enterDelay: 1120, exitDelay: 140, duration: 540, enterOffset: 2.1, exitOffset: 2.2 },
-      tailpiece: { enterDelay: 1200, exitDelay: 70, duration: 680, enterOffset: 2.05, exitOffset: 2.15 },
-      unclassified: { enterDelay: 1280, exitDelay: 0, duration: 520, enterOffset: 2, exitOffset: 2.1 }
+      "top-plate": { enterDelay: 0, exitDelay: 1280, duration: 820, enterOffset: 2.15, exitOffset: 2.25, arc: [0.08, 0.34, -0.12], enterRotation: [0.025, -0.16, 0.045], exitRotation: [-0.035, 0.2, -0.055] },
+      "back-plate": { enterDelay: 90, exitDelay: 1190, duration: 820, enterOffset: 2.1, exitOffset: 2.2, arc: [-0.08, -0.3, 0.14], enterRotation: [-0.025, 0.14, -0.035], exitRotation: [0.035, -0.18, 0.05] },
+      ribs: { enterDelay: 180, exitDelay: 1100, duration: 660, enterOffset: 2.05, exitOffset: 2.2, arc: [0.2, 0.08, 0.28], enterRotation: [0.11, 0.025, 0.08], exitRotation: [-0.13, -0.02, -0.1] },
+      neck: { enterDelay: 260, exitDelay: 1020, duration: 760, enterOffset: 2.2, exitOffset: 2.3, arc: [0.22, 0.1, 0.12], enterRotation: [0.04, -0.035, 0.075], exitRotation: [-0.06, 0.045, -0.09] },
+      "string-1": { enterDelay: 360, exitDelay: 840, duration: 540, enterOffset: 2.25, exitOffset: 2.35, arc: [-0.1, 0.035, 0.08], enterRotation: [0.012, -0.025, 0.018], exitRotation: [-0.015, 0.03, -0.02] },
+      "string-2": { enterDelay: 430, exitDelay: 770, duration: 560, enterOffset: 2.2, exitOffset: 2.3, arc: [-0.04, 0.025, 0.12], enterRotation: [0.01, -0.018, 0.012], exitRotation: [-0.012, 0.022, -0.015] },
+      "string-3": { enterDelay: 500, exitDelay: 700, duration: 580, enterOffset: 2.15, exitOffset: 2.25, arc: [0.04, -0.025, -0.12], enterRotation: [-0.01, 0.018, -0.012], exitRotation: [0.012, -0.022, 0.015] },
+      "string-4": { enterDelay: 570, exitDelay: 630, duration: 600, enterOffset: 2.1, exitOffset: 2.2, arc: [0.1, -0.035, -0.08], enterRotation: [-0.012, 0.025, -0.018], exitRotation: [0.015, -0.03, 0.02] },
+      scroll: { enterDelay: 670, exitDelay: 560, duration: 700, enterOffset: 2.3, exitOffset: 2.4, arc: [0.16, 0.18, 0.1], enterRotation: [0.12, -0.14, 0.08], exitRotation: [-0.15, 0.18, -0.1] },
+      "peg-a": { enterDelay: 760, exitDelay: 490, duration: 580, enterOffset: 2.35, exitOffset: 2.45, arc: [-0.14, 0.1, -0.18], enterRotation: [0.08, -0.1, 0.12], exitRotation: [-0.1, 0.13, -0.15] },
+      "peg-b": { enterDelay: 820, exitDelay: 430, duration: 600, enterOffset: 2.3, exitOffset: 2.4, arc: [-0.12, -0.08, 0.18], enterRotation: [-0.07, 0.1, -0.11], exitRotation: [0.09, -0.13, 0.14] },
+      "peg-c": { enterDelay: 880, exitDelay: 370, duration: 620, enterOffset: 2.25, exitOffset: 2.35, arc: [0.12, 0.1, 0.18], enterRotation: [0.07, 0.11, 0.1], exitRotation: [-0.09, -0.14, -0.13] },
+      "peg-d": { enterDelay: 940, exitDelay: 310, duration: 640, enterOffset: 2.2, exitOffset: 2.3, arc: [0.14, -0.08, -0.18], enterRotation: [-0.08, -0.1, 0.12], exitRotation: [0.1, 0.13, -0.15] },
+      bridge: { enterDelay: 1040, exitDelay: 220, duration: 660, enterOffset: 2.15, exitOffset: 2.25, arc: [-0.18, 0.14, 0.04], enterRotation: [0.1, -0.06, 0.06], exitRotation: [-0.13, 0.08, -0.08] },
+      "tailpiece-fittings": { enterDelay: 1120, exitDelay: 140, duration: 540, enterOffset: 2.1, exitOffset: 2.2, arc: [0.15, -0.08, -0.14], enterRotation: [-0.08, 0.12, 0.06], exitRotation: [0.1, -0.15, -0.08] },
+      tailpiece: { enterDelay: 1200, exitDelay: 70, duration: 680, enterOffset: 2.05, exitOffset: 2.15, arc: [0.12, -0.22, 0.08], enterRotation: [0.09, 0.12, -0.06], exitRotation: [-0.12, -0.16, 0.08] },
+      unclassified: { enterDelay: 1280, exitDelay: 0, duration: 520, enterOffset: 2, exitOffset: 2.1, arc: [-0.1, -0.12, 0.18], enterRotation: [0.045, -0.055, 0.065], exitRotation: [-0.06, 0.075, -0.085] }
     };
 
     regionMotionGroups = [];
@@ -968,13 +1001,16 @@ function buildCandidateAssembly() {
       group.updateMatrixWorld(true);
 
       const direction = new THREE.Vector3(...directions[region.id]).normalize();
+      const pivot = createRegionPivot(group);
       const motion = {
         region,
         group,
+        pivot,
         basePosition: group.position.clone(),
         explodedPosition: direction.multiplyScalar(explosionDistance),
         animation: animationProfiles[region.id] || {
-          enterDelay: 0, exitDelay: 0, duration: 650, enterOffset: 2.1, exitOffset: 2.2
+          enterDelay: 0, exitDelay: 0, duration: 650, enterOffset: 2.1, exitOffset: 2.2,
+          arc: [0, 0.12, 0], enterRotation: [0, 0, 0], exitRotation: [0, 0, 0]
         }
       };
       group.userData.basePosition = motion.basePosition.clone();
@@ -1510,6 +1546,12 @@ function setExploded(exploded) {
     const opacity = Number.parseFloat(motion.region.labelElement?.style.opacity ?? "0");
     motion.transitionLabelFrom = Number.isFinite(opacity) ? opacity : (exploded ? 0 : 1);
     motion.transitionLabelTo = exploded ? 1 : 0;
+    motion.transitionRotationFrom = new THREE.Vector3(
+      motion.pivot.rotation.x,
+      motion.pivot.rotation.y,
+      motion.pivot.rotation.z
+    );
+    motion.transitionRotationTo = new THREE.Vector3(...(exploded ? motion.animation.exitRotation : [0, 0, 0]));
   }
 
   explosionMotion = {
@@ -1560,15 +1602,29 @@ function playComponentSequence(mode, targetRegionId = null) {
     if (targetRegionId && motion.region.id !== targetRegionId) continue;
     const profile = motion.animation;
     const isEntrance = mode === "enter";
-    const from = isEntrance
+    const currentPosition = motion.group.position.clone();
+    const isAtRest = currentPosition.distanceTo(motion.basePosition) < explosionDistance * 0.06;
+    const from = isEntrance && isAtRest
       ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset)
-      : motion.group.position.clone();
+      : currentPosition;
     const to = isEntrance
       ? motion.basePosition.clone()
       : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset);
+    const currentRotation = new THREE.Vector3(
+      motion.pivot.rotation.x,
+      motion.pivot.rotation.y,
+      motion.pivot.rotation.z
+    );
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
+    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(explosionDistance);
+    motion.sequenceRotationFrom = isEntrance && isAtRest
+      ? new THREE.Vector3(...profile.enterRotation)
+      : currentRotation;
+    motion.sequenceRotationTo = isEntrance
+      ? new THREE.Vector3(0, 0, 0)
+      : new THREE.Vector3(...profile.exitRotation);
     motion.sequenceDelay = reduceMotion ? 0 : (targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay));
     motion.sequenceDuration = reduceMotion ? 1 : profile.duration;
     totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
@@ -1977,6 +2033,12 @@ function animate() {
         ? easeOutCubic(rawProgress)
         : easeInCubic(rawProgress);
       motion.group.position.lerpVectors(motion.sequenceFrom, motion.sequenceTo, progress);
+      motion.group.position.addScaledVector(motion.sequenceArc, Math.sin(Math.PI * progress));
+      motion.pivot.rotation.set(
+        lerp(motion.sequenceRotationFrom.x, motion.sequenceRotationTo.x, progress),
+        lerp(motion.sequenceRotationFrom.y, motion.sequenceRotationTo.y, progress),
+        lerp(motion.sequenceRotationFrom.z, motion.sequenceRotationTo.z, progress)
+      );
       const labelProgress = sequence.mode === "enter"
         ? clamp((rawProgress - 0.28) / 0.58, 0, 1)
         : 1 - easeOutCubic(rawProgress);
@@ -1987,6 +2049,11 @@ function animate() {
       for (const motion of regionMotionGroups) {
         if (sequence.targetRegionId && motion.region.id !== sequence.targetRegionId) continue;
         motion.group.position.copy(motion.sequenceTo);
+        motion.pivot.rotation.set(
+          motion.sequenceRotationTo.x,
+          motion.sequenceRotationTo.y,
+          motion.sequenceRotationTo.z
+        );
         setRegionLabelProgress(motion.region, sequence.mode === "enter" ? 1 : 0);
       }
       componentSequenceMotion = null;
@@ -2010,6 +2077,11 @@ function animate() {
       setRegionLabelProgress(
         motion.region,
         lerp(motion.transitionLabelFrom, motion.transitionLabelTo, amount)
+      );
+      motion.pivot.rotation.set(
+        lerp(motion.transitionRotationFrom.x, motion.transitionRotationTo.x, amount),
+        lerp(motion.transitionRotationFrom.y, motion.transitionRotationTo.y, amount),
+        lerp(motion.transitionRotationFrom.z, motion.transitionRotationTo.z, amount)
       );
     }
     if (amount >= 1) explosionMotion.active = false;
