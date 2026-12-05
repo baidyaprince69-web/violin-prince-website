@@ -1505,6 +1505,17 @@ function disposeObjectTree(root) {
   const geometries = new Set();
   const materials = new Set();
   const textures = new Set();
+  const imageBitmaps = new Set();
+
+  const collectImageBitmaps = (image) => {
+    if (Array.isArray(image)) {
+      image.forEach(collectImageBitmaps);
+      return;
+    }
+    if (typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap) {
+      imageBitmaps.add(image);
+    }
+  };
 
   root.traverse((object) => {
     if (object.geometry && !geometries.has(object.geometry)) {
@@ -1520,6 +1531,7 @@ function disposeObjectTree(root) {
         for (const value of Object.values(material)) {
           if (value?.isTexture && !textures.has(value)) {
             textures.add(value);
+            collectImageBitmaps(value.image || value.source?.data);
             value.dispose();
           }
         }
@@ -1527,6 +1539,10 @@ function disposeObjectTree(root) {
       }
     }
   });
+
+  // Three.js disposes GPU texture resources, but ImageBitmap pixel buffers
+  // must also be closed explicitly to release their CPU-side memory.
+  for (const bitmap of imageBitmaps) bitmap.close();
 }
 
 function installModel(gltf, fileName) {
@@ -1739,6 +1755,7 @@ async function loadModelFile(file) {
   setModelControlsEnabled(false);
 
   let cleanup = null;
+  let parsedScene = null;
   try {
     const buffer = await file.arrayBuffer();
     if (attempt !== loadAttempt) return;
@@ -1751,15 +1768,21 @@ async function loadModelFile(file) {
       gltf = parsed.gltf;
       cleanup = parsed.cleanup;
     }
+    parsedScene = gltf.scene;
 
     if (attempt !== loadAttempt) {
+      disposeObjectTree(parsedScene);
       cleanup?.();
       return;
     }
 
     installModel(gltf, file.name);
+    parsedScene = null;
     cleanup?.();
   } catch (error) {
+    if (parsedScene && parsedScene !== modelScene) {
+      disposeObjectTree(parsedScene);
+    }
     cleanup?.();
     if (attempt === loadAttempt) showLoadError(error);
   }
