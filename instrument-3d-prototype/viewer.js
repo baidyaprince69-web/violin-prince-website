@@ -1,0 +1,569 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+
+const MODEL_URL = "https://models.vinish.dev/instruments/violin.glb";
+const MODEL_SOURCE = "https://vinish.dev/free-3d-models/musical-instruments";
+
+const $ = (selector) => document.querySelector(selector);
+const viewer = $("#viewer");
+const experience = $("#experience");
+const loadingCard = $("#loading-card");
+const loadingTitle = $("#loading-title");
+const loadingCopy = $("#loading-copy");
+const statusText = $("#model-status");
+const statusDot = $("#state-dot");
+const partsList = $("#parts-list");
+const partsCount = $("#part-count");
+const partsState = $("#parts-state");
+const partsIntro = $("#parts-intro");
+const selectedPart = $("#selected-part");
+const labelsButton = $("#labels-btn");
+const assembleButton = $("#assemble-btn");
+const explodeButton = $("#explode-btn");
+const resetButton = $("#reset-btn");
+const modelError = $("#model-error");
+const errorCopy = $("#model-error-copy");
+const scrollState = $("#scroll-state");
+
+const partNameRules = [
+  [/bow.?hair|hair.?bow/i, "Bow hair"],
+  [/bow.?stick|bow.?body/i, "Bow stick"],
+  [/bow/i, "Bow"],
+  [/finger.?board/i, "Fingerboard"],
+  [/tail.?piece/i, "Tailpiece"],
+  [/chin.?rest/i, "Chin rest"],
+  [/tuning.?peg|peg/i, "Tuning pegs"],
+  [/scroll/i, "Scroll"],
+  [/bridge/i, "Bridge"],
+  [/sound.?post/i, "Soundpost"],
+  [/f.?hole/i, "F-holes"],
+  [/string/i, "Strings"],
+  [/neck/i, "Neck"],
+  [/rib|side.?plate/i, "Ribs"],
+  [/back.?plate/i, "Back plate"],
+  [/top.?plate|belly|front.?plate/i, "Top plate"],
+  [/body|violin/i, "Violin body"]
+];
+
+let scene;
+let camera;
+let renderer;
+let labelRenderer;
+let controls;
+let modelWrapper;
+let modelScene;
+let partRecords = [];
+let selectedRecord = null;
+let labelsVisible = true;
+let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850 };
+let currentExplosion = 0;
+let defaultCameraPosition = new THREE.Vector3();
+let defaultTarget = new THREE.Vector3();
+let modelRadius = 0.4;
+let scrollProgress = 0;
+let resizeObserver;
+let animationFrame = 0;
+let loadAttempt = 0;
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function lerp(a, b, amount) {
+  return a + (b - a) * amount;
+}
+
+function easeOutCubic(value) {
+  return 1 - Math.pow(1 - value, 3);
+}
+
+function easeInCubic(value) {
+  return value * value * value;
+}
+
+function setStatus(message, state) {
+  statusText.textContent = message;
+  statusDot.classList.toggle("is-ready", state === "ready");
+  statusDot.classList.toggle("is-error", state === "error");
+}
+
+function prettyNodeName(rawName, index) {
+  const name = (rawName || "").trim();
+  for (const rule of partNameRules) {
+    if (rule[0].test(name)) return rule[1];
+  }
+
+  const readable = name
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!readable || /^(mesh|object|node|primitive)\s*\d*$/i.test(readable)) {
+    return "Part " + String(index + 1).padStart(2, "0");
+  }
+
+  return readable
+    .split(" ")
+    .map((word) => word.length < 3 ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function describeRawNode(record) {
+  if (record.rawName) return "GLB node: " + record.rawName;
+  return "Unnamed mesh node · index " + String(record.index + 1).padStart(2, "0");
+}
+
+function createThreeScene() {
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x171510, 3.8, 9.5);
+
+  camera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
+  camera.position.set(0.8, 0.18, 1.5);
+
+  const hemisphere = new THREE.HemisphereLight(0xf1e4ce, 0x38291c, 2.15);
+  scene.add(hemisphere);
+
+  const keyLight = new THREE.DirectionalLight(0xffe1b6, 3.0);
+  keyLight.position.set(1.7, 2.1, 2.8);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xa8b7c8, 1.25);
+  fillLight.position.set(-2.1, 0.7, 1.4);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xd49b58, 2.0);
+  rimLight.position.set(-0.7, 1.8, -2.4);
+  scene.add(rimLight);
+
+  renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.setClearColor(0x000000, 0);
+  renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Drag to rotate and scroll to zoom.");
+  viewer.prepend(renderer.domElement);
+
+  labelRenderer = new CSS2DRenderer();
+  labelRenderer.setSize(viewer.clientWidth, viewer.clientHeight);
+  labelRenderer.domElement.className = "label-layer";
+  labelRenderer.domElement.setAttribute("aria-label", "Interactive component labels");
+  viewer.appendChild(labelRenderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.065;
+  controls.enablePan = false;
+  controls.enableZoom = true;
+  controls.rotateSpeed = 0.62;
+  controls.zoomSpeed = 0.72;
+  controls.minDistance = 0.55;
+  controls.maxDistance = 4.2;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.32;
+
+  modelWrapper = new THREE.Group();
+  modelWrapper.name = "Violin presentation wrapper";
+  scene.add(modelWrapper);
+
+  resizeObserver = new ResizeObserver(resizeRenderer);
+  resizeObserver.observe(viewer);
+  resizeRenderer();
+}
+
+function resizeRenderer() {
+  if (!renderer || !camera || !viewer) return;
+  const width = Math.max(1, viewer.clientWidth);
+  const height = Math.max(1, viewer.clientHeight);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(width, height, false);
+  labelRenderer.setSize(width, height);
+  if (modelRadius > 0.01) fitCamera(false);
+}
+
+function fitCamera(resetTarget) {
+  if (!camera || !controls || !modelWrapper) return;
+  const portraitFactor = camera.aspect < 0.78 ? 1.16 : 1;
+  const distance = Math.max(1.15, modelRadius * 3.45 * portraitFactor);
+  const direction = new THREE.Vector3(0.53, 0.18, 1).normalize();
+  defaultCameraPosition.copy(direction.multiplyScalar(distance));
+  defaultTarget.set(0, 0, 0);
+
+  if (resetTarget !== false) {
+    camera.position.copy(defaultCameraPosition);
+    controls.target.copy(defaultTarget);
+    controls.update();
+  }
+
+  controls.minDistance = Math.max(0.42, modelRadius * 1.35);
+  controls.maxDistance = Math.max(2.5, modelRadius * 9.5);
+}
+
+function getMeshCenter(mesh) {
+  mesh.geometry.computeBoundingBox();
+  const center = mesh.geometry.boundingBox.getCenter(new THREE.Vector3());
+  return mesh.localToWorld(center);
+}
+
+function getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize) {
+  let direction = worldCenter.clone().sub(fullCenter);
+  if (direction.lengthSq() < 0.0001) {
+    const angle = (index / Math.max(1, partRecords.length)) * Math.PI * 2;
+    direction.set(Math.cos(angle), ((index % 3) - 1) * 0.22, Math.sin(angle));
+  }
+  direction.normalize();
+
+  const distance = clamp(modelSize * 0.23, 0.075, 0.22) * (0.82 + (index % 4) * 0.07);
+  const parent = mesh.parent;
+  const localCenter = parent.worldToLocal(worldCenter.clone());
+  const expandedWorld = worldCenter.clone().add(direction.multiplyScalar(distance));
+  const localExpanded = parent.worldToLocal(expandedWorld);
+  return localExpanded.sub(localCenter);
+}
+
+function addPartMarker(record) {
+  const marker = document.createElement("button");
+  marker.type = "button";
+  marker.className = "model-pin";
+  marker.textContent = String(record.index + 1).padStart(2, "0");
+  marker.title = record.label + " · " + describeRawNode(record);
+  marker.setAttribute("aria-label", "Select " + record.label);
+  marker.addEventListener("click", (event) => {
+    event.stopPropagation();
+    selectPart(record);
+  });
+
+  const markerObject = new CSS2DObject(marker);
+  record.mesh.geometry.computeBoundingBox();
+  markerObject.position.copy(record.mesh.geometry.boundingBox.getCenter(new THREE.Vector3()));
+  markerObject.position.y += Math.max(0.006, modelRadius * 0.014);
+  record.mesh.add(markerObject);
+  record.marker = marker;
+}
+
+function collectParts(root) {
+  const meshes = [];
+  root.traverse((object) => {
+    if (object.isMesh && object.geometry) meshes.push(object);
+  });
+
+  const bounds = new THREE.Box3().setFromObject(root);
+  const fullCenter = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const modelSize = Math.max(size.x, size.y, size.z, 0.2);
+
+  partRecords = meshes.map((mesh, index) => {
+    mesh.geometry.computeBoundingBox();
+    const rawName = mesh.name || mesh.parent?.name || "";
+    const worldCenter = getMeshCenter(mesh);
+    const basePosition = mesh.position.clone();
+    const explodeOffset = getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize);
+
+    const record = {
+      index,
+      mesh,
+      rawName,
+      label: prettyNodeName(rawName, index),
+      worldCenter,
+      basePosition,
+      explodedPosition: basePosition.clone().add(explodeOffset),
+      originalMaterial: mesh.material,
+      highlightMaterial: null,
+      marker: null,
+      row: null
+    };
+
+    addPartMarker(record);
+    return record;
+  });
+
+  return { bounds, size };
+}
+
+function createPartRow(record) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "component-row";
+  row.setAttribute("aria-label", "Inspect " + record.label + ". " + describeRawNode(record));
+
+  const number = document.createElement("span");
+  number.className = "component-number";
+  number.textContent = String(record.index + 1).padStart(2, "0");
+
+  const name = document.createElement("span");
+  name.className = "component-name";
+  name.textContent = record.label;
+  name.title = describeRawNode(record);
+
+  row.append(number, name);
+  row.addEventListener("click", () => selectPart(record));
+  record.row = row;
+  return row;
+}
+
+function buildInspector() {
+  partsList.replaceChildren();
+
+  if (!partRecords.length) {
+    partsList.textContent = "No mesh nodes were found in this GLB.";
+    partsState.textContent = "EMPTY";
+    partsCount.textContent = "00";
+    partsIntro.textContent = "The viewer loaded, but there were no mesh objects to label.";
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const record of partRecords) fragment.appendChild(createPartRow(record));
+  partsList.appendChild(fragment);
+
+  partsCount.textContent = String(partRecords.length).padStart(2, "0");
+  partsState.textContent = "LIVE NODES";
+  partsIntro.textContent = "Names are read from the GLB mesh nodes. Select a marker or list item to identify its exact node.";
+}
+
+function clearHighlight(record) {
+  if (!record || !record.highlightMaterial) return;
+  record.mesh.material = record.originalMaterial;
+  if (Array.isArray(record.highlightMaterial)) {
+    record.highlightMaterial.forEach((material) => material.dispose());
+  } else {
+    record.highlightMaterial.dispose();
+  }
+  record.highlightMaterial = null;
+}
+
+function applyHighlight(record) {
+  const source = record.originalMaterial;
+  const highlightOne = (material) => {
+    const clone = material.clone();
+    if (clone.emissive) {
+      clone.emissive.set(0x6f481d);
+      clone.emissiveIntensity = 0.85;
+    }
+    return clone;
+  };
+
+  record.highlightMaterial = Array.isArray(source)
+    ? source.map(highlightOne)
+    : highlightOne(source);
+  record.mesh.material = record.highlightMaterial;
+}
+
+function selectPart(record) {
+  if (selectedRecord && selectedRecord !== record) clearHighlight(selectedRecord);
+  selectedRecord = record;
+  clearHighlight(record);
+  applyHighlight(record);
+
+  for (const part of partRecords) {
+    const isSelected = part === record;
+    part.row?.classList.toggle("is-selected", isSelected);
+    if (part.marker) {
+      part.marker.classList.toggle("is-selected", isSelected);
+      part.marker.replaceChildren();
+      if (isSelected) {
+        const number = document.createElement("span");
+        number.textContent = String(part.index + 1).padStart(2, "0");
+        const name = document.createElement("span");
+        name.className = "pin-name";
+        name.textContent = part.label;
+        part.marker.append(number, name);
+      } else {
+        part.marker.textContent = String(part.index + 1).padStart(2, "0");
+      }
+    }
+  }
+
+  selectedPart.querySelector(".selected-index").textContent = String(record.index + 1).padStart(2, "0");
+  selectedPart.querySelector(".selected-copy strong").textContent = record.label;
+  selectedPart.querySelector(".selected-copy small").textContent = describeRawNode(record);
+}
+
+function deselectPart() {
+  if (selectedRecord) clearHighlight(selectedRecord);
+  selectedRecord = null;
+  for (const part of partRecords) {
+    part.row?.classList.remove("is-selected");
+    if (part.marker) {
+      part.marker.classList.remove("is-selected");
+      part.marker.replaceChildren();
+      part.marker.textContent = String(part.index + 1).padStart(2, "0");
+    }
+  }
+  selectedPart.querySelector(".selected-index").textContent = "—";
+  selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
+  selectedPart.querySelector(".selected-copy small").textContent = "Select a marker or component name to inspect it.";
+}
+
+function getCurrentExplosion(now) {
+  const elapsed = clamp((now - explosionMotion.startedAt) / explosionMotion.duration, 0, 1);
+  const amount = easeOutCubic(elapsed);
+  return lerp(explosionMotion.from, explosionMotion.to, amount);
+}
+
+function setExploded(exploded) {
+  const now = performance.now();
+  const current = getCurrentExplosion(now);
+  explosionMotion = {
+    from: current,
+    to: exploded ? 1 : 0,
+    startedAt: now,
+    duration: 900
+  };
+  assembleButton.classList.toggle("is-active", !exploded);
+  explodeButton.classList.toggle("is-active", exploded);
+  assembleButton.setAttribute("aria-pressed", String(!exploded));
+  explodeButton.setAttribute("aria-pressed", String(exploded));
+}
+
+function setLabelsVisible(visible) {
+  labelsVisible = visible;
+  labelRenderer.domElement.style.display = visible ? "block" : "none";
+  labelsButton.setAttribute("aria-pressed", String(visible));
+}
+
+function updateScrollExperience() {
+  const maxScroll = Math.max(1, experience.offsetHeight - window.innerHeight);
+  scrollProgress = clamp((window.scrollY - experience.offsetTop) / maxScroll, 0, 1);
+
+  const enterProgress = easeOutCubic(clamp(scrollProgress / 0.14, 0, 1));
+  const exitProgress = easeInCubic(clamp((scrollProgress - 0.81) / 0.19, 0, 1));
+  const scale = lerp(0.76, 1, enterProgress) * lerp(1, 0.84, exitProgress);
+  const verticalOffset = lerp(-0.11, 0, enterProgress) + lerp(0, 0.17, exitProgress);
+
+  if (modelWrapper) {
+    modelWrapper.scale.setScalar(scale);
+    modelWrapper.position.y = verticalOffset;
+  }
+
+  if (labelRenderer) labelRenderer.domElement.style.opacity = String(1 - exitProgress * 0.52);
+
+  if (scrollProgress < 0.14) {
+    scrollState.textContent = "ENTRANCE";
+  } else if (scrollProgress < 0.81) {
+    scrollState.textContent = "ASSEMBLED HOLD";
+  } else {
+    scrollState.textContent = "EXIT";
+  }
+}
+
+function resetView() {
+  setExploded(false);
+  deselectPart();
+  fitCamera(true);
+}
+
+function showLoadError(error) {
+  console.error("Violin GLB load failed:", error);
+  loadingCard.classList.add("is-hidden");
+  modelError.hidden = false;
+  setStatus("MODEL UNAVAILABLE", "error");
+  errorCopy.textContent = "The browser could not load the original GLB from models.vinish.dev. This can be a network or cross-origin restriction. The viewer has not substituted a different model.";
+}
+
+function loadModel() {
+  const attempt = ++loadAttempt;
+  modelError.hidden = true;
+  loadingCard.classList.remove("is-hidden");
+  loadingTitle.textContent = "Preparing the violin";
+  loadingCopy.textContent = "Loading the original GLB model and reading its component hierarchy.";
+  setStatus("CONNECTING TO MODEL", "loading");
+
+  const loader = new GLTFLoader();
+  loader.load(
+    MODEL_URL,
+    (gltf) => {
+      if (attempt !== loadAttempt) return;
+
+      if (modelScene) {
+        modelWrapper.remove(modelScene);
+      }
+      modelScene = gltf.scene;
+      modelWrapper.add(modelScene);
+
+      const boundsBeforeCenter = new THREE.Box3().setFromObject(modelScene);
+      const center = boundsBeforeCenter.getCenter(new THREE.Vector3());
+      modelScene.position.sub(center);
+      modelScene.updateMatrixWorld(true);
+
+      const centeredBounds = new THREE.Box3().setFromObject(modelScene);
+      const sphere = centeredBounds.getBoundingSphere(new THREE.Sphere());
+      modelRadius = Math.max(sphere.radius, 0.2);
+
+      const measured = collectParts(modelScene);
+      buildInspector();
+      fitCamera(true);
+      loadingCard.classList.add("is-hidden");
+
+      if (!partRecords.length) {
+        setStatus("MODEL LOADED · NO MESHES", "error");
+      } else {
+        setStatus("MODEL LOADED · " + partRecords.length + " MESH NODES", "ready");
+      }
+
+      console.info("Violin GLB loaded", {
+        source: MODEL_URL,
+        meshNodeCount: partRecords.length,
+        modelSize: measured.size,
+        nodeNames: partRecords.map((part) => part.rawName || "(unnamed)")
+      });
+
+      if (partRecords.length) selectPart(partRecords[0]);
+    },
+    (event) => {
+      if (attempt !== loadAttempt || !event.total) return;
+      const percent = Math.round((event.loaded / event.total) * 100);
+      loadingTitle.textContent = "Loading the violin · " + percent + "%";
+    },
+    (error) => {
+      if (attempt === loadAttempt) showLoadError(error);
+    }
+  );
+}
+
+function animate() {
+  animationFrame = requestAnimationFrame(animate);
+  const now = performance.now();
+  currentExplosion = getCurrentExplosion(now);
+
+  for (const record of partRecords) {
+    record.mesh.position.lerpVectors(record.basePosition, record.explodedPosition, currentExplosion);
+  }
+
+  if (controls) controls.update();
+  if (renderer) renderer.render(scene, camera);
+  if (labelRenderer) labelRenderer.render(scene, camera);
+}
+
+assembleButton.addEventListener("click", () => setExploded(false));
+explodeButton.addEventListener("click", () => setExploded(true));
+labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
+resetButton.addEventListener("click", resetView);
+$("#retry-btn").addEventListener("click", loadModel);
+window.addEventListener("scroll", updateScrollExperience, { passive: true });
+window.addEventListener("resize", updateScrollExperience, { passive: true });
+
+try {
+  createThreeScene();
+  updateScrollExperience();
+  loadModel();
+  animate();
+} catch (error) {
+  console.error(error);
+  showLoadError(error);
+}
+
+window.addEventListener("pagehide", () => {
+  cancelAnimationFrame(animationFrame);
+  resizeObserver?.disconnect();
+  controls?.dispose();
+  renderer?.dispose();
+});
