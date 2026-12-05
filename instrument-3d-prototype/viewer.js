@@ -28,6 +28,9 @@ const fileInput = $("#model-file");
 const chooseFileButton = $("#choose-file-btn");
 const errorChooseFileButton = $("#choose-file-error-btn");
 const loadingKicker = $("#loading-kicker");
+const sceneStats = $("#scene-stats");
+const hierarchyReport = $("#hierarchy-report");
+const animationClips = $("#animation-clips");
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -68,6 +71,10 @@ let scrollProgress = 0;
 let resizeObserver;
 let animationFrame = 0;
 let loadAttempt = 0;
+let modelMixer = null;
+let modelAnimations = [];
+let activeAnimationAction = null;
+const modelClock = new THREE.Clock();
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -251,16 +258,34 @@ function addPartMarker(record) {
   record.marker = marker;
 }
 
+function getTriangleCount(geometry) {
+  const vertexCount = geometry.index?.count ?? geometry.attributes.position?.count ?? 0;
+  return Math.floor(vertexCount / 3);
+}
+
 function collectParts(root) {
   const meshes = [];
-  root.traverse((object) => {
-    if (object.isMesh && object.geometry) meshes.push(object);
-  });
-
+  const allNodes = [];
   const bounds = new THREE.Box3().setFromObject(root);
   const fullCenter = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
   const modelSize = Math.max(size.x, size.y, size.z, 0.2);
+  let boneCount = 0;
+  let groupCount = 0;
+  let skinnedMeshCount = 0;
+  let triangleCount = 0;
+
+  root.traverse((object) => {
+    if (object !== root) allNodes.push(object);
+    if (object.isBone) boneCount++;
+    if (object.isGroup) groupCount++;
+    if (object.isSkinnedMesh) skinnedMeshCount++;
+
+    if (object.isMesh && object.geometry) {
+      meshes.push(object);
+      triangleCount += getTriangleCount(object.geometry);
+    }
+  });
 
   partRecords = meshes.map((mesh, index) => {
     mesh.geometry.computeBoundingBox();
@@ -273,7 +298,10 @@ function collectParts(root) {
       index,
       mesh,
       rawName,
+      nodePath: getObjectPath(mesh, root),
       label: prettyNodeName(rawName, index),
+      triangleCount: getTriangleCount(mesh.geometry),
+      materialCount: Array.isArray(mesh.material) ? mesh.material.length : 1,
       worldCenter,
       basePosition,
       explodedPosition: basePosition.clone().add(explodeOffset),
@@ -287,7 +315,126 @@ function collectParts(root) {
     return record;
   });
 
-  return { bounds, size };
+  return {
+    bounds,
+    size,
+    nodeCount: allNodes.length,
+    meshCount: meshes.length,
+    boneCount,
+    groupCount,
+    skinnedMeshCount,
+    triangleCount,
+    allNodes
+  };
+}
+
+function getObjectPath(object, root) {
+  const path = [];
+  let current = object;
+  while (current && current !== root) {
+    path.unshift(current.name || "[" + current.type + "]");
+    current = current.parent;
+  }
+  return path.join(" / ");
+}
+
+function renderHierarchyReport(root, measured) {
+  const lines = [];
+  const maxLines = 220;
+
+  root.traverse((object) => {
+    if (lines.length >= maxLines) return;
+
+    let depth = 0;
+    let current = object.parent;
+    while (current && current !== root.parent) {
+      depth++;
+      if (current === root) break;
+      current = current.parent;
+    }
+
+    const flags = [];
+    if (object.isMesh) {
+      flags.push(getTriangleCount(object.geometry) + " tris");
+      flags.push((Array.isArray(object.material) ? object.material.length : 1) + " mat");
+    }
+    if (object.isSkinnedMesh) flags.push("skinned");
+    if (object.isBone) flags.push("bone");
+    if (object.isGroup) flags.push("group");
+    if (object.children?.length) flags.push(object.children.length + " children");
+
+    const name = object.name || "(unnamed)";
+    const suffix = flags.length ? "  [" + flags.join(" · ") + "]" : "";
+    lines.push("  ".repeat(Math.max(0, depth)) + object.type + "  " + name + suffix);
+  });
+
+  if (measured.nodeCount + 1 > maxLines) {
+    lines.push("… " + (measured.nodeCount + 1 - maxLines) + " more scene nodes omitted from this compact report");
+  }
+
+  hierarchyReport.textContent = lines.join("\n");
+}
+
+function renderAnimationControls(clips) {
+  animationClips.replaceChildren();
+
+  if (!clips.length || !modelMixer) {
+    const note = document.createElement("span");
+    note.className = "panel-intro";
+    note.textContent = "No animation clips are embedded in this model.";
+    animationClips.appendChild(note);
+    return;
+  }
+
+  const stopButton = document.createElement("button");
+  stopButton.type = "button";
+  stopButton.className = "animation-clip-button";
+  stopButton.textContent = "Stop clips";
+  stopButton.addEventListener("click", () => {
+    modelMixer?.stopAllAction();
+    activeAnimationAction = null;
+    animationClips.querySelectorAll(".animation-clip-button").forEach((button) => {
+      button.classList.remove("is-active");
+    });
+    setStatus("MODEL READY", "ready");
+  });
+  animationClips.appendChild(stopButton);
+
+  clips.forEach((clip, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "animation-clip-button";
+    button.textContent = (clip.name || "Animation " + (index + 1)) + " · " + clip.duration.toFixed(1) + "s";
+    button.title = "Play embedded animation clip: " + (clip.name || "Animation " + (index + 1));
+    button.addEventListener("click", () => {
+      if (!modelMixer) return;
+      modelMixer.stopAllAction();
+      activeAnimationAction = modelMixer.clipAction(clip);
+      activeAnimationAction.reset();
+      activeAnimationAction.setLoop(THREE.LoopRepeat, Infinity);
+      activeAnimationAction.play();
+
+      animationClips.querySelectorAll(".animation-clip-button").forEach((item) => {
+        item.classList.toggle("is-active", item === button);
+      });
+      setStatus("PLAYING · " + (clip.name || "ANIMATION " + (index + 1)), "ready");
+    });
+    animationClips.appendChild(button);
+  });
+}
+
+function renderSceneAudit(measured, clips) {
+  const metrics = [
+    measured.nodeCount + " nodes",
+    measured.meshCount + " meshes",
+    measured.skinnedMeshCount + " skinned",
+    measured.boneCount + " bones",
+    measured.triangleCount.toLocaleString() + " triangles",
+    clips.length + " animation clips"
+  ];
+  sceneStats.textContent = metrics.join("  /  ");
+  renderHierarchyReport(modelScene, measured);
+  renderAnimationControls(clips);
 }
 
 function createPartRow(record) {
@@ -487,6 +634,14 @@ function disposeObjectTree(root) {
 
 function installModel(gltf, fileName) {
   deselectPart();
+  if (modelMixer && modelScene) {
+    modelMixer.stopAllAction();
+    modelMixer.uncacheRoot(modelScene);
+  }
+  modelMixer = null;
+  activeAnimationAction = null;
+  modelAnimations = [];
+
   if (modelScene) {
     modelWrapper.remove(modelScene);
     disposeObjectTree(modelScene);
@@ -507,7 +662,12 @@ function installModel(gltf, fileName) {
   modelRadius = Math.max(sphere.radius, 0.2);
 
   const measured = collectParts(modelScene);
+  modelAnimations = Array.isArray(gltf.animations) ? gltf.animations : [];
+  modelMixer = modelAnimations.length ? new THREE.AnimationMixer(modelScene) : null;
+  modelClock.start();
+
   buildInspector();
+  renderSceneAudit(measured, modelAnimations);
   fitCamera(true);
   updateScrollExperience();
   setLabelsVisible(true);
@@ -517,21 +677,29 @@ function installModel(gltf, fileName) {
   modelError.hidden = true;
 
   if (!partRecords.length) {
-    setStatus("GLB LOADED · NO MESH NODES", "error");
+    setStatus("MODEL LOADED · NO MESH NODES", "error");
   } else {
-    setStatus("ORIGINAL GLB · " + partRecords.length + " MESH NODES", "ready");
+    setStatus("MODEL LOADED · " + partRecords.length + " MESH NODES", "ready");
   }
 
-  console.info("Original violin GLB loaded", {
+  console.info("Original violin model loaded", {
     fileName,
-    meshNodeCount: partRecords.length,
-    modelSize: measured.size,
+    nodeCount: measured.nodeCount,
+    meshNodeCount: measured.meshCount,
+    skinnedMeshCount: measured.skinnedMeshCount,
+    boneCount: measured.boneCount,
+    triangleCount: measured.triangleCount,
+    animationClips: modelAnimations.map((clip) => ({ name: clip.name, duration: clip.duration })),
     nodeNames: partRecords.map((part) => part.rawName || "(unnamed)"),
     assetCopyright: gltf.parser?.json?.asset?.copyright || "(not provided in asset metadata)"
   });
 
   if (partRecords.length) selectPart(partRecords[0]);
-  partsIntro.textContent = "Loaded from " + fileName + ". Names are read directly from the original GLB scene.";
+  if (partRecords.length === 1) {
+    partsIntro.textContent = "This file contains one render mesh. Check the Scene & rig audit for its complete node and bone hierarchy.";
+  } else {
+    partsIntro.textContent = "Loaded " + partRecords.length + " mesh objects from " + fileName + ". Select a marker or list item to inspect the corresponding node.";
+  }
 }
 
 function showLoadError(error) {
@@ -730,6 +898,9 @@ function animate() {
 
   if (controls) controls.update();
   if (renderer) renderer.render(scene, camera);
+  if (modelMixer) modelMixer.update(modelClock.getDelta());
+  else modelClock.getDelta();
+
   if (labelRenderer) labelRenderer.render(scene, camera);
 }
 
