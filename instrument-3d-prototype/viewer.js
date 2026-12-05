@@ -313,8 +313,10 @@ function analyseGeometryIslands(geometry) {
   }
 
   const vertexCounts = new Map();
+  const vertexRoots = new Uint32Array(vertexCount);
   for (let i = 0; i < vertexCount; i++) {
     const root = find(i);
+    vertexRoots[i] = root;
     vertexCounts.set(root, (vertexCounts.get(root) || 0) + 1);
   }
 
@@ -326,7 +328,7 @@ function analyseGeometryIslands(geometry) {
 
   const vertexBounds = new Map();
   for (let i = 0; i < vertexCount; i++) {
-    const root = roots[i];
+    const root = vertexRoots[i];
     let bounds = vertexBounds.get(root);
     const x = position.getX(i);
     const y = position.getY(i);
@@ -682,38 +684,6 @@ function renderGeometryIslandAudit(records) {
     });
 
     geometryIslands.appendChild(list);
-  }
-}
-
-
-  geometryIslands.replaceChildren();
-
-  const note = document.createElement("p");
-  note.className = "geometry-island-note";
-  note.textContent = "Connectivity groups share indexed vertices. They are topology clues, not verified physical violin parts; duplicated vertices and UV seams can split one physical part into multiple islands.";
-  geometryIslands.appendChild(note);
-
-  for (const record of records) {
-    const result = record.geometryIslands;
-    const item = document.createElement("div");
-    item.className = "geometry-island-item";
-
-    const title = document.createElement("strong");
-    title.className = "geometry-island-title";
-    title.textContent = (record.rawName || "Unnamed mesh") + " · " +
-      (result.connected ? result.islandCount.toLocaleString() + " islands" : "connectivity unavailable");
-
-    const detail = document.createElement("span");
-    detail.className = "geometry-island-detail";
-    if (result.connected && result.largest.length) {
-      detail.textContent = "Largest islands by triangle count: " +
-        result.largest.slice(0, 5).map((island) => island.triangles.toLocaleString()).join(" · ");
-    } else {
-      detail.textContent = "This mesh has no indexed geometry, so shared-vertex island counts cannot be established.";
-    }
-
-    item.append(title, detail);
-    geometryIslands.appendChild(item);
   }
 }
 
