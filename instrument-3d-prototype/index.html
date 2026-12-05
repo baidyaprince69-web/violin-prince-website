@@ -49,11 +49,14 @@
         <div class="stage-backdrop" aria-hidden="true"></div>
         <div class="stage-grain" aria-hidden="true"></div>
         <div id="viewer" class="viewer" aria-label="Interactive 3D violin viewer">
-          <div class="loading-card" id="loading-card" role="status" aria-live="polite">
-            <span class="loading-kicker">MODEL INITIALISING</span>
-            <span class="loading-title" id="loading-title">Preparing the violin</span>
-            <span class="loading-copy" id="loading-copy">Loading the original GLB model and reading its component hierarchy.</span>
+          <div class="loading-card" id="loading-card" aria-live="polite">
+            <span class="loading-kicker" id="loading-kicker">ORIGINAL MODEL REQUIRED</span>
+            <span class="loading-title" id="loading-title">Bring the violin into view.</span>
+            <span class="loading-copy" id="loading-copy">Open the publisher's model page, choose Download GLB, then load that original file here. You can also drop the GLB onto this viewer.</span>
+            <a class="model-source-button" href="https://vinish.dev/free-3d-models/musical-instruments" target="_blank" rel="noopener noreferrer">Get the original GLB ↗</a>
+            <button type="button" id="choose-file-btn" class="load-file-button">Load downloaded GLB <span aria-hidden="true">↑</span></button>
             <span class="loading-meter"><span></span></span>
+            <input id="model-file" class="visually-hidden" type="file" accept=".glb,model/gltf-binary" aria-label="Choose the original violin GLB file">
           </div>
         </div>
 
@@ -61,7 +64,7 @@
           <a class="stage-wordmark" href="#top">VP<span>/</span>LAB</a>
           <div class="model-state">
             <span class="state-dot" id="state-dot"></span>
-            <span id="model-status">CONNECTING TO MODEL</span>
+            <span id="model-status">WAITING FOR GLB</span>
           </div>
           <a class="source-link" href="https://vinish.dev/free-3d-models/musical-instruments" target="_blank" rel="noopener noreferrer">MODEL SOURCE ↗</a>
         </header>
@@ -117,8 +120,8 @@
           <p class="eyebrow">MODEL LOAD FAILED</p>
           <h3>The GLB did not reach this viewer.</h3>
           <p id="model-error-copy">The model host may have blocked this browser request. No substitute model is shown.</p>
-          <a href="https://models.vinish.dev/instruments/violin.glb" target="_blank" rel="noopener noreferrer">Open the original GLB ↗</a>
-          <button type="button" id="retry-btn">Try again</button>
+          <a href="https://vinish.dev/free-3d-models/musical-instruments" target="_blank" rel="noopener noreferrer">Open the publisher's model page ↗</a>
+          <button type="button" id="choose-file-error-btn">Choose a GLB file</button>
         </div>
       </div>
     </section>
