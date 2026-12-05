@@ -1146,6 +1146,9 @@ function selectGeometryIsland(record, island, button) {
     clearHighlight(selectedRecord);
   }
   selectedRecord = null;
+  selectedCandidateRegionId = null;
+  selectedPartInButton.disabled = true;
+  selectedPartOutButton.disabled = true;
   if (!attachIslandOverlay(record, island)) return;
 
   activeIslandButton = button;
