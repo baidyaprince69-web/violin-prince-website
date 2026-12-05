@@ -20,6 +20,8 @@ const selectedPart = $("#selected-part");
 const labelsButton = $("#labels-btn");
 const assembleButton = $("#assemble-btn");
 const explodeButton = $("#explode-btn");
+const incomingButton = $("#incoming-btn");
+const outgoingButton = $("#outgoing-btn");
 const resetButton = $("#reset-btn");
 const modelError = $("#model-error");
 const errorCopy = $("#model-error-copy");
@@ -37,6 +39,7 @@ let activeIslandOverlays = [];
 let activeIslandButton = null;
 let candidateAssemblyReady = false;
 let regionMotionGroups = [];
+let componentSequenceMotion = null;
 let activeComponentHighlights = [];
 
 const candidateRegions = [
@@ -203,7 +206,7 @@ let modelScene;
 let partRecords = [];
 let selectedRecord = null;
 let labelsVisible = true;
-let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850 };
+let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: false, expanded: false };
 let currentExplosion = 0;
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
@@ -740,6 +743,9 @@ function createRegionLabel(region, group) {
   button.className = "model-pin model-pin-region";
   button.textContent = region.shortLabel;
   button.setAttribute("aria-label", "Select " + region.label);
+  button.style.opacity = "0";
+  button.style.pointerEvents = "none";
+  button.tabIndex = -1;
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     selectCandidateRegion(region, region.button || button);
@@ -930,6 +936,26 @@ function buildCandidateAssembly() {
       unclassified: [-0.35, -1, 0.45]
     };
 
+    const animationProfiles = {
+      "top-plate": { enterDelay: 0, exitDelay: 1280, duration: 820, enterOffset: 2.15, exitOffset: 2.25 },
+      "back-plate": { enterDelay: 90, exitDelay: 1190, duration: 820, enterOffset: 2.1, exitOffset: 2.2 },
+      ribs: { enterDelay: 180, exitDelay: 1100, duration: 660, enterOffset: 2.05, exitOffset: 2.2 },
+      neck: { enterDelay: 260, exitDelay: 1020, duration: 760, enterOffset: 2.2, exitOffset: 2.3 },
+      "string-1": { enterDelay: 360, exitDelay: 840, duration: 540, enterOffset: 2.25, exitOffset: 2.35 },
+      "string-2": { enterDelay: 430, exitDelay: 770, duration: 560, enterOffset: 2.2, exitOffset: 2.3 },
+      "string-3": { enterDelay: 500, exitDelay: 700, duration: 580, enterOffset: 2.15, exitOffset: 2.25 },
+      "string-4": { enterDelay: 570, exitDelay: 630, duration: 600, enterOffset: 2.1, exitOffset: 2.2 },
+      scroll: { enterDelay: 670, exitDelay: 560, duration: 700, enterOffset: 2.3, exitOffset: 2.4 },
+      "peg-a": { enterDelay: 760, exitDelay: 490, duration: 580, enterOffset: 2.35, exitOffset: 2.45 },
+      "peg-b": { enterDelay: 820, exitDelay: 430, duration: 600, enterOffset: 2.3, exitOffset: 2.4 },
+      "peg-c": { enterDelay: 880, exitDelay: 370, duration: 620, enterOffset: 2.25, exitOffset: 2.35 },
+      "peg-d": { enterDelay: 940, exitDelay: 310, duration: 640, enterOffset: 2.2, exitOffset: 2.3 },
+      bridge: { enterDelay: 1040, exitDelay: 220, duration: 660, enterOffset: 2.15, exitOffset: 2.25 },
+      "tailpiece-fittings": { enterDelay: 1120, exitDelay: 140, duration: 540, enterOffset: 2.1, exitOffset: 2.2 },
+      tailpiece: { enterDelay: 1200, exitDelay: 70, duration: 680, enterOffset: 2.05, exitOffset: 2.15 },
+      unclassified: { enterDelay: 1280, exitDelay: 0, duration: 520, enterOffset: 2, exitOffset: 2.1 }
+    };
+
     regionMotionGroups = [];
     for (const region of candidateRegions) {
       const group = newRegionGroups.get(region.id);
@@ -940,7 +966,10 @@ function buildCandidateAssembly() {
         region,
         group,
         basePosition: group.position.clone(),
-        explodedPosition: direction.multiplyScalar(explosionDistance)
+        explodedPosition: direction.multiplyScalar(explosionDistance),
+        animation: animationProfiles[region.id] || {
+          enterDelay: 0, exitDelay: 0, duration: 650, enterOffset: 2.1, exitOffset: 2.2
+        }
       };
       group.userData.basePosition = motion.basePosition.clone();
       group.userData.explodedPosition = motion.explodedPosition.clone();
@@ -1434,25 +1463,82 @@ function deselectPart() {
 
 function getCurrentExplosion(now) {
   const elapsed = clamp((now - explosionMotion.startedAt) / explosionMotion.duration, 0, 1);
-  const amount = easeOutCubic(elapsed);
-  return lerp(explosionMotion.from, explosionMotion.to, amount);
+  return lerp(explosionMotion.from, explosionMotion.to, easeOutCubic(elapsed));
+}
+
+function setRegionLabelProgress(region, progress) {
+  const label = region.labelElement;
+  if (!label) return;
+  const visibleProgress = clamp(progress, 0, 1);
+  label.style.opacity = String(visibleProgress);
+  const interactive = visibleProgress > 0.25;
+  label.style.pointerEvents = interactive ? "auto" : "none";
+  label.tabIndex = interactive ? 0 : -1;
 }
 
 function setExploded(exploded) {
   if (exploded && !candidateAssemblyReady && !buildCandidateAssembly()) return;
+  if (!candidateAssemblyReady) return;
 
-  const now = performance.now();
-  const current = getCurrentExplosion(now);
+  componentSequenceMotion = null;
+  incomingButton.classList.remove("is-active");
+  outgoingButton.classList.remove("is-active");
+  incomingButton.setAttribute("aria-pressed", "false");
+  outgoingButton.setAttribute("aria-pressed", "false");
+
+  for (const motion of regionMotionGroups) {
+    motion.transitionFrom = motion.group.position.clone();
+    motion.transitionTo = (exploded ? motion.explodedPosition : motion.basePosition).clone();
+  }
+
   explosionMotion = {
-    from: current,
-    to: exploded ? 1 : 0,
-    startedAt: now,
-    duration: 900
+    from: 0,
+    to: 1,
+    startedAt: performance.now(),
+    duration: 900,
+    active: true,
+    expanded: exploded
   };
   assembleButton.classList.toggle("is-active", !exploded);
   explodeButton.classList.toggle("is-active", exploded);
   assembleButton.setAttribute("aria-pressed", String(!exploded));
   explodeButton.setAttribute("aria-pressed", String(exploded));
+}
+
+function playComponentSequence(mode) {
+  if (mode !== "enter" && mode !== "exit") return;
+  if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
+  if (!candidateAssemblyReady) return;
+
+  explosionMotion.active = false;
+  incomingButton.classList.toggle("is-active", mode === "enter");
+  outgoingButton.classList.toggle("is-active", mode === "exit");
+  incomingButton.setAttribute("aria-pressed", String(mode === "enter"));
+  outgoingButton.setAttribute("aria-pressed", String(mode === "exit"));
+
+  const now = performance.now();
+  let totalDuration = 0;
+  for (const motion of regionMotionGroups) {
+    const profile = motion.animation;
+    const isEntrance = mode === "enter";
+    const from = isEntrance
+      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset)
+      : motion.group.position.clone();
+    const to = isEntrance
+      ? motion.basePosition.clone()
+      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset);
+
+    motion.sequenceFrom = from;
+    motion.sequenceTo = to;
+    motion.sequenceDelay = isEntrance ? profile.enterDelay : profile.exitDelay;
+    motion.sequenceDuration = profile.duration;
+    totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
+    motion.group.position.copy(from);
+    setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
+  }
+
+  componentSequenceMotion = { mode, startedAt: now, duration: totalDuration };
+  setStatus(mode === "enter" ? "PLAYING · COMPONENT ENTRANCE" : "PLAYING · COMPONENT EXIT", "loading");
 }
 
 function setLabelsVisible(visible) {
@@ -1495,7 +1581,7 @@ function resetView() {
 }
 
 function setModelControlsEnabled(enabled) {
-  [assembleButton, explodeButton, labelsButton, resetButton].forEach((button) => {
+  [assembleButton, explodeButton, incomingButton, outgoingButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
   });
 }
@@ -1820,22 +1906,47 @@ function installDropTarget() {
 function animate() {
   animationFrame = requestAnimationFrame(animate);
   const now = performance.now();
-  currentExplosion = getCurrentExplosion(now);
 
-  if (candidateAssemblyReady) {
+  if (candidateAssemblyReady && componentSequenceMotion) {
+    const sequence = componentSequenceMotion;
     for (const motion of regionMotionGroups) {
-      motion.group.position.lerpVectors(motion.basePosition, motion.explodedPosition, currentExplosion);
-      if (motion.region.labelElement) {
-        const labelProgress = clamp((currentExplosion - 0.08) / 0.42, 0, 1);
-        motion.region.labelElement.style.opacity = String(labelProgress);
-        motion.region.labelElement.style.pointerEvents = labelProgress > 0.25 ? "auto" : "none";
-        motion.region.labelElement.tabIndex = labelProgress > 0.25 ? 0 : -1;
+      const localTime = now - sequence.startedAt - motion.sequenceDelay;
+      const rawProgress = clamp(localTime / motion.sequenceDuration, 0, 1);
+      const progress = sequence.mode === "enter"
+        ? easeOutCubic(rawProgress)
+        : easeInCubic(rawProgress);
+      motion.group.position.lerpVectors(motion.sequenceFrom, motion.sequenceTo, progress);
+      const labelProgress = sequence.mode === "enter"
+        ? clamp((rawProgress - 0.28) / 0.58, 0, 1)
+        : 1 - easeOutCubic(rawProgress);
+      setRegionLabelProgress(motion.region, labelProgress);
+    }
+
+    if (now >= sequence.startedAt + sequence.duration) {
+      for (const motion of regionMotionGroups) {
+        motion.group.position.copy(motion.sequenceTo);
+        setRegionLabelProgress(motion.region, sequence.mode === "enter" ? 1 : 0);
       }
+      componentSequenceMotion = null;
+      incomingButton.classList.remove("is-active");
+      outgoingButton.classList.remove("is-active");
+      incomingButton.setAttribute("aria-pressed", "false");
+      outgoingButton.setAttribute("aria-pressed", "false");
+      setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
     }
-  } else {
+  } else if (candidateAssemblyReady && explosionMotion.active) {
+    const amount = getCurrentExplosion(now);
+    for (const motion of regionMotionGroups) {
+      motion.group.position.lerpVectors(motion.transitionFrom, motion.transitionTo, amount);
+      setRegionLabelProgress(motion.region, explosionMotion.expanded ? amount : 1 - amount);
+    }
+    if (amount >= 1) explosionMotion.active = false;
+  } else if (!candidateAssemblyReady) {
+    const amount = explosionMotion.active ? getCurrentExplosion(now) : explosionMotion.to;
     for (const record of partRecords) {
-      record.mesh.position.lerpVectors(record.basePosition, record.explodedPosition, currentExplosion);
+      record.mesh.position.lerpVectors(record.basePosition, record.explodedPosition, amount);
     }
+    if (explosionMotion.active && amount >= 1) explosionMotion.active = false;
   }
 
   if (controls) controls.update();
@@ -1848,6 +1959,8 @@ function animate() {
 
 assembleButton.addEventListener("click", () => setExploded(false));
 explodeButton.addEventListener("click", () => setExploded(true));
+incomingButton.addEventListener("click", () => playComponentSequence("enter"));
+outgoingButton.addEventListener("click", () => playComponentSequence("exit"));
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
