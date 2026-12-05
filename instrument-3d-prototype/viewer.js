@@ -29,6 +29,10 @@ const motionSpeedValue = $("#motion-speed-value");
 const motionResetButton = $("#motion-reset");
 const motionPresetName = $("#motion-preset-name");
 const motionPresetButtons = [...document.querySelectorAll("[data-motion-preset]")];
+const motionPathInputs = {
+  enter: $("#motion-enter-style"),
+  exit: $("#motion-exit-style")
+};
 const timelineInputs = {
   enterDelay: $("#timeline-enter-delay"),
   enterDuration: $("#timeline-enter-duration"),
@@ -65,7 +69,16 @@ let selectedCandidateRegionId = null;
 const componentTuningOverrides = new Map();
 const componentTimelineOverrides = new Map();
 const DEFAULT_COMPONENT_TUNING = Object.freeze({
-  presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1
+  presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1,
+  enterStyle: "profile", exitStyle: "profile"
+});
+const MOTION_PATH_STYLES = Object.freeze({
+  profile: Object.freeze({ label: "Original path", arcScale: 1, arcOffset: [0, 0, 0], rotationScale: 1, rotationOffset: [0, 0, 0] }),
+  glide: Object.freeze({ label: "Glide", arcScale: 0.28, arcOffset: [0, 0.035, 0], rotationScale: 0.35, rotationOffset: [0, 0, 0] }),
+  lift: Object.freeze({ label: "Lift", arcScale: 0.62, arcOffset: [0, 0.48, 0], rotationScale: 0.72, rotationOffset: [0.08, 0, -0.06] }),
+  sweep: Object.freeze({ label: "Sweep", arcScale: 0.84, arcOffset: [0.48, 0.06, -0.04], rotationScale: 0.9, rotationOffset: [0, 0.18, 0.04] }),
+  orbit: Object.freeze({ label: "Orbit", arcScale: 1.35, arcOffset: [0.26, 0.3, -0.24], rotationScale: 1.35, rotationOffset: [0.12, -0.18, 0.1] }),
+  twist: Object.freeze({ label: "Twist", arcScale: 0.88, arcOffset: [-0.12, 0.2, 0.22], rotationScale: 1.75, rotationOffset: [0.22, 0.12, -0.18] })
 });
 const MOTION_PRESETS = Object.freeze({
   studio: Object.freeze({ label: "Studio", distance: 1, rotation: 1, speed: 1, arc: 1 }),
@@ -1212,6 +1225,34 @@ function getComponentTuning(regionId) {
   return stored ? { ...DEFAULT_COMPONENT_TUNING, ...stored } : { ...DEFAULT_COMPONENT_TUNING };
 }
 
+function getStyledArc(baseArc, styleId) {
+  const style = MOTION_PATH_STYLES[styleId] || MOTION_PATH_STYLES.profile;
+  return new THREE.Vector3(...baseArc)
+    .multiplyScalar(style.arcScale)
+    .add(new THREE.Vector3(...style.arcOffset));
+}
+
+function getStyledRotation(baseRotation, styleId, rotationMultiplier = 1) {
+  const style = MOTION_PATH_STYLES[styleId] || MOTION_PATH_STYLES.profile;
+  return new THREE.Vector3(...baseRotation)
+    .multiplyScalar(style.rotationScale)
+    .add(new THREE.Vector3(...style.rotationOffset))
+    .multiplyScalar(rotationMultiplier);
+}
+
+function updateSelectedMotionPath(direction, styleId) {
+  if (!selectedCandidateRegionId || !MOTION_PATH_STYLES[styleId]) return;
+  const key = direction === "enter" ? "enterStyle" : "exitStyle";
+  const tuning = getComponentTuning(selectedCandidateRegionId);
+  tuning[key] = styleId;
+  componentTuningOverrides.set(selectedCandidateRegionId, tuning);
+  const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
+  if (motion) motion.tuning = { ...tuning };
+  syncMotionTuningControls(selectedCandidateRegionId);
+  setStatus((direction === "enter" ? "ENTRANCE" : "EXIT") + " PATH · " +
+    MOTION_PATH_STYLES[styleId].label.toUpperCase(), "ready");
+}
+
 function syncMotionTuningControls(regionId = null) {
   const enabled = Boolean(regionId);
   const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
@@ -1232,6 +1273,10 @@ function syncMotionTuningControls(regionId = null) {
     button.setAttribute("aria-pressed", String(isActive));
     button.disabled = !enabled;
   });
+  motionPathInputs.enter.value = values.enterStyle || "profile";
+  motionPathInputs.exit.value = values.exitStyle || "profile";
+  motionPathInputs.enter.disabled = !enabled;
+  motionPathInputs.exit.disabled = !enabled;
   motionTuning.setAttribute("aria-label", enabled
     ? "Motion settings for " + regionId
     : "Select a candidate component to edit its motion settings");
@@ -1738,11 +1783,15 @@ function setExploded(exploded) {
       motion.pivot.rotation.y,
       motion.pivot.rotation.z
     );
-    motion.transitionRotationTo = new THREE.Vector3(
-      ...(exploded
-        ? motion.animation.exitRotation.map((angle) => angle * motion.tuning.rotation)
-        : [0, 0, 0])
-    );
+    const transitionStyleId = exploded
+      ? (motion.tuning.exitStyle || "profile")
+      : (motion.tuning.enterStyle || "profile");
+    const transitionProfile = exploded ? motion.animation.exitRotation : motion.animation.enterRotation;
+    motion.transitionRotationTo = exploded
+      ? getStyledRotation(transitionProfile, transitionStyleId, motion.tuning.rotation)
+      : new THREE.Vector3(0, 0, 0);
+    motion.transitionArc = getStyledArc(motion.animation.arc, transitionStyleId)
+      .multiplyScalar(explosionDistance * motion.tuning.distance * motion.tuning.arc);
   }
 
   explosionMotion = {
@@ -1809,16 +1858,20 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
-    motion.sequenceArc = new THREE.Vector3(...profile.arc).multiplyScalar(
+    const pathStyleId = isEntrance
+      ? (motion.tuning.enterStyle || "profile")
+      : (motion.tuning.exitStyle || "profile");
+    const rotationProfile = isEntrance ? profile.enterRotation : profile.exitRotation;
+    motion.sequenceArc = getStyledArc(profile.arc, pathStyleId).multiplyScalar(
       explosionDistance * motion.tuning.distance * motion.tuning.arc
     );
     motion.sequencePresetId = motion.tuning.presetId;
     motion.sequenceRotationFrom = isEntrance && isAtRest
-      ? new THREE.Vector3(...profile.enterRotation.map((angle) => angle * motion.tuning.rotation))
+      ? getStyledRotation(profile.enterRotation, pathStyleId, motion.tuning.rotation)
       : currentRotation;
     motion.sequenceRotationTo = isEntrance
       ? new THREE.Vector3(0, 0, 0)
-      : new THREE.Vector3(...profile.exitRotation.map((angle) => angle * motion.tuning.rotation));
+      : getStyledRotation(rotationProfile, pathStyleId, motion.tuning.rotation);
     const timelineOverrides = componentTimelineOverrides.get(motion.region.id) || {};
     const delayKey = isEntrance ? "enterDelay" : "exitDelay";
     const durationKey = isEntrance ? "enterDuration" : "exitDuration";
@@ -2319,6 +2372,7 @@ function animate() {
         motion.region,
         lerp(motion.transitionLabelFrom, motion.transitionLabelTo, amount)
       );
+      motion.group.position.addScaledVector(motion.transitionArc, Math.sin(Math.PI * amount));
       motion.pivot.rotation.set(
         lerp(motion.transitionRotationFrom.x, motion.transitionRotationTo.x, amount),
         lerp(motion.transitionRotationFrom.y, motion.transitionRotationTo.y, amount),
@@ -2360,6 +2414,10 @@ motionResetButton.addEventListener("click", resetSelectedMotionTuning);
 motionPresetButtons.forEach((button) => {
   button.addEventListener("click", () => applySelectedMotionPreset(button.dataset.motionPreset));
 });
+motionPathInputs.enter.addEventListener("change", () =>
+  updateSelectedMotionPath("enter", motionPathInputs.enter.value));
+motionPathInputs.exit.addEventListener("change", () =>
+  updateSelectedMotionPath("exit", motionPathInputs.exit.value));
 for (const [key, input] of Object.entries(timelineInputs)) {
   input.addEventListener("change", () => updateSelectedTimeline(key, input.value));
   input.addEventListener("keydown", (event) => {
