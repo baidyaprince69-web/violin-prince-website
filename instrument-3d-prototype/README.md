@@ -72,6 +72,21 @@ The two mesh nodes are generic rather than named physical parts. The primary mes
 
 **Conclusion:** this upload is a usable visual/texture reference for the violin, but it is not a validated rigged asset and cannot provide the advertised embedded animation preview. The current mesh-level Assemble / Explode interaction does not yet create a true component-aware exploded view. The prototype now reports geometry-island counts and explicitly avoids assigning invented component names.
 
+## Candidate region grouping — first pass
+
+The prototype exposes six selectable candidate zones. These are manually curated topology-rank groups based on the uploaded GLB's measured extents and spatial map; they are deliberately not presented as final physical-part segmentation.
+
+| Candidate zone | Main-mesh island ranks | Basis |
+|---|---|---|
+| Body surface | 1, 2, 25, 26 | Two dominant full body surfaces plus paired outer/body-side candidates |
+| Neck / string path | 3–7, 9, 31, 35, 59 | Long-axis geometry extending from body toward scroll |
+| Scroll / pegbox | 11, 13–16, 18, 28–30, 33–34, 36–37; auxiliary mesh 1–9 | Cluster around the upper scroll/pegbox end |
+| Bridge area | 8, 10, 27, 32, 38–45, 47–48 | Small transverse geometry near the central string crossing |
+| F-hole area | 23–24 | Paired curved surfaces in the central body projection |
+| Tail-end | 12, 17, 19–22 | Lower-end geometry cluster |
+
+Selecting a candidate zone overlays its listed indexed triangles in teal without moving or modifying the source meshes. The interface reports the zone's island and triangle counts. Individual island selection remains available for closer inspection. The confidence labels describe only the spatial grouping, not proof of the component identity. Visual confirmation is still required before renaming a zone to a physical part.
+
 ## Important validation boundary
 
 The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, skin data, animation clips, and indexed geometry-island counts are read from the loaded asset.
