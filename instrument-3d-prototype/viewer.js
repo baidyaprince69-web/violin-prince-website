@@ -236,6 +236,10 @@ function easeInCubic(value) {
   return value * value * value;
 }
 
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+}
+
 function setStatus(message, state) {
   statusText.textContent = message;
   statusDot.classList.toggle("is-ready", state === "ready");
@@ -1489,13 +1493,16 @@ function setExploded(exploded) {
   for (const motion of regionMotionGroups) {
     motion.transitionFrom = motion.group.position.clone();
     motion.transitionTo = (exploded ? motion.explodedPosition : motion.basePosition).clone();
+    const opacity = Number.parseFloat(motion.region.labelElement?.style.opacity ?? "0");
+    motion.transitionLabelFrom = Number.isFinite(opacity) ? opacity : (exploded ? 0 : 1);
+    motion.transitionLabelTo = exploded ? 1 : 0;
   }
 
   explosionMotion = {
     from: 0,
     to: 1,
     startedAt: performance.now(),
-    duration: 900,
+    duration: prefersReducedMotion() ? 1 : 900,
     active: true,
     expanded: exploded
   };
@@ -1515,8 +1522,13 @@ function playComponentSequence(mode) {
   outgoingButton.classList.toggle("is-active", mode === "exit");
   incomingButton.setAttribute("aria-pressed", String(mode === "enter"));
   outgoingButton.setAttribute("aria-pressed", String(mode === "exit"));
+  assembleButton.classList.remove("is-active");
+  explodeButton.classList.remove("is-active");
+  assembleButton.setAttribute("aria-pressed", "false");
+  explodeButton.setAttribute("aria-pressed", "false");
 
   const now = performance.now();
+  const reduceMotion = prefersReducedMotion();
   let totalDuration = 0;
   for (const motion of regionMotionGroups) {
     const profile = motion.animation;
@@ -1530,8 +1542,8 @@ function playComponentSequence(mode) {
 
     motion.sequenceFrom = from;
     motion.sequenceTo = to;
-    motion.sequenceDelay = isEntrance ? profile.enterDelay : profile.exitDelay;
-    motion.sequenceDuration = profile.duration;
+    motion.sequenceDelay = reduceMotion ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay);
+    motion.sequenceDuration = reduceMotion ? 1 : profile.duration;
     totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
     motion.group.position.copy(from);
     setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
@@ -1654,6 +1666,18 @@ function installModel(gltf, fileName) {
 
   candidateAssemblyReady = false;
   regionMotionGroups = [];
+  componentSequenceMotion = null;
+  explosionMotion = {
+    from: 0, to: 0, startedAt: performance.now(), duration: 850, active: false, expanded: false
+  };
+  incomingButton.classList.remove("is-active");
+  outgoingButton.classList.remove("is-active");
+  incomingButton.setAttribute("aria-pressed", "false");
+  outgoingButton.setAttribute("aria-pressed", "false");
+  assembleButton.classList.add("is-active");
+  explodeButton.classList.remove("is-active");
+  assembleButton.setAttribute("aria-pressed", "true");
+  explodeButton.setAttribute("aria-pressed", "false");
   activeComponentHighlights = [];
   partRecords = [];
   selectedRecord = null;
@@ -1932,13 +1956,20 @@ function animate() {
       outgoingButton.classList.remove("is-active");
       incomingButton.setAttribute("aria-pressed", "false");
       outgoingButton.setAttribute("aria-pressed", "false");
+      assembleButton.classList.toggle("is-active", sequence.mode === "enter");
+      explodeButton.classList.toggle("is-active", sequence.mode === "exit");
+      assembleButton.setAttribute("aria-pressed", String(sequence.mode === "enter"));
+      explodeButton.setAttribute("aria-pressed", String(sequence.mode === "exit"));
       setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
     }
   } else if (candidateAssemblyReady && explosionMotion.active) {
     const amount = getCurrentExplosion(now);
     for (const motion of regionMotionGroups) {
       motion.group.position.lerpVectors(motion.transitionFrom, motion.transitionTo, amount);
-      setRegionLabelProgress(motion.region, explosionMotion.expanded ? amount : 1 - amount);
+      setRegionLabelProgress(
+        motion.region,
+        lerp(motion.transitionLabelFrom, motion.transitionLabelTo, amount)
+      );
     }
     if (amount >= 1) explosionMotion.active = false;
   } else if (!candidateAssemblyReady) {
