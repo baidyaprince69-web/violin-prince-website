@@ -127,7 +127,20 @@ The topology explorer shows up to the 80 largest connected islands per mesh, inc
 
 The 17-group mapping is documented above. Four long-axis islands are presented as separate string candidates, and four spatially paired peg assemblies are presented with neutral A–D identifiers. Tailpiece fittings remain a spatial candidate cluster rather than a confirmed fine-tuner identification. Only the mapped islands are assigned to named candidate groups; 533 of the main mesh's 581 connected islands remain in the explicit unclassified group. The original model has no working skin or animation clips, and no separately named bow mesh.
 
-Browser rendering, actual pointer interactions, label collisions, component appearance, and desktop/mobile layouts still require a real browser review. Candidate names and explosion directions must be visually approved before this prototype is considered finished.
+A real headless Chromium browser review has now been completed for GLB loading, component separation, label rendering, motion controls, timeline playback, and responsive inspector access. The measured results are recorded in **Browser verification** below. The topology-backed component names, individual physical-part assignments, crowded label placement, and behavior on a real low-powered device still need human visual review before this prototype is considered finished.
+
+## Browser verification — December 6, 2026
+
+The current branch was opened in headless Chromium with Playwright using the supplied original `rigged_violin.glb` and software WebGL (SwiftShader). The browser loaded the Three.js ES modules from the configured CDN and parsed the original local GLB.
+
+- **Desktop:** 1440×1000 viewport. The assembled violin is framed in a front three-quarter view with the complete body, neck, and scroll visible. The candidate split builds all 17 groups and renders all 16 named component labels.
+- **Mobile:** 390×844 viewport. The inspector and Motion settings remain scrollable; the document has no horizontal overflow. Timeline controls can be reached and used within the constrained panel.
+- **Motion controls:** entrance/exit path choices were independently set to Sweep and Lift; label entrance/exit choices to Slide and Scale. Switching the numeric motion preset to Glide retained those independent choices.
+- **Timeline:** the five values were edited one at a time to 0 ms entrance delay, 250 ms entrance duration, 200 ms hold, 100 ms exit delay, and 250 ms exit duration. The UI reported **0.80 s**, and the preview reached its Hold stage and then completed the exit. The global Part entrance and Part exit sequences also completed.
+- **Labels:** the CSS2D anchor follows the 3D component while the inner label receives the chosen transform, scale, blur, and opacity treatment. A captured exit state showed the configured Focus treatment (scale 0.93, 6 px offset, 3 px blur, opacity 0).
+- **Runtime:** no page errors, browser console errors, or failed network requests were recorded in the final desktop/mobile test runs.
+
+This is a software-rendered Chromium test, not a physical-device GPU performance test. All 16 labels were visible in the exploded capture, but label spacing in dense areas and the physical identity of each topology-backed candidate still need final artist review. The downloaded model itself still contains no working skin rig or animation clips.
 
 ## Verification record — component split
 
@@ -145,7 +158,7 @@ Browser rendering, actual pointer interactions, label collisions, component appe
 - Tuning application: distance and rotation multipliers apply to Part in / Part out and global Assemble / Explode transitions; speed adjusts each component's transition duration and choreography delay. Slider changes are saved for the next movement rather than interrupting an animation already in progress.
 - Per-component timeline: independent In delay/duration, Hold duration, and Out delay/duration values are stored by candidate-region ID. Preview runs one selected part through entrance, hold, and exit; custom In/Out timing values are also used by the corresponding global sequence. Reset restores motion and timeline defaults.
 - Cycle preview timing: the timeline total is calculated from all five editable stages; the preview waits at the assembled position for the configured hold and exit delay before beginning the exit.
-- Browser interaction and visual appearance: not yet verified in an actual browser session.
+- Browser interaction and visual appearance: verified in headless Chromium at 1440×1000 desktop and 390×844 mobile viewports. The actual 9.90 MB GLB loaded; all 17 candidate groups were built; all 16 named labels were visible in the exploded view; both direction-specific path selectors, both label-style selectors, and motion-preset persistence were exercised; the In / Hold / Out preview completed; and the global entrance and exit sequences completed. No browser JavaScript errors, console errors, or failed network requests were recorded.
 
 ## Isolation
 
