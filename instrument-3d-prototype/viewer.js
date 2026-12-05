@@ -29,6 +29,15 @@ const motionSpeedValue = $("#motion-speed-value");
 const motionResetButton = $("#motion-reset");
 const motionPresetName = $("#motion-preset-name");
 const motionPresetButtons = [...document.querySelectorAll("[data-motion-preset]")];
+const timelineInputs = {
+  enterDelay: $("#timeline-enter-delay"),
+  enterDuration: $("#timeline-enter-duration"),
+  holdDuration: $("#timeline-hold-duration"),
+  exitDelay: $("#timeline-exit-delay"),
+  exitDuration: $("#timeline-exit-duration")
+};
+const timelineTotal = $("#timeline-total");
+const timelinePreviewButton = $("#timeline-preview");
 const labelsButton = $("#labels-btn");
 const assembleButton = $("#assemble-btn");
 const explodeButton = $("#explode-btn");
@@ -54,6 +63,7 @@ let regionMotionGroups = [];
 let componentSequenceMotion = null;
 let selectedCandidateRegionId = null;
 const componentTuningOverrides = new Map();
+const componentTimelineOverrides = new Map();
 const DEFAULT_COMPONENT_TUNING = Object.freeze({
   presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1
 });
@@ -1042,6 +1052,7 @@ function buildCandidateAssembly() {
     }
 
     candidateAssemblyReady = true;
+    if (selectedCandidateRegionId) syncMotionTuningControls(selectedCandidateRegionId);
     sceneAudit.open = true;
     partsIntro.textContent = "Seventeen geometry groups are independently movable, including four separate string candidates and four spatially paired tuning-peg candidates. The original GLB meshes are preserved but hidden while the separated view is active.";
     setStatus("CANDIDATE COMPONENTS READY · 17 GROUPS", "ready");
@@ -1224,6 +1235,62 @@ function syncMotionTuningControls(regionId = null) {
   motionTuning.setAttribute("aria-label", enabled
     ? "Motion settings for " + regionId
     : "Select a candidate component to edit its motion settings");
+  syncComponentTimelineControls(regionId);
+}
+
+function getComponentTimeline(regionId) {
+  const motion = regionMotionGroups.find((item) => item.region.id === regionId);
+  const duration = motion?.animation.duration || 650;
+  return {
+    enterDelay: 0,
+    enterDuration: duration,
+    holdDuration: 800,
+    exitDelay: 0,
+    exitDuration: duration,
+    ...(componentTimelineOverrides.get(regionId) || {})
+  };
+}
+
+function syncComponentTimelineControls(regionId = null) {
+  const enabled = Boolean(regionId);
+  const values = enabled ? getComponentTimeline(regionId) : {
+    enterDelay: 0, enterDuration: 650, holdDuration: 800, exitDelay: 0, exitDuration: 650
+  };
+  for (const [key, input] of Object.entries(timelineInputs)) {
+    input.value = String(values[key]);
+    input.disabled = !enabled;
+  }
+  const cycleDuration = values.enterDelay + values.enterDuration +
+    values.holdDuration + values.exitDelay + values.exitDuration;
+  timelineTotal.value = (cycleDuration / 1000).toFixed(2) + "s CYCLE";
+  timelinePreviewButton.disabled = !enabled;
+}
+
+function updateSelectedTimeline(key, rawValue) {
+  if (!selectedCandidateRegionId || !Object.hasOwn(timelineInputs, key)) return;
+  const input = timelineInputs[key];
+  const numeric = Number(rawValue);
+  if (!Number.isFinite(numeric)) return;
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const step = Number(input.step) || 1;
+  const value = clamp(Math.round(numeric / step) * step, min, max);
+  const overrides = { ...(componentTimelineOverrides.get(selectedCandidateRegionId) || {}), [key]: value };
+  componentTimelineOverrides.set(selectedCandidateRegionId, overrides);
+  syncComponentTimelineControls(selectedCandidateRegionId);
+  setStatus("TIMELINE UPDATED · NEXT PREVIEW", "ready");
+}
+
+function previewSelectedTimeline() {
+  if (!selectedCandidateRegionId) return;
+  const timeline = getComponentTimeline(selectedCandidateRegionId);
+  playComponentSequence("enter", selectedCandidateRegionId, {
+    cycle: {
+      holdDuration: timeline.holdDuration,
+      exitDelay: timeline.exitDelay,
+      exitDuration: timeline.exitDuration
+    }
+  });
 }
 
 function updateSelectedMotionTuning(key, rawValue) {
@@ -1259,10 +1326,11 @@ function applySelectedMotionPreset(presetId) {
 function resetSelectedMotionTuning() {
   if (!selectedCandidateRegionId) return;
   componentTuningOverrides.delete(selectedCandidateRegionId);
+  componentTimelineOverrides.delete(selectedCandidateRegionId);
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...DEFAULT_COMPONENT_TUNING };
   syncMotionTuningControls(selectedCandidateRegionId);
-  setStatus("STUDIO DEFAULT RESTORED", "ready");
+  setStatus("STUDIO + TIMELINE DEFAULTS RESTORED", "ready");
 }
 
 function getPresetProgress(progress, mode, presetId) {
@@ -1689,7 +1757,7 @@ function setExploded(exploded) {
   explodeButton.setAttribute("aria-pressed", String(exploded));
 }
 
-function playComponentSequence(mode, targetRegionId = null) {
+function playComponentSequence(mode, targetRegionId = null, sequenceOptions = null) {
   if (mode !== "enter" && mode !== "exit") return;
   if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
   if (!candidateAssemblyReady) return;
@@ -1749,8 +1817,23 @@ function playComponentSequence(mode, targetRegionId = null) {
     motion.sequenceRotationTo = isEntrance
       ? new THREE.Vector3(0, 0, 0)
       : new THREE.Vector3(...profile.exitRotation.map((angle) => angle * motion.tuning.rotation));
-    motion.sequenceDelay = reduceMotion ? 0 : (targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay) / motion.tuning.speed);
-    motion.sequenceDuration = reduceMotion ? 1 : profile.duration / motion.tuning.speed;
+    const timelineOverrides = componentTimelineOverrides.get(motion.region.id) || {};
+    const delayKey = isEntrance ? "enterDelay" : "exitDelay";
+    const durationKey = isEntrance ? "enterDuration" : "exitDuration";
+    const defaultDelay = targetRegionId ? 0 : (isEntrance ? profile.enterDelay : profile.exitDelay);
+    const defaultDuration = profile.duration;
+    const configuredDelay = Object.hasOwn(timelineOverrides, delayKey)
+      ? timelineOverrides[delayKey]
+      : defaultDelay;
+    const configuredDuration = Object.hasOwn(timelineOverrides, durationKey)
+      ? timelineOverrides[durationKey]
+      : defaultDuration;
+    const delayOverride = sequenceOptions?.delayOverride;
+    const durationOverride = sequenceOptions?.durationOverride;
+    motion.sequenceDelay = reduceMotion ? 0
+      : (Number.isFinite(delayOverride) ? delayOverride : configuredDelay) / motion.tuning.speed;
+    motion.sequenceDuration = reduceMotion ? 1
+      : (Number.isFinite(durationOverride) ? durationOverride : configuredDuration) / motion.tuning.speed;
     totalDuration = Math.max(totalDuration, motion.sequenceDelay + motion.sequenceDuration);
     motion.group.position.copy(from);
     setRegionLabelProgress(motion.region, isEntrance ? 0 : 1);
@@ -1761,7 +1844,8 @@ function playComponentSequence(mode, targetRegionId = null) {
     targetRegionId,
     previousPresetExpanded,
     startedAt: now,
-    duration: totalDuration
+    duration: totalDuration,
+    cycle: mode === "enter" ? (sequenceOptions?.cycle || null) : null
   };
   setStatus(mode === "enter" ? "PLAYING · COMPONENT ENTRANCE" : "PLAYING · COMPONENT EXIT", "loading");
 }
@@ -1880,6 +1964,7 @@ function installModel(gltf, fileName) {
   candidateAssemblyReady = false;
   regionMotionGroups = [];
   componentTuningOverrides.clear();
+  componentTimelineOverrides.clear();
   syncMotionTuningControls(null);
   componentSequenceMotion = null;
   explosionMotion = {
@@ -2149,7 +2234,15 @@ function animate() {
   animationFrame = requestAnimationFrame(animate);
   const now = performance.now();
 
-  if (candidateAssemblyReady && componentSequenceMotion) {
+  if (candidateAssemblyReady && componentSequenceMotion?.mode === "hold") {
+    const heldSequence = componentSequenceMotion;
+    if (now >= heldSequence.exitAt) {
+      playComponentSequence("exit", heldSequence.targetRegionId, {
+        delayOverride: 0,
+        durationOverride: heldSequence.exitDuration
+      });
+    }
+  } else if (candidateAssemblyReady && componentSequenceMotion) {
     const sequence = componentSequenceMotion;
     for (const motion of regionMotionGroups) {
       if (sequence.targetRegionId && motion.region.id !== sequence.targetRegionId) continue;
@@ -2180,19 +2273,31 @@ function animate() {
         );
         setRegionLabelProgress(motion.region, sequence.mode === "enter" ? 1 : 0);
       }
-      componentSequenceMotion = null;
-      incomingButton.classList.remove("is-active");
-      outgoingButton.classList.remove("is-active");
-      incomingButton.setAttribute("aria-pressed", "false");
-      outgoingButton.setAttribute("aria-pressed", "false");
-      const presetExpanded = sequence.targetRegionId
-        ? sequence.previousPresetExpanded
-        : sequence.mode === "exit";
-      assembleButton.classList.toggle("is-active", !presetExpanded);
-      explodeButton.classList.toggle("is-active", presetExpanded);
-      assembleButton.setAttribute("aria-pressed", String(!presetExpanded));
-      explodeButton.setAttribute("aria-pressed", String(presetExpanded));
-      setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
+      if (sequence.cycle && sequence.mode === "enter") {
+        componentSequenceMotion = {
+          mode: "hold",
+          targetRegionId: sequence.targetRegionId,
+          previousPresetExpanded: sequence.previousPresetExpanded,
+          startedAt: now,
+          exitAt: now + (prefersReducedMotion() ? 0 : sequence.cycle.holdDuration + sequence.cycle.exitDelay),
+          exitDuration: sequence.cycle.exitDuration
+        };
+        setStatus("HOLDING · TIMELINE PREVIEW", "ready");
+      } else {
+        componentSequenceMotion = null;
+        incomingButton.classList.remove("is-active");
+        outgoingButton.classList.remove("is-active");
+        incomingButton.setAttribute("aria-pressed", "false");
+        outgoingButton.setAttribute("aria-pressed", "false");
+        const presetExpanded = sequence.targetRegionId
+          ? sequence.previousPresetExpanded
+          : sequence.mode === "exit";
+        assembleButton.classList.toggle("is-active", !presetExpanded);
+        explodeButton.classList.toggle("is-active", presetExpanded);
+        assembleButton.setAttribute("aria-pressed", String(!presetExpanded));
+        explodeButton.setAttribute("aria-pressed", String(presetExpanded));
+        setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
+      }
     }
   } else if (candidateAssemblyReady && explosionMotion.active) {
     let allTransitionsComplete = true;
@@ -2249,6 +2354,13 @@ motionResetButton.addEventListener("click", resetSelectedMotionTuning);
 motionPresetButtons.forEach((button) => {
   button.addEventListener("click", () => applySelectedMotionPreset(button.dataset.motionPreset));
 });
+for (const [key, input] of Object.entries(timelineInputs)) {
+  input.addEventListener("change", () => updateSelectedTimeline(key, input.value));
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") input.blur();
+  });
+}
+timelinePreviewButton.addEventListener("click", previewSelectedTimeline);
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
