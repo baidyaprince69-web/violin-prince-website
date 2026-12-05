@@ -412,6 +412,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   white-space: nowrap;
   font-size: 10px;
 }
+.motion-tuning {
+  flex: 0 1 auto;
+  min-height: 0;
+  border-top: 1px solid rgba(231, 214, 186, .12);
+  background: rgba(0, 0, 0, .12);
+}
+.motion-tuning > summary { padding: 9px 18px; color: #c8b99e; cursor: pointer; font: 9px var(--mono); letter-spacing: .09em; list-style-position: inside; }
+.motion-tuning[open] > summary { border-bottom: 1px solid rgba(231, 214, 186, .10); }
+.motion-tuning-body { display: grid; grid-template-columns: 1fr; gap: 4px; max-height: 172px; overflow-y: auto; padding: 9px 18px 11px; scrollbar-width: thin; scrollbar-color: rgba(205, 171, 112, .35) transparent; }
+.motion-tuning-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #c9c0b1; font-size: 10px; }
+.motion-tuning-row output { color: var(--brass-light); font: 10px var(--mono); }
+.motion-range { width: 100%; height: 13px; margin: 0 0 4px; accent-color: var(--brass-light); cursor: pointer; }
+.motion-range:disabled { opacity: .36; cursor: not-allowed; }
+.motion-tuning-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 3px; color: #8f8679; font-size: 8px; }
+.motion-reset { padding: 5px 10px; border: 1px solid rgba(229, 211, 180, .2); border-radius: 100px; color: #d4cbbb; background: transparent; cursor: pointer; font: 8px var(--mono); }
+.motion-reset:disabled { opacity: .4; cursor: not-allowed; }
 .selected-part {
   flex: 0 0 auto;
   min-height: 58px;
@@ -662,7 +678,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .selected-copy small { font-size: 8px; }
   .selected-actions { gap: 4px; }
   .selected-action { min-height: 28px; padding: 0 7px; font-size: 8px; }
-  .stage-footer { left: 14px; right: 14px; bottom: 15px; font-size: 7px; }
+  .motion-tuning > summary { padding: 7px 12px; font-size: 8px; }
+   .motion-tuning-body { max-height: 132px; padding: 7px 12px 9px; gap: 2px; }
+   .motion-tuning-row { font-size: 9px; }
+   .motion-tuning-footer { font-size: 7px; }
+   .stage-footer { left: 14px; right: 14px; bottom: 15px; font-size: 7px; }
   .closing {
     min-height: 80svh;
     padding: 60px 22px;
