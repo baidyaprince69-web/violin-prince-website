@@ -529,6 +529,7 @@ function renderAnimationControls(clips) {
 }
 
 function clearGeometryIslandSelection() {
+  const hadSelection = Boolean(activeIslandOverlay);
   if (activeIslandOverlay) {
     const parent = activeIslandOverlay.parent;
     parent?.remove(activeIslandOverlay);
@@ -538,6 +539,14 @@ function clearGeometryIslandSelection() {
   activeIslandOverlay = null;
   activeIslandButton?.classList.remove("is-active");
   activeIslandButton = null;
+
+  if (hadSelection) {
+    selectedPart.querySelector(".selected-index").textContent = "—";
+    selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
+    selectedPart.querySelector(".selected-copy small").textContent =
+      "Select a marker, mesh, or topology island to inspect it.";
+    setStatus("MODEL READY", "ready");
+  }
 }
 
 function selectGeometryIsland(record, island, button) {
@@ -801,6 +810,7 @@ function applyHighlight(record) {
 }
 
 function selectPart(record) {
+  clearGeometryIslandSelection();
   if (selectedRecord && selectedRecord !== record) clearHighlight(selectedRecord);
   selectedRecord = record;
   clearHighlight(record);
