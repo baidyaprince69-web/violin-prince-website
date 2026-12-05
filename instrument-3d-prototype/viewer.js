@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { unzipSync, strFromU8 } from "fflate";
 
 const $ = (selector) => document.querySelector(selector);
 const viewer = $("#viewer");
@@ -538,21 +539,119 @@ function showLoadError(error) {
   loadingCard.classList.add("is-hidden");
   modelError.hidden = false;
   setStatus("GLB COULD NOT BE READ", "error");
-  errorCopy.textContent = "This file could not be parsed as a valid GLB. Return to the publisher's model page and choose the GLB download, not the ZIP, OBJ or STL.";
+  errorCopy.textContent = "This file could not be read as a valid GLB or Sketchfab glTF ZIP. Choose the original model download, not an OBJ or STL export.";
   setModelControlsEnabled(Boolean(partRecords.length));
+}
+
+function parseGltfData(loader, data, resourcePath = "") {
+  return new Promise((resolve, reject) => {
+    loader.parse(data, resourcePath, resolve, reject);
+  });
+}
+
+function mimeTypeForPath(path) {
+  const extension = path.split(".").pop()?.toLowerCase();
+  const types = {
+    bin: "application/octet-stream",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    ktx2: "image/ktx2"
+  };
+  return types[extension] || "application/octet-stream";
+}
+
+async function parseSketchfabZip(buffer) {
+  const archive = unzipSync(new Uint8Array(buffer));
+  const names = Object.keys(archive);
+  const glbPath = names.find((name) => /\.glb$/i.test(name));
+
+  if (glbPath) {
+    const bytes = archive[glbPath];
+    const glbBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    return { gltf: await parseGltfData(new GLTFLoader(), glbBuffer), cleanup: null };
+  }
+
+  const gltfPath = names.find((name) => /\.gltf$/i.test(name));
+  if (!gltfPath) {
+    throw new Error("The ZIP contains neither a .glb nor a .gltf scene.");
+  }
+
+  const slash = gltfPath.lastIndexOf("/");
+  const modelDirectory = slash >= 0 ? gltfPath.slice(0, slash + 1) : "";
+  const manager = new THREE.LoadingManager();
+  const objectUrls = new Map();
+
+  for (const name of names) {
+    const fileBytes = archive[name];
+    if (!fileBytes || name.endsWith("/")) continue;
+    const blob = new Blob([fileBytes], { type: mimeTypeForPath(name) });
+    objectUrls.set(name.replace(/\\/g, "/"), URL.createObjectURL(blob));
+  }
+
+  manager.setURLModifier((requestedUrl) => {
+    let resolvedPath = requestedUrl;
+    try {
+      const parsed = new URL(
+        requestedUrl,
+        "https://violin-prince-archive.invalid/" + modelDirectory
+      );
+      resolvedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
+    } catch {
+      resolvedPath = decodeURIComponent(String(requestedUrl)).replace(/^\.\//, "");
+    }
+
+    const normalized = resolvedPath.replace(/\\/g, "/");
+    const exact = objectUrls.get(normalized);
+    if (exact) return exact;
+
+    const withoutRoot = normalized.startsWith(modelDirectory)
+      ? normalized.slice(modelDirectory.length)
+      : normalized;
+    const basename = withoutRoot.split("/").pop();
+    const matches = [...objectUrls.entries()].filter(
+      ([name]) => name.split("/").pop() === basename
+    );
+    if (matches.length === 1) return matches[0][1];
+
+    return requestedUrl;
+  });
+
+  try {
+    const jsonText = strFromU8(archive[gltfPath]);
+    const gltf = await parseGltfData(
+      new GLTFLoader(manager),
+      jsonText,
+      "https://violin-prince-archive.invalid/" + modelDirectory
+    );
+    return {
+      gltf,
+      cleanup: () => objectUrls.forEach((url) => URL.revokeObjectURL(url))
+    };
+  } catch (error) {
+    objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    throw error;
+  }
 }
 
 async function loadModelFile(file) {
   if (!file) return;
 
-  const isGlb = /\.glb$/i.test(file.name) || file.type === "model/gltf-binary";
-  if (!isGlb) {
-    showLoadError(new Error("Expected a .glb file"));
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const isGlb = extension === "glb" || file.type === "model/gltf-binary";
+  const isZip = extension === "zip" ||
+    file.type === "application/zip" ||
+    file.type === "application/x-zip-compressed";
+
+  if (!isGlb && !isZip) {
+    showLoadError(new Error("Expected a .glb file or a Sketchfab .zip download."));
     return;
   }
 
-  if (file.size > 25 * 1024 * 1024) {
-    showLoadError(new Error("The selected file is unexpectedly large for this prototype."));
+  if (file.size > 50 * 1024 * 1024) {
+    showLoadError(new Error("The selected model archive is larger than this prototype's 50 MB safety limit."));
     return;
   }
 
@@ -561,31 +660,33 @@ async function loadModelFile(file) {
   loadingCard.classList.remove("is-hidden");
   loadingKicker.textContent = "READING ORIGINAL ASSET";
   loadingTitle.textContent = "Opening " + file.name;
-  loadingCopy.textContent = "Parsing the selected GLB locally in this browser. The file is not uploaded to the website or GitHub.";
-  setStatus("READING ORIGINAL GLB", "loading");
+  loadingCopy.textContent = "Parsing the model locally in this browser. The file is not uploaded to the website or GitHub.";
+  setStatus("READING ORIGINAL MODEL", "loading");
   setModelControlsEnabled(false);
 
+  let cleanup = null;
   try {
     const buffer = await file.arrayBuffer();
     if (attempt !== loadAttempt) return;
 
-    const loader = new GLTFLoader();
-    loader.parse(
-      buffer,
-      "",
-      (gltf) => {
-        if (attempt !== loadAttempt) return;
-        try {
-          installModel(gltf, file.name);
-        } catch (error) {
-          showLoadError(error);
-        }
-      },
-      (error) => {
-        if (attempt === loadAttempt) showLoadError(error);
-      }
-    );
+    let gltf;
+    if (isGlb) {
+      gltf = await parseGltfData(new GLTFLoader(), buffer);
+    } else {
+      const parsed = await parseSketchfabZip(buffer);
+      gltf = parsed.gltf;
+      cleanup = parsed.cleanup;
+    }
+
+    if (attempt !== loadAttempt) {
+      cleanup?.();
+      return;
+    }
+
+    installModel(gltf, file.name);
+    cleanup?.();
   } catch (error) {
+    cleanup?.();
     if (attempt === loadAttempt) showLoadError(error);
   }
 }
