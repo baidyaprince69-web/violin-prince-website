@@ -20,18 +20,20 @@ The prototype uses browser ES modules, an import map, Three.js 0.170.0, the corr
 
 ## Model source and attribution
 
-Selected replacement candidate: **Violin (Interwar period)** by Virtual Museums of Małopolska.
+Selected replacement candidate: **Rigged Violin** by AGUNG.IHACKSTUFF.
 
-Model page: https://sketchfab.com/3d-models/violin-a784af0713a643b19ffcf65194bc0fbf  
-Collection: Virtual Museums of Małopolska / Sketchfab  
-Licence: CC0 1.0 Universal (public domain)  
-Source preview: a traditional wooden acoustic violin with a bow laid across the strings.
+Model page: https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385  
+Platform: Sketchfab  
+Published: December 20, 2023  
+Reported mesh size: 117,300 triangles and 59,000 vertices  
+Licence: Creative Commons Attribution (CC BY)  
+Sketchfab licence and download guidance: https://sketchfab.com/developers/download-api/guidelines
 
-The museum scan is a real, conventional violin rather than a stylised or newly designed interpretation. The model source is credited in the page footer even though CC0 does not require attribution.
+The creator describes it as a fully rigged violin and says it includes a disassembled presentation. This is a much closer match to the component-exploration interaction than a single photogrammetry surface. Its actual GLB hierarchy, animation clips, mesh names, material assignments and visual appearance still need inspection before approval.
 
-Open the Sketchfab page and download the original model. Load the GLB or the complete Sketchfab glTF ZIP with the file button, or drop it into the viewer. The archive and its textures are unpacked and parsed locally in the browser; nothing is uploaded to this repository or sent to a server.
+Open the Sketchfab page and download the original GLB or glTF ZIP, then load it locally with the file button or drag it into the viewer. Sketchfab's official Download API requires an authenticated user; use the model page's official Download 3D Model action. Do not use third-party extraction tools or bypass access restrictions.
 
-**Important:** A photogrammetric museum scan can be one continuous mesh. The actual GLB hierarchy must be inspected before promising individual component separation. If the bow or violin parts are merged into one mesh, the next step is to assess whether the original source provides separated objects or whether careful manual segmentation is needed. Do not invent mesh names or imply that a scanned surface already has mechanical assembly parts.
+The page footer credits the model creator and links to the source. The viewer parses the selected file locally in the browser and does not upload it to this repository or another server.
 
 ## What the prototype does
 
