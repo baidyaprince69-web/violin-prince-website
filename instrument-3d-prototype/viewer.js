@@ -4,7 +4,6 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 
 const MODEL_URL = "https://models.vinish.dev/instruments/violin.glb";
-const MODEL_SOURCE = "https://vinish.dev/free-3d-models/musical-instruments";
 
 const $ = (selector) => document.querySelector(selector);
 const viewer = $("#viewer");
@@ -213,10 +212,10 @@ function getMeshCenter(mesh) {
   return mesh.localToWorld(center);
 }
 
-function getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize) {
+function getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize, meshCount) {
   let direction = worldCenter.clone().sub(fullCenter);
   if (direction.lengthSq() < 0.0001) {
-    const angle = (index / Math.max(1, partRecords.length)) * Math.PI * 2;
+    const angle = (index / Math.max(1, meshCount)) * Math.PI * 2;
     direction.set(Math.cos(angle), ((index % 3) - 1) * 0.22, Math.sin(angle));
   }
   direction.normalize();
@@ -265,7 +264,7 @@ function collectParts(root) {
     const rawName = mesh.name || mesh.parent?.name || "";
     const worldCenter = getMeshCenter(mesh);
     const basePosition = mesh.position.clone();
-    const explodeOffset = getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize);
+    const explodeOffset = getExplodeOffset(mesh, worldCenter, fullCenter, index, modelSize, meshes.length);
 
     const record = {
       index,
@@ -501,6 +500,7 @@ function loadModel() {
       const measured = collectParts(modelScene);
       buildInspector();
       fitCamera(true);
+      updateScrollExperience();
       loadingCard.classList.add("is-hidden");
 
       if (!partRecords.length) {
