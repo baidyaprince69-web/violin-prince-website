@@ -1097,3 +1097,52 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .timeline-stage { padding: 5px; }
   .timeline-stage input { height: 23px; font-size: 8px; }
 }
+
+/* Independent component entrance and exit paths */
+.motion-path-block {
+  display: grid;
+  gap: 7px;
+  padding: 2px 0 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid rgba(231, 214, 186, .10);
+}
+.motion-path-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.motion-path-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #bdb4a4;
+  font: 9px var(--sans);
+}
+.motion-path-row select {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0 7px;
+  border: 1px solid rgba(229, 211, 180, .18);
+  border-radius: 5px;
+  color: #e5dac8;
+  background: rgba(255, 255, 255, .025);
+  font: 9px var(--sans);
+  cursor: pointer;
+}
+.motion-path-row select:focus-visible {
+  outline: 1px solid var(--brass-light);
+  outline-offset: 2px;
+}
+.motion-path-row select:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+@media (max-width: 700px) {
+  .motion-tuning-body { max-height: 440px; }
+  .motion-path-grid { gap: 5px; }
+  .motion-path-row { gap: 5px; font-size: 8px; }
+  .motion-path-row select { height: 27px; padding: 0 4px; font-size: 8px; }
+}
