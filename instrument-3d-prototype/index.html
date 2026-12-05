@@ -78,7 +78,7 @@
         <div class="toolbar" aria-label="Model controls">
           <div class="assembly-control" role="group" aria-label="Assembly state">
             <button type="button" id="assemble-btn" class="mode-button is-active" aria-pressed="true">Assemble</button>
-            <button type="button" id="explode-btn" class="mode-button" aria-pressed="false">Explode</button>
+            <button type="button" id="explode-btn" class="mode-button" aria-pressed="false">Explode components</button>
           </div>
           <button type="button" id="labels-btn" class="utility-button" aria-pressed="true" title="Show or hide component markers">
             <span class="control-symbol" aria-hidden="true">◎</span>
@@ -94,11 +94,11 @@
           <div class="panel-topline">
             <div>
               <p class="eyebrow">MODEL INSPECTOR</p>
-              <h3 id="parts-title">Mesh nodes <span id="part-count">—</span></h3>
+              <h3 id="parts-title">Source meshes <span id="part-count">—</span></h3>
             </div>
             <span class="panel-status" id="parts-state">WAITING</span>
           </div>
-          <p class="panel-intro" id="parts-intro">The list will be populated from the GLB's actual mesh nodes.</p>
+          <p class="panel-intro" id="parts-intro">Inspect the source meshes, then separate the verified topology groups into candidate violin components.</p>
           <div class="parts-list" id="parts-list">
             <div class="parts-empty">Waiting for model hierarchy…</div>
           </div>
