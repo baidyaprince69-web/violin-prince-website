@@ -1725,7 +1725,10 @@ function animate() {
     for (const motion of regionMotionGroups) {
       motion.group.position.lerpVectors(motion.basePosition, motion.explodedPosition, currentExplosion);
       if (motion.region.labelElement) {
-        motion.region.labelElement.style.opacity = String(clamp((currentExplosion - 0.08) / 0.42, 0, 1));
+        const labelProgress = clamp((currentExplosion - 0.08) / 0.42, 0, 1);
+        motion.region.labelElement.style.opacity = String(labelProgress);
+        motion.region.labelElement.style.pointerEvents = labelProgress > 0.25 ? "auto" : "none";
+        motion.region.labelElement.tabIndex = labelProgress > 0.25 ? 0 : -1;
       }
     }
   } else {
