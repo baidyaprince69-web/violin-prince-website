@@ -113,6 +113,18 @@
             <div class="animation-clips" id="animation-clips"></div>
             <pre class="hierarchy-report" id="hierarchy-report">The actual GLB hierarchy will be listed here.</pre>
           </details>
+          <details class="motion-tuning" id="motion-tuning">
+            <summary>Selected part · Motion settings</summary>
+            <div class="motion-tuning-body">
+              <label class="motion-tuning-row" for="motion-distance"><span>Travel distance</span><output id="motion-distance-value" for="motion-distance">1.00×</output></label>
+              <input id="motion-distance" class="motion-range" type="range" min="0.50" max="2.75" step="0.05" value="1" disabled>
+              <label class="motion-tuning-row" for="motion-rotation"><span>Rotation amount</span><output id="motion-rotation-value" for="motion-rotation">1.00×</output></label>
+              <input id="motion-rotation" class="motion-range" type="range" min="0" max="2.50" step="0.05" value="1" disabled>
+              <label class="motion-tuning-row" for="motion-speed"><span>Animation speed</span><output id="motion-speed-value" for="motion-speed">1.00×</output></label>
+              <input id="motion-speed" class="motion-range" type="range" min="0.50" max="2.00" step="0.05" value="1" disabled>
+              <div class="motion-tuning-footer"><span>Applies to the next movement of this part</span><button type="button" id="motion-reset" class="motion-reset" disabled>Reset</button></div>
+            </div>
+          </details>
           <div class="selected-part" id="selected-part" aria-live="polite">
             <span class="selected-index">—</span>
             <span class="selected-copy">
