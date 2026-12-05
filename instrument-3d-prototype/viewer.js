@@ -33,6 +33,10 @@ const motionPathInputs = {
   enter: $("#motion-enter-style"),
   exit: $("#motion-exit-style")
 };
+const motionLabelInputs = {
+  enter: $("#motion-label-enter"),
+  exit: $("#motion-label-exit")
+};
 const timelineInputs = {
   enterDelay: $("#timeline-enter-delay"),
   enterDuration: $("#timeline-enter-duration"),
@@ -70,7 +74,8 @@ const componentTuningOverrides = new Map();
 const componentTimelineOverrides = new Map();
 const DEFAULT_COMPONENT_TUNING = Object.freeze({
   presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1,
-  enterStyle: "profile", exitStyle: "profile"
+  enterStyle: "profile", exitStyle: "profile",
+  labelEnterStyle: "rise", labelExitStyle: "focus"
 });
 const MOTION_PATH_STYLES = Object.freeze({
   profile: Object.freeze({ label: "Original path", arcScale: 1, arcOffset: [0, 0, 0], rotationScale: 1, rotationOffset: [0, 0, 0] }),
@@ -79,6 +84,13 @@ const MOTION_PATH_STYLES = Object.freeze({
   sweep: Object.freeze({ label: "Sweep", arcScale: 0.84, arcOffset: [0.48, 0.06, -0.04], rotationScale: 0.9, rotationOffset: [0, 0.18, 0.04] }),
   orbit: Object.freeze({ label: "Orbit", arcScale: 1.35, arcOffset: [0.26, 0.3, -0.24], rotationScale: 1.35, rotationOffset: [0.12, -0.18, 0.1] }),
   twist: Object.freeze({ label: "Twist", arcScale: 0.88, arcOffset: [-0.12, 0.2, 0.22], rotationScale: 1.75, rotationOffset: [0.22, 0.12, -0.18] })
+});
+const LABEL_MOTION_STYLES = Object.freeze({
+  fade: Object.freeze({ x: 0, y: 0, scale: 1, blur: 0 }),
+  rise: Object.freeze({ x: 0, y: 13, scale: 0.97, blur: 0 }),
+  slide: Object.freeze({ x: -15, y: 0, scale: 1, blur: 0 }),
+  scale: Object.freeze({ x: 0, y: 2, scale: 0.84, blur: 0.4 }),
+  focus: Object.freeze({ x: 0, y: 6, scale: 0.93, blur: 3 })
 });
 const MOTION_PRESETS = Object.freeze({
   studio: Object.freeze({ label: "Studio", distance: 1, rotation: 1, speed: 1, arc: 1 }),
@@ -1253,6 +1265,19 @@ function updateSelectedMotionPath(direction, styleId) {
     MOTION_PATH_STYLES[styleId].label.toUpperCase(), "ready");
 }
 
+function updateSelectedLabelMotion(direction, styleId) {
+  if (!selectedCandidateRegionId || !LABEL_MOTION_STYLES[styleId]) return;
+  const key = direction === "enter" ? "labelEnterStyle" : "labelExitStyle";
+  const tuning = getComponentTuning(selectedCandidateRegionId);
+  tuning[key] = styleId;
+  componentTuningOverrides.set(selectedCandidateRegionId, tuning);
+  const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
+  if (motion) motion.tuning = { ...tuning };
+  syncMotionTuningControls(selectedCandidateRegionId);
+  setStatus("LABEL " + (direction === "enter" ? "IN" : "OUT") + " · " +
+    styleId.toUpperCase(), "ready");
+}
+
 function syncMotionTuningControls(regionId = null) {
   const enabled = Boolean(regionId);
   const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
@@ -1277,6 +1302,10 @@ function syncMotionTuningControls(regionId = null) {
   motionPathInputs.exit.value = values.exitStyle || "profile";
   motionPathInputs.enter.disabled = !enabled;
   motionPathInputs.exit.disabled = !enabled;
+  motionLabelInputs.enter.value = values.labelEnterStyle || "rise";
+  motionLabelInputs.exit.value = values.labelExitStyle || "focus";
+  motionLabelInputs.enter.disabled = !enabled;
+  motionLabelInputs.exit.disabled = !enabled;
   motionTuning.setAttribute("aria-label", enabled
     ? "Motion settings for " + regionId
     : "Select a candidate component to edit its motion settings");
@@ -1753,7 +1782,25 @@ function setRegionLabelProgress(region, progress) {
   const label = region.labelElement;
   if (!label) return;
   const visibleProgress = clamp(progress, 0, 1);
+  const currentProgress = Number.parseFloat(label.style.opacity || "0");
+  const direction = visibleProgress > currentProgress + 0.0001
+    ? "enter"
+    : visibleProgress < currentProgress - 0.0001
+      ? "exit"
+      : (label.dataset.motionDirection || "enter");
+  label.dataset.motionDirection = direction;
+  const tuning = getComponentTuning(region.id);
+  const styleId = direction === "enter"
+    ? (tuning.labelEnterStyle || "rise")
+    : (tuning.labelExitStyle || "focus");
+  const style = LABEL_MOTION_STYLES[styleId] || LABEL_MOTION_STYLES.fade;
+  const eased = easeOutCubic(visibleProgress);
+  const hidden = 1 - eased;
   label.style.opacity = String(visibleProgress);
+  label.style.setProperty("--label-offset-x", (style.x * hidden).toFixed(2) + "px");
+  label.style.setProperty("--label-offset-y", (style.y * hidden).toFixed(2) + "px");
+  label.style.setProperty("--label-scale", String(1 + (style.scale - 1) * hidden));
+  label.style.setProperty("--label-blur", (style.blur * hidden).toFixed(2) + "px");
   const interactive = visibleProgress > 0.25;
   label.style.pointerEvents = interactive ? "auto" : "none";
   label.tabIndex = interactive ? 0 : -1;
@@ -2418,6 +2465,10 @@ motionPathInputs.enter.addEventListener("change", () =>
   updateSelectedMotionPath("enter", motionPathInputs.enter.value));
 motionPathInputs.exit.addEventListener("change", () =>
   updateSelectedMotionPath("exit", motionPathInputs.exit.value));
+motionLabelInputs.enter.addEventListener("change", () =>
+  updateSelectedLabelMotion("enter", motionLabelInputs.enter.value));
+motionLabelInputs.exit.addEventListener("change", () =>
+  updateSelectedLabelMotion("exit", motionLabelInputs.exit.value));
 for (const [key, input] of Object.entries(timelineInputs)) {
   input.addEventListener("change", () => updateSelectedTimeline(key, input.value));
   input.addEventListener("keydown", (event) => {
