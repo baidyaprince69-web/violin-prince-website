@@ -733,6 +733,32 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   color: #b7ad9d;
   font: 9px/1.7 var(--mono);
 }
+.geometry-islands {
+  padding: 0 8px 10px;
+}
+.geometry-island-note {
+  margin: 0 0 8px;
+  color: #8f8679;
+  font-size: 8px;
+  line-height: 1.55;
+}
+.geometry-island-item {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px;
+  border: 1px solid rgba(231, 214, 186, .10);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .12);
+}
+.geometry-island-item + .geometry-island-item { margin-top: 5px; }
+.geometry-island-title {
+  color: #e0d2b9;
+  font: 8px var(--mono);
+}
+.geometry-island-detail {
+  color: #9e9485;
+  font: 7px/1.5 var(--mono);
+}
 .animation-clips {
   display: flex;
   flex-wrap: wrap;
@@ -774,6 +800,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .scene-audit { margin: 0 8px 8px; }
   .scene-audit summary { padding: 8px 5px; font-size: 8px; }
   .scene-stats { padding: 0 5px 8px; font-size: 8px; }
+  .geometry-islands { padding: 0 5px 8px; }
+  .geometry-island-note { font-size: 7px; }
+  .geometry-island-title { font-size: 7px; }
+  .geometry-island-detail { font-size: 6px; }
   .animation-clips { padding: 0 5px 8px; }
   .hierarchy-report { max-height: 110px; margin: 0 5px 8px; font-size: 7px; }
 }
