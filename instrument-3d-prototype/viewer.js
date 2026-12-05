@@ -19,6 +19,14 @@ const partsIntro = $("#parts-intro");
 const selectedPart = $("#selected-part");
 const selectedPartInButton = $("#selected-part-in");
 const selectedPartOutButton = $("#selected-part-out");
+const motionTuning = $("#motion-tuning");
+const motionDistanceInput = $("#motion-distance");
+const motionRotationInput = $("#motion-rotation");
+const motionSpeedInput = $("#motion-speed");
+const motionDistanceValue = $("#motion-distance-value");
+const motionRotationValue = $("#motion-rotation-value");
+const motionSpeedValue = $("#motion-speed-value");
+const motionResetButton = $("#motion-reset");
 const labelsButton = $("#labels-btn");
 const assembleButton = $("#assemble-btn");
 const explodeButton = $("#explode-btn");
@@ -43,6 +51,8 @@ let candidateAssemblyReady = false;
 let regionMotionGroups = [];
 let componentSequenceMotion = null;
 let selectedCandidateRegionId = null;
+const componentTuningOverrides = new Map();
+const DEFAULT_COMPONENT_TUNING = Object.freeze({ distance: 1, rotation: 1, speed: 1 });
 let activeComponentHighlights = [];
 
 const candidateRegions = [
@@ -1011,7 +1021,8 @@ function buildCandidateAssembly() {
         animation: animationProfiles[region.id] || {
           enterDelay: 0, exitDelay: 0, duration: 650, enterOffset: 2.1, exitOffset: 2.2,
           arc: [0, 0.12, 0], enterRotation: [0, 0, 0], exitRotation: [0, 0, 0]
-        }
+        },
+        tuning: getComponentTuning(region.id)
       };
       group.userData.basePosition = motion.basePosition.clone();
       group.userData.explodedPosition = motion.explodedPosition.clone();
@@ -1174,6 +1185,53 @@ function attachIslandOverlay(record, island) {
   return true;
 }
 
+function getComponentTuning(regionId) {
+  const stored = componentTuningOverrides.get(regionId);
+  return stored ? { ...DEFAULT_COMPONENT_TUNING, ...stored } : { ...DEFAULT_COMPONENT_TUNING };
+}
+
+function syncMotionTuningControls(regionId = null) {
+  const enabled = Boolean(regionId);
+  const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
+  motionDistanceInput.value = String(values.distance);
+  motionRotationInput.value = String(values.rotation);
+  motionSpeedInput.value = String(values.speed);
+  motionDistanceValue.value = values.distance.toFixed(2) + "×";
+  motionRotationValue.value = values.rotation.toFixed(2) + "×";
+  motionSpeedValue.value = values.speed.toFixed(2) + "×";
+  motionDistanceInput.disabled = !enabled;
+  motionRotationInput.disabled = !enabled;
+  motionSpeedInput.disabled = !enabled;
+  motionResetButton.disabled = !enabled;
+  motionTuning.setAttribute("aria-label", enabled
+    ? "Motion settings for " + regionId
+    : "Select a candidate component to edit its motion settings");
+}
+
+function updateSelectedMotionTuning(key, rawValue) {
+  if (!selectedCandidateRegionId) return;
+  const limits = { distance: [0.5, 2.75], rotation: [0, 2.5], speed: [0.5, 2] };
+  const range = limits[key];
+  if (!range) return;
+  const value = clamp(Number(rawValue), range[0], range[1]);
+  const tuning = getComponentTuning(selectedCandidateRegionId);
+  tuning[key] = value;
+  componentTuningOverrides.set(selectedCandidateRegionId, tuning);
+  const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
+  if (motion) motion.tuning = { ...tuning };
+  syncMotionTuningControls(selectedCandidateRegionId);
+  setStatus("MOTION SETTINGS SAVED · NEXT MOVEMENT", "ready");
+}
+
+function resetSelectedMotionTuning() {
+  if (!selectedCandidateRegionId) return;
+  componentTuningOverrides.delete(selectedCandidateRegionId);
+  const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
+  if (motion) motion.tuning = { ...DEFAULT_COMPONENT_TUNING };
+  syncMotionTuningControls(selectedCandidateRegionId);
+  setStatus("MOTION SETTINGS RESET", "ready");
+}
+
 function selectGeometryIsland(record, island, button) {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
@@ -1185,6 +1243,7 @@ function selectGeometryIsland(record, island, button) {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  syncMotionTuningControls(null);
   if (!attachIslandOverlay(record, island)) return;
 
   activeIslandButton = button;
@@ -1259,6 +1318,7 @@ function selectCandidateRegion(region, button) {
   selectedCandidateRegionId = region.id;
   selectedPartInButton.disabled = false;
   selectedPartOutButton.disabled = false;
+  syncMotionTuningControls(region.id);
 
   selectedPart.querySelector(".selected-index").textContent =
     String(selectedIslands).padStart(2, "0");
@@ -1493,6 +1553,7 @@ function selectPart(record) {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  syncMotionTuningControls(null);
 }
 
 function deselectPart() {
@@ -1502,6 +1563,7 @@ function deselectPart() {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  syncMotionTuningControls(null);
   for (const part of partRecords) {
     part.row?.classList.remove("is-selected");
     if (part.marker) {
@@ -1755,6 +1817,8 @@ function installModel(gltf, fileName) {
 
   candidateAssemblyReady = false;
   regionMotionGroups = [];
+  componentTuningOverrides.clear();
+  syncMotionTuningControls(null);
   componentSequenceMotion = null;
   explosionMotion = {
     from: 0, to: 0, startedAt: performance.now(), duration: 850, active: false, expanded: false
@@ -2111,6 +2175,10 @@ selectedPartInButton.addEventListener("click", () => {
 selectedPartOutButton.addEventListener("click", () => {
   if (selectedCandidateRegionId) playComponentSequence("exit", selectedCandidateRegionId);
 });
+motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("distance", motionDistanceInput.value));
+motionRotationInput.addEventListener("input", () => updateSelectedMotionTuning("rotation", motionRotationInput.value));
+motionSpeedInput.addEventListener("input", () => updateSelectedMotionTuning("speed", motionSpeedInput.value));
+motionResetButton.addEventListener("click", resetSelectedMotionTuning);
 labelsButton.addEventListener("click", () => setLabelsVisible(!labelsVisible));
 resetButton.addEventListener("click", resetView);
 chooseFileButton.addEventListener("click", openModelPicker);
