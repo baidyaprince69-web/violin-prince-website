@@ -31,6 +31,7 @@ const loadingKicker = $("#loading-kicker");
 const sceneStats = $("#scene-stats");
 const hierarchyReport = $("#hierarchy-report");
 const animationClips = $("#animation-clips");
+const geometryIslands = $("#geometry-islands");
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -263,6 +264,79 @@ function getTriangleCount(geometry) {
   return Math.floor(vertexCount / 3);
 }
 
+function analyseGeometryIslands(geometry) {
+  const position = geometry.attributes.position;
+  const index = geometry.index;
+  if (!position || !index) {
+    return { connected: false, islandCount: null, largest: [] };
+  }
+
+  const vertexCount = position.count;
+  const indices = index.array;
+  const parent = new Uint32Array(vertexCount);
+  const rank = new Uint8Array(vertexCount);
+
+  for (let i = 0; i < vertexCount; i++) parent[i] = i;
+
+  function find(value) {
+    let root = value;
+    while (parent[root] !== root) {
+      parent[root] = parent[parent[root]];
+      root = parent[root];
+    }
+    while (parent[value] !== value) {
+      const next = parent[value];
+      parent[value] = root;
+      value = next;
+    }
+    return root;
+  }
+
+  function union(left, right) {
+    let rootLeft = find(left);
+    let rootRight = find(right);
+    if (rootLeft === rootRight) return;
+    if (rank[rootLeft] < rank[rootRight]) {
+      const swap = rootLeft;
+      rootLeft = rootRight;
+      rootRight = swap;
+    }
+    parent[rootRight] = rootLeft;
+    if (rank[rootLeft] === rank[rootRight]) rank[rootLeft]++;
+  }
+
+  for (let i = 0; i + 2 < indices.length; i += 3) {
+    union(indices[i], indices[i + 1]);
+    union(indices[i + 1], indices[i + 2]);
+  }
+
+  const vertexCounts = new Map();
+  for (let i = 0; i < vertexCount; i++) {
+    const root = find(i);
+    vertexCounts.set(root, (vertexCounts.get(root) || 0) + 1);
+  }
+
+  const triangleCounts = new Map();
+  for (let i = 0; i + 2 < indices.length; i += 3) {
+    const root = find(indices[i]);
+    triangleCounts.set(root, (triangleCounts.get(root) || 0) + 1);
+  }
+
+  const largest = [...triangleCounts.entries()]
+    .map(([root, triangles]) => ({
+      triangles,
+      vertices: vertexCounts.get(root) || 0
+    }))
+    .sort((a, b) => b.triangles - a.triangles)
+    .slice(0, 8);
+
+  return {
+    connected: true,
+    islandCount: triangleCounts.size,
+    largest
+  };
+}
+
 function collectParts(root) {
   const meshes = [];
   const allNodes = [];
@@ -301,6 +375,7 @@ function collectParts(root) {
       nodePath: getObjectPath(mesh, root),
       label: prettyNodeName(rawName, index),
       triangleCount: getTriangleCount(mesh.geometry),
+      geometryIslands: analyseGeometryIslands(mesh.geometry),
       materialCount: Array.isArray(mesh.material) ? mesh.material.length : 1,
       worldCenter,
       basePosition,
@@ -423,6 +498,38 @@ function renderAnimationControls(clips) {
   });
 }
 
+function renderGeometryIslandAudit(records) {
+  geometryIslands.replaceChildren();
+
+  const note = document.createElement("p");
+  note.className = "geometry-island-note";
+  note.textContent = "Connectivity groups share indexed vertices. They are topology clues, not verified physical violin parts; duplicated vertices and UV seams can split one physical part into multiple islands.";
+  geometryIslands.appendChild(note);
+
+  for (const record of records) {
+    const result = record.geometryIslands;
+    const item = document.createElement("div");
+    item.className = "geometry-island-item";
+
+    const title = document.createElement("strong");
+    title.className = "geometry-island-title";
+    title.textContent = (record.rawName || "Unnamed mesh") + " · " +
+      (result.connected ? result.islandCount.toLocaleString() + " islands" : "connectivity unavailable");
+
+    const detail = document.createElement("span");
+    detail.className = "geometry-island-detail";
+    if (result.connected && result.largest.length) {
+      detail.textContent = "Largest islands by triangle count: " +
+        result.largest.slice(0, 5).map((island) => island.triangles.toLocaleString()).join(" · ");
+    } else {
+      detail.textContent = "This mesh has no indexed geometry, so shared-vertex island counts cannot be established.";
+    }
+
+    item.append(title, detail);
+    geometryIslands.appendChild(item);
+  }
+}
+
 function renderSceneAudit(measured, clips) {
   const metrics = [
     measured.nodeCount + " nodes",
@@ -433,6 +540,7 @@ function renderSceneAudit(measured, clips) {
     clips.length + " animation clips"
   ];
   sceneStats.textContent = metrics.join("  /  ");
+  renderGeometryIslandAudit(partRecords);
   renderHierarchyReport(modelScene, measured);
   renderAnimationControls(clips);
 }
@@ -475,7 +583,15 @@ function buildInspector() {
 
   partsCount.textContent = String(partRecords.length).padStart(2, "0");
   partsState.textContent = "LIVE NODES";
-  partsIntro.textContent = "Names are read from the GLB mesh nodes. Select a marker or list item to identify its exact node.";
+  const mergedMesh = partRecords.find((record) =>
+    record.geometryIslands.connected &&
+    record.geometryIslands.islandCount > 10 &&
+    record.triangleCount > 0.7 * partRecords.reduce((sum, item) => sum + item.triangleCount, 0)
+  );
+  partsIntro.textContent = mergedMesh
+    ? "The largest mesh contains " + mergedMesh.geometryIslands.islandCount.toLocaleString() +
+      " disconnected geometry islands. These are not named physical parts; the current Assemble / Explode controls move top-level mesh nodes only."
+    : "Names are read from the GLB mesh nodes. Select a marker or list item to identify its exact node.";
 }
 
 function clearHighlight(record) {
