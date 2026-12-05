@@ -29,7 +29,7 @@ Reported mesh size: 117,300 triangles and 59,000 vertices
 Licence: Creative Commons Attribution (CC BY)  
 Sketchfab licence and download guidance: https://sketchfab.com/developers/download-api/guidelines
 
-The creator describes it as a fully rigged violin and says it includes a disassembled presentation. This is a much closer match to the component-exploration interaction than a single photogrammetry surface. Its actual GLB hierarchy, animation clips, mesh names, material assignments and visual appearance still need inspection before approval.
+The creator describes it as a fully rigged violin and says it includes a disassembled presentation. The downloaded GLB was subsequently inspected locally on December 6, 2026. The file parses successfully and visibly contains a conventional acoustic violin, but its delivered glTF data does **not** contain a usable skin or animation clips. See the measured audit below; the listing description must not be treated as proof of the downloaded file's rigging.
 
 Open the Sketchfab page and download the original GLB or glTF ZIP, then load it locally with the file button or drag it into the viewer. Sketchfab's official Download API requires an authenticated user; use the model page's official Download 3D Model action. Do not use third-party extraction tools or bypass access restrictions.
 
@@ -47,11 +47,36 @@ The page footer credits the model creator and links to the source. The viewer pa
 - Uses a scroll-driven entrance, assembled hold, and exit treatment.
 - Caps device pixel ratio at 1.5 and disables real-time shadow maps to keep the viewer light on lower-powered devices.
 
+## Uploaded-file audit — December 6, 2026
+
+The user-supplied `rigged_violin.glb` was parsed locally. The model file is not committed to this repository.
+
+| Measured property | Result |
+|---|---:|
+| File size | 9.90 MB |
+| glTF scene nodes | 15 |
+| Mesh objects | 2 |
+| Main mesh geometry | 65,532 vertices / 116,821 triangles |
+| Secondary mesh geometry | 300 vertices / 473 triangles |
+| Total triangles | 117,294 |
+| Materials | 1 |
+| Embedded textures | 3 × 1024 × 1024 |
+| glTF skin definitions | 0 |
+| Embedded animation clips | 0 |
+| `JOINTS_0` / `WEIGHTS_0` attributes | Absent |
+| Vertex-connected geometry islands in the main indexed mesh | 581 |
+
+The scene has an armature-named node chain (`Armature_63`, `root_62`, `hips_61`, `spine_52`, `chest_51`, `shoulder.L_31`, `upper_arm.L_30`, `lower_arm.L_29`, `hand.L_28`). However, the GLB contains no `skins` array, no joint/weight vertex attributes, and no animation clips. These nodes are therefore not a working skin-driven rig in this downloaded file.
+
+The two mesh nodes are generic rather than named physical parts. The primary mesh holds nearly all geometry. Its 581 vertex-connected islands are useful topology clues, not 581 verified violin components: duplicated vertices, UV seams, and disconnected surfaces can split one physical part into multiple islands. No separately named bow mesh is present in the scene graph.
+
+**Conclusion:** this upload is a usable visual/texture reference for the violin, but it is not a validated rigged asset and cannot provide the advertised embedded animation preview. The current mesh-level Assemble / Explode interaction does not yet create a true component-aware exploded view. The prototype now reports geometry-island counts and explicitly avoids assigning invented component names.
+
 ## Important validation boundary
 
-The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. The code reports node names and mesh count only after that real file has parsed successfully. No internal component names or counts are hard-coded as verified facts.
+The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, skin data, animation clips, and indexed geometry-island counts are read from the loaded asset.
 
-The visual grouping, label placement, and exploded offsets still require a browser review against the loaded model, especially on a narrow mobile viewport. If the file contains a single mesh or merged geometry, the inspector will report that honestly rather than inventing separate violin parts.
+The topology audit does not equate disconnected islands with physical violin parts. Component grouping, semantic labels, and exploded offsets still require visual classification against the actual geometry, followed by desktop and mobile review. This PR remains a draft until that work is completed and the model is approved.
 
 ## Isolation
 
