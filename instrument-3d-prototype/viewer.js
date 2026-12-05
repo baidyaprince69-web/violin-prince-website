@@ -269,6 +269,10 @@ let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: fal
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
 let modelRadius = 0.4;
+
+function getExplosionDistance() {
+  return clamp(modelRadius * 0.38, 0.12, 0.24);
+}
 let scrollProgress = 0;
 let resizeObserver;
 let animationFrame = 0;
@@ -1841,7 +1845,7 @@ function setExploded(exploded) {
       ? getStyledRotation(transitionProfile, transitionStyleId, motion.tuning.rotation)
       : new THREE.Vector3(0, 0, 0);
     motion.transitionArc = getStyledArc(motion.animation.arc, transitionStyleId)
-      .multiplyScalar(explosionDistance * motion.tuning.distance * motion.tuning.arc);
+      .multiplyScalar(getExplosionDistance() * motion.tuning.distance * motion.tuning.arc);
   }
 
   explosionMotion = {
@@ -1893,7 +1897,7 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
     const profile = motion.animation;
     const isEntrance = mode === "enter";
     const currentPosition = motion.group.position.clone();
-    const isAtRest = currentPosition.distanceTo(motion.basePosition) < explosionDistance * 0.06;
+    const isAtRest = currentPosition.distanceTo(motion.basePosition) < getExplosionDistance() * 0.06;
     const from = isEntrance && isAtRest
       ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * motion.tuning.distance)
       : currentPosition;
@@ -1913,7 +1917,7 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
       : (motion.tuning.exitStyle || "profile");
     const rotationProfile = isEntrance ? profile.enterRotation : profile.exitRotation;
     motion.sequenceArc = getStyledArc(profile.arc, pathStyleId).multiplyScalar(
-      explosionDistance * motion.tuning.distance * motion.tuning.arc
+      getExplosionDistance() * motion.tuning.distance * motion.tuning.arc
     );
     motion.sequencePresetId = motion.tuning.presetId;
     motion.sequenceRotationFrom = isEntrance && isAtRest
