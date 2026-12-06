@@ -418,7 +418,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   font-size: 10px;
 }
 .motion-tuning {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   border-top: 1px solid rgba(231, 214, 186, .12);
   background: rgba(0, 0, 0, .12);
