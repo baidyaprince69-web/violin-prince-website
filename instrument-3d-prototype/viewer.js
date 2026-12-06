@@ -1946,6 +1946,9 @@ function deselectPart() {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  selectedFocusButton.disabled = true;
+  selectedIsolateButton.disabled = true;
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
   for (const part of partRecords) {
     part.row?.classList.remove("is-selected");
@@ -2182,9 +2185,12 @@ function resetView() {
 }
 
 function setModelControlsEnabled(enabled) {
-  [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, selectedFocusButton, selectedIsolateButton, selectedRestoreButton, labelsButton, resetButton].forEach((button) => {
+  [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
   });
+  selectedFocusButton.disabled = !enabled || !selectedCandidateRegionId;
+  selectedIsolateButton.disabled = !enabled || !selectedCandidateRegionId;
+  selectedRestoreButton.disabled = !enabled || !visibilityBeforeIsolation;
 }
 
 function disposeObjectTree(root) {
