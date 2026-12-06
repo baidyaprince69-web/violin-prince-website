@@ -140,11 +140,13 @@
           <details class="scene-audit" id="scene-audit">
             <summary>Scene, rig &amp; component explorer</summary>
             <div class="scene-stats" id="scene-stats">Waiting for original model…</div>
+            <div class="geometry-islands" id="geometry-islands"></div>
+            <div class="animation-clips" id="animation-clips"></div>
+            <pre class="hierarchy-report" id="hierarchy-report">The actual GLB hierarchy will be listed here.</pre>
+          </details>
+          <details class="device-diagnostics-panel" id="device-diagnostics-panel">
+            <summary>Local device test · 5 sec <span>NO UPLOAD</span></summary>
             <section class="device-diagnostics" aria-label="Local device performance test">
-              <div class="device-diagnostics-heading">
-                <span>LOCAL DEVICE TEST · 5 SEC</span>
-                <span>NO UPLOAD</span>
-              </div>
               <p class="device-diagnostics-intro">Measures frame pacing and long tasks in the current 3D view. Run this on the computer you want to check.</p>
               <div class="device-diagnostics-actions">
                 <button type="button" id="device-diagnostic-run" disabled>Run 5-second test</button>
@@ -153,9 +155,6 @@
               <p class="device-diagnostic-summary" id="device-diagnostic-summary">Load the inspected violin to enable the five-second device test.</p>
               <pre class="device-diagnostic-report" id="device-diagnostic-report" hidden></pre>
             </section>
-            <div class="geometry-islands" id="geometry-islands"></div>
-            <div class="animation-clips" id="animation-clips"></div>
-            <pre class="hierarchy-report" id="hierarchy-report">The actual GLB hierarchy will be listed here.</pre>
           </details>
           <details class="motion-tuning" id="motion-tuning">
             <summary>Exploded layout · Part motion</summary>
