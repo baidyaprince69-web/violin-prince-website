@@ -229,3 +229,7 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Zoom values are stored independently by candidate component. Changing the slider while that component is focused smoothly updates the camera; otherwise the value is saved for the next Focus action.
 - Focus zoom is independent of Part separation, X/Y/Z exploded offsets, Travel distance, and animation presets. Model replacement clears per-component focus preferences.
 - The new slider remains inside the scrollable Motion editor, preserving the compact inspector and existing mobile footer layout.
+
+- Camera transitions briefly suspend OrbitControls damping so scripted framing reaches the exact destination instead of inheriting leftover orbit deltas, then restore normal interactive damping when the transition completes. Reset and model replacement also restore damping if they interrupt a transition.
+- A focused component is re-fitted when the viewer changes size, so portrait/landscape resizing does not silently return to the full-model overview or leave the selected part clipped.
+- Regression checks on the supplied GLB: all five camera directions fitted the top plate at desktop size; the 1.40× zoom produced the expected 0.714× camera-distance ratio; four representative components (top plate, string candidate, peg assembly, tailpiece) fitted at 390×844; the zoom value persisted independently for separate components; and the Mobile Motion editor allowed the Focus zoom slider to be reached by scrolling without horizontal page overflow.
