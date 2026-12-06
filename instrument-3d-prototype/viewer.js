@@ -458,9 +458,10 @@ function createThreeScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
-  renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Click a component to inspect it; drag to rotate and scroll to zoom.");
-  renderer.domElement.title = "Click a visible component to inspect it · Drag to rotate · Scroll to zoom";
+  renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Click a component to inspect it; double-click a component to zoom to it; drag to rotate and scroll to zoom.");
+  renderer.domElement.title = "Click to inspect · Double-click a component to zoom to it · Drag to rotate · Scroll to zoom";
   renderer.domElement.addEventListener("pointerdown", beginComponentPointerPick);
+  renderer.domElement.addEventListener("dblclick", focusComponentAtPointer);
   renderer.domElement.addEventListener("pointermove", moveGizmoPointerMove);
   renderer.domElement.addEventListener("pointerup", finishComponentPointerPick);
   renderer.domElement.addEventListener("pointercancel", cancelComponentPointerPick);
@@ -699,6 +700,17 @@ function finishComponentPointerPick(event) {
   }
   selectCandidateRegion(motion.region, motion.region.button);
   setStatus("VIEWPORT PICK · " + motion.region.label.toUpperCase(), "ready");
+}
+
+function focusComponentAtPointer(event) {
+  if (event.button !== 0 || comparisonModeActive || !candidateAssemblyReady) return;
+  const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
+  if (!motion) return;
+  event.preventDefault();
+  selectCandidateRegion(motion.region, motion.region.button);
+  if (selectedCandidateRegionId === motion.region.id) {
+    focusSelectedComponent();
+  }
 }
 
 function resizeRenderer() {
@@ -1159,13 +1171,21 @@ function createRegionLabel(region, group) {
   button.textContent = region.shortLabel;
   button.style.setProperty("--layout-offset-x", "0px");
   button.style.setProperty("--layout-offset-y", "0px");
-  button.setAttribute("aria-label", "Select " + region.label);
+  button.setAttribute("aria-label", "Select " + region.label + ". Double-click to zoom to this component.");
+  button.title = region.label + " · Double-click to zoom";
   button.style.opacity = "0";
   button.style.pointerEvents = "none";
   button.tabIndex = -1;
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     selectCandidateRegion(region, region.button || button);
+  });
+  button.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (comparisonModeActive) return;
+    selectCandidateRegion(region, region.button || button);
+    if (selectedCandidateRegionId === region.id) focusSelectedComponent();
   });
 
   const bounds = new THREE.Box3().setFromObject(group);
@@ -2810,6 +2830,13 @@ function renderGeometryIslandAudit(records) {
 
     button.append(name, confidence, detail);
     button.addEventListener("click", () => selectCandidateRegion(region, button));
+    button.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (comparisonModeActive) return;
+      selectCandidateRegion(region, button);
+      if (selectedCandidateRegionId === region.id) focusSelectedComponent();
+    });
     regionList.appendChild(button);
   }
 
