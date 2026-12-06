@@ -2330,6 +2330,8 @@ function isolateSelectedComponent() {
   for (const item of regionMotionGroups) item.group.visible = item.region.id === motion.region.id;
   isolatedRegionId = motion.region.id;
   selectedIsolateButton.textContent = "Show all";
+  selectedIsolateButton.title = "Restore the complete violin";
+  selectedIsolateButton.setAttribute("aria-label", "Restore all components");
   selectedIsolateButton.setAttribute("aria-pressed", "true");
   selectedRestoreButton.disabled = false;
   setStatus("SOLO VIEW · " + motion.region.label.toUpperCase() + " · CLICK SHOW ALL TO RESTORE", "ready");
@@ -2344,6 +2346,8 @@ function restoreComponentVisibility() {
   visibilityBeforeIsolation = null;
   isolatedRegionId = null;
   selectedIsolateButton.textContent = "Isolate";
+  selectedIsolateButton.title = "Show only the selected component";
+  selectedIsolateButton.setAttribute("aria-label", "Isolate selected component");
   selectedIsolateButton.setAttribute("aria-pressed", "false");
   selectedRestoreButton.disabled = true;
   setStatus("ALL COMPONENTS RESTORED", "ready");
