@@ -944,7 +944,7 @@ function updateCandidateLabelLayout() {
   projectedItems.sort((a, b) => a.priority - b.priority);
   const placed = [];
   const angles = Array.from({ length: 24 }, (_, index) => index * Math.PI / 12);
-  const rings = [0, 32, 64, 96, 128, 160, 192, 224];
+  const rings = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384];
 
   for (const item of projectedItems) {
     let best = null;
