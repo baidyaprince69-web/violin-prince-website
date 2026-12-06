@@ -276,11 +276,14 @@ let defaultTarget = new THREE.Vector3();
 let modelRadius = 0.4;
 let lastCandidateLabelLayoutAt = 0;
 let cameraTransition = null;
+let explodedViewRequested = false;
+let explodedCameraFramed = false;
+let resumeAutoRotateAfterCameraTransition = false;
 let isolatedRegionId = null;
 let visibilityBeforeIsolation = null;
 
 function getExplosionDistance() {
-  return clamp(modelRadius * 0.38, 0.12, 0.24);
+  return clamp(modelRadius * 0.72, 0.22, 0.38);
 }
 let scrollProgress = 0;
 let resizeObserver;
@@ -402,6 +405,7 @@ function createThreeScene() {
 
   resizeObserver = new ResizeObserver(resizeRenderer);
   resizeObserver.observe(viewer);
+  window.addEventListener("resize", resizeRenderer, { passive: true });
   resizeRenderer();
 }
 
@@ -414,7 +418,8 @@ function resizeRenderer() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(width, height, false);
   labelRenderer.setSize(width, height);
-  if (modelRadius > 0.01) fitCamera(false);
+  if (explodedCameraFramed) frameExplodedAssembly();
+  else if (modelRadius > 0.01) fitCamera(false);
 }
 
 function fitCamera(resetTarget) {
@@ -927,7 +932,7 @@ function updateCandidateLabelLayout() {
   projectedItems.sort((a, b) => a.priority - b.priority);
   const placed = [];
   const angles = Array.from({ length: 24 }, (_, index) => index * Math.PI / 12);
-  const rings = [0, 32, 64, 96, 128, 160];
+  const rings = [0, 32, 64, 96, 128, 160, 192, 224];
 
   for (const item of projectedItems) {
     let best = null;
@@ -941,10 +946,14 @@ function updateCandidateLabelLayout() {
         const dx = dxUnit * distance;
         const dy = dyUnit * distance;
         const collisionGap = 4;
-        const left = item.x + dx - item.width * 0.5 - collisionGap;
-        const right = left + item.width + collisionGap * 2;
-        const top = item.y + dy - item.height * 0.5 - collisionGap;
-        const bottom = top + item.height + collisionGap * 2;
+        const safeX = clamp(item.x + dx, item.width * 0.5 + 8, width - item.width * 0.5 - 8);
+        const safeY = clamp(item.y + dy, item.height * 0.5 + 8, height - item.height * 0.5 - 8);
+        const placedDx = safeX - item.x;
+        const placedDy = safeY - item.y;
+        const left = safeX - item.width * 0.5 - collisionGap;
+        const right = safeX + item.width * 0.5 + collisionGap;
+        const top = safeY - item.height * 0.5 - collisionGap;
+        const bottom = safeY + item.height * 0.5 + collisionGap;
         const overflow = Math.max(0, 8 - left) + Math.max(0, right - (width - 8)) +
           Math.max(0, 8 - top) + Math.max(0, bottom - (height - 8));
         let overlapArea = 0;
@@ -960,7 +969,7 @@ function updateCandidateLabelLayout() {
         }
         const score = overlapArea * 800 + (overlapArea > 0 ? 5000 : 0) + overflow * 220 + anchorHits * 700 + ring * 0.18 + distance * 0.035;
         if (!best || score < best.score) {
-          best = { dx, dy, score, left, right, top, bottom };
+          best = { dx: placedDx, dy: placedDy, score, left, right, top, bottom };
         }
       }
     }
@@ -1131,25 +1140,34 @@ function buildCandidateAssembly() {
       record.mesh.visible = false;
     }
 
-    const explosionDistance = clamp(modelRadius * 0.38, 0.12, 0.24);
+    const explosionDistance = clamp(modelRadius * 0.72, 0.22, 0.38);
+    // Directions are authored for a readable three-quarter exploded drawing:
+    // large plates separate laterally, the neck/scroll rise, and small hardware
+    // fans around the pegbox rather than collapsing into one screen-space cluster.
     const directions = {
-      "top-plate": [1, 0.18, 0.12],
-      "back-plate": [-1, 0.12, -0.12],
-      ribs: [0, 0, 1],
-      neck: [0.85, 0.35, -0.15],
-      "string-1": [0.95, 0.18, -0.28],
-      "string-2": [0.95, 0.18, -0.08],
-      "string-3": [-0.95, 0.18, 0.08],
-      "string-4": [-0.95, 0.18, 0.28],
-      scroll: [0.75, 0.65, 0.55],
-      "peg-a": [-1, 0.55, -0.8],
-      "peg-b": [-1, -0.1, 0.8],
-      "peg-c": [1, 0.55, 0.8],
-      "peg-d": [1, -0.1, -0.8],
-      bridge: [0.95, -0.2, 0.1],
-      "tailpiece-fittings": [0.75, -0.25, -0.7],
-      tailpiece: [0.85, -0.7, 0.2],
-      unclassified: [-0.35, -1, 0.45]
+      "top-plate": [0.12, 0.16, 1],
+      "back-plate": [-0.12, 0.16, -1],
+      ribs: [0.12, -1, 0.12],
+      neck: [1, 0.62, 0.08],
+      "string-1": [-0.5, 0, 1],
+      "string-2": [-1, 0, -0.15],
+      "string-3": [1, 0, 0.15],
+      "string-4": [0.5, 0, -1],
+      scroll: [-0.2, 1, 0.85],
+      "peg-a": [-0.55, 0.72, 1],
+      "peg-b": [-0.55, -0.34, 1],
+      "peg-c": [0.55, 0.72, -1],
+      "peg-d": [0.55, -0.34, -1],
+      bridge: [0.24, -1, 0.2],
+      "tailpiece-fittings": [0.9, -0.62, -0.72],
+      tailpiece: [-0.35, -1, 0.68],
+      unclassified: [-1, -0.72, 0.88]
+    };
+    const spacingScale = {
+      "top-plate": 1.55, "back-plate": 1.55, ribs: 1.4, neck: 1.25,
+      "string-1": 1.35, "string-2": 1.25, "string-3": 1.25, "string-4": 1.35,
+      scroll: 1.2, "peg-a": 1.4, "peg-b": 1.4, "peg-c": 1.4, "peg-d": 1.4,
+      bridge: 1.35, "tailpiece-fittings": 1.4, tailpiece: 1.35, unclassified: 1.2
     };
 
     const animationProfiles = {
@@ -1184,7 +1202,7 @@ function buildCandidateAssembly() {
         group,
         pivot,
         basePosition: group.position.clone(),
-        explodedPosition: direction.multiplyScalar(explosionDistance),
+        explodedPosition: direction.multiplyScalar(explosionDistance * (spacingScale[region.id] || 1)),
         animation: animationProfiles[region.id] || {
           enterDelay: 0, exitDelay: 0, duration: 650, enterOffset: 2.1, exitOffset: 2.2,
           arc: [0, 0.12, 0], enterRotation: [0, 0, 0], exitRotation: [0, 0, 0]
@@ -1596,6 +1614,65 @@ function getSelectedRegionMotion() {
   return regionMotionGroups.find((motion) => motion.region.id === selectedCandidateRegionId) || null;
 }
 
+function transitionCameraTo(position, target, targetUp = camera.up, duration = 650) {
+  if (!camera || !controls) return;
+  cameraTransition = {
+    startedAt: performance.now(), duration: prefersReducedMotion() ? 1 : duration,
+    fromPosition: camera.position.clone(), toPosition: position.clone(),
+    fromTarget: controls.target.clone(), toTarget: target.clone(),
+    fromUp: camera.up.clone(), toUp: targetUp.clone()
+  };
+  controls.autoRotate = false;
+}
+
+function frameExplodedAssembly() {
+  if (!camera || !controls || !regionMotionGroups.length) return;
+  const bounds = new THREE.Box3();
+  for (const motion of regionMotionGroups) {
+    if (motion.group.visible) bounds.expandByObject(motion.group);
+  }
+  if (bounds.isEmpty()) return;
+
+  const center = bounds.getCenter(new THREE.Vector3());
+  const direction = camera.position.clone().sub(controls.target).normalize();
+  if (direction.lengthSq() < 0.0001) direction.set(1, 0.18, 0.4).normalize();
+  const screenRight = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
+  const screenUp = new THREE.Vector3().crossVectors(direction, screenRight).normalize();
+  const halfVertical = THREE.MathUtils.degToRad(camera.getEffectiveFOV() * 0.5);
+  const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(0.01, camera.aspect));
+  let maxHorizontal = 0;
+  let maxVertical = 0;
+  let maxTowardCamera = 0;
+  for (let corner = 0; corner < 8; corner++) {
+    const point = new THREE.Vector3(
+      corner & 1 ? bounds.max.x : bounds.min.x,
+      corner & 2 ? bounds.max.y : bounds.min.y,
+      corner & 4 ? bounds.max.z : bounds.min.z
+    ).sub(center);
+    maxHorizontal = Math.max(maxHorizontal, Math.abs(point.dot(screenRight)));
+    maxVertical = Math.max(maxVertical, Math.abs(point.dot(screenUp)));
+    maxTowardCamera = Math.max(maxTowardCamera, point.dot(direction));
+  }
+  const fitMargin = camera.aspect < 0.78 ? 1.16 : 1.12;
+  const horizontalDistance = maxTowardCamera + fitMargin * maxHorizontal / Math.max(0.06, Math.tan(halfHorizontal));
+  const verticalDistance = maxTowardCamera + fitMargin * maxVertical / Math.max(0.06, Math.tan(halfVertical));
+  const distance = Math.max(horizontalDistance, verticalDistance, modelRadius * 3.0);
+  const targetPosition = center.clone().addScaledVector(direction, distance);
+
+  transitionCameraTo(targetPosition, center, camera.up, 760);
+  controls.minDistance = Math.max(0.025, modelRadius * 0.72);
+  controls.maxDistance = Math.max(2.5, distance * 2.8, modelRadius * 18);
+  explodedCameraFramed = true;
+  setStatus("EXPLODED VIEW · ALL PARTS FRAMED", "ready");
+}
+
+function frameAssembledOverview() {
+  if (!camera || !controls) return;
+  transitionCameraTo(defaultCameraPosition, defaultTarget, new THREE.Vector3(0, 1, 0), 680);
+  explodedCameraFramed = false;
+  resumeAutoRotateAfterCameraTransition = true;
+}
+
 function focusSelectedComponent() {
   const motion = getSelectedRegionMotion();
   if (!motion || !camera || !controls) return;
@@ -1617,13 +1694,8 @@ function focusSelectedComponent() {
     ? new THREE.Vector3(0, 0, -1)
     : new THREE.Vector3(0, 1, 0);
   const distance = Math.max(radius * 3.1, radius + 0.12);
-  cameraTransition = {
-    startedAt: performance.now(), duration: prefersReducedMotion() ? 1 : 620,
-    fromPosition: camera.position.clone(), toPosition: center.clone().addScaledVector(direction, distance),
-    fromTarget: controls.target.clone(), toTarget: center,
-    fromUp: camera.up.clone(), toUp: targetUp
-  };
-  controls.autoRotate = false;
+  resumeAutoRotateAfterCameraTransition = false;
+  transitionCameraTo(center.clone().addScaledVector(direction, distance), center, targetUp, 620);
   controls.minDistance = Math.max(0.025, radius * 1.05);
   controls.maxDistance = Math.max(2.5, modelRadius * 9.5);
   setStatus("FOCUS · " + motion.region.label.toUpperCase() + " · " + view.replace("-", " ").toUpperCase(), "ready");
@@ -2017,6 +2089,15 @@ function setExploded(exploded) {
   if (exploded && !candidateAssemblyReady && !buildCandidateAssembly()) return;
   if (!candidateAssemblyReady) return;
 
+  const returnToOverview = !exploded && (explodedViewRequested || explodedCameraFramed);
+  explodedViewRequested = exploded;
+  if (exploded) {
+    explodedCameraFramed = false;
+    resumeAutoRotateAfterCameraTransition = false;
+    if (controls) controls.autoRotate = false;
+  } else if (returnToOverview) {
+    frameAssembledOverview();
+  }
   componentSequenceMotion = null;
   incomingButton.classList.remove("is-active");
   outgoingButton.classList.remove("is-active");
@@ -2192,6 +2273,9 @@ function updateScrollExperience() {
 
 function resetView() {
   cameraTransition = null;
+  explodedViewRequested = false;
+  explodedCameraFramed = false;
+  resumeAutoRotateAfterCameraTransition = false;
   selectedCameraAngle.value = "three-quarter";
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   if (controls) controls.autoRotate = true;
@@ -2285,6 +2369,10 @@ function installModel(gltf, fileName) {
 
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   cameraTransition = null;
+  explodedViewRequested = false;
+  explodedCameraFramed = false;
+  resumeAutoRotateAfterCameraTransition = false;
+  if (controls) controls.autoRotate = true;
   candidateAssemblyReady = false;
   regionMotionGroups = [];
   componentTuningOverrides.clear();
@@ -2641,6 +2729,15 @@ function animate() {
         explodeButton.classList.toggle("is-active", presetExpanded);
         assembleButton.setAttribute("aria-pressed", String(!presetExpanded));
         explodeButton.setAttribute("aria-pressed", String(presetExpanded));
+        if (!sequence.targetRegionId) {
+          if (sequence.mode === "exit") {
+            explodedViewRequested = true;
+            frameExplodedAssembly();
+          } else if (explodedViewRequested || explodedCameraFramed) {
+            explodedViewRequested = false;
+            frameAssembledOverview();
+          }
+        }
         setStatus(sequence.mode === "enter" ? "COMPONENT ENTRANCE COMPLETE" : "COMPONENT EXIT COMPLETE", "ready");
       }
     }
@@ -2666,7 +2763,10 @@ function animate() {
       );
       if (elapsed < 1) allTransitionsComplete = false;
     }
-    if (allTransitionsComplete) explosionMotion.active = false;
+    if (allTransitionsComplete) {
+      explosionMotion.active = false;
+      if (explosionMotion.expanded && explodedViewRequested) frameExplodedAssembly();
+    }
   } else if (!candidateAssemblyReady) {
     const amount = explosionMotion.active ? getCurrentExplosion(now) : explosionMotion.to;
     for (const record of partRecords) {
@@ -2689,6 +2789,10 @@ function animate() {
       controls.target.copy(transition.toTarget);
       if (transition.toUp) camera.up.copy(transition.toUp);
       cameraTransition = null;
+      if (resumeAutoRotateAfterCameraTransition) {
+        resumeAutoRotateAfterCameraTransition = false;
+        controls.autoRotate = true;
+      }
     }
   }
   if (controls) controls.update();
