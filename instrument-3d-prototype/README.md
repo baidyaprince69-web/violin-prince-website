@@ -290,3 +290,10 @@ This directory is standalone. It is not imported by index.html, does not replace
 - The full 24-angle / 13-ring callout placement search is preserved even in low-power mode; an initial reduced-search experiment caused minor overlap/clipping and was reverted.
 - Actual-GLB Chromium/SwiftShader verification on a browser reporting two logical CPUs selected the low-power profile (pixel ratio 1.0, antialiasing off, 140 ms label refresh). All 16 callouts remained visible with zero measured overlap or clipping on settled desktop, after camera rotation, and at 390 × 844 mobile; label selection continued to work.
 - Chromium/SwiftShader is a software renderer and its frame rate is not a valid proxy for the target computer's Intel integrated GPU. No physical-device frame-rate claim is made; the user's actual PC GPU test remains required.
+
+## Local device performance report — December 6, 2026
+
+- Added a five-second, browser-local performance test inside Scene, rig & component explorer. It measures average FPS, average / p95 / maximum frame interval, long-task count and duration while the current model/view remains active.
+- The exported JSON records coarse device hints (logical CPU count and device memory when available), viewport and device-pixel ratio, actual renderer pixel ratio / antialias setting / WebGL version, source model mesh and triangle counts, candidate component count, exploded state, and measured frame statistics.
+- The report is created entirely in the user's browser. No hardware report or model data is sent to a server. Export is an explicit button action and produces violin-prince-device-diagnostic.json.
+- The report includes an interpretation caveat: frame pacing depends on background load, power mode, thermals, and drivers. It is intended to capture a test on the target physical PC, not to certify a device from browser-declared memory/CPU hints.
