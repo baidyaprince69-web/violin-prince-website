@@ -455,6 +455,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .compare-metric span { color:#7f7669; font:7px var(--mono); letter-spacing:.04em; }
 .compare-metric strong { overflow-wrap:anywhere; color:#d5c3a2; font:9px var(--mono); }
 .parts-panel.is-comparing { max-height:min(70vh,650px); }
+/* The CMP status row duplicates the comparison workspace. Hide it so it cannot stick over candidate text or rows. */
+.parts-panel.is-comparing .selected-part { display:none; }
 .component-row {
   min-width: 0;
   display: flex;
