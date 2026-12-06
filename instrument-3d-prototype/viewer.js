@@ -2200,6 +2200,7 @@ function resetView() {
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
   fitCamera(true);
+  setStatus("ASSEMBLED OVERVIEW", "ready");
 }
 
 function setModelControlsEnabled(enabled) {
