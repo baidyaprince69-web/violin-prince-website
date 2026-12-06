@@ -189,13 +189,13 @@
               <label class="motion-tuning-row" for="motion-separation"><span>Part separation</span><output id="motion-separation-value" for="motion-separation">1.00×</output></label>
               <input id="motion-separation" class="motion-range" type="range" min="0.45" max="1.90" step="0.05" value="1" disabled>
               <div class="motion-axis-block">
-                <div class="motion-preset-heading"><span>EXPLODED POSITION · WORLD AXES</span><span>PER PART</span></div>
+                <div class="motion-preset-heading motion-axis-heading"><span>EXPLODED POSITION · WORLD AXES</span><button id="move-gizmo-toggle" class="move-gizmo-toggle" type="button" disabled aria-pressed="false">Show handles</button></div>
                 <div class="motion-axis-grid">
                   <label class="motion-axis-row" for="motion-offset-x"><span>X</span><output id="motion-offset-x-value">0.00</output><input id="motion-offset-x" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
                   <label class="motion-axis-row" for="motion-offset-y"><span>Y</span><output id="motion-offset-y-value">0.00</output><input id="motion-offset-y" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
                   <label class="motion-axis-row" for="motion-offset-z"><span>Z</span><output id="motion-offset-z-value">0.00</output><input id="motion-offset-z" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
                 </div>
-                <p class="motion-axis-note">Fine offsets shift the selected part along the model's X, Y and Z axes. Zero keeps its authored exploded direction.</p>
+                <p class="motion-axis-note">Show handles to drag the selected part in 3D. Sliders remain available for precise X / Y / Z offsets.</p>
               </div>
               <div class="motion-focus-block">
                 <label class="motion-tuning-row" for="focus-zoom"><span>Focus zoom</span><output id="focus-zoom-value">1.00×</output></label>
