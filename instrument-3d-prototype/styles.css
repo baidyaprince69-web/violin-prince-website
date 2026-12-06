@@ -1224,3 +1224,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .motion-axis-row input { width:100%; min-width:0; accent-color:#79d8c7; }
 .motion-axis-row input:disabled { opacity:.38; cursor:not-allowed; }
 .motion-axis-note { margin:0; color:#81796d; font:8px/1.5 var(--sans); }
+
+
+/* Selected component focus zoom */
+.motion-focus-block {
+  display: grid;
+  gap: 5px;
+  padding: 8px 0 9px;
+  margin: 2px 0 4px;
+  border-top: 1px solid rgba(231, 214, 186, .10);
+  border-bottom: 1px solid rgba(231, 214, 186, .10);
+}
