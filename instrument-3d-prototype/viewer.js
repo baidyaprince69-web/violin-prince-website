@@ -4,6 +4,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { unzipSync, strFromU8 } from "fflate";
 
+const LOW_POWER_MODE = (navigator.hardwareConcurrency || 4) <= 4 ||
+  (Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 4);
+const RENDER_PIXEL_RATIO_CAP = LOW_POWER_MODE ? 1 : 1.5;
+const LABEL_LAYOUT_INTERVAL_MS = LOW_POWER_MODE ? 140 : 80;
+const LABEL_LAYOUT_ANGLES = Array.from({ length: 24 }, (_, index) => index * Math.PI / 12);
+const LABEL_LAYOUT_RINGS = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384];
 const $ = (selector) => document.querySelector(selector);
 const viewer = $("#viewer");
 const experience = $("#experience");
@@ -430,10 +436,10 @@ function createThreeScene() {
 
   renderer = new THREE.WebGLRenderer({
     alpha: true,
-    antialias: true,
+    antialias: !LOW_POWER_MODE,
     powerPreference: "low-power"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, RENDER_PIXEL_RATIO_CAP));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -687,7 +693,7 @@ function resizeRenderer() {
   const height = Math.max(1, viewer.clientHeight);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, RENDER_PIXEL_RATIO_CAP));
   renderer.setSize(width, height, false);
   labelRenderer.setSize(width, height);
   if (explodedCameraFramed) frameExplodedAssembly();
@@ -1204,8 +1210,8 @@ function updateCandidateLabelLayout() {
 
   projectedItems.sort((a, b) => a.priority - b.priority);
   const placed = [];
-  const angles = Array.from({ length: 24 }, (_, index) => index * Math.PI / 12);
-  const rings = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384];
+  const angles = LABEL_LAYOUT_ANGLES;
+  const rings = LABEL_LAYOUT_RINGS;
 
   for (const item of projectedItems) {
     let best = null;
@@ -3695,7 +3701,7 @@ function animate() {
     }
   }
   if (controls) controls.update();
-  if (candidateAssemblyReady && now - lastCandidateLabelLayoutAt >= 80) {
+  if (candidateAssemblyReady && now - lastCandidateLabelLayoutAt >= LABEL_LAYOUT_INTERVAL_MS) {
     lastCandidateLabelLayoutAt = now;
     camera.updateMatrixWorld(true);
     modelScene?.updateMatrixWorld(true);
