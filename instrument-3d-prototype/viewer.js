@@ -16,6 +16,14 @@ const partsList = $("#parts-list");
 const partsCount = $("#part-count");
 const partsState = $("#parts-state");
 const partsIntro = $("#parts-intro");
+const compareModeButton = $("#compare-mode");
+const compareCount = $("#compare-count");
+const compareWorkspace = $("#compare-workspace");
+const compareTitle = $("#compare-title");
+const compareInstructions = $("#compare-instructions");
+const compareCandidates = $("#compare-candidates");
+const compareResults = $("#compare-results");
+const compareClearButton = $("#compare-clear");
 const selectedPart = $("#selected-part");
 const selectedPartInButton = $("#selected-part-in");
 const selectedPartOutButton = $("#selected-part-out");
@@ -124,6 +132,10 @@ const EXPLOSION_LAYOUT_PRESETS = Object.freeze({
   wide: Object.freeze({ label: "Wide", scale: 1.34 })
 });
 let activeComponentHighlights = [];
+let comparisonModeActive = false;
+const comparedRegionIds = new Set();
+const COMPARISON_LIMIT = 4;
+const COMPARISON_COLORS = [0x176b62, 0x9a7138, 0x426d9a, 0x81577e];
 
 const candidateRegions = [
   {
@@ -642,6 +654,15 @@ function finishComponentPointerPick(event) {
   if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 7) return;
   const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
   if (!motion) return;
+  if (comparisonModeActive) {
+    const wasSelected = comparedRegionIds.has(motion.region.id);
+    const wasFull = comparedRegionIds.size >= COMPARISON_LIMIT;
+    selectCandidateRegion(motion.region, motion.region.button);
+    if (wasFull && !wasSelected) return;
+    setStatus("COMPARE PICK · " + motion.region.label.toUpperCase() +
+      " · " + comparedRegionIds.size + "/" + COMPARISON_LIMIT, "ready");
+    return;
+  }
   selectCandidateRegion(motion.region, motion.region.button);
   setStatus("VIEWPORT PICK · " + motion.region.label.toUpperCase(), "ready");
 }
@@ -1510,13 +1531,13 @@ function clearCandidateRegionHighlight() {
   activeComponentHighlights = [];
 }
 
-function highlightComponentMesh(mesh) {
+function highlightComponentMesh(mesh, color = 0x176b62) {
   if (!mesh?.material) return;
   const original = mesh.material;
   const cloneOne = (material) => {
     const clone = material.clone();
     if (clone.emissive) {
-      clone.emissive.set(0x176b62);
+      clone.emissive.set(color);
       clone.emissiveIntensity = 0.65;
     }
     return clone;
@@ -1526,14 +1547,20 @@ function highlightComponentMesh(mesh) {
   activeComponentHighlights.push({ mesh, original, highlight });
 }
 
-function highlightCandidateRegion(regionId) {
+function highlightCandidateRegions(regionIds) {
   clearCandidateRegionHighlight();
-  const motion = regionMotionGroups.find((entry) => entry.region.id === regionId);
-  if (!motion) return;
-
-  motion.group.traverse((object) => {
-    if (object.isMesh) highlightComponentMesh(object);
+  regionIds.forEach((regionId, index) => {
+    const motion = regionMotionGroups.find((entry) => entry.region.id === regionId);
+    if (!motion) return;
+    const color = COMPARISON_COLORS[index % COMPARISON_COLORS.length];
+    motion.group.traverse((object) => {
+      if (object.isMesh) highlightComponentMesh(object, color);
+    });
   });
+}
+
+function highlightCandidateRegion(regionId) {
+  highlightCandidateRegions([regionId]);
 }
 
 function clearGeometryIslandSelection() {
@@ -1896,6 +1923,7 @@ function getPresetProgress(progress, mode, presetId) {
 }
 
 function selectGeometryIsland(record, island, button) {
+  if (comparisonModeActive) setComparisonMode(false);
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
   if (selectedRecord) {
@@ -2017,7 +2045,7 @@ function updateMoveGizmoScale() {
 }
 
 function syncMoveGizmoAvailability(forceReposition = false) {
-  const hasSelection = Boolean(selectedCandidateRegionId && candidateAssemblyReady);
+  const hasSelection = Boolean(!comparisonModeActive && selectedCandidateRegionId && candidateAssemblyReady);
   const exploded = isExplodedCompositionActive();
   if (!hasSelection || !exploded) moveGizmoEnabled = false;
 
@@ -2218,7 +2246,196 @@ function restoreComponentVisibility() {
   setStatus("ALL COMPONENTS RESTORED", "ready");
 }
 
+function comparisonColor(index) {
+  return "#" + COMPARISON_COLORS[index % COMPARISON_COLORS.length].toString(16).padStart(6, "0");
+}
+
+function buildComparisonChoices() {
+  compareCandidates.replaceChildren();
+  for (const region of candidateRegions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "compare-candidate-button";
+    button.dataset.regionId = region.id;
+    button.setAttribute("aria-pressed", "false");
+    button.title = region.note + " · " + region.confidence;
+    const check = document.createElement("span");
+    check.className = "compare-candidate-check";
+    check.textContent = "✓";
+    const name = document.createElement("span");
+    name.className = "compare-candidate-name";
+    name.textContent = region.label;
+    const count = document.createElement("span");
+    count.className = "compare-candidate-count";
+    count.textContent = region.expectedTriangles.toLocaleString();
+    button.append(check, name, count);
+    button.addEventListener("click", () => toggleComparedRegion(region));
+    compareCandidates.appendChild(button);
+  }
+}
+
+function getComparisonMetrics(region) {
+  const islandCount = region.unclassified ? 1 : region.members.reduce((sum, member) => sum + member.ranks.length, 0);
+  const motion = regionMotionGroups.find((entry) => entry.region.id === region.id);
+  let dimensions = "Not available";
+  if (motion?.group) {
+    motion.group.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(motion.group);
+    if (!bounds.isEmpty()) {
+      const size = bounds.getSize(new THREE.Vector3());
+      dimensions = [size.x, size.y, size.z].map((value) => value.toFixed(3)).join(" × ");
+    }
+  }
+  return { islandCount, triangles: region.expectedTriangles, dimensions };
+}
+
+function updateComparisonUI() {
+  compareModeButton.textContent = comparisonModeActive ? "Exit comparison" : "Compare parts";
+  compareModeButton.setAttribute("aria-pressed", String(comparisonModeActive));
+  compareWorkspace.hidden = !comparisonModeActive;
+  partsPanel.classList.toggle("is-comparing", comparisonModeActive);
+  compareCount.textContent = comparedRegionIds.size + " / " + COMPARISON_LIMIT + " selected";
+  compareClearButton.disabled = comparedRegionIds.size === 0;
+  if (!comparisonModeActive) {
+    clearCandidateRegionHighlight();
+    return;
+  }
+  compareTitle.textContent = comparedRegionIds.size >= 2
+    ? comparedRegionIds.size + " components selected"
+    : comparedRegionIds.size === 1 ? "Choose one more component" : "Choose components to inspect together";
+  compareInstructions.textContent = comparedRegionIds.size >= 2
+    ? "Each component is highlighted in a different colour. Compare mapped triangles, topology islands, confidence and bounding span."
+    : "Choose two to four parts below, or click visible components in the 3D view. Each selected part gets its own highlight. Spans use the source model's coordinate units.";
+  compareCandidates.querySelectorAll("[data-region-id]").forEach((button) => {
+    const index = [...comparedRegionIds].indexOf(button.dataset.regionId);
+    const selected = index >= 0;
+    button.classList.toggle("is-compared", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    button.style.setProperty("--compare-accent", selected ? comparisonColor(index) : "transparent");
+    const check = button.querySelector(".compare-candidate-check");
+    if (check) check.textContent = selected ? "✓" : "+";
+  });
+  compareResults.replaceChildren();
+  if (comparedRegionIds.size < 2) {
+    const empty = document.createElement("p");
+    empty.className = "compare-empty";
+    empty.textContent = comparedRegionIds.size === 1
+      ? "Add at least one more component to see a side-by-side comparison."
+      : "Select at least two components to compare their geometry.";
+    compareResults.appendChild(empty);
+    highlightCandidateRegions([...comparedRegionIds]);
+    return;
+  }
+  [...comparedRegionIds].forEach((regionId, index) => {
+    const region = candidateRegions.find((item) => item.id === regionId);
+    if (!region) return;
+    const metrics = getComparisonMetrics(region);
+    const card = document.createElement("article");
+    card.className = "compare-card";
+    card.style.setProperty("--compare-accent", comparisonColor(index));
+    const heading = document.createElement("div");
+    heading.className = "compare-card-heading";
+    const swatch = document.createElement("span");
+    swatch.className = "compare-card-swatch";
+    const copy = document.createElement("div");
+    copy.className = "compare-card-copy";
+    const name = document.createElement("strong");
+    name.textContent = region.label;
+    const confidence = document.createElement("small");
+    confidence.textContent = region.confidence;
+    copy.append(name, confidence);
+    heading.append(swatch, copy);
+    const note = document.createElement("p");
+    note.className = "compare-card-note";
+    note.textContent = region.note;
+    const metricsGrid = document.createElement("div");
+    metricsGrid.className = "compare-card-metrics";
+    const values = [["TRIANGLES",metrics.triangles.toLocaleString()],["ISLANDS",String(metrics.islandCount)],["SPAN · SCENE UNITS",metrics.dimensions]];
+    for (const [label, value] of values) {
+      const metric = document.createElement("div");
+      metric.className = "compare-metric";
+      const key = document.createElement("span");
+      key.textContent = label;
+      const amount = document.createElement("strong");
+      amount.textContent = value;
+      metric.append(key, amount);
+      metricsGrid.appendChild(metric);
+    }
+    card.append(heading, note, metricsGrid);
+    compareResults.appendChild(card);
+  });
+  highlightCandidateRegions([...comparedRegionIds]);
+}
+
+function toggleComparedRegion(region) {
+  if (!comparisonModeActive || !region) return;
+  if (comparedRegionIds.has(region.id)) comparedRegionIds.delete(region.id);
+  else {
+    if (comparedRegionIds.size >= COMPARISON_LIMIT) {
+      setStatus("COMPARISON LIMIT · REMOVE A PART FIRST", "error");
+      return;
+    }
+    comparedRegionIds.add(region.id);
+  }
+  updateComparisonUI();
+  setStatus("COMPARE · " + comparedRegionIds.size + " OF " + COMPARISON_LIMIT + " SELECTED", "ready");
+}
+
+function setComparisonMode(enabled) {
+  if (enabled === comparisonModeActive) return;
+  if (enabled) {
+    if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
+    if (visibilityBeforeIsolation) restoreComponentVisibility();
+    clearGeometryIslandSelection();
+    if (selectedRecord) {
+      selectedRecord.row?.classList.remove("is-selected");
+      clearHighlight(selectedRecord);
+      selectedRecord = null;
+    }
+    comparisonModeActive = true;
+    comparedRegionIds.clear();
+    if (selectedCandidateRegionId) comparedRegionIds.add(selectedCandidateRegionId);
+    moveGizmoEnabled = false;
+    syncMoveGizmoAvailability(true);
+    selectedPartInButton.disabled = true;
+    selectedPartOutButton.disabled = true;
+    selectedFocusButton.disabled = true;
+    selectedCameraAngle.disabled = true;
+    selectedIsolateButton.disabled = true;
+    selectedRestoreButton.disabled = true;
+    syncMotionTuningControls(null);
+    selectedPart.querySelector(".selected-index").textContent = "CMP";
+    selectedPart.querySelector(".selected-copy strong").textContent = "Multi-component comparison";
+    selectedPart.querySelector(".selected-copy small").textContent = "Select 2–4 candidate components. Highlight colours stay consistent with the comparison cards.";
+    buildComparisonChoices();
+    updateComparisonUI();
+    sceneAudit.open = false;
+    setStatus("COMPARE MODE · SELECT COMPONENTS", "ready");
+    return;
+  }
+  comparisonModeActive = false;
+  comparedRegionIds.clear();
+  updateComparisonUI();
+  if (selectedCandidateRegionId) {
+    const previous = candidateRegions.find((region) => region.id === selectedCandidateRegionId);
+    if (previous) {
+      selectCandidateRegion(previous, previous.button);
+      return;
+    }
+  }
+  selectedPart.querySelector(".selected-index").textContent = "—";
+  selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
+  selectedPart.querySelector(".selected-copy small").textContent = "Select a candidate group or topology island to inspect it.";
+  syncMotionTuningControls(null);
+  syncMoveGizmoAvailability(true);
+  setStatus("SINGLE COMPONENT INSPECTION", "ready");
+}
+
 function selectCandidateRegion(region, button) {
+  if (comparisonModeActive) {
+    toggleComparedRegion(region);
+    return;
+  }
   if (visibilityBeforeIsolation && isolatedRegionId !== region.id) restoreComponentVisibility();
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
@@ -2480,6 +2697,7 @@ function applyHighlight(record) {
 }
 
 function selectPart(record) {
+  if (comparisonModeActive) setComparisonMode(false);
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
   if (selectedRecord && selectedRecord !== record) clearHighlight(selectedRecord);
@@ -2525,6 +2743,11 @@ function selectPart(record) {
 }
 
 function deselectPart() {
+  if (comparisonModeActive) {
+    comparisonModeActive = false;
+    comparedRegionIds.clear();
+    updateComparisonUI();
+  }
   if (candidateAssemblyReady) clearCandidateRegionHighlight();
   if (selectedRecord) clearHighlight(selectedRecord);
   selectedRecord = null;
@@ -2795,6 +3018,7 @@ function resetView() {
 }
 
 function setModelControlsEnabled(enabled) {
+  compareModeButton.disabled = !enabled;
   [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
   });
@@ -3370,6 +3594,12 @@ selectedPartOutButton.addEventListener("click", () => {
   if (selectedCandidateRegionId) playComponentSequence("exit", selectedCandidateRegionId);
 });
 selectedFocusButton.addEventListener("click", focusSelectedComponent);
+compareModeButton.addEventListener("click", () => setComparisonMode(!comparisonModeActive));
+compareClearButton.addEventListener("click", () => {
+  comparedRegionIds.clear();
+  updateComparisonUI();
+  setStatus("COMPARISON CLEARED", "ready");
+});
 selectedCameraAngle.addEventListener("change", focusSelectedComponent);
 selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
 selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
