@@ -388,6 +388,30 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .compare-count { color:#8d8373; font:8px var(--mono); letter-spacing:.07em; }
 .compare-workspace { display:grid; gap:9px; padding:11px 13px 13px; border-top:1px solid rgba(205,171,112,.18); border-bottom:1px solid rgba(205,171,112,.14); background:rgba(0,0,0,.17); }
 .compare-workspace[hidden] { display:none; }
+.creator-review { flex:0 0 auto; min-height:0; border-top:1px solid rgba(231,214,186,.12); background:rgba(0,0,0,.10); }
+.creator-review[hidden] { display:none; }
+.creator-review > summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 14px; color:#c8b99e; cursor:pointer; font:8px var(--mono); letter-spacing:.08em; list-style-position:inside; }
+.creator-review > summary span { color:#a99575; font:8px var(--mono); letter-spacing:0; white-space:nowrap; }
+.creator-review[open] > summary { border-bottom:1px solid rgba(231,214,186,.10); }
+.creator-review-body { display:grid; gap:8px; max-height:300px; overflow:auto; padding:10px 13px 12px; scrollbar-width:thin; scrollbar-color:rgba(205,171,112,.35) transparent; }
+.creator-review-intro, .creator-review-state { margin:0; color:#a69b89; font-size:9px; line-height:1.5; }
+.creator-review-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.creator-review-actions button { min-height:27px; padding:0 9px; border:1px solid rgba(205,171,112,.25); border-radius:6px; color:#d3c09d; background:rgba(205,171,112,.05); cursor:pointer; font:8px var(--mono); }
+.creator-review-actions button:disabled { opacity:.4; cursor:not-allowed; }
+.creator-review-list { display:grid; grid-template-columns:1fr; gap:6px; }
+.creator-review-card { display:grid; gap:6px; min-width:0; padding:8px; border:1px solid rgba(229,211,180,.12); border-radius:7px; background:rgba(255,255,255,.018); }
+.creator-review-card-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.creator-review-card-title { display:grid; grid-template-columns:22px minmax(0,1fr); align-items:center; gap:1px 7px; min-width:0; }
+.creator-review-number { grid-row:span 2; display:grid; place-items:center; width:21px; height:21px; border:1px solid rgba(205,171,112,.32); border-radius:50%; color:#d9c39e; font:8px var(--mono); }
+.creator-review-card-title strong { overflow:hidden; text-overflow:ellipsis; color:#dfd3c0; font:500 10px var(--sans); }
+.creator-review-card-title small { color:#897f70; font:7px var(--mono); }
+.creator-review-inspect { min-height:25px; padding:0 8px; border:1px solid rgba(229,211,180,.16); border-radius:5px; color:#c8b99e; background:transparent; cursor:pointer; font:8px var(--mono); }
+.creator-review-field { display:grid; gap:3px; min-width:0; }
+.creator-review-field[hidden] { display:none; }
+.creator-review-field > span { color:#8e8374; font:7px var(--mono); letter-spacing:.1em; }
+.creator-review-field select, .creator-review-field input, .creator-review-field textarea { width:100%; min-width:0; padding:6px 7px; border:1px solid rgba(229,211,180,.17); border-radius:5px; color:#d8cebe; background:#171713; font:9px var(--sans); }
+.creator-review-field textarea { resize:vertical; min-height:42px; line-height:1.4; }
+.creator-review-field input::placeholder, .creator-review-field textarea::placeholder { color:#70685e; }
 .compare-workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .compare-workspace-heading > div { display:grid; gap:3px; min-width:0; }
 .compare-eyebrow { margin:0; color:#a99472; font:8px var(--mono); letter-spacing:.13em; }
@@ -732,6 +756,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .sequence-control { gap: 4px; }
   .sequence-button { min-height: 34px; padding: 0 9px; font-size: 8px; }
   .parts-panel.is-comparing { max-height:62svh; }
+  .creator-review > summary { padding:7px 9px; font-size:7px; }
+  .creator-review-body { max-height:240px; padding:8px 9px 10px; gap:7px; }
+  .creator-review-card { padding:7px; gap:5px; }
+  .creator-review-card-title strong { font-size:9px; }
+  .creator-review-card-title small { font-size:6px; }
+  .creator-review-actions button { min-height:25px; padding:0 7px; font-size:7px; }
   .compare-toolbar { padding:0 9px 7px; }
   .compare-workspace { padding:8px 9px 10px; gap:7px; }
   .compare-candidate-list { max-height:108px; }
