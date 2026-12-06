@@ -1888,8 +1888,12 @@ function selectCandidateRegion(region, button) {
     String(selectedIslands).padStart(2, "0");
   selectedPart.querySelector(".selected-copy strong").textContent = region.label;
   selectedPart.querySelector(".selected-copy small").textContent =
-    selectedIslands + " geometry groups · " + selectedTriangles.toLocaleString() +
-    " triangles · " + region.confidence;
+    region.note + " · " + selectedIslands + " topology islands · " +
+    selectedTriangles.toLocaleString() + " triangles · " + region.confidence;
+  selectedPart.querySelector(".selected-copy small").title =
+    region.note + " | " + region.confidence + " | " +
+    selectedIslands + " mapped topology islands | " +
+    selectedTriangles.toLocaleString() + " mapped triangles";
 
   setStatus(region.id.toUpperCase() + " REGION SELECTED", "ready");
 }
