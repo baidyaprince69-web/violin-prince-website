@@ -690,7 +690,11 @@ function finishComponentPointerPick(event) {
   if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 7) return;
   const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
   if (!motion) {
-    lastComponentPointerPick = null;
+    const previous = lastComponentPointerPick;
+    const sameDoubleClick = previous &&
+      performance.now() - previous.at <= 450 &&
+      Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 9;
+    if (!sameDoubleClick) lastComponentPointerPick = null;
     return;
   }
   lastComponentPointerPick = {
@@ -715,10 +719,31 @@ function finishComponentPointerPick(event) {
 function focusComponentAtPointer(event) {
   const lastPick = lastComponentPointerPick;
   lastComponentPointerPick = null;
-  if (event.button !== 0 || comparisonModeActive || !lastPick || event.detail < 2) return;
-  const age = performance.now() - lastPick.at;
-  if (age > 700 || Math.hypot(event.clientX - lastPick.x, event.clientY - lastPick.y) > 9) return;
-  const region = candidateRegions.find((item) => item.id === lastPick.regionId);
+  if (event.button !== 0 || comparisonModeActive || event.detail < 2) return;
+  const recentPick = lastPick &&
+    performance.now() - lastPick.at <= 700 &&
+    Math.hypot(event.clientX - lastPick.x, event.clientY - lastPick.y) <= 9;
+  let regionId = recentPick ? lastPick.regionId : null;
+
+  // Small parts such as the bridge and strings can occupy only a few screen pixels.
+  // If the two pointer-up raycasts missed, try a compact nearby-pixel search once.
+  if (!regionId) {
+    if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
+    const offsets = [
+      [0, 0], [0, -3], [3, 0], [0, 3], [-3, 0],
+      [5, -2], [2, 5], [-5, 2], [-2, -5],
+      [7, 0], [0, 7], [-7, 0], [0, -7]
+    ];
+    for (const [dx, dy] of offsets) {
+      const motion = getCandidateRegionAtPoint(event.clientX + dx, event.clientY + dy);
+      if (motion) {
+        regionId = motion.region.id;
+        break;
+      }
+    }
+  }
+
+  const region = candidateRegions.find((item) => item.id === regionId);
   if (!region) return;
   event.preventDefault();
   if (selectedCandidateRegionId !== region.id) {
