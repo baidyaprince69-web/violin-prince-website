@@ -322,3 +322,39 @@ The **Scene, rig & component explorer** now runs a structural articulation check
 **Result for the supplied GLB:** 0 skinned meshes, 0 usable skin bindings, 0 bones referenced by a skinned-mesh skeleton, 0 embedded animation clips, 0 morph targets, and no separately named bow mesh. It is therefore reported as **STATIC / NON-SKINNED MODEL**. The existing component entrance, exit, explode, and focus interactions remain presentation transforms, not skeletal articulation.
 
 **Validation:** actual-GLB Playwright checks passed for the negative/static-model result, JSON download, 17-group component split, and 390×844 mobile layout with no horizontal overflow or browser errors. A separate temporary synthetic-rig test exercised the positive path (weighted skinned mesh, bone-target animation track, morph target, and named bow); its local QA hook was removed and is not part of the committed viewer. Browser tests used Chromium with SwiftShader, not a physical-device GPU. Artist review and a replacement genuinely rigged asset remain required.
+
+## Replacement-asset research — December 6, 2026
+
+Two publicly listed models were downloaded and inspected locally as candidate references. Neither meets the full instrument-rig requirement, and neither has replaced the supplied model in the prototype.
+
+### Violin and Bow — vinish.dev
+
+- Listing: https://vinish.dev/free-3d-models/musical-instruments
+- Downloaded GLB: 1.2 MB; measured 1 glTF node, 1 mesh, 13 mesh primitives, 0 skins, and 0 animation clips.
+- The file contains violin and bow geometry, but both live under one generic node/mesh in the exported GLB. The primitives are not separately named physical components in the scene graph.
+- CC BY 4.0 according to the source page; attribution is required.
+- **Assessment:** potentially useful as a lightweight visual/reference source, but it is static and does not provide hand, finger, bow, or instrument skeletal controls.
+
+### Seated String Player — Polyfork / Symphony Stagecraft
+
+- Listing and technical notes: https://polyfork.dev/asset/seated-string-player-0bb3c9
+- Downloaded GLB: 2.1 MB; measured 36 nodes, 8 meshes, 4 skin entries, and 3 animation clips.
+- Each of the four skin entries references the same 22-joint humanoid skeleton: Hips, Spine, Spine1, Spine2, Neck, Head, shoulders, arms, forearms, hands, legs, feet and toe bases. There are no finger bones.
+- The three clips are **Idle**, **Walk**, and **Run**, each with 44 channels. They are not violin-playing or bowing performances.
+- The violin and bow are present as separate attached hierarchies under `attach-held-violin` and `attach-held-bow`. The violin body/metal and bow body/mount geometry are rigidly attached; they are not skinned instrument meshes.
+- The listed character is a stylized seated performer, not the creator-approved Violin Prince identity.
+- The source offers a free GLB and describes its mesh licence as CC BY 4.0; preserve the stated credit if redistributing the mesh.
+- **Assessment:** technically useful as a reference for a character skeleton with hand attachment points and separate instrument/bow objects. It is not a ready-made final character, does not expose finger controls, and does not provide a violin-playing animation or an instrument component rig.
+
+### Acceptance requirements for a final replacement
+
+Do not accept an asset merely because its marketplace title says “rigged”. The replacement must pass the prototype's structural audit and a visual animator review:
+
+1. A conventional, creator-approved acoustic violin with separately named and independently inspectable instrument parts.
+2. A separate bow object with its own pivot and a clean attachment point for the bow hand.
+3. A usable character skeleton with left/right hand and individual finger controls if human performance animation is part of the delivery.
+4. Non-zero, valid skin weights and correctly referenced joints for every mesh that is intended to deform.
+5. Playing-specific animation/control evidence: left-hand finger placement, bow-arm travel, wrist articulation, and a stable instrument hold. Idle/walk/run clips alone do not satisfy this requirement.
+6. A licence that explicitly permits the intended website use and any required attribution.
+
+**Current decision:** keep the inspected user-supplied violin as the visual reference inside the isolated prototype. Keep both researched downloads as non-final technical references only. No candidate is approved or installed as the replacement; the user identity and violin appearance must not be silently substituted.
