@@ -37,6 +37,8 @@ const creatorReviewList = $("#creator-review-list");
 const creatorReviewExportButton = $("#creator-review-export");
 const creatorReviewImportButton = $("#creator-review-import");
 const creatorReviewFileInput = $("#creator-review-file");
+const creatorReviewApplyButton = $("#creator-review-apply");
+const creatorReviewRestoreButton = $("#creator-review-restore");
 const deviceDiagnosticRunButton = $("#device-diagnostic-run");
 const deviceDiagnosticExportButton = $("#device-diagnostic-export");
 const deviceDiagnosticSummary = $("#device-diagnostic-summary");
@@ -160,6 +162,7 @@ const CREATOR_REVIEW_STORAGE_KEY = "violin-prince-creator-review:" + CREATOR_REV
 const CREATOR_REVIEW_STATUSES = new Set(["pending", "confirmed", "rename", "resegment"]);
 let creatorReviewEntries = new Map();
 let creatorReviewInitialized = false;
+let creatorNamesApplied = false;
 let deviceDiagnosticRunning = false;
 let lastDeviceDiagnosticReport = null;
 
@@ -296,6 +299,11 @@ const candidateRegions = [
     unclassified: true
   }
 ];
+
+candidateRegions.forEach((region) => {
+  region.sourceLabel = region.label;
+  region.sourceShortLabel = region.shortLabel;
+});
 
 const partNameRules = [
   [/bow.?hair|hair.?bow/i, "Bow hair"],
@@ -2369,7 +2377,7 @@ function updateComparisonUI() {
     const name = document.createElement("strong");
     name.textContent = region.label;
     const confidence = document.createElement("small");
-    confidence.textContent = region.confidence;
+    confidence.textContent = getCreatorReviewDisplayStatus(region);
     copy.append(name, confidence);
     heading.append(swatch, copy);
     const note = document.createElement("p");
@@ -2459,12 +2467,120 @@ function setComparisonMode(enabled) {
 }
 
 
-function getDefaultCreatorReviewEntry(region) { return { status:"pending", approvedLabel:region.label, correctionNotes:"" }; }
+
+function getCreatorSourceLabel(region) {
+  return region.sourceLabel || region.label;
+}
+
+function getCreatorSourceShortLabel(region) {
+  return region.sourceShortLabel || region.shortLabel;
+}
+
+function getCreatorApprovedLabel(region) {
+  const entry = getCreatorReviewEntry(region.id);
+  if (entry.status === "rename" && entry.approvedLabel.trim() &&
+      entry.approvedLabel.trim() !== getCreatorSourceLabel(region)) {
+    return entry.approvedLabel.trim();
+  }
+  return getCreatorSourceLabel(region);
+}
+
+function getCreatorReviewDisplayStatus(region) {
+  const entry = getCreatorReviewEntry(region.id);
+  if (!creatorNamesApplied) return region.confidence;
+  if (entry.status === "confirmed") return "Creator-confirmed identity";
+  if (entry.status === "rename" && getCreatorApprovedLabel(region) !== getCreatorSourceLabel(region)) {
+    return "Creator-approved name · geometry grouping remains provisional";
+  }
+  if (entry.status === "resegment") return "Regrouping requested · provisional";
+  return region.confidence;
+}
+
+function getCreatorCalloutLabel(region, fullLabel) {
+  if (fullLabel === getCreatorSourceLabel(region)) return getCreatorSourceShortLabel(region);
+  const normalized = fullLabel.toLocaleUpperCase().replace(/\s+/g, " ").trim();
+  return normalized.length > 18 ? normalized.slice(0, 17).trimEnd() + "…" : normalized;
+}
+
+function refreshCreatorApprovedNames() {
+  if (!candidateAssemblyReady) return;
+  for (const region of candidateRegions) {
+    const entry = getCreatorReviewEntry(region.id);
+    const label = creatorNamesApplied ? getCreatorApprovedLabel(region) : getCreatorSourceLabel(region);
+    region.label = label;
+    region.shortLabel = creatorNamesApplied ? getCreatorCalloutLabel(region, label) : getCreatorSourceShortLabel(region);
+    const statusCopy = getCreatorReviewDisplayStatus(region);
+    if (region.button) {
+      const name = region.button.querySelector("strong");
+      const confidence = region.button.querySelector("small");
+      if (name) name.textContent = label;
+      if (confidence) confidence.textContent = statusCopy;
+      region.button.title = region.note + " · " + statusCopy;
+      region.button.setAttribute("aria-label", "Inspect " + label + ". " + statusCopy);
+      region.button.dataset.creatorReviewStatus = entry.status;
+      region.button.classList.toggle("is-creator-confirmed", creatorNamesApplied &&
+        (entry.status === "confirmed" || (entry.status === "rename" && label !== getCreatorSourceLabel(region))));
+    }
+    if (region.labelElement) {
+      region.labelElement.textContent = region.shortLabel;
+      region.labelElement.setAttribute("aria-label", "Select " + label);
+      region.labelElement.title = label + " · " + statusCopy;
+    }
+    const motion = regionMotionGroups.find((item) => item.region.id === region.id);
+    if (motion?.group) {
+      motion.group.name = "Candidate component · " + label;
+      motion.group.userData.creatorApprovedLabel = creatorNamesApplied ? label : null;
+    }
+  }
+  if (selectedCandidateRegionId) {
+    const active = candidateRegions.find((region) => region.id === selectedCandidateRegionId);
+    if (active) {
+      selectedPart.querySelector(".selected-copy strong").textContent = active.label;
+      selectedPart.querySelector(".selected-copy small").textContent =
+        active.note + " · " + active.confidence + " · " + getCreatorReviewDisplayStatus(active);
+    }
+  }
+  if (comparisonModeActive) {
+    buildComparisonChoices();
+    updateComparisonUI();
+  }
+}
+
+function applyCreatorApprovedNames() {
+  if (!candidateAssemblyReady) return;
+  const approvedCount = candidateRegions.filter((region) => {
+    const entry = getCreatorReviewEntry(region.id);
+    return entry.status === "confirmed" ||
+      (entry.status === "rename" && getCreatorApprovedLabel(region) !== getCreatorSourceLabel(region));
+  }).length;
+  if (!approvedCount) {
+    creatorReviewState.textContent = "There are no confirmed identities or completed renames to apply yet.";
+    return;
+  }
+  creatorNamesApplied = true;
+  refreshCreatorApprovedNames();
+  persistCreatorReview();
+  renderCreatorReview();
+  creatorReviewState.textContent = approvedCount + " creator-approved label decision(s) applied to the viewer. Geometry grouping remains provisional where noted.";
+  setStatus("CREATOR-APPROVED LABELS APPLIED · " + approvedCount, "ready");
+}
+
+function restoreCreatorProvisionalNames() {
+  if (!creatorNamesApplied) return;
+  creatorNamesApplied = false;
+  refreshCreatorApprovedNames();
+  persistCreatorReview();
+  renderCreatorReview();
+  creatorReviewState.textContent = "Provisional candidate names restored. Your review decisions are still saved.";
+  setStatus("PROVISIONAL COMPONENT NAMES RESTORED", "ready");
+}
+
+function getDefaultCreatorReviewEntry(region) { return { status:"pending", approvedLabel:getCreatorSourceLabel(region), correctionNotes:"" }; }
 function normalizeCreatorReviewEntry(region, entry={}) {
   const status=CREATOR_REVIEW_STATUSES.has(entry.status)?entry.status:"pending";
-  const approvedLabel=String(entry.approvedLabel??region.label).trim().slice(0,48);
+  const approvedLabel=String(entry.approvedLabel??getCreatorSourceLabel(region)).trim().slice(0,48);
   const correctionNotes=String(entry.correctionNotes||"").trim().slice(0,280);
-  return {status,approvedLabel:status==="rename"?approvedLabel:region.label,correctionNotes:status==="resegment"?correctionNotes:""};
+  return {status,approvedLabel:status==="rename"?approvedLabel:getCreatorSourceLabel(region),correctionNotes:status==="resegment"?correctionNotes:""};
 }
 function getCreatorReviewEntry(id) {
   const region=candidateRegions.find(item=>item.id===id);
@@ -2475,12 +2591,12 @@ function getCreatorReviewEntry(id) {
 function serializeCreatorReviewEntries() {
   return candidateRegions.map(region=>{
     const entry=normalizeCreatorReviewEntry(region,getCreatorReviewEntry(region.id));
-    return {id:region.id,candidateLabel:region.label,status:entry.status,approvedLabel:entry.status==="rename"?entry.approvedLabel:"",correctionNotes:entry.status==="resegment"?entry.correctionNotes:"",expectedTriangles:region.expectedTriangles,confidence:region.confidence};
+    return {id:region.id,candidateLabel:getCreatorSourceLabel(region),status:entry.status,approvedLabel:entry.status==="rename"?entry.approvedLabel:"",correctionNotes:entry.status==="resegment"?entry.correctionNotes:"",expectedTriangles:region.expectedTriangles,confidence:region.confidence};
   });
 }
 function persistCreatorReview() {
   try {
-    localStorage.setItem(CREATOR_REVIEW_STORAGE_KEY,JSON.stringify({schema:CREATOR_REVIEW_SCHEMA,version:CREATOR_REVIEW_VERSION,modelId:CREATOR_REVIEW_MODEL_ID,reviews:serializeCreatorReviewEntries()}));
+    localStorage.setItem(CREATOR_REVIEW_STORAGE_KEY,JSON.stringify({schema:CREATOR_REVIEW_SCHEMA,version:CREATOR_REVIEW_VERSION,modelId:CREATOR_REVIEW_MODEL_ID,appliedNames:creatorNamesApplied,reviews:serializeCreatorReviewEntries()}));
     return true;
   } catch(error) {
     console.warn("Creator review could not be stored:",error);
@@ -2495,10 +2611,13 @@ function applyImportedCreatorReview(payload) {
     if(!item||typeof item.id!=="string"||!known.has(item.id))continue;
     if(!CREATOR_REVIEW_STATUSES.has(item.status))throw new Error("Unsupported review decision for "+item.id+".");
     const region=known.get(item.id),entry=normalizeCreatorReviewEntry(region,item);
-    if(item.status==="rename"&&(!entry.approvedLabel||entry.approvedLabel===region.label))throw new Error("A renamed component needs a different approved name: "+region.label+".");
+    if(item.candidateLabel && item.candidateLabel !== getCreatorSourceLabel(region)) throw new Error("The review file's candidate label does not match this component: " + item.id + ".");
+    if(item.status==="rename"&&(!entry.approvedLabel||entry.approvedLabel===getCreatorSourceLabel(region)))throw new Error("A renamed component needs a different approved name: "+getCreatorSourceLabel(region)+".");
     incoming.set(item.id,entry);
   }
   creatorReviewEntries=new Map(candidateRegions.map(region=>[region.id,incoming.get(region.id)||getDefaultCreatorReviewEntry(region)]));
+  creatorNamesApplied = payload.appliedNames === true;
+  refreshCreatorApprovedNames();
   persistCreatorReview();renderCreatorReview();
   creatorReviewState.textContent="Review file imported. Check the decisions, then export an updated copy.";
 }
@@ -2524,8 +2643,12 @@ function renderCreatorReview() {
     const heading=document.createElement("div");heading.className="creator-review-card-heading";
     const title=document.createElement("div");title.className="creator-review-card-title";
     const number=document.createElement("span");number.className="creator-review-number";number.textContent=String(index+1).padStart(2,"0");
-    const name=document.createElement("strong");name.textContent=region.label;
-    const meta=document.createElement("small");meta.textContent=region.confidence+" · "+region.expectedTriangles.toLocaleString()+" triangles";
+    const name=document.createElement("strong");name.textContent=getCreatorSourceLabel(region);
+    const meta=document.createElement("small");
+    meta.textContent=region.confidence+" · "+region.expectedTriangles.toLocaleString()+" triangles" +
+      (entry.status==="rename" && entry.approvedLabel ? " · Proposed: " + entry.approvedLabel :
+       entry.status==="confirmed" ? " · Creator-confirmed" :
+       entry.status==="resegment" ? " · Regrouping requested" : "");
     title.append(number,name,meta);
     const inspect=document.createElement("button");inspect.type="button";inspect.className="creator-review-inspect";inspect.textContent="Inspect";
     inspect.addEventListener("click",()=>{if(comparisonModeActive)setComparisonMode(false);selectCandidateRegion(region,region.button);focusSelectedComponent();});
@@ -2543,8 +2666,8 @@ function renderCreatorReview() {
     const noteField=document.createElement("label");noteField.className="creator-review-field creator-review-note";noteField.hidden=entry.status!=="resegment";
     const noteLabel=document.createElement("span");noteLabel.textContent="WHAT NEEDS CORRECTION?";
     const noteInput=document.createElement("textarea");noteInput.maxLength=280;noteInput.rows=2;noteInput.value=entry.correctionNotes;noteInput.placeholder="Describe the surfaces that should be regrouped";noteInput.setAttribute("aria-label","Correction notes for "+region.label);noteField.append(noteLabel,noteInput);
-    const update=patch=>{creatorReviewEntries.set(region.id,normalizeCreatorReviewEntry(region,{...getCreatorReviewEntry(region.id),...patch}));persistCreatorReview();renderCreatorReview();};
-    select.addEventListener("change",()=>{const next=select.value;creatorReviewEntries.set(region.id,normalizeCreatorReviewEntry(region,{...getCreatorReviewEntry(region.id),status:next,approvedLabel:next==="rename"?"":region.label,correctionNotes:""}));persistCreatorReview();renderCreatorReview();});
+    const update=patch=>{creatorReviewEntries.set(region.id,normalizeCreatorReviewEntry(region,{...getCreatorReviewEntry(region.id),...patch}));if(creatorNamesApplied)refreshCreatorApprovedNames();persistCreatorReview();renderCreatorReview();};
+    select.addEventListener("change",()=>{const next=select.value;creatorReviewEntries.set(region.id,normalizeCreatorReviewEntry(region,{...getCreatorReviewEntry(region.id),status:next,approvedLabel:next==="rename"?"":getCreatorSourceLabel(region),correctionNotes:""}));if(creatorNamesApplied)refreshCreatorApprovedNames();persistCreatorReview();renderCreatorReview();});
     renameInput.addEventListener("change",()=>update({approvedLabel:renameInput.value}));
     renameInput.addEventListener("keydown",event=>{if(event.key==="Enter")renameInput.blur();});
     noteInput.addEventListener("change",()=>update({correctionNotes:noteInput.value}));
@@ -2552,11 +2675,15 @@ function renderCreatorReview() {
   }
   const reviewed=confirmed+regroup+(renamed-incomplete);
   creatorReviewSummary.textContent=reviewed+" / "+candidateRegions.length+" reviewed";
-  creatorReviewState.textContent=confirmed+" confirmed · "+(renamed-incomplete)+" complete renames · "+regroup+" flagged · "+pending+" pending"+(incomplete?" · "+incomplete+" rename needs a different name":"");
+  creatorReviewApplyButton.disabled = confirmed + renamed - incomplete === 0;
+  creatorReviewRestoreButton.disabled = !creatorNamesApplied;
+  creatorReviewState.textContent=confirmed+" confirmed · "+(renamed-incomplete)+" complete renames · "+regroup+" flagged · "+pending+" pending"+
+    (creatorNamesApplied ? " · Approved names are applied" : " · Provisional names are displayed")+
+    (incomplete?" · "+incomplete+" rename needs a different name":"");
 }
 function exportCreatorReview() {
   if(!candidateAssemblyReady)return;
-  const payload={schema:CREATOR_REVIEW_SCHEMA,version:CREATOR_REVIEW_VERSION,modelId:CREATOR_REVIEW_MODEL_ID,model:{source:"user-supplied rigged_violin.glb",triangles:117294,note:"Topology-backed candidate regions. Review decisions do not prove mechanical identity."},exportedAt:new Date().toISOString(),reviews:serializeCreatorReviewEntries()};
+  const payload={schema:CREATOR_REVIEW_SCHEMA,version:CREATOR_REVIEW_VERSION,modelId:CREATOR_REVIEW_MODEL_ID,appliedNames:creatorNamesApplied,model:{source:"user-supplied rigged_violin.glb",triangles:117294,note:"Topology-backed candidate regions. Review decisions do not prove mechanical identity."},exportedAt:new Date().toISOString(),reviews:serializeCreatorReviewEntries()};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),anchor=document.createElement("a");
   anchor.href=url;anchor.download="violin-prince-component-review.json";document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
   creatorReviewState.textContent="Review JSON exported. Keep this file and share it when your component decisions are ready.";
@@ -2675,7 +2802,7 @@ function renderGeometryIslandAudit(records) {
     name.textContent = region.label;
 
     const confidence = document.createElement("small");
-    confidence.textContent = region.confidence;
+    confidence.textContent = getCreatorReviewDisplayStatus(region);
 
     const detail = document.createElement("span");
     detail.textContent = region.note;
@@ -3380,6 +3507,11 @@ function installModel(gltf, fileName) {
   creatorReviewDetails.hidden = true;
   creatorReviewInitialized = false;
   creatorReviewEntries = new Map();
+  creatorNamesApplied = false;
+  for (const region of candidateRegions) {
+    region.label = getCreatorSourceLabel(region);
+    region.shortLabel = getCreatorSourceShortLabel(region);
+  }
   viewer.classList.remove("is-component-pick-ready");
   componentPointerDown = null;
   if (moveGizmoDrag) finishMoveGizmoDrag(null, true);
@@ -3874,6 +4006,8 @@ compareClearButton.addEventListener("click", () => {
 creatorReviewExportButton.addEventListener("click", exportCreatorReview);
 creatorReviewImportButton.addEventListener("click", () => creatorReviewFileInput.click());
 creatorReviewFileInput.addEventListener("change", () => importCreatorReviewFile(creatorReviewFileInput.files?.[0]));
+creatorReviewApplyButton.addEventListener("click", applyCreatorApprovedNames);
+creatorReviewRestoreButton.addEventListener("click", restoreCreatorProvisionalNames);
 deviceDiagnosticRunButton.addEventListener("click", runDeviceDiagnostics);
 deviceDiagnosticExportButton.addEventListener("click", exportDeviceDiagnosticReport);
 selectedCameraAngle.addEventListener("change", focusSelectedComponent);
