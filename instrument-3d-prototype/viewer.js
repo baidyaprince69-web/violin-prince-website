@@ -288,6 +288,9 @@ let modelScene;
 let partRecords = [];
 let selectedRecord = null;
 let labelsVisible = true;
+const componentPickRaycaster = new THREE.Raycaster();
+const componentPickNdc = new THREE.Vector2();
+let componentPointerDown = null;
 let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: false, expanded: false };
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
@@ -396,7 +399,11 @@ function createThreeScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
-  renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Drag to rotate and scroll to zoom.");
+  renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Click a component to inspect it; drag to rotate and scroll to zoom.");
+  renderer.domElement.title = "Click a visible component to inspect it · Drag to rotate · Scroll to zoom";
+  renderer.domElement.addEventListener("pointerdown", beginComponentPointerPick, { passive: true });
+  renderer.domElement.addEventListener("pointerup", finishComponentPointerPick, { passive: true });
+  renderer.domElement.addEventListener("pointercancel", cancelComponentPointerPick, { passive: true });
   viewer.prepend(renderer.domElement);
 
   labelRenderer = new CSS2DRenderer();
@@ -425,6 +432,75 @@ function createThreeScene() {
   resizeObserver.observe(viewer);
   window.addEventListener("resize", resizeRenderer, { passive: true });
   resizeRenderer();
+}
+
+
+function beginComponentPointerPick(event) {
+  if (event.button !== 0) return;
+  componentPointerDown = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+}
+
+function cancelComponentPointerPick(event) {
+  if (!componentPointerDown || componentPointerDown.pointerId === event.pointerId) {
+    componentPointerDown = null;
+  }
+}
+
+function getCandidateRegionAtPoint(clientX, clientY) {
+  if (!renderer || !camera || !modelScene) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top ||
+      clientY > rect.bottom || rect.width <= 0 || rect.height <= 0) return null;
+
+  componentPickNdc.set(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  componentPickRaycaster.setFromCamera(componentPickNdc, camera);
+  scene.updateMatrixWorld(true);
+  modelScene.updateMatrixWorld(true);
+
+  const targets = [];
+  if (candidateAssemblyReady) {
+    for (const motion of regionMotionGroups) {
+      if (!motion.group.visible) continue;
+      motion.group.traverse((object) => {
+        if (object.isMesh && object.visible) targets.push(object);
+      });
+    }
+  } else {
+    for (const record of partRecords) {
+      if (record.mesh?.visible) targets.push(record.mesh);
+    }
+  }
+
+  const intersections = componentPickRaycaster.intersectObjects(targets, false);
+  if (!intersections.length) return null;
+  if (!candidateAssemblyReady) {
+    if (!buildCandidateAssembly()) return null;
+    return getCandidateRegionAtPoint(clientX, clientY);
+  }
+
+  for (const intersection of intersections) {
+    let current = intersection.object;
+    while (current && !current.userData?.regionId) current = current.parent;
+    const regionId = current?.userData?.regionId;
+    if (!regionId) continue;
+    const motion = regionMotionGroups.find((item) => item.region.id === regionId);
+    if (motion?.group.visible) return motion;
+  }
+  return null;
+}
+
+function finishComponentPointerPick(event) {
+  const start = componentPointerDown;
+  componentPointerDown = null;
+  if (!start || start.pointerId !== event.pointerId) return;
+  if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 7) return;
+  const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
+  if (!motion) return;
+  selectCandidateRegion(motion.region, motion.region.button);
+  setStatus("VIEWPORT PICK · " + motion.region.label.toUpperCase(), "ready");
 }
 
 function resizeRenderer() {
@@ -1235,9 +1311,10 @@ function buildCandidateAssembly() {
     }
 
     candidateAssemblyReady = true;
+    viewer.classList.add("is-component-pick-ready");
     if (selectedCandidateRegionId) syncMotionTuningControls(selectedCandidateRegionId);
     sceneAudit.open = true;
-    partsIntro.textContent = "Seventeen geometry groups are independently movable, including four separate string candidates and four spatially paired tuning-peg candidates. The original GLB meshes are preserved but hidden while the separated view is active.";
+    partsIntro.textContent = "Click any visible component in the 3D view, its callout label, or its name below to select it. Then Focus, Isolate, or adjust its independent exploded position and motion.";
     setStatus("CANDIDATE COMPONENTS READY · 17 GROUPS", "ready");
     return true;
   } catch (error) {
