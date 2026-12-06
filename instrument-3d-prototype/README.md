@@ -233,3 +233,12 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Camera transitions briefly suspend OrbitControls damping so scripted framing reaches the exact destination instead of inheriting leftover orbit deltas, then restore normal interactive damping when the transition completes. Reset and model replacement also restore damping if they interrupt a transition.
 - A focused component is re-fitted when the viewer changes size, so portrait/landscape resizing does not silently return to the full-model overview or leave the selected part clipped.
 - Regression checks on the supplied GLB: all five camera directions fitted the top plate at desktop size; the 1.40× zoom produced the expected 0.714× camera-distance ratio; four representative components (top plate, string candidate, peg assembly, tailpiece) fitted at 390×844; the zoom value persisted independently for separate components; and the Mobile Motion editor allowed the Focus zoom slider to be reached by scrolling without horizontal page overflow.
+
+
+## Direct viewport component selection — December 6, 2026
+
+- After the candidate component groups are available, clicking or tapping a visible 3D surface selects the nearest hit candidate directly in the viewport. The corresponding inspector row/callout state, selected-part detail, and component highlight are synchronized with the same selection workflow used by the list and labels.
+- On the first valid click on the original loaded mesh, the viewer creates the audited candidate split locally, then repeats the raycast against the new component groups at the same pointer location. Empty-space clicks do not build the split.
+- Pointer movement greater than 7 px is treated as a camera drag, not a component click, so OrbitControls rotation is preserved. Pointer cancellation clears the pending pick.
+- The canvas title and inspector introduction now explain direct part picking, while the desktop cursor changes to a restrained crosshair once component picking is ready.
+- Picking respects visibility, including Isolate mode: hidden components cannot be selected through the viewport. Labels and the component list remain available as alternative selection methods.
