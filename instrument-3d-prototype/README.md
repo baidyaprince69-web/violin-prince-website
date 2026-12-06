@@ -111,6 +111,10 @@ The selected-part Motion settings now include two independent path selectors: **
 
 Every named candidate-part label is anchored to its 3D component and now has independent **Label in** and **Label out** animation styles. Choose **Rise**, **Fade**, **Slide**, **Scale**, or **Focus** for either direction. The styles animate label offset, scale, blur, and opacity in sync with the component choreography. The selections are stored by component ID and are independent of the component's movement path and named motion preset. Reset restores the default Rise-in / Focus-out label treatment. Reduced-motion preferences continue to collapse scripted motion.
 
+### Adaptive component callouts
+
+The 16 named component labels use compact callout pills with a small anchor dot and a fine leader line back to the 3D part. The layout projects each visible part into screen space and chooses a callout position using a collision-aware search with a 4 px spacing margin. The selected component receives placement priority. Callout positions are recalculated as the camera rotates, the viewport resizes, and the parts move through the entrance / exit choreography. This layout controls only screen-space callout placement; each component's own label entrance and exit animation styles remain independent.
+
 ### Per-component animation timeline
 
 Each candidate component has an independent **In / Hold / Out** timeline inside its Motion settings. The editor exposes entry delay, entry movement duration, time held at the assembled position, exit delay, and exit movement duration (milliseconds). Values are stored only for the selected component and remain independent across the 17 candidate groups. The **Preview full cycle** control runs that component's entrance, holds it at rest, then plays its exit using the configured timings. Custom In/Out timings also replace that component's default timing values in the global Part entrance / Part exit sequences; untouched components retain their curated staggered profile. Reset restores both the selected part's motion preset and its default timeline. Timeline overrides are cleared when a different model is loaded.
@@ -138,9 +142,10 @@ The current branch was opened in headless Chromium with Playwright using the sup
 - **Motion controls:** entrance/exit path choices were independently set to Sweep and Lift; label entrance/exit choices to Slide and Scale. Switching the numeric motion preset to Glide retained those independent choices.
 - **Timeline:** the five values were edited one at a time to 0 ms entrance delay, 250 ms entrance duration, 200 ms hold, 100 ms exit delay, and 250 ms exit duration. The UI reported **0.80 s**, and the preview reached its Hold stage and then completed the exit. The global Part entrance and Part exit sequences also completed.
 - **Labels:** the CSS2D anchor follows the 3D component while the inner label receives the chosen transform, scale, blur, and opacity treatment. A captured exit state showed the configured Focus treatment (scale 0.93, 6 px offset, 3 px blur, opacity 0).
+- **Adaptive callouts:** all 16 named parts render a connected callout with an anchor dot and leader line. Screen-space collision checks returned zero overlapping labels and zero viewport clipping at 1440×1000 desktop, after a camera rotation, and at 390×844 mobile. All 16 leader lines remained visible in each tested view.
 - **Runtime:** no page errors, browser console errors, or failed network requests were recorded in the final desktop/mobile test runs.
 
-This is a software-rendered Chromium test, not a physical-device GPU performance test. All 16 labels were visible in the exploded capture, but label spacing in dense areas and the physical identity of each topology-backed candidate still need final artist review. The downloaded model itself still contains no working skin rig or animation clips.
+This is a software-rendered Chromium test, not a physical-device GPU performance test. The automatic callout layout measured zero label overlaps and zero viewport clipping in the tested desktop, rotated, and mobile views; final creator review is still needed for the visual placement and the physical identity of each topology-backed candidate. The downloaded model itself still contains no working skin rig or animation clips.
 
 ## Verification record — component split
 
