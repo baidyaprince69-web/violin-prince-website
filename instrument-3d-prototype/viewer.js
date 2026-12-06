@@ -19,6 +19,9 @@ const partsIntro = $("#parts-intro");
 const selectedPart = $("#selected-part");
 const selectedPartInButton = $("#selected-part-in");
 const selectedPartOutButton = $("#selected-part-out");
+const selectedFocusButton = $("#selected-focus");
+const selectedIsolateButton = $("#selected-isolate");
+const selectedRestoreButton = $("#selected-restore");
 const motionTuning = $("#motion-tuning");
 const partsPanel = $(".parts-panel");
 const motionDistanceInput = $("#motion-distance");
@@ -271,6 +274,9 @@ let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
 let modelRadius = 0.4;
 let lastCandidateLabelLayoutAt = 0;
+let cameraTransition = null;
+let isolatedRegionId = null;
+let visibilityBeforeIsolation = null;
 
 function getExplosionDistance() {
   return clamp(modelRadius * 0.38, 0.12, 0.24);
@@ -1558,6 +1564,9 @@ function selectGeometryIsland(record, island, button) {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  selectedFocusButton.disabled = true;
+  selectedIsolateButton.disabled = true;
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
   if (!attachIslandOverlay(record, island)) return;
 
@@ -1580,7 +1589,60 @@ function selectGeometryIsland(record, island, button) {
   setStatus("ISLAND " + String(island.rank).padStart(2, "0") + " HIGHLIGHTED", "ready");
 }
 
+function getSelectedRegionMotion() {
+  if (!selectedCandidateRegionId || !candidateAssemblyReady) return null;
+  return regionMotionGroups.find((motion) => motion.region.id === selectedCandidateRegionId) || null;
+}
+
+function focusSelectedComponent() {
+  const motion = getSelectedRegionMotion();
+  if (!motion || !camera || !controls) return;
+  const bounds = new THREE.Box3().setFromObject(motion.group);
+  if (bounds.isEmpty()) return;
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const radius = Math.max(size.length() * 0.5, modelRadius * 0.035, 0.018);
+  const direction = camera.position.clone().sub(controls.target).normalize();
+  const distance = Math.max(radius * 3.1, radius + 0.12);
+  cameraTransition = {
+    startedAt: performance.now(), duration: prefersReducedMotion() ? 1 : 620,
+    fromPosition: camera.position.clone(), toPosition: center.clone().addScaledVector(direction, distance),
+    fromTarget: controls.target.clone(), toTarget: center
+  };
+  controls.autoRotate = false;
+  controls.minDistance = Math.max(0.025, radius * 1.05);
+  controls.maxDistance = Math.max(2.5, modelRadius * 9.5);
+  setStatus("FOCUS · " + motion.region.label.toUpperCase(), "ready");
+}
+
+function isolateSelectedComponent() {
+  const motion = getSelectedRegionMotion();
+  if (!motion || !candidateAssemblyReady || isolatedRegionId === motion.region.id) return;
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
+  visibilityBeforeIsolation = new Map(regionMotionGroups.map((item) => [item.region.id, item.group.visible]));
+  for (const item of regionMotionGroups) item.group.visible = item.region.id === motion.region.id;
+  isolatedRegionId = motion.region.id;
+  selectedIsolateButton.textContent = "Isolated";
+  selectedIsolateButton.setAttribute("aria-pressed", "true");
+  selectedRestoreButton.disabled = false;
+  setStatus("SOLO VIEW · " + motion.region.label.toUpperCase(), "ready");
+}
+
+function restoreComponentVisibility() {
+  if (!visibilityBeforeIsolation) return;
+  for (const item of regionMotionGroups) {
+    if (visibilityBeforeIsolation.has(item.region.id)) item.group.visible = visibilityBeforeIsolation.get(item.region.id);
+  }
+  visibilityBeforeIsolation = null;
+  isolatedRegionId = null;
+  selectedIsolateButton.textContent = "Isolate";
+  selectedIsolateButton.setAttribute("aria-pressed", "false");
+  selectedRestoreButton.disabled = true;
+  setStatus("ALL COMPONENTS RESTORED", "ready");
+}
+
 function selectCandidateRegion(region, button) {
+  if (visibilityBeforeIsolation && isolatedRegionId !== region.id) restoreComponentVisibility();
   clearGeometryIslandSelection();
   clearCandidateRegionHighlight();
   if (selectedRecord) {
@@ -1589,10 +1651,7 @@ function selectCandidateRegion(region, button) {
   }
   selectedRecord = null;
 
-  if (region.unclassified && !candidateAssemblyReady) {
-    setStatus("EXPLODE COMPONENTS TO INSPECT UNCLASSIFIED DETAILS", "error");
-    return;
-  }
+  if (!candidateAssemblyReady && !buildCandidateAssembly()) return;
 
   let selectedTriangles = 0;
   let selectedIslands = 0;
@@ -1633,6 +1692,11 @@ function selectCandidateRegion(region, button) {
   selectedCandidateRegionId = region.id;
   selectedPartInButton.disabled = false;
   selectedPartOutButton.disabled = false;
+  selectedFocusButton.disabled = false;
+  selectedIsolateButton.disabled = false;
+  selectedIsolateButton.textContent = isolatedRegionId === region.id ? "Isolated" : "Isolate";
+  selectedIsolateButton.setAttribute("aria-pressed", String(isolatedRegionId === region.id));
+  selectedRestoreButton.disabled = !visibilityBeforeIsolation;
   sceneAudit.open = false;
   syncMotionTuningControls(region.id);
 
@@ -1869,6 +1933,9 @@ function selectPart(record) {
   selectedCandidateRegionId = null;
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
+  selectedFocusButton.disabled = true;
+  selectedIsolateButton.disabled = true;
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
 }
 
@@ -2104,6 +2171,9 @@ function updateScrollExperience() {
 }
 
 function resetView() {
+  cameraTransition = null;
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
+  if (controls) controls.autoRotate = true;
   setExploded(false);
   deselectPart();
   clearGeometryIslandSelection();
@@ -2112,7 +2182,7 @@ function resetView() {
 }
 
 function setModelControlsEnabled(enabled) {
-  [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, labelsButton, resetButton].forEach((button) => {
+  [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, selectedFocusButton, selectedIsolateButton, selectedRestoreButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
   });
 }
@@ -2187,6 +2257,8 @@ function installModel(gltf, fileName) {
     disposeObjectTree(modelScene);
   }
 
+  if (visibilityBeforeIsolation) restoreComponentVisibility();
+  cameraTransition = null;
   candidateAssemblyReady = false;
   regionMotionGroups = [];
   componentTuningOverrides.clear();
@@ -2577,6 +2649,18 @@ function animate() {
     if (explosionMotion.active && amount >= 1) explosionMotion.active = false;
   }
 
+  if (cameraTransition && camera && controls) {
+    const transition = cameraTransition;
+    const raw = clamp((now - transition.startedAt) / transition.duration, 0, 1);
+    const amount = easeOutCubic(raw);
+    camera.position.lerpVectors(transition.fromPosition, transition.toPosition, amount);
+    controls.target.lerpVectors(transition.fromTarget, transition.toTarget, amount);
+    if (raw >= 1) {
+      camera.position.copy(transition.toPosition);
+      controls.target.copy(transition.toTarget);
+      cameraTransition = null;
+    }
+  }
   if (controls) controls.update();
   if (candidateAssemblyReady && now - lastCandidateLabelLayoutAt >= 80) {
     lastCandidateLabelLayoutAt = now;
@@ -2601,6 +2685,9 @@ selectedPartInButton.addEventListener("click", () => {
 selectedPartOutButton.addEventListener("click", () => {
   if (selectedCandidateRegionId) playComponentSequence("exit", selectedCandidateRegionId);
 });
+selectedFocusButton.addEventListener("click", focusSelectedComponent);
+selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
+selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
 motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("distance", motionDistanceInput.value));
 motionRotationInput.addEventListener("input", () => updateSelectedMotionTuning("rotation", motionRotationInput.value));
 motionSpeedInput.addEventListener("input", () => updateSelectedMotionTuning("speed", motionSpeedInput.value));
