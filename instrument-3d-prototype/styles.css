@@ -472,7 +472,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   font: 14px var(--mono);
 }
 .selected-copy { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
-.selected-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.selected-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; }
+.selected-view-control { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 8px; border: 1px solid rgba(229, 211, 180, .22); border-radius: 100px; background: rgba(15, 15, 13, .48); color: #8f8679; font: 7px var(--mono); letter-spacing: .07em; }
+.selected-view-control select { max-width: 68px; padding: 0; border: 0; outline: 0; background: transparent; color: #d4cbbb; cursor: pointer; font: 9px var(--mono); letter-spacing: 0; }
+.selected-view-control select:focus-visible { outline: 1px solid var(--brass-light); outline-offset: 3px; border-radius: 2px; }
+.selected-view-control select:disabled { opacity: .42; cursor: not-allowed; }
+.selected-view-control option { background: #15130f; color: #e8dfd0; }
 .selected-action { min-height: 30px; padding: 0 9px; border: 1px solid rgba(229, 211, 180, .22); border-radius: 100px; background: rgba(15, 15, 13, .48); color: #d4cbbb; cursor: pointer; font: 9px var(--mono); transition: border-color .2s ease, color .2s ease, background .2s ease; }
 .selected-action[aria-pressed="true"] { border-color: rgba(229, 211, 180, .56); color: var(--brass-light); background: rgba(92, 68, 38, .25); }
 .selected-action:hover:not(:disabled) { border-color: rgba(229, 211, 180, .56); color: var(--brass-light); background: rgba(92, 68, 38, .25); }
@@ -706,7 +711,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .selected-part { min-height: 46px; padding: 8px 12px; }
   .selected-copy strong { font-size: 10px; }
   .selected-copy small { font-size: 8px; }
-  .selected-actions { max-width: 62%; gap: 3px; }
+  .selected-actions { max-width: 66%; gap: 3px; }
+  .selected-view-control { min-height: 27px; gap: 4px; padding: 0 6px; font-size: 6px; }
+  .selected-view-control select { max-width: 54px; font-size: 8px; }
   .selected-action { min-height: 27px; padding: 0 6px; font-size: 7px; }
   .motion-tuning > summary { padding: 7px 12px; font-size: 8px; }
    .motion-tuning-body { max-height: 168px; padding: 7px 12px 9px; gap: 2px; }
