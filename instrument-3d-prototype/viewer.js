@@ -37,6 +37,10 @@ const creatorReviewList = $("#creator-review-list");
 const creatorReviewExportButton = $("#creator-review-export");
 const creatorReviewImportButton = $("#creator-review-import");
 const creatorReviewFileInput = $("#creator-review-file");
+const deviceDiagnosticRunButton = $("#device-diagnostic-run");
+const deviceDiagnosticExportButton = $("#device-diagnostic-export");
+const deviceDiagnosticSummary = $("#device-diagnostic-summary");
+const deviceDiagnosticReport = $("#device-diagnostic-report");
 const selectedPart = $("#selected-part");
 const selectedPartInButton = $("#selected-part-in");
 const selectedPartOutButton = $("#selected-part-out");
@@ -156,6 +160,8 @@ const CREATOR_REVIEW_STORAGE_KEY = "violin-prince-creator-review:" + CREATOR_REV
 const CREATOR_REVIEW_STATUSES = new Set(["pending", "confirmed", "rename", "resegment"]);
 let creatorReviewEntries = new Map();
 let creatorReviewInitialized = false;
+let deviceDiagnosticRunning = false;
+let lastDeviceDiagnosticReport = null;
 
 const candidateRegions = [
   {
@@ -3147,7 +3153,133 @@ function resetView() {
   setStatus("ASSEMBLED OVERVIEW", "ready");
 }
 
+
+function getDeviceDiagnosticContext() {
+  const gl = renderer?.getContext?.();
+  const attributes = gl?.getContextAttributes?.() || {};
+  return {
+    schema: "violin-prince-device-diagnostic",
+    version: 1,
+    testedAt: new Date().toISOString(),
+    device: {
+      logicalCpuThreads: Number.isFinite(navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : null,
+      deviceMemoryGB: Number.isFinite(navigator.deviceMemory) ? navigator.deviceMemory : null,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      devicePixelRatio: window.devicePixelRatio || 1
+    },
+    rendering: {
+      lowPowerMode: LOW_POWER_MODE,
+      rendererPixelRatio: renderer?.getPixelRatio?.() ?? null,
+      canvasPixels: renderer ? { width: renderer.domElement.width, height: renderer.domElement.height } : null,
+      antialias: typeof attributes.antialias === "boolean" ? attributes.antialias : null,
+      webglVersion: gl ? gl.getParameter(gl.VERSION) : null
+    },
+    model: {
+      loaded: Boolean(modelScene),
+      sourceMeshCount: partRecords.length,
+      sourceTriangles: partRecords.reduce((sum, record) => sum + (record.triangleCount || 0), 0),
+      candidateComponentCount: regionMotionGroups.length,
+      exploded: isExplodedCompositionActive(),
+      animationClipCount: modelAnimations.length
+    }
+  };
+}
+
+async function runDeviceDiagnostics() {
+  if (!renderer || !modelScene || deviceDiagnosticRunning) return;
+  deviceDiagnosticRunning = true;
+  deviceDiagnosticRunButton.disabled = true;
+  deviceDiagnosticRunButton.textContent = "Testing…";
+  deviceDiagnosticSummary.textContent = "Measuring the current view for five seconds. Keep the page in the foreground.";
+  deviceDiagnosticReport.hidden = true;
+  let observer = null;
+  const longTaskDurations = [];
+  const longTaskApiSupported = typeof PerformanceObserver !== "undefined";
+  try {
+    if (longTaskApiSupported) {
+      try {
+        observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) longTaskDurations.push(entry.duration);
+        });
+        observer.observe({ type: "longtask", buffered: false });
+      } catch {
+        observer = null;
+      }
+    }
+    const startedAt = performance.now();
+    const intervals = [];
+    let previousFrame = null;
+    let frameCount = 0;
+    await new Promise((resolve) => {
+      const sampleFrame = (now) => {
+        if (previousFrame !== null) intervals.push(now - previousFrame);
+        previousFrame = now;
+        frameCount++;
+        if (now - startedAt >= 5000) resolve();
+        else requestAnimationFrame(sampleFrame);
+      };
+      requestAnimationFrame(sampleFrame);
+    });
+    observer?.disconnect();
+    observer = null;
+    const elapsedMs = performance.now() - startedAt;
+    const sortedIntervals = [...intervals].sort((a, b) => a - b);
+    const intervalTotal = intervals.reduce((sum, value) => sum + value, 0);
+    const percentile = (fraction) => sortedIntervals.length
+      ? sortedIntervals[Math.min(sortedIntervals.length - 1, Math.ceil(sortedIntervals.length * fraction) - 1)]
+      : null;
+    const base = getDeviceDiagnosticContext();
+    lastDeviceDiagnosticReport = {
+      ...base,
+      measurement: {
+        requestedDurationMs: 5000,
+        elapsedMs: Number(elapsedMs.toFixed(1)),
+        frameCount,
+        averageFps: Number((intervals.length / Math.max(0.001, elapsedMs / 1000)).toFixed(2)),
+        averageFrameIntervalMs: intervals.length ? Number((intervalTotal / intervals.length).toFixed(2)) : null,
+        p95FrameIntervalMs: percentile(0.95) === null ? null : Number(percentile(0.95).toFixed(2)),
+        maxFrameIntervalMs: sortedIntervals.length ? Number(sortedIntervals[sortedIntervals.length - 1].toFixed(2)) : null,
+        longTaskApiSupported,
+        longTaskCount: longTaskDurations.length,
+        longTaskTotalMs: Number(longTaskDurations.reduce((sum, value) => sum + value, 0).toFixed(1)),
+        longTaskMaxMs: longTaskDurations.length ? Number(Math.max(...longTaskDurations).toFixed(1)) : 0
+      },
+      interpretation: "Local browser measurement only. Results depend on background applications, browser power mode, thermals, drivers, and the current 3D view. Compare on the target computer; this report is not a hardware certification."
+    };
+    const perf = lastDeviceDiagnosticReport.measurement;
+    deviceDiagnosticSummary.textContent = perf.averageFps.toFixed(1) + " FPS average · " +
+      (perf.p95FrameIntervalMs ?? "n/a") + " ms p95 frame interval · " + perf.longTaskCount + " long tasks";
+    deviceDiagnosticReport.textContent = JSON.stringify(lastDeviceDiagnosticReport, null, 2);
+    deviceDiagnosticReport.hidden = false;
+    deviceDiagnosticExportButton.disabled = false;
+    setStatus("DEVICE TEST COMPLETE · " + perf.averageFps.toFixed(1) + " FPS", "ready");
+  } catch (error) {
+    observer?.disconnect();
+    deviceDiagnosticSummary.textContent = "Device test failed: " + (error.message || "unknown browser error");
+    setStatus("DEVICE TEST FAILED", "error");
+  } finally {
+    deviceDiagnosticRunning = false;
+    deviceDiagnosticRunButton.disabled = !modelScene;
+    deviceDiagnosticRunButton.textContent = "Run 5-second test";
+  }
+}
+
+function exportDeviceDiagnosticReport() {
+  if (!lastDeviceDiagnosticReport) return;
+  const blob = new Blob([JSON.stringify(lastDeviceDiagnosticReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "violin-prince-device-diagnostic.json";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
 function setModelControlsEnabled(enabled) {
+  deviceDiagnosticRunButton.disabled = !enabled || deviceDiagnosticRunning;
+  deviceDiagnosticExportButton.disabled = !enabled || !lastDeviceDiagnosticReport;
   compareModeButton.disabled = !enabled;
   [assembleButton, explodeButton, incomingButton, outgoingButton, selectedPartInButton, selectedPartOutButton, labelsButton, resetButton].forEach((button) => {
     button.disabled = !enabled;
@@ -3239,6 +3371,12 @@ function installModel(gltf, fileName) {
   reframeAfterSeparation = false;
   if (controls) controls.autoRotate = true;
   candidateAssemblyReady = false;
+  lastDeviceDiagnosticReport = null;
+  deviceDiagnosticRunButton.disabled = true;
+  deviceDiagnosticExportButton.disabled = true;
+  deviceDiagnosticSummary.textContent = "Load the inspected violin to enable the five-second device test.";
+  deviceDiagnosticReport.hidden = true;
+  deviceDiagnosticReport.textContent = "";
   creatorReviewDetails.hidden = true;
   creatorReviewInitialized = false;
   creatorReviewEntries = new Map();
@@ -3736,6 +3874,8 @@ compareClearButton.addEventListener("click", () => {
 creatorReviewExportButton.addEventListener("click", exportCreatorReview);
 creatorReviewImportButton.addEventListener("click", () => creatorReviewFileInput.click());
 creatorReviewFileInput.addEventListener("change", () => importCreatorReviewFile(creatorReviewFileInput.files?.[0]));
+deviceDiagnosticRunButton.addEventListener("click", runDeviceDiagnostics);
+deviceDiagnosticExportButton.addEventListener("click", exportDeviceDiagnosticReport);
 selectedCameraAngle.addEventListener("change", focusSelectedComponent);
 selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
 selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
