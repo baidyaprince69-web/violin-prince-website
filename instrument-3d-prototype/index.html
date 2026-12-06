@@ -223,6 +223,16 @@
               <small>Select a marker or component name to inspect it.</small>
             </span>
             <div class="selected-actions" aria-label="Animate selected component">
+              <label class="selected-view-control" for="selected-camera-angle">
+                <span>ANGLE</span>
+                <select id="selected-camera-angle" aria-label="Selected-component camera angle" disabled>
+                  <option value="three-quarter">3/4</option>
+                  <option value="front">Front</option>
+                  <option value="side">Side</option>
+                  <option value="back">Back</option>
+                  <option value="top">Top</option>
+                </select>
+              </label>
               <button type="button" id="selected-focus" class="selected-action" disabled>Focus</button>
               <button type="button" id="selected-isolate" class="selected-action" disabled>Isolate</button>
               <button type="button" id="selected-restore" class="selected-action" disabled>Restore</button>
