@@ -282,3 +282,11 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Export data includes candidate IDs, provisional labels/confidence, expected triangle counts, decision status, approved names, and correction notes. It does not silently rewrite the 3D labels or geometry; the reviewed decisions are an explicit handoff for the next implementation step.
 - Review progress distinguishes confirmed, renamed, regrouping-needed, and pending items. A rename without a different approved name is called out as incomplete.
 - The review workflow is part of the isolated prototype only. The homepage remains unchanged. The model's component map remains a topology-backed candidate split; creator confirmation is still required.
+
+
+## Automatic low-power rendering profile — December 6, 2026
+
+- Devices reporting four or fewer logical CPU threads, or four or fewer gigabytes of device memory, use a conservative rendering profile: antialiasing disabled, device-pixel-ratio capped at 1.0, and adaptive label-layout refresh at 140 ms instead of 80 ms. Other devices retain the existing 1.5 pixel-ratio cap, antialiasing, and 80 ms callout refresh.
+- The full 24-angle / 13-ring callout placement search is preserved even in low-power mode; an initial reduced-search experiment caused minor overlap/clipping and was reverted.
+- Actual-GLB Chromium/SwiftShader verification on a browser reporting two logical CPUs selected the low-power profile (pixel ratio 1.0, antialiasing off, 140 ms label refresh). All 16 callouts remained visible with zero measured overlap or clipping on settled desktop, after camera rotation, and at 390 × 844 mobile; label selection continued to work.
+- Chromium/SwiftShader is a software renderer and its frame rate is not a valid proxy for the target computer's Intel integrated GPU. No physical-device frame-rate claim is made; the user's actual PC GPU test remains required.
