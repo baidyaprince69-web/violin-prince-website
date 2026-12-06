@@ -2266,13 +2266,13 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
     const isEntrance = mode === "enter";
     const currentPosition = motion.group.position.clone();
     const isAtRest = currentPosition.distanceTo(motion.basePosition) < getExplosionDistance() * 0.06;
-    const travelScale = motion.tuning.distance * motion.tuning.separation * getExplosionLayoutScale();
+    const separationScale = motion.tuning.separation * getExplosionLayoutScale();
     const from = isEntrance && isAtRest
-      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * travelScale)
+      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * separationScale)
       : currentPosition;
     const to = isEntrance
       ? motion.basePosition.clone()
-      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset * travelScale);
+      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset * separationScale);
     const currentRotation = new THREE.Vector3(
       motion.pivot.rotation.x,
       motion.pivot.rotation.y,
@@ -2966,10 +2966,17 @@ for (const [key, input] of Object.entries(timelineInputs)) {
 }
 timelinePreviewButton.addEventListener("click", previewSelectedTimeline);
 motionTuning.addEventListener("toggle", () => {
+  partsPanel.classList.toggle("is-motion-open", motionTuning.open);
   if (!motionTuning.open) return;
+  sceneAudit.open = false;
+  const body = motionTuning.querySelector(".motion-tuning-body");
+  if (body) body.scrollTop = 0;
   requestAnimationFrame(() => {
+    const panelRect = partsPanel.getBoundingClientRect();
+    const motionRect = motionTuning.getBoundingClientRect();
+    const targetTop = partsPanel.scrollTop + motionRect.top - panelRect.top - 8;
     partsPanel.scrollTo({
-      top: partsPanel.scrollHeight,
+      top: Math.max(0, targetTop),
       behavior: prefersReducedMotion() ? "auto" : "smooth"
     });
   });
