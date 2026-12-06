@@ -989,12 +989,44 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 
 /* Separated candidate-component labels */
 .model-pin-region-anchor {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.model-pin-region-anchor::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border: 1px solid rgba(209, 255, 246, .96);
+  border-radius: 50%;
+  background: #64d9c7;
+  box-shadow: 0 0 0 3px rgba(100, 217, 199, .13), 0 0 10px rgba(100, 217, 199, .65);
+  pointer-events: none;
+}
+.model-pin-region-leader {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: var(--leader-length, 0px);
+  height: 1px;
+  opacity: 0;
+  transform: rotate(var(--leader-angle, 0rad));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(119, 231, 211, .86), rgba(151, 238, 222, .42));
+  box-shadow: 0 0 6px rgba(105, 224, 209, .18);
   pointer-events: none;
 }
 .model-pin-region {
+  position: absolute;
+  left: 0;
+  top: 0;
   min-width: 0;
   height: auto;
   max-width: 150px;
@@ -1010,17 +1042,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   opacity: 0;
   --label-offset-x: 0px;
   --label-offset-y: 0px;
+  --layout-offset-x: 0px;
+  --layout-offset-y: 0px;
   --label-scale: 1;
   --label-blur: 0px;
-  transform: translate3d(var(--label-offset-x), var(--label-offset-y), 0) scale(var(--label-scale));
+  transform: translate3d(calc(-50% + var(--label-offset-x) + var(--layout-offset-x)), calc(-50% + var(--label-offset-y) + var(--layout-offset-y)), 0) scale(var(--label-scale));
   filter: blur(var(--label-blur));
   will-change: transform, opacity, filter;
-  transition: border-radius .2s ease, background .2s ease;
+  transition: transform .14s ease-out, border-radius .2s ease, background .2s ease;
 }
 .model-pin-region:hover {
   color: #f2fffc;
   background: rgba(34, 66, 60, .96);
-  transform: translate3d(var(--label-offset-x), var(--label-offset-y), 0) scale(calc(var(--label-scale) * 1.05));
+  transform: translate3d(calc(-50% + var(--label-offset-x) + var(--layout-offset-x)), calc(-50% + var(--label-offset-y) + var(--layout-offset-y)), 0) scale(calc(var(--label-scale) * 1.05));
 }
 .geometry-region-button.is-active {
   border-color: rgba(105, 224, 209, .8);
