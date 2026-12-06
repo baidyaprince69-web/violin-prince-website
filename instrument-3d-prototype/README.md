@@ -29,7 +29,7 @@ Reported mesh size: 117,300 triangles and 59,000 vertices
 Licence: Creative Commons Attribution (CC BY)  
 Sketchfab licence and download guidance: https://sketchfab.com/developers/download-api/guidelines
 
-The creator describes it as a fully rigged violin and says it includes a disassembled presentation. The downloaded GLB was subsequently inspected locally on December 6, 2026. The file parses successfully and visibly contains a conventional acoustic violin, but its delivered glTF data does **not** contain a usable skin or animation clips. See the measured audit below; the listing description must not be treated as proof of the downloaded file's rigging.
+The creator describes it as a fully rigged violin and says it includes a disassembled presentation. The downloaded GLB was inspected locally on December 6, 2026. The file parses successfully and visibly contains a conventional acoustic violin. Its exported scene is static geometry without embedded skeletal deformation or animation clips. That is not a blocker for this website demonstration: the prototype animates independently separated instrument components using authored object transforms.
 
 Open the Sketchfab page and download the original GLB or glTF ZIP, then load it locally with the file button or drag it into the viewer. Sketchfab's official Download API requires an authenticated user; use the model page's official Download 3D Model action. Do not use third-party extraction tools or bypass access restrictions.
 
@@ -68,11 +68,11 @@ The user-supplied `rigged_violin.glb` was parsed locally. The model file is not 
 | `JOINTS_0` / `WEIGHTS_0` attributes | Absent |
 | Vertex-connected geometry islands in the main indexed mesh | 581 |
 
-The scene has an armature-named node chain (`Armature_63`, `root_62`, `hips_61`, `spine_52`, `chest_51`, `shoulder.L_31`, `upper_arm.L_30`, `lower_arm.L_29`, `hand.L_28`). However, the GLB contains no `skins` array, no joint/weight vertex attributes, and no animation clips. These nodes are therefore not a working skin-driven rig in this downloaded file.
+The scene includes several armature-named nodes, but the downloaded GLB contains no `skins` array, no joint/weight vertex attributes, and no embedded animation clips. The requested website section does not require a character skeleton or skin deformation: its component entrance, exit, explode, and assemble sequences are authored as rigid-object transforms.
 
 The two mesh nodes are generic rather than named physical parts. The primary mesh holds nearly all geometry. Its 581 vertex-connected islands are useful topology clues, not 581 verified violin components: duplicated vertices, UV seams, and disconnected surfaces can split one physical part into multiple islands. No separately named bow mesh is present in the scene graph.
 
-**Conclusion:** this upload is a usable visual/texture reference for the violin, but it is not a validated rigged asset and cannot provide the advertised embedded animation preview. The current mesh-level Assemble / Explode interaction does not yet create a true component-aware exploded view. The prototype now reports geometry-island counts and explicitly avoids assigning invented component names.
+**Conclusion:** this upload is a usable visual/texture source for the instrument demonstration. The absence of skeletal skinning and embedded clips does not prevent the required rigid-component presentation animations. The main work is accurate component identification and segmentation, clear labels, polished incoming/outgoing transitions, and a reliable assembled view.
 
 ## Fine-grained candidate component separation
 
@@ -125,11 +125,11 @@ The split is guarded by the inspected GLB signature (two meshes, 116,821 and 473
 
 ## Important validation boundary
 
-The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, skin data, animation clips, and indexed geometry-island counts are read from the loaded asset.
+The browser viewer accepts the original downloaded GLB or a Sketchfab glTF ZIP. It parses the file locally; the source model is not uploaded to the repository. Mesh names, node hierarchy, triangle counts, source vertex attributes, and indexed geometry-island counts are read from the loaded asset. The demonstration does not require a character skeleton or embedded animation clips.
 
 The topology explorer shows up to the 80 largest connected islands per mesh, including every island used in the 17-group candidate split. Selecting an entry highlights its exact indexed triangles and reports its triangle count and local bounding-box span. The selection is an inspection aid; it does not by itself prove the mechanical identity of a physical violin part.
 
-The 17-group mapping is documented above. Four long-axis islands are presented as separate string candidates, and four spatially paired peg assemblies are presented with neutral A–D identifiers. Tailpiece fittings remain a spatial candidate cluster rather than a confirmed fine-tuner identification. Only the mapped islands are assigned to named candidate groups; 533 of the main mesh's 581 connected islands remain in the explicit unclassified group. The original model has no working skin or animation clips, and no separately named bow mesh.
+The 17-group mapping is documented above. Four long-axis islands are presented as separate string candidates, and four spatially paired peg assemblies are presented with neutral A–D identifiers. Tailpiece fittings remain a spatial candidate cluster rather than a confirmed fine-tuner identification. Only the mapped islands are assigned to named candidate groups; 533 of the main mesh's 581 connected islands remain in the explicit unclassified group. These are rigid geometry groups for an educational component demonstration; a separate bow object is optional and is not a requirement for the violin-component inspector.
 
 A real headless Chromium browser review has now been completed for GLB loading, component separation, label rendering, motion controls, timeline playback, and responsive inspector access. The measured results are recorded in **Browser verification** below. The topology-backed component names, individual physical-part assignments, crowded label placement, and behavior on a real low-powered device still need human visual review before this prototype is considered finished.
 
@@ -145,7 +145,7 @@ The current branch was opened in headless Chromium with Playwright using the sup
 - **Adaptive callouts:** all 16 named parts render a connected callout with an anchor dot and leader line. Screen-space collision checks returned zero overlapping labels and zero viewport clipping at 1440×1000 desktop, after a camera rotation, and at 390×844 mobile. All 16 leader lines remained visible in each tested view.
 - **Runtime:** no page errors, browser console errors, or failed network requests were recorded in the final desktop/mobile test runs.
 
-This is a software-rendered Chromium test, not a physical-device GPU performance test. The automatic callout layout measured zero label overlaps and zero viewport clipping in the tested desktop, rotated, and mobile views; final creator review is still needed for the visual placement and the physical identity of each topology-backed candidate. The downloaded model itself still contains no working skin rig or animation clips.
+This is a software-rendered Chromium test, not a physical-device GPU performance test. The automatic callout layout measured zero label overlaps and zero viewport clipping in the tested desktop, rotated, and mobile views; final creator review is still needed for the visual placement and the physical identity of each topology-backed candidate. The component choreography uses authored object transforms and does not depend on skeletal skinning or embedded animation clips.
 
 ## Verification record — component split
 
@@ -205,7 +205,7 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Added three named global exploded-layout presets in the Motion settings panel: **Compact** (0.76×), **Studio** (1.00×), and **Wide** (1.34×). They apply to all 17 groups and animate into place immediately when the composition is already exploded; otherwise the choice is retained for the next Explode action.
 - Added a separate per-component **Part separation** control (0.45×–1.90×). On an exploded component it smoothly moves only that component to the new spacing target. The control is independent of **Travel distance**, which now scales the motion arc while the final exploded offset remains governed by Part separation and the overall layout preset.
 - Reset restores the selected part's spacing to 1.00× and its Studio/timeline defaults without resetting the user's global layout choice.
-- Opening Motion settings now collapses the tall Scene & rig audit, scrolls the panel to the editor, and switches the selected-part footer from sticky to normal document flow. The Motion settings flex item no longer shrinks below its contents, so the new controls remain clickable on narrow screens.
+- Opening Motion settings now collapses the tall Scene & component audit, scrolls the panel to the editor, and switches the selected-part footer from sticky to normal document flow. The Motion settings flex item no longer shrinks below its contents, so the new controls remain clickable on narrow screens.
 - Extended the adaptive label solver's search radius through 384 px. The extra portrait space gives labels more vertical placement options when 16 labels cluster around the instrument's neck/body.
 - Actual-GLB Playwright verification: Compact/Studio/Wide produce 0.76×/1.00×/1.34× displacement ratios; setting a selected component to 1.70× changes its final offset by exactly 1.70×; changing Travel distance to 2.00× does not change that final offset; Reset restores separation to 1.00×.
 - At 390×844, the three global layout controls were clickable with the selected-part footer below the editor. All 17 component groups remained inside the camera frame, all 16 labels were visible and unclipped, and there were no label overlaps or horizontal page overflow.
@@ -308,53 +308,14 @@ This directory is standalone. It is not imported by index.html, does not replace
 - The applied-name state persists locally and is included in the portable review JSON. Importing a matching model review restores both the decisions and whether approved names were applied. Restore provisional changes the display only; it does not erase creator decisions.
 - The explicit apply / restore cycle does not change mesh geometry, topology assignments, or source asset data.
 
-## Automated rig-readiness audit — December 6, 2026
+## Project scope — component demonstration
 
-The **Scene, rig & component explorer** now runs a structural articulation check on every loaded model. It distinguishes a real skin-bound mesh from scene nodes that are merely named like an armature.
+This page is an educational 3D instrument demonstration, not a human performer or character-animation project. Its purpose is to show what a violin is and how its physical components are arranged.
 
-- Checks for Three.js skinned meshes and matching runtime `skinIndex` / `skinWeight` attributes (the loader equivalents of glTF `JOINTS_0` / `WEIGHTS_0`).
-- Counts non-zero weighted vertices, verifies weighted joint indices against the mesh skeleton, and reports the number of bones actually referenced by skinned-mesh skeletons.
-- Lists embedded animation clips and their track counts, including explicit bone-target tracks.
-- Checks morph targets and separately named mesh nodes containing “bow”.
-- Labels a model as structurally skin-ready only when a skinned mesh has matching attributes, non-zero weights, a referenced skeleton, and no out-of-range weighted joint references. This is a data-presence check, not an animator certification.
-- Exports `violin-prince-rig-readiness.json` locally on explicit request. The report does not upload the model or diagnostic data.
+- Present one clear, conventional acoustic violin as an interactive 3D model.
+- Let visitors orbit, zoom, reset, and inspect named components.
+- Separate and reassemble the components, with individually adjustable incoming and outgoing presentation animations.
+- Keep labels attached to the correct geometry and make the exploded layout easy to understand.
+- Preserve accurate component identities and creator-approved naming.
 
-**Result for the supplied GLB:** 0 skinned meshes, 0 usable skin bindings, 0 bones referenced by a skinned-mesh skeleton, 0 embedded animation clips, 0 morph targets, and no separately named bow mesh. It is therefore reported as **STATIC / NON-SKINNED MODEL**. The existing component entrance, exit, explode, and focus interactions remain presentation transforms, not skeletal articulation.
-
-**Validation:** actual-GLB Playwright checks passed for the negative/static-model result, JSON download, 17-group component split, and 390×844 mobile layout with no horizontal overflow or browser errors. A separate temporary synthetic-rig test exercised the positive path (weighted skinned mesh, bone-target animation track, morph target, and named bow); its local QA hook was removed and is not part of the committed viewer. Browser tests used Chromium with SwiftShader, not a physical-device GPU. Artist review and a replacement genuinely rigged asset remain required.
-
-## Replacement-asset research — December 6, 2026
-
-Two publicly listed models were downloaded and inspected locally as candidate references. Neither meets the full instrument-rig requirement, and neither has replaced the supplied model in the prototype.
-
-### Violin and Bow — vinish.dev
-
-- Listing: https://vinish.dev/free-3d-models/musical-instruments
-- Downloaded GLB: 1.2 MB; measured 1 glTF node, 1 mesh, 13 mesh primitives, 0 skins, and 0 animation clips.
-- The file contains violin and bow geometry, but both live under one generic node/mesh in the exported GLB. The primitives are not separately named physical components in the scene graph.
-- CC BY 4.0 according to the source page; attribution is required.
-- **Assessment:** potentially useful as a lightweight visual/reference source, but it is static and does not provide hand, finger, bow, or instrument skeletal controls.
-
-### Seated String Player — Polyfork / Symphony Stagecraft
-
-- Listing and technical notes: https://polyfork.dev/asset/seated-string-player-0bb3c9
-- Downloaded GLB: 2.1 MB; measured 36 nodes, 8 meshes, 4 skin entries, and 3 animation clips.
-- Each of the four skin entries references the same 22-joint humanoid skeleton: Hips, Spine, Spine1, Spine2, Neck, Head, shoulders, arms, forearms, hands, legs, feet and toe bases. There are no finger bones.
-- The three clips are **Idle**, **Walk**, and **Run**, each with 44 channels. They are not violin-playing or bowing performances.
-- The violin and bow are present as separate attached hierarchies under `attach-held-violin` and `attach-held-bow`. The violin body/metal and bow body/mount geometry are rigidly attached; they are not skinned instrument meshes.
-- The listed character is a stylized seated performer, not the creator-approved Violin Prince identity.
-- The source offers a free GLB and describes its mesh licence as CC BY 4.0; preserve the stated credit if redistributing the mesh.
-- **Assessment:** technically useful as a reference for a character skeleton with hand attachment points and separate instrument/bow objects. It is not a ready-made final character, does not expose finger controls, and does not provide a violin-playing animation or an instrument component rig.
-
-### Acceptance requirements for a final replacement
-
-Do not accept an asset merely because its marketplace title says “rigged”. The replacement must pass the prototype's structural audit and a visual animator review:
-
-1. A conventional, creator-approved acoustic violin with separately named and independently inspectable instrument parts.
-2. A separate bow object with its own pivot and a clean attachment point for the bow hand.
-3. A usable character skeleton with left/right hand and individual finger controls if human performance animation is part of the delivery.
-4. Non-zero, valid skin weights and correctly referenced joints for every mesh that is intended to deform.
-5. Playing-specific animation/control evidence: left-hand finger placement, bow-arm travel, wrist articulation, and a stable instrument hold. Idle/walk/run clips alone do not satisfy this requirement.
-6. A licence that explicitly permits the intended website use and any required attribution.
-
-**Current decision:** keep the inspected user-supplied violin as the visual reference inside the isolated prototype. Keep both researched downloads as non-final technical references only. No candidate is approved or installed as the replacement; the user identity and violin appearance must not be silently substituted.
+The animation system uses rigid component/object transforms and pivots. **A human character, finger rig, skin-weighted violin body, bow-playing animation, and embedded animation clips are not requirements.** The absence of those systems in the supplied GLB is not a defect for this project. The remaining asset-related work is to ensure the visible geometry and the 17 candidate group assignments accurately correspond to the real physical violin components.
