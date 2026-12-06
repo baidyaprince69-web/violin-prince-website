@@ -103,6 +103,24 @@
             <span class="panel-status" id="parts-state">WAITING</span>
           </div>
           <p class="panel-intro" id="parts-intro">Inspect the source meshes, then separate the verified topology groups into candidate violin components.</p>
+          <div class="compare-toolbar">
+            <button type="button" id="compare-mode" class="compare-mode-button" aria-pressed="false" disabled>Compare parts</button>
+            <span id="compare-count" class="compare-count">0 / 4 selected</span>
+          </div>
+          <section class="compare-workspace" id="compare-workspace" aria-label="Multi-component comparison" hidden>
+            <div class="compare-workspace-heading">
+              <div>
+                <p class="compare-eyebrow">COMPONENT COMPARISON</p>
+                <strong id="compare-title">Choose components to inspect together</strong>
+              </div>
+              <button type="button" id="compare-clear" class="compare-clear-button" disabled>Clear</button>
+            </div>
+            <p class="compare-instructions" id="compare-instructions">Choose two to four parts below, or click visible components in the 3D view. Each selected part gets its own highlight. Spans use the source model's coordinate units.</p>
+            <div class="compare-candidate-list" id="compare-candidates"></div>
+            <div class="compare-results" id="compare-results" aria-live="polite">
+              <p class="compare-empty">Select at least two components to compare their geometry.</p>
+            </div>
+          </section>
           <div class="parts-list" id="parts-list">
             <div class="parts-empty">Waiting for model hierarchy…</div>
           </div>
