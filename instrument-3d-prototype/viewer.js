@@ -1548,7 +1548,7 @@ function buildCandidateAssembly() {
     viewer.classList.add("is-component-pick-ready");
     if (selectedCandidateRegionId) syncMotionTuningControls(selectedCandidateRegionId);
     sceneAudit.open = true;
-    partsIntro.textContent = "Click any visible component in the 3D view, its callout label, or its name below to select it. Then Focus, Isolate, or adjust its independent exploded position and motion.";
+    partsIntro.textContent = "Click a component or callout label to select it. Double-click a component to zoom in and frame it; use Focus, Isolate, or adjust its exploded motion for a closer inspection.";
     setStatus("CANDIDATE COMPONENTS READY · 17 GROUPS", "ready");
     return true;
   } catch (error) {
