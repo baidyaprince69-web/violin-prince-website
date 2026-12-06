@@ -437,6 +437,7 @@ function resizeRenderer() {
   renderer.setSize(width, height, false);
   labelRenderer.setSize(width, height);
   if (explodedCameraFramed) frameExplodedAssembly();
+  else if (focusedRegionId) focusSelectedComponent();
   else if (modelRadius > 0.01) fitCamera(false);
 }
 
