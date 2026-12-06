@@ -1719,13 +1719,15 @@ function getSelectedRegionMotion() {
 
 function transitionCameraTo(position, target, targetUp = camera.up, duration = 650) {
   if (!camera || !controls) return;
+  controls.autoRotate = false;
+  controls.enableDamping = false;
+  controls.update();
   cameraTransition = {
     startedAt: performance.now(), duration: prefersReducedMotion() ? 1 : duration,
     fromPosition: camera.position.clone(), toPosition: position.clone(),
     fromTarget: controls.target.clone(), toTarget: target.clone(),
     fromUp: camera.up.clone(), toUp: targetUp.clone()
   };
-  controls.autoRotate = false;
 }
 
 function frameExplodedAssembly() {
@@ -2441,6 +2443,7 @@ function resetView() {
   regionSeparationTransitions.clear();
   reframeAfterSeparation = false;
   cameraTransition = null;
+  if (controls) controls.enableDamping = true;
   explodedViewRequested = false;
   explodedCameraFramed = false;
   resumeAutoRotateAfterCameraTransition = false;
@@ -2538,6 +2541,7 @@ function installModel(gltf, fileName) {
 
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   cameraTransition = null;
+  if (controls) controls.enableDamping = true;
   explodedViewRequested = false;
   explodedCameraFramed = false;
   resumeAutoRotateAfterCameraTransition = false;
@@ -2984,6 +2988,10 @@ function animate() {
       camera.position.copy(transition.toPosition);
       controls.target.copy(transition.toTarget);
       if (transition.toUp) camera.up.copy(transition.toUp);
+      controls.update();
+      camera.position.copy(transition.toPosition);
+      camera.lookAt(transition.toTarget);
+      controls.enableDamping = true;
       cameraTransition = null;
       if (resumeAutoRotateAfterCameraTransition) {
         resumeAutoRotateAfterCameraTransition = false;
