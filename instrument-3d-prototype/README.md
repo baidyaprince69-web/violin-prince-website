@@ -271,3 +271,14 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Actual supplied-GLB Chromium/SwiftShader checks passed: existing top-plate selection was carried into comparison; adding the back plate rendered two cards with 26,172 and 20,096 mapped triangles and distinct highlights; clicking the exposed bridge surface in the 3D viewport added it to the comparison; four simultaneous highlights were shown; a fifth component was correctly rejected via both selector and viewport; removing one component allowed a replacement; Clear removed all comparison highlights; and Exit restored the prior single-part selection.
 - Mobile check at 390 × 844: comparison choices remain scrollable, three comparison cards render in the regression case, the document width stays 390 px, and no page errors or failed network requests were recorded.
 - These checks used Chromium with SwiftShader software rendering, not a physical low-powered-device GPU. Physical-device performance and final creator/artist approval of provisional component identities remain outstanding.
+
+
+## Creator identity review workflow — December 6, 2026
+
+- Added a dedicated, collapsible Creator review workspace that appears only after the original inspected GLB passes the fixed-signature component split.
+- Each of the 17 candidate regions can be inspected directly; the Inspect action selects and focuses that 3D component for visual review.
+- Every region can be marked Not reviewed, Identity confirmed, Rename component, or Needs regrouping. Rename decisions capture the creator-approved name; regrouping decisions capture notes describing the geometry that needs correction. A review status is a creator decision, not an automatic inference from topology.
+- Review decisions persist in browser storage on the device and can be exported to a JSON file. The file can be imported later to resume or revise a review. Import checks the review schema, version, and inspected model identifier before accepting entries.
+- Export data includes candidate IDs, provisional labels/confidence, expected triangle counts, decision status, approved names, and correction notes. It does not silently rewrite the 3D labels or geometry; the reviewed decisions are an explicit handoff for the next implementation step.
+- Review progress distinguishes confirmed, renamed, regrouping-needed, and pending items. A rename without a different approved name is called out as incomplete.
+- The review workflow is part of the isolated prototype only. The homepage remains unchanged. The model's component map remains a topology-backed candidate split; creator confirmation is still required.
