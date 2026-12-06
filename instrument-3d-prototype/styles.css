@@ -472,8 +472,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   font: 14px var(--mono);
 }
 .selected-copy { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
-.selected-actions { display: flex; flex: 0 0 auto; gap: 5px; }
+.selected-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .selected-action { min-height: 30px; padding: 0 9px; border: 1px solid rgba(229, 211, 180, .22); border-radius: 100px; background: rgba(15, 15, 13, .48); color: #d4cbbb; cursor: pointer; font: 9px var(--mono); transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.selected-action[aria-pressed="true"] { border-color: rgba(229, 211, 180, .56); color: var(--brass-light); background: rgba(92, 68, 38, .25); }
 .selected-action:hover:not(:disabled) { border-color: rgba(229, 211, 180, .56); color: var(--brass-light); background: rgba(92, 68, 38, .25); }
 .selected-action:disabled { opacity: .36; cursor: not-allowed; }
 .selected-copy strong {
@@ -705,8 +706,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .selected-part { min-height: 46px; padding: 8px 12px; }
   .selected-copy strong { font-size: 10px; }
   .selected-copy small { font-size: 8px; }
-  .selected-actions { gap: 4px; }
-  .selected-action { min-height: 28px; padding: 0 7px; font-size: 8px; }
+  .selected-actions { max-width: 62%; gap: 3px; }
+  .selected-action { min-height: 27px; padding: 0 6px; font-size: 7px; }
   .motion-tuning > summary { padding: 7px 12px; font-size: 8px; }
    .motion-tuning-body { max-height: 168px; padding: 7px 12px 9px; gap: 2px; }
    .motion-tuning-row { font-size: 9px; }
