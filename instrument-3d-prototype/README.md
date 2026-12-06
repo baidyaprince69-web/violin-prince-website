@@ -297,3 +297,13 @@ This directory is standalone. It is not imported by index.html, does not replace
 - The exported JSON records coarse device hints (logical CPU count and device memory when available), viewport and device-pixel ratio, actual renderer pixel ratio / antialias setting / WebGL version, source model mesh and triangle counts, candidate component count, exploded state, and measured frame statistics.
 - The report is created entirely in the user's browser. No hardware report or model data is sent to a server. Export is an explicit button action and produces violin-prince-device-diagnostic.json.
 - The report includes an interpretation caveat: frame pacing depends on background load, power mode, thermals, and drivers. It is intended to capture a test on the target physical PC, not to certify a device from browser-declared memory/CPU hints.
+
+
+## Applying creator-approved component labels — December 6, 2026
+
+- Added explicit **Apply approved names** and **Restore provisional** actions to the Creator review panel.
+- Identity-confirmed candidates retain their approved source name. Renamed candidates use the different creator-entered name in the 3D callout, geometry candidate list, selected-component inspector, and multi-component comparison cards.
+- Candidates marked Needs regrouping or Not reviewed retain their provisional names and are not presented as approved. Their topology and mesh grouping remain unchanged.
+- The original candidate label is retained separately from the current displayed label. Exported review JSON therefore keeps stable IDs and original candidate labels even after names are applied.
+- The applied-name state persists locally and is included in the portable review JSON. Importing a matching model review restores both the decisions and whether approved names were applied. Restore provisional changes the display only; it does not erase creator decisions.
+- The explicit apply / restore cycle does not change mesh geometry, topology assignments, or source asset data.
