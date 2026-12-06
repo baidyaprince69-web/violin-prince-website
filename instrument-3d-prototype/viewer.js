@@ -1405,9 +1405,10 @@ function getRegionExplosionTarget(motion) {
     motion.explodedPosition,
     motion.tuning.separation * layoutScale
   );
-  target.x += motion.tuning.offsetX * explosionDistance * layoutScale;
-  target.y += motion.tuning.offsetY * explosionDistance * layoutScale;
-  target.z += motion.tuning.offsetZ * explosionDistance * layoutScale;
+  const offsetUnit = motion.explodedPosition.length() * layoutScale;
+  target.x += motion.tuning.offsetX * offsetUnit;
+  target.y += motion.tuning.offsetY * offsetUnit;
+  target.z += motion.tuning.offsetZ * offsetUnit;
   return target;
 }
 
