@@ -1214,3 +1214,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .motion-path-row { gap: 5px; font-size: 8px; }
   .motion-path-row select { height: 27px; padding: 0 4px; font-size: 8px; }
 }
+
+
+/* Per-part exploded position offsets */
+.motion-axis-block { display:grid; gap:8px; padding:9px 0 10px; margin:2px 0 4px; border-top:1px solid rgba(231,214,186,.10); border-bottom:1px solid rgba(231,214,186,.10); }
+.motion-axis-grid { display:grid; gap:7px; }
+.motion-axis-row { display:grid; grid-template-columns:14px 42px minmax(0,1fr); align-items:center; gap:8px; color:#bdb4a4; font:9px var(--mono); }
+.motion-axis-row output { color:var(--brass-light); text-align:right; font:9px var(--mono); font-variant-numeric:tabular-nums; }
+.motion-axis-row input { width:100%; min-width:0; accent-color:#79d8c7; }
+.motion-axis-row input:disabled { opacity:.38; cursor:not-allowed; }
+.motion-axis-note { margin:0; color:#81796d; font:8px/1.5 var(--sans); }
