@@ -246,3 +246,15 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Actual-GLB verification: the first exposed source-mesh click built the candidate split and selected the hit region. Subsequent direct viewport picks selected the top plate, back plate, neck, string candidate 1, peg assembly A, bridge, and tailpiece in the exploded view.
 - A 55 px drag changed camera orientation but did not change the selected component. In solo mode, a click aimed at a previously exposed hidden component did not replace the isolated selection.
 - Mobile verification at 390 × 844: a tap on an unobscured canvas surface selected the top plate; the same hidden-component / Isolate guard passed; document width remained 390 px. No page errors or failed network requests were recorded.
+
+
+## On-canvas world-axis movement handles — December 6, 2026
+
+- Added an optional, compact **Show handles / Hide handles** control beside the selected part's **Exploded position · World axes** editor. It becomes available only when a named candidate component is selected in the exploded view; the assembled instrument remains unchanged.
+- The 3D gizmo exposes labeled **X**, **Y**, and **Z** endpoint handles. Dragging one moves only the selected component along that world axis. The existing per-part X/Y/Z values and sliders update from the same stored offset map, so viewport movement and numeric editing never create separate position state.
+- The drag solver maps the pointer ray to the selected world-axis line, clamps each offset to the existing −1.25…+1.25 range in 0.05 steps, and preserves the component's separation, travel, rotation, speed, and named motion settings.
+- OrbitControls are suspended only while a handle is dragged, then restored. Dragging elsewhere on the canvas still rotates the camera; hiding the gizmo restores the normal canvas/touch interaction. The gizmo scales with camera distance so it stays compact during component close-ups.
+- Handles are hidden while an assemble/explode or component transition is running, and are unavailable in the assembled state. The existing numeric sliders remain available for precise adjustment.
+- Actual-GLB Chromium/SwiftShader desktop tests passed for X, Y, and Z drags. Each drag changed only its own axis value, did not move the camera, and retained the selected component. Switching to another component showed independent zero offsets; returning restored the original part's three values. Hiding handles restored camera orbit, and Assemble hid/disabled the gizmo.
+- Mobile checks passed at 390×844 with a real touchscreen pointer sequence: the X handle moved the selected component without page scrolling or horizontal overflow. Browser tests reported no page errors or failed requests.
+- These checks used software-rendered Chromium (SwiftShader), not a physical GPU. Low-powered-device GPU performance and final creator/artist approval of the topology-backed candidate labels remain outstanding.
