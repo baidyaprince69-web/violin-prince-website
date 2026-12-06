@@ -242,3 +242,7 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Pointer movement greater than 7 px is treated as a camera drag, not a component click, so OrbitControls rotation is preserved. Pointer cancellation clears the pending pick.
 - The canvas title and inspector introduction now explain direct part picking, while the desktop cursor changes to a restrained crosshair once component picking is ready.
 - Picking respects visibility, including Isolate mode: hidden components cannot be selected through the viewport. Labels and the component list remain available as alternative selection methods.
+
+- Actual-GLB verification: the first exposed source-mesh click built the candidate split and selected the hit region. Subsequent direct viewport picks selected the top plate, back plate, neck, string candidate 1, peg assembly A, bridge, and tailpiece in the exploded view.
+- A 55 px drag changed camera orientation but did not change the selected component. In solo mode, a click aimed at a previously exposed hidden component did not replace the isolated selection.
+- Mobile verification at 390 × 844: a tap on an unobscured canvas surface selected the top plate; the same hidden-component / Isolate guard passed; document width remained 390 px. No page errors or failed network requests were recorded.
