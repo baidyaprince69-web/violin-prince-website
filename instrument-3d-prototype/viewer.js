@@ -339,6 +339,7 @@ const componentPickRaycaster = new THREE.Raycaster();
 const componentPickNdc = new THREE.Vector2();
 const moveGizmoRaycaster = new THREE.Raycaster();
 let componentPointerDown = null;
+let lastComponentPointerPick = null;
 let moveGizmoGroup = null;
 let moveGizmoHandles = [];
 let moveGizmoEnabled = false;
@@ -688,7 +689,16 @@ function finishComponentPointerPick(event) {
   if (!start || start.pointerId !== event.pointerId) return;
   if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 7) return;
   const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
-  if (!motion) return;
+  if (!motion) {
+    lastComponentPointerPick = null;
+    return;
+  }
+  lastComponentPointerPick = {
+    regionId: motion.region.id,
+    at: performance.now(),
+    x: event.clientX,
+    y: event.clientY
+  };
   if (comparisonModeActive) {
     const wasSelected = comparedRegionIds.has(motion.region.id);
     const wasFull = comparedRegionIds.size >= COMPARISON_LIMIT;
@@ -703,14 +713,18 @@ function finishComponentPointerPick(event) {
 }
 
 function focusComponentAtPointer(event) {
-  if (event.button !== 0 || comparisonModeActive || !candidateAssemblyReady) return;
-  const motion = getCandidateRegionAtPoint(event.clientX, event.clientY);
-  if (!motion) return;
+  const lastPick = lastComponentPointerPick;
+  lastComponentPointerPick = null;
+  if (event.button !== 0 || comparisonModeActive || !lastPick || event.detail < 2) return;
+  const age = performance.now() - lastPick.at;
+  if (age > 700 || Math.hypot(event.clientX - lastPick.x, event.clientY - lastPick.y) > 9) return;
+  const region = candidateRegions.find((item) => item.id === lastPick.regionId);
+  if (!region) return;
   event.preventDefault();
-  selectCandidateRegion(motion.region, motion.region.button);
-  if (selectedCandidateRegionId === motion.region.id) {
-    focusSelectedComponent();
+  if (selectedCandidateRegionId !== region.id) {
+    selectCandidateRegion(region, region.button);
   }
+  if (selectedCandidateRegionId === region.id) focusSelectedComponent();
 }
 
 function resizeRenderer() {
