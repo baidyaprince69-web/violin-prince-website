@@ -22,6 +22,7 @@ const selectedPartOutButton = $("#selected-part-out");
 const selectedFocusButton = $("#selected-focus");
 const selectedIsolateButton = $("#selected-isolate");
 const selectedRestoreButton = $("#selected-restore");
+const selectedCameraAngle = $("#selected-camera-angle");
 const motionTuning = $("#motion-tuning");
 const partsPanel = $(".parts-panel");
 const motionDistanceInput = $("#motion-distance");
@@ -1565,6 +1566,7 @@ function selectGeometryIsland(record, island, button) {
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
   selectedFocusButton.disabled = true;
+  selectedCameraAngle.disabled = true;
   selectedIsolateButton.disabled = true;
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
@@ -1602,17 +1604,29 @@ function focusSelectedComponent() {
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
   const radius = Math.max(size.length() * 0.5, modelRadius * 0.035, 0.018);
-  const direction = camera.position.clone().sub(controls.target).normalize();
+  const view = selectedCameraAngle.value || "three-quarter";
+  const directions = {
+    "three-quarter": new THREE.Vector3(1, 0.18, 0.4).normalize(),
+    front: new THREE.Vector3(1, 0, 0),
+    side: new THREE.Vector3(0, 0, 1),
+    back: new THREE.Vector3(-1, 0, 0),
+    top: new THREE.Vector3(0, 1, 0)
+  };
+  const direction = (directions[view] || directions["three-quarter"]).clone();
+  const targetUp = view === "top"
+    ? new THREE.Vector3(0, 0, -1)
+    : new THREE.Vector3(0, 1, 0);
   const distance = Math.max(radius * 3.1, radius + 0.12);
   cameraTransition = {
     startedAt: performance.now(), duration: prefersReducedMotion() ? 1 : 620,
     fromPosition: camera.position.clone(), toPosition: center.clone().addScaledVector(direction, distance),
-    fromTarget: controls.target.clone(), toTarget: center
+    fromTarget: controls.target.clone(), toTarget: center,
+    fromUp: camera.up.clone(), toUp: targetUp
   };
   controls.autoRotate = false;
   controls.minDistance = Math.max(0.025, radius * 1.05);
   controls.maxDistance = Math.max(2.5, modelRadius * 9.5);
-  setStatus("FOCUS · " + motion.region.label.toUpperCase(), "ready");
+  setStatus("FOCUS · " + motion.region.label.toUpperCase() + " · " + view.replace("-", " ").toUpperCase(), "ready");
 }
 
 function isolateSelectedComponent() {
@@ -1693,6 +1707,7 @@ function selectCandidateRegion(region, button) {
   selectedPartInButton.disabled = false;
   selectedPartOutButton.disabled = false;
   selectedFocusButton.disabled = false;
+  selectedCameraAngle.disabled = false;
   selectedIsolateButton.disabled = false;
   selectedIsolateButton.textContent = isolatedRegionId === region.id ? "Isolated" : "Isolate";
   selectedIsolateButton.setAttribute("aria-pressed", String(isolatedRegionId === region.id));
@@ -1934,6 +1949,7 @@ function selectPart(record) {
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
   selectedFocusButton.disabled = true;
+  selectedCameraAngle.disabled = true;
   selectedIsolateButton.disabled = true;
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
@@ -1947,6 +1963,7 @@ function deselectPart() {
   selectedPartInButton.disabled = true;
   selectedPartOutButton.disabled = true;
   selectedFocusButton.disabled = true;
+  selectedCameraAngle.disabled = true;
   selectedIsolateButton.disabled = true;
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   syncMotionTuningControls(null);
@@ -2175,6 +2192,7 @@ function updateScrollExperience() {
 
 function resetView() {
   cameraTransition = null;
+  selectedCameraAngle.value = "three-quarter";
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   if (controls) controls.autoRotate = true;
   setExploded(false);
@@ -2189,6 +2207,7 @@ function setModelControlsEnabled(enabled) {
     button.disabled = !enabled;
   });
   selectedFocusButton.disabled = !enabled || !selectedCandidateRegionId;
+  selectedCameraAngle.disabled = !enabled || !selectedCandidateRegionId;
   selectedIsolateButton.disabled = !enabled || !selectedCandidateRegionId;
   selectedRestoreButton.disabled = !enabled || !visibilityBeforeIsolation;
 }
@@ -2661,9 +2680,13 @@ function animate() {
     const amount = easeOutCubic(raw);
     camera.position.lerpVectors(transition.fromPosition, transition.toPosition, amount);
     controls.target.lerpVectors(transition.fromTarget, transition.toTarget, amount);
+    if (transition.fromUp && transition.toUp) {
+      camera.up.lerpVectors(transition.fromUp, transition.toUp, amount).normalize();
+    }
     if (raw >= 1) {
       camera.position.copy(transition.toPosition);
       controls.target.copy(transition.toTarget);
+      if (transition.toUp) camera.up.copy(transition.toUp);
       cameraTransition = null;
     }
   }
@@ -2692,6 +2715,7 @@ selectedPartOutButton.addEventListener("click", () => {
   if (selectedCandidateRegionId) playComponentSequence("exit", selectedCandidateRegionId);
 });
 selectedFocusButton.addEventListener("click", focusSelectedComponent);
+selectedCameraAngle.addEventListener("change", focusSelectedComponent);
 selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
 selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
 motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("distance", motionDistanceInput.value));
