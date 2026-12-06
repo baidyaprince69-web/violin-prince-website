@@ -474,6 +474,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   font: 14px var(--mono);
 }
 .selected-copy { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.parts-panel.is-motion-open .selected-part { position: static; }
 .selected-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; }
 .selected-view-control { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 8px; border: 1px solid rgba(229, 211, 180, .22); border-radius: 100px; background: rgba(15, 15, 13, .48); color: #8f8679; font: 7px var(--mono); letter-spacing: .07em; }
 .selected-view-control select { max-width: 68px; padding: 0; border: 0; outline: 0; background: transparent; color: #d4cbbb; cursor: pointer; font: 9px var(--mono); letter-spacing: 0; }
