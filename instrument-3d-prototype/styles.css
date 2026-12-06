@@ -398,6 +398,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .creator-review-actions { display:flex; flex-wrap:wrap; gap:6px; }
 .creator-review-actions button { min-height:27px; padding:0 9px; border:1px solid rgba(205,171,112,.25); border-radius:6px; color:#d3c09d; background:rgba(205,171,112,.05); cursor:pointer; font:8px var(--mono); }
 .creator-review-actions button:disabled { opacity:.4; cursor:not-allowed; }
+.creator-review-actions .creator-review-apply:not(:disabled) { color:#efe0bf; border-color:rgba(205,171,112,.55); background:rgba(205,171,112,.12); }
+.geometry-region-button.is-creator-confirmed strong { color:#d5bc92; }
 .creator-review-list { display:grid; grid-template-columns:1fr; gap:6px; }
 .creator-review-card { display:grid; gap:6px; min-width:0; padding:8px; border:1px solid rgba(229,211,180,.12); border-radius:7px; background:rgba(255,255,255,.018); }
 .creator-review-card-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
