@@ -25,6 +25,10 @@ const selectedRestoreButton = $("#selected-restore");
 const selectedCameraAngle = $("#selected-camera-angle");
 const motionTuning = $("#motion-tuning");
 const partsPanel = $(".parts-panel");
+const explosionLayoutName = $("#explosion-layout-name");
+const explosionLayoutButtons = [...document.querySelectorAll("[data-explosion-layout]")];
+const motionSeparationInput = $("#motion-separation");
+const motionSeparationValue = $("#motion-separation-value");
 const motionDistanceInput = $("#motion-distance");
 const motionRotationInput = $("#motion-rotation");
 const motionSpeedInput = $("#motion-speed");
@@ -75,10 +79,13 @@ let candidateAssemblyReady = false;
 let regionMotionGroups = [];
 let componentSequenceMotion = null;
 let selectedCandidateRegionId = null;
+let explosionLayoutPreset = "studio";
+let regionSeparationTransitions = new Map();
+let reframeAfterSeparation = false;
 const componentTuningOverrides = new Map();
 const componentTimelineOverrides = new Map();
 const DEFAULT_COMPONENT_TUNING = Object.freeze({
-  presetId: "studio", distance: 1, rotation: 1, speed: 1, arc: 1,
+  presetId: "studio", separation: 1, distance: 1, rotation: 1, speed: 1, arc: 1,
   enterStyle: "profile", exitStyle: "profile",
   labelEnterStyle: "rise", labelExitStyle: "focus"
 });
@@ -103,6 +110,11 @@ const MOTION_PRESETS = Object.freeze({
   orbit: Object.freeze({ label: "Orbit", distance: 1.12, rotation: 1.55, speed: 0.9, arc: 1.7 }),
   pulse: Object.freeze({ label: "Pulse", distance: 0.76, rotation: 0.38, speed: 1.45, arc: 0.55 }),
   drift: Object.freeze({ label: "Drift", distance: 1.32, rotation: 0.72, speed: 0.68, arc: 1.8 })
+});
+const EXPLOSION_LAYOUT_PRESETS = Object.freeze({
+  compact: Object.freeze({ label: "Compact", scale: 0.76 }),
+  studio: Object.freeze({ label: "Studio", scale: 1 }),
+  wide: Object.freeze({ label: "Wide", scale: 1.34 })
 });
 let activeComponentHighlights = [];
 
@@ -1381,6 +1393,58 @@ function getComponentTuning(regionId) {
   return stored ? { ...DEFAULT_COMPONENT_TUNING, ...stored } : { ...DEFAULT_COMPONENT_TUNING };
 }
 
+function getExplosionLayoutScale() {
+  return EXPLOSION_LAYOUT_PRESETS[explosionLayoutPreset]?.scale || 1;
+}
+
+function getRegionExplosionTarget(motion) {
+  return motion.basePosition.clone().addScaledVector(
+    motion.explodedPosition,
+    motion.tuning.separation * getExplosionLayoutScale()
+  );
+}
+
+function isExplodedCompositionActive() {
+  return explodedViewRequested || explodedCameraFramed || explodeButton.classList.contains("is-active");
+}
+
+function queueRegionSeparationTransition(motion, duration = 520) {
+  regionSeparationTransitions.set(motion.region.id, {
+    from: motion.group.position.clone(),
+    to: getRegionExplosionTarget(motion),
+    startedAt: performance.now(),
+    duration: prefersReducedMotion() ? 1 : duration
+  });
+}
+
+function syncExplosionLayoutControls() {
+  const preset = EXPLOSION_LAYOUT_PRESETS[explosionLayoutPreset] || EXPLOSION_LAYOUT_PRESETS.studio;
+  explosionLayoutName.value = preset.label.toUpperCase();
+  explosionLayoutButtons.forEach((button) => {
+    const active = button.dataset.explosionLayout === explosionLayoutPreset;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function applyExplosionLayoutPreset(presetId) {
+  const preset = EXPLOSION_LAYOUT_PRESETS[presetId];
+  if (!preset) return;
+  explosionLayoutPreset = presetId;
+  syncExplosionLayoutControls();
+
+  if (candidateAssemblyReady && isExplodedCompositionActive()) {
+    explosionMotion.active = false;
+    componentSequenceMotion = null;
+    regionSeparationTransitions.clear();
+    for (const motion of regionMotionGroups) queueRegionSeparationTransition(motion, 620);
+    reframeAfterSeparation = true;
+    setStatus("LAYOUT · " + preset.label.toUpperCase(), "ready");
+  } else {
+    setStatus("LAYOUT SAVED · NEXT EXPLODE", "ready");
+  }
+}
+
 function getStyledArc(baseArc, styleId) {
   const style = MOTION_PATH_STYLES[styleId] || MOTION_PATH_STYLES.profile;
   return new THREE.Vector3(...baseArc)
@@ -1425,12 +1489,15 @@ function updateSelectedLabelMotion(direction, styleId) {
 function syncMotionTuningControls(regionId = null) {
   const enabled = Boolean(regionId);
   const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
+  motionSeparationInput.value = String(values.separation);
+  motionSeparationValue.value = values.separation.toFixed(2) + "×";
   motionDistanceInput.value = String(values.distance);
   motionRotationInput.value = String(values.rotation);
   motionSpeedInput.value = String(values.speed);
   motionDistanceValue.value = values.distance.toFixed(2) + "×";
   motionRotationValue.value = values.rotation.toFixed(2) + "×";
   motionSpeedValue.value = values.speed.toFixed(2) + "×";
+  motionSeparationInput.disabled = !enabled;
   motionDistanceInput.disabled = !enabled;
   motionRotationInput.disabled = !enabled;
   motionSpeedInput.disabled = !enabled;
@@ -1515,7 +1582,7 @@ function previewSelectedTimeline() {
 
 function updateSelectedMotionTuning(key, rawValue) {
   if (!selectedCandidateRegionId) return;
-  const limits = { distance: [0.5, 2.75], rotation: [0, 2.5], speed: [0.5, 2] };
+  const limits = { separation: [0.45, 1.9], distance: [0.5, 2.75], rotation: [0, 2.5], speed: [0.5, 2] };
   const range = limits[key];
   if (!range) return;
   const value = clamp(Number(rawValue), range[0], range[1]);
@@ -1527,7 +1594,16 @@ function updateSelectedMotionTuning(key, rawValue) {
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...tuning };
   syncMotionTuningControls(selectedCandidateRegionId);
-  setStatus("MOTION SETTINGS SAVED · NEXT MOVEMENT", "ready");
+  if (key === "separation" && motion && isExplodedCompositionActive()) {
+    explosionMotion.active = false;
+    componentSequenceMotion = null;
+    regionSeparationTransitions.clear();
+    queueRegionSeparationTransition(motion);
+    reframeAfterSeparation = true;
+    setStatus("PART SEPARATION · LIVE", "ready");
+  } else {
+    setStatus(key === "separation" ? "PART SPACING SAVED · NEXT EXPLODE" : "MOTION SETTINGS SAVED · NEXT MOVEMENT", "ready");
+  }
 }
 
 function applySelectedMotionPreset(presetId) {
@@ -1550,6 +1626,13 @@ function resetSelectedMotionTuning() {
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...DEFAULT_COMPONENT_TUNING };
   syncMotionTuningControls(selectedCandidateRegionId);
+  if (motion && isExplodedCompositionActive()) {
+    explosionMotion.active = false;
+    componentSequenceMotion = null;
+    regionSeparationTransitions.clear();
+    queueRegionSeparationTransition(motion);
+    reframeAfterSeparation = true;
+  }
   setStatus("STUDIO + TIMELINE DEFAULTS RESTORED", "ready");
 }
 
@@ -2090,6 +2173,8 @@ function setExploded(exploded) {
   if (!candidateAssemblyReady) return;
 
   const returnToOverview = !exploded && (explodedViewRequested || explodedCameraFramed);
+  regionSeparationTransitions.clear();
+  reframeAfterSeparation = false;
   explodedViewRequested = exploded;
   if (exploded) {
     explodedCameraFramed = false;
@@ -2107,7 +2192,7 @@ function setExploded(exploded) {
   for (const motion of regionMotionGroups) {
     motion.transitionFrom = motion.group.position.clone();
     motion.transitionTo = exploded
-      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, motion.tuning.distance)
+      ? getRegionExplosionTarget(motion)
       : motion.basePosition.clone();
     motion.transitionDuration = (prefersReducedMotion() ? 1 : 900) / motion.tuning.speed;
     const opacity = Number.parseFloat(motion.region.labelElement?.style.opacity ?? "0");
@@ -2126,7 +2211,7 @@ function setExploded(exploded) {
       ? getStyledRotation(transitionProfile, transitionStyleId, motion.tuning.rotation)
       : new THREE.Vector3(0, 0, 0);
     motion.transitionArc = getStyledArc(motion.animation.arc, transitionStyleId)
-      .multiplyScalar(getExplosionDistance() * motion.tuning.distance * motion.tuning.arc);
+      .multiplyScalar(getExplosionDistance() * motion.tuning.separation * getExplosionLayoutScale() * motion.tuning.arc);
   }
 
   explosionMotion = {
@@ -2161,6 +2246,8 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
     : explodeButton.classList.contains("is-active");
 
   explosionMotion.active = false;
+  regionSeparationTransitions.clear();
+  reframeAfterSeparation = false;
   incomingButton.classList.toggle("is-active", mode === "enter");
   outgoingButton.classList.toggle("is-active", mode === "exit");
   incomingButton.setAttribute("aria-pressed", String(mode === "enter"));
@@ -2179,12 +2266,13 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
     const isEntrance = mode === "enter";
     const currentPosition = motion.group.position.clone();
     const isAtRest = currentPosition.distanceTo(motion.basePosition) < getExplosionDistance() * 0.06;
+    const travelScale = motion.tuning.distance * motion.tuning.separation * getExplosionLayoutScale();
     const from = isEntrance && isAtRest
-      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * motion.tuning.distance)
+      ? motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.enterOffset * travelScale)
       : currentPosition;
     const to = isEntrance
       ? motion.basePosition.clone()
-      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset * motion.tuning.distance);
+      : motion.basePosition.clone().addScaledVector(motion.explodedPosition, profile.exitOffset * travelScale);
     const currentRotation = new THREE.Vector3(
       motion.pivot.rotation.x,
       motion.pivot.rotation.y,
@@ -2198,7 +2286,7 @@ function playComponentSequence(mode, targetRegionId = null, sequenceOptions = nu
       : (motion.tuning.exitStyle || "profile");
     const rotationProfile = isEntrance ? profile.enterRotation : profile.exitRotation;
     motion.sequenceArc = getStyledArc(profile.arc, pathStyleId).multiplyScalar(
-      getExplosionDistance() * motion.tuning.distance * motion.tuning.arc
+      getExplosionDistance() * motion.tuning.distance * motion.tuning.separation * getExplosionLayoutScale() * motion.tuning.arc
     );
     motion.sequencePresetId = motion.tuning.presetId;
     motion.sequenceRotationFrom = isEntrance && isAtRest
@@ -2272,6 +2360,8 @@ function updateScrollExperience() {
 }
 
 function resetView() {
+  regionSeparationTransitions.clear();
+  reframeAfterSeparation = false;
   cameraTransition = null;
   explodedViewRequested = false;
   explodedCameraFramed = false;
@@ -2295,6 +2385,7 @@ function setModelControlsEnabled(enabled) {
   selectedCameraAngle.disabled = !enabled || !selectedCandidateRegionId;
   selectedIsolateButton.disabled = !enabled || !selectedCandidateRegionId;
   selectedRestoreButton.disabled = !enabled || !visibilityBeforeIsolation;
+  explosionLayoutButtons.forEach((button) => { button.disabled = !enabled; });
 }
 
 function disposeObjectTree(root) {
@@ -2372,9 +2463,13 @@ function installModel(gltf, fileName) {
   explodedViewRequested = false;
   explodedCameraFramed = false;
   resumeAutoRotateAfterCameraTransition = false;
+  regionSeparationTransitions.clear();
+  reframeAfterSeparation = false;
   if (controls) controls.autoRotate = true;
   candidateAssemblyReady = false;
   regionMotionGroups = [];
+  regionSeparationTransitions.clear();
+  reframeAfterSeparation = false;
   componentTuningOverrides.clear();
   componentTimelineOverrides.clear();
   syncMotionTuningControls(null);
@@ -2775,6 +2870,26 @@ function animate() {
     if (explosionMotion.active && amount >= 1) explosionMotion.active = false;
   }
 
+  if (candidateAssemblyReady && regionSeparationTransitions.size) {
+    for (const [regionId, transition] of [...regionSeparationTransitions.entries()]) {
+      const motion = regionMotionGroups.find((item) => item.region.id === regionId);
+      if (!motion) {
+        regionSeparationTransitions.delete(regionId);
+        continue;
+      }
+      const raw = clamp((now - transition.startedAt) / transition.duration, 0, 1);
+      motion.group.position.lerpVectors(transition.from, transition.to, easeOutCubic(raw));
+      if (raw >= 1) {
+        motion.group.position.copy(transition.to);
+        regionSeparationTransitions.delete(regionId);
+      }
+    }
+    if (!regionSeparationTransitions.size && reframeAfterSeparation) {
+      reframeAfterSeparation = false;
+      if (isExplodedCompositionActive()) frameExplodedAssembly();
+    }
+  }
+
   if (cameraTransition && camera && controls) {
     const transition = cameraTransition;
     const raw = clamp((now - transition.startedAt) / transition.duration, 0, 1);
@@ -2823,6 +2938,11 @@ selectedFocusButton.addEventListener("click", focusSelectedComponent);
 selectedCameraAngle.addEventListener("change", focusSelectedComponent);
 selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
 selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
+explosionLayoutButtons.forEach((button) => {
+  button.addEventListener("click", () => applyExplosionLayoutPreset(button.dataset.explosionLayout));
+});
+syncExplosionLayoutControls();
+motionSeparationInput.addEventListener("input", () => updateSelectedMotionTuning("separation", motionSeparationInput.value));
 motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("distance", motionDistanceInput.value));
 motionRotationInput.addEventListener("input", () => updateSelectedMotionTuning("rotation", motionRotationInput.value));
 motionSpeedInput.addEventListener("input", () => updateSelectedMotionTuning("speed", motionSpeedInput.value));
