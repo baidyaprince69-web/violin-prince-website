@@ -293,7 +293,7 @@ This directory is standalone. It is not imported by index.html, does not replace
 
 ## Local device performance report — December 6, 2026
 
-- Added a five-second, browser-local performance test inside Scene, rig & component explorer. It measures average FPS, average / p95 / maximum frame interval, long-task count and duration while the current model/view remains active.
+- Added a five-second, browser-local performance test beside the collapsible Scene, rig & component explorer. It measures average FPS, average / p95 / maximum frame interval, long-task count and duration while the current model/view remains active.
 - The exported JSON records coarse device hints (logical CPU count and device memory when available), viewport and device-pixel ratio, actual renderer pixel ratio / antialias setting / WebGL version, source model mesh and triangle counts, candidate component count, exploded state, and measured frame statistics.
 - The report is created entirely in the user's browser. No hardware report or model data is sent to a server. Export is an explicit button action and produces violin-prince-device-diagnostic.json.
 - The report includes an interpretation caveat: frame pacing depends on background load, power mode, thermals, and drivers. It is intended to capture a test on the target physical PC, not to certify a device from browser-declared memory/CPU hints.
