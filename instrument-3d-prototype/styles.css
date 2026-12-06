@@ -430,6 +430,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .motion-preset-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #8f8679; font: 9px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
 .motion-preset-heading output { color: var(--brass-light); font: 9px var(--mono); letter-spacing: .1em; }
 .motion-preset-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.explosion-layout-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.explosion-layout-preset { min-height: 27px; }
 .motion-preset {
   min-width: 0;
   min-height: 29px;
