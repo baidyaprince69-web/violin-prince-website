@@ -199,3 +199,15 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Final Playwright check used the supplied original 9.90 MB GLB and Chromium with software WebGL (SwiftShader). Desktop 1440×1000 and mobile 390×844 each showed all 17 component groups inside the camera frustum and all 16 named labels visible, unclipped, and without pairwise overlap.
 - The same browser run completed Explode → Assemble → global Out → global In. All groups returned to their original assembled transforms; overview auto-rotation resumed; no page errors, console errors, or failed network requests were recorded.
 - Software-rendered browser testing does not replace physical-device GPU testing, and the topology-backed candidate identities still need artist review.
+
+## Exploded layout controls and independent part separation — December 6, 2026
+
+- Added three named global exploded-layout presets in the Motion settings panel: **Compact** (0.76×), **Studio** (1.00×), and **Wide** (1.34×). They apply to all 17 groups and animate into place immediately when the composition is already exploded; otherwise the choice is retained for the next Explode action.
+- Added a separate per-component **Part separation** control (0.45×–1.90×). On an exploded component it smoothly moves only that component to the new spacing target. The control is independent of **Travel distance**, which now scales the motion arc while the final exploded offset remains governed by Part separation and the overall layout preset.
+- Reset restores the selected part's spacing to 1.00× and its Studio/timeline defaults without resetting the user's global layout choice.
+- Opening Motion settings now collapses the tall Scene & rig audit, scrolls the panel to the editor, and switches the selected-part footer from sticky to normal document flow. The Motion settings flex item no longer shrinks below its contents, so the new controls remain clickable on narrow screens.
+- Extended the adaptive label solver's search radius through 384 px. The extra portrait space gives labels more vertical placement options when 16 labels cluster around the instrument's neck/body.
+- Actual-GLB Playwright verification: Compact/Studio/Wide produce 0.76×/1.00×/1.34× displacement ratios; setting a selected component to 1.70× changes its final offset by exactly 1.70×; changing Travel distance to 2.00× does not change that final offset; Reset restores separation to 1.00×.
+- At 390×844, the three global layout controls were clickable with the selected-part footer below the editor. All 17 component groups remained inside the camera frame, all 16 labels were visible and unclipped, and there were no label overlaps or horizontal page overflow.
+- The same run completed **Explode → Assemble → global Out → global In**, restoring all component transforms and overview auto-rotation. No page errors, console errors, or failed requests were recorded.
+- Tests used Chromium with software WebGL (SwiftShader), not physical-device GPU rendering. Physical GPU checks and artist review remain outstanding.
