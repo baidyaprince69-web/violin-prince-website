@@ -211,3 +211,11 @@ This directory is standalone. It is not imported by index.html, does not replace
 - At 390×844, the three global layout controls were clickable with the selected-part footer below the editor. All 17 component groups remained inside the camera frame, all 16 labels were visible and unclipped, and there were no label overlaps or horizontal page overflow.
 - The same run completed **Explode → Assemble → global Out → global In**, restoring all component transforms and overview auto-rotation. No page errors, console errors, or failed requests were recorded.
 - Tests used Chromium with software WebGL (SwiftShader), not physical-device GPU rendering. Physical GPU checks and artist review remain outstanding.
+
+
+## Selected-part exploded position controls — December 6, 2026
+
+- Added independent per-component **X / Y / Z exploded-position offsets** alongside Part separation. Each axis ranges from −1.25 to +1.25 normalized model-space units; zero preserves the authored exploded direction.
+- Offsets are stored per candidate component, remain independent of Travel distance and named animation presets, and update the selected part live while exploded. The global Compact / Studio / Wide scale is applied consistently.
+- Reset restores all three offsets to zero with the other selected-part defaults.
+- Candidate labels and triangle counts remain explicitly provisional where the source topology cannot prove a physical-part identity.
