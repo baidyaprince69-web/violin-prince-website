@@ -219,3 +219,13 @@ This directory is standalone. It is not imported by index.html, does not replace
 - Offsets are stored per candidate component, remain independent of Travel distance and named animation presets, and update the selected part live while exploded. The global Compact / Studio / Wide scale is applied consistently.
 - Reset restores all three offsets to zero with the other selected-part defaults.
 - Candidate labels and triangle counts remain explicitly provisional where the source topology cannot prove a physical-part identity.
+
+
+## Bounds-fitted component focus and independent close-up zoom — December 6, 2026
+
+- Replaced the fixed bounding-sphere camera distance with a field-of-view fit calculated from all eight corners of the selected component's actual world-space bounds. The fit accounts for camera direction, viewport aspect ratio, perspective FOV, and depth toward the camera.
+- This makes Focus more consistent for both broad plates and narrow/elongated candidate geometry, without changing component transforms or exploded offsets.
+- Added a separate per-component **Focus zoom** slider from 0.75× to 1.65×. At 1.00× the selected component is fitted with a small margin; higher values create a closer crop and lower values show more surrounding space.
+- Zoom values are stored independently by candidate component. Changing the slider while that component is focused smoothly updates the camera; otherwise the value is saved for the next Focus action.
+- Focus zoom is independent of Part separation, X/Y/Z exploded offsets, Travel distance, and animation presets. Model replacement clears per-component focus preferences.
+- The new slider remains inside the scrollable Motion editor, preserving the compact inspector and existing mobile footer layout.
