@@ -319,3 +319,10 @@ This page is an educational 3D instrument demonstration, not a human performer o
 - Preserve accurate component identities and creator-approved naming.
 
 The animation system uses rigid component/object transforms and pivots. **A human character, finger rig, skin-weighted violin body, bow-playing animation, and embedded animation clips are not requirements.** The absence of those systems in the supplied GLB is not a defect for this project. The remaining asset-related work is to ensure the visible geometry and the 17 candidate group assignments accurately correspond to the real physical violin components.
+
+## Double-click component zoom
+
+- Single-clicking a component continues to select and highlight it.
+- Double-clicking a visible component surface or its 3D callout label smoothly moves the camera to frame that exact component.
+- The camera uses the selected component's world-space bounds and preserves the existing three-quarter / alternate-angle focus controls.
+- Double-click zoom is a camera/view action only. It does not change component geometry, explode spacing, visibility, or assembly state.
