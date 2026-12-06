@@ -2626,6 +2626,8 @@ function installModel(gltf, fileName) {
   reframeAfterSeparation = false;
   if (controls) controls.autoRotate = true;
   candidateAssemblyReady = false;
+  viewer.classList.remove("is-component-pick-ready");
+  componentPointerDown = null;
   regionMotionGroups = [];
   regionSeparationTransitions.clear();
   reframeAfterSeparation = false;
