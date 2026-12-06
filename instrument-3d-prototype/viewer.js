@@ -33,6 +33,7 @@ const focusZoomInput = $("#focus-zoom");
 const focusZoomValue = $("#focus-zoom-value");
 const motionAxisInputs = { x: $("#motion-offset-x"), y: $("#motion-offset-y"), z: $("#motion-offset-z") };
 const motionAxisValues = { x: $("#motion-offset-x-value"), y: $("#motion-offset-y-value"), z: $("#motion-offset-z-value") };
+const moveGizmoToggleButton = $("#move-gizmo-toggle");
 const motionDistanceInput = $("#motion-distance");
 const motionRotationInput = $("#motion-rotation");
 const motionSpeedInput = $("#motion-speed");
@@ -290,7 +291,19 @@ let selectedRecord = null;
 let labelsVisible = true;
 const componentPickRaycaster = new THREE.Raycaster();
 const componentPickNdc = new THREE.Vector2();
+const moveGizmoRaycaster = new THREE.Raycaster();
 let componentPointerDown = null;
+let moveGizmoGroup = null;
+let moveGizmoHandles = [];
+let moveGizmoEnabled = false;
+let moveGizmoWasReady = false;
+let moveGizmoReferenceDistance = 0;
+let moveGizmoDrag = null;
+const MOVE_AXIS_DIRECTIONS = Object.freeze({
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1)
+});
 let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: false, expanded: false };
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
@@ -401,9 +414,10 @@ function createThreeScene() {
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute("aria-label", "Three-dimensional violin model. Click a component to inspect it; drag to rotate and scroll to zoom.");
   renderer.domElement.title = "Click a visible component to inspect it · Drag to rotate · Scroll to zoom";
-  renderer.domElement.addEventListener("pointerdown", beginComponentPointerPick, { passive: true });
-  renderer.domElement.addEventListener("pointerup", finishComponentPointerPick, { passive: true });
-  renderer.domElement.addEventListener("pointercancel", cancelComponentPointerPick, { passive: true });
+  renderer.domElement.addEventListener("pointerdown", beginComponentPointerPick);
+  renderer.domElement.addEventListener("pointermove", moveGizmoPointerMove);
+  renderer.domElement.addEventListener("pointerup", finishComponentPointerPick);
+  renderer.domElement.addEventListener("pointercancel", cancelComponentPointerPick);
   viewer.prepend(renderer.domElement);
 
   labelRenderer = new CSS2DRenderer();
@@ -435,12 +449,140 @@ function createThreeScene() {
 }
 
 
+function getMoveGizmoHandleAtPoint(clientX, clientY) {
+  if (!moveGizmoEnabled || !moveGizmoGroup?.visible || !camera || !renderer) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+  componentPickNdc.set(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  moveGizmoRaycaster.setFromCamera(componentPickNdc, camera);
+  const hits = moveGizmoRaycaster.intersectObjects(moveGizmoHandles, false);
+  return hits[0]?.object || null;
+}
+
+function getWorldAxisDragParameter(clientX, clientY, origin, axis) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  componentPickNdc.set(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  moveGizmoRaycaster.setFromCamera(componentPickNdc, camera);
+  const ray = moveGizmoRaycaster.ray;
+  const fromOrigin = ray.origin.clone().sub(origin);
+  const rayAxisDot = ray.direction.dot(axis);
+  const denominator = 1 - rayAxisDot * rayAxisDot;
+  if (denominator < 0.025) return null;
+  return (axis.dot(fromOrigin) - rayAxisDot * ray.direction.dot(fromOrigin)) / denominator;
+}
+
+function beginMoveGizmoDrag(event) {
+  const handle = getMoveGizmoHandleAtPoint(event.clientX, event.clientY);
+  if (!handle || !selectedCandidateRegionId || !isMoveGizmoReady()) return false;
+  const axisId = handle.userData.moveAxis;
+  const axis = MOVE_AXIS_DIRECTIONS[axisId];
+  const motion = getSelectedRegionMotion();
+  if (!axis || !motion) return false;
+  const origin = moveGizmoGroup.position.clone();
+  const startParameter = getWorldAxisDragParameter(event.clientX, event.clientY, origin, axis);
+  if (startParameter === null) {
+    setStatus(axisId.toUpperCase() + " AXIS · CHANGE VIEW ANGLE", "ready");
+    return false;
+  }
+  const offsetKey = "offset" + axisId.toUpperCase();
+  const layoutUnit = motion.explodedPosition.length() * getExplosionLayoutScale();
+  const savedAutoRotate = controls.autoRotate;
+  const savedDamping = controls.enableDamping;
+  controls.autoRotate = false;
+  controls.enableDamping = false;
+  controls.update();
+  moveGizmoDrag = {
+    pointerId: event.pointerId,
+    axisId,
+    axis: axis.clone(),
+    motion,
+    origin,
+    startParameter,
+    startOffset: motion.tuning[offsetKey] || 0,
+    startGroupPosition: motion.group.position.clone(),
+    layoutUnit: Math.max(0.0001, layoutUnit),
+    savedAutoRotate,
+    savedDamping
+  };
+  componentPointerDown = null;
+  renderer.domElement.classList.add("is-moving-component");
+  renderer.domElement.setPointerCapture?.(event.pointerId);
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  setStatus("MOVE · " + axisId.toUpperCase() + " AXIS", "ready");
+  return true;
+}
+
+function updateMoveGizmoAxisReadout(motion) {
+  for (const axisId of ["x", "y", "z"]) {
+    const key = "offset" + axisId.toUpperCase();
+    const value = motion.tuning[key] || 0;
+    motionAxisInputs[axisId].value = String(value);
+    motionAxisValues[axisId].value = (value > 0 ? "+" : "") + value.toFixed(2);
+  }
+}
+
+function moveGizmoPointerMove(event) {
+  if (!moveGizmoDrag || moveGizmoDrag.pointerId !== event.pointerId) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const drag = moveGizmoDrag;
+  const currentParameter = getWorldAxisDragParameter(
+    event.clientX, event.clientY, drag.origin, drag.axis
+  );
+  if (currentParameter === null) return;
+  const worldDelta = currentParameter - drag.startParameter;
+  const rawValue = drag.startOffset + worldDelta / drag.layoutUnit;
+  const value = clamp(Math.round(rawValue / 0.05) * 0.05, -1.25, 1.25);
+  const actualDelta = (value - drag.startOffset) * drag.layoutUnit;
+  const key = "offset" + drag.axisId.toUpperCase();
+  drag.motion.tuning[key] = Number(value.toFixed(2));
+  drag.motion.tuning.presetId = "custom";
+  componentTuningOverrides.set(drag.motion.region.id, { ...drag.motion.tuning });
+  drag.motion.group.position.copy(drag.startGroupPosition).addScaledVector(drag.axis, actualDelta);
+  moveGizmoGroup.position.copy(drag.origin).addScaledVector(drag.axis, actualDelta);
+  updateMoveGizmoAxisReadout(drag.motion);
+}
+
+function finishMoveGizmoDrag(event, cancelled = false) {
+  if (!moveGizmoDrag || (event && moveGizmoDrag.pointerId !== event.pointerId)) return false;
+  const drag = moveGizmoDrag;
+  moveGizmoDrag = null;
+  renderer.domElement.classList.remove("is-moving-component");
+  if (drag.motion && regionMotionGroups.includes(drag.motion)) {
+    drag.motion.group.position.copy(getRegionExplosionTarget(drag.motion));
+    if (moveGizmoGroup) positionMoveGizmo(drag.motion);
+    syncMotionTuningControls(drag.motion.region.id);
+  }
+  controls.enableDamping = drag.savedDamping;
+  controls.autoRotate = drag.savedAutoRotate;
+  controls.enabled = true;
+  if (event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (renderer.domElement.hasPointerCapture?.(event.pointerId)) {
+      renderer.domElement.releasePointerCapture(event.pointerId);
+    }
+  }
+  setStatus(cancelled ? "MOVE CANCELLED · LAST POSITION KEPT" : "PART POSITION UPDATED · " + drag.axisId.toUpperCase(), "ready");
+  return true;
+}
+
 function beginComponentPointerPick(event) {
   if (event.button !== 0) return;
+  if (beginMoveGizmoDrag(event)) return;
   componentPointerDown = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
 }
 
 function cancelComponentPointerPick(event) {
+  if (finishMoveGizmoDrag(event, true)) return;
   if (!componentPointerDown || componentPointerDown.pointerId === event.pointerId) {
     componentPointerDown = null;
   }
@@ -493,6 +635,7 @@ function getCandidateRegionAtPoint(clientX, clientY) {
 }
 
 function finishComponentPointerPick(event) {
+  if (finishMoveGizmoDrag(event)) return;
   const start = componentPointerDown;
   componentPointerDown = null;
   if (!start || start.pointerId !== event.pointerId) return;
@@ -1794,6 +1937,121 @@ function getSelectedRegionMotion() {
   return regionMotionGroups.find((motion) => motion.region.id === selectedCandidateRegionId) || null;
 }
 
+function isMoveGizmoReady() {
+  return Boolean(
+    moveGizmoEnabled && selectedCandidateRegionId && candidateAssemblyReady &&
+    isExplodedCompositionActive() && !explosionMotion.active &&
+    !componentSequenceMotion && regionSeparationTransitions.size === 0 &&
+    !moveGizmoDrag
+  );
+}
+
+function createMoveGizmo() {
+  if (moveGizmoGroup) return moveGizmoGroup;
+  moveGizmoGroup = new THREE.Group();
+  moveGizmoGroup.name = "World-axis component move handles";
+  moveGizmoGroup.renderOrder = 1000;
+  const axisStyles = {
+    x: { color: 0xd7a66c, label: "X" },
+    y: { color: 0x9bd5c7, label: "Y" },
+    z: { color: 0x8fb6df, label: "Z" }
+  };
+  const length = clamp(camera.position.distanceTo(controls.target) * 0.15, 0.22, 0.36);
+  const handleRadius = 0.047;
+  for (const axisId of ["x", "y", "z"]) {
+    const direction = MOVE_AXIS_DIRECTIONS[axisId];
+    const style = axisStyles[axisId];
+    const end = direction.clone().multiplyScalar(length);
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), end]);
+    const lineMaterial = new THREE.LineBasicMaterial({ color: style.color, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false });
+    const line = new THREE.Line(lineGeometry, lineMaterial);
+    line.renderOrder = 1000;
+    moveGizmoGroup.add(line);
+
+    const handleGeometry = new THREE.SphereGeometry(handleRadius, 12, 8);
+    const handleMaterial = new THREE.MeshBasicMaterial({ color: style.color, depthTest: false, depthWrite: false });
+    const handle = new THREE.Mesh(handleGeometry, handleMaterial);
+    handle.position.copy(end);
+    handle.userData.moveAxis = axisId;
+    handle.renderOrder = 1001;
+    moveGizmoGroup.add(handle);
+    moveGizmoHandles.push(handle);
+
+    const labelElement = document.createElement("span");
+    labelElement.className = "move-axis-label move-axis-label--" + axisId;
+    labelElement.textContent = style.label;
+    const axisLabel = new CSS2DObject(labelElement);
+    axisLabel.position.copy(end).multiplyScalar(1.28);
+    axisLabel.renderOrder = 1002;
+    moveGizmoGroup.add(axisLabel);
+  }
+  const center = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf3eee4, depthTest: false, depthWrite: false })
+  );
+  center.renderOrder = 1002;
+  moveGizmoGroup.add(center);
+  moveGizmoGroup.visible = false;
+  scene.add(moveGizmoGroup);
+  return moveGizmoGroup;
+}
+
+function positionMoveGizmo(motion) {
+  if (!motion || !moveGizmoGroup) return;
+  scene.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(motion.group);
+  if (bounds.isEmpty()) return;
+  bounds.getCenter(moveGizmoGroup.position);
+  if (!moveGizmoReferenceDistance) {
+    moveGizmoReferenceDistance = Math.max(0.05, camera.position.distanceTo(moveGizmoGroup.position));
+  }
+  updateMoveGizmoScale();
+  moveGizmoGroup.updateMatrixWorld(true);
+}
+
+function updateMoveGizmoScale() {
+  if (!moveGizmoGroup || !camera || !moveGizmoReferenceDistance) return;
+  const cameraDistance = Math.max(0.025, camera.position.distanceTo(moveGizmoGroup.position));
+  const scale = clamp(cameraDistance / moveGizmoReferenceDistance, 0.08, 3.0);
+  if (Math.abs(moveGizmoGroup.scale.x - scale) > 0.001) moveGizmoGroup.scale.setScalar(scale);
+}
+
+function syncMoveGizmoAvailability(forceReposition = false) {
+  const hasSelection = Boolean(selectedCandidateRegionId && candidateAssemblyReady);
+  const exploded = isExplodedCompositionActive();
+  if (!hasSelection || !exploded) moveGizmoEnabled = false;
+
+  if (moveGizmoEnabled) {
+    const hasMotion = explosionMotion.active || Boolean(componentSequenceMotion) || regionSeparationTransitions.size > 0;
+    if (hasMotion) {
+      if (moveGizmoGroup?.visible) moveGizmoGroup.visible = false;
+      moveGizmoWasReady = false;
+    } else {
+      createMoveGizmo();
+      const becameReady = !moveGizmoWasReady;
+      if (forceReposition || becameReady) {
+        const motion = getSelectedRegionMotion();
+        if (motion) positionMoveGizmo(motion);
+      }
+      if (!moveGizmoGroup.visible) moveGizmoGroup.visible = true;
+      moveGizmoWasReady = true;
+    }
+  } else {
+    if (moveGizmoGroup?.visible) moveGizmoGroup.visible = false;
+    moveGizmoWasReady = false;
+  }
+
+  const disabled = !(hasSelection && exploded);
+  const label = moveGizmoEnabled ? "Hide handles" : "Show handles";
+  const pressed = String(moveGizmoEnabled);
+  if (moveGizmoToggleButton.disabled !== disabled) moveGizmoToggleButton.disabled = disabled;
+  if (moveGizmoToggleButton.textContent !== label) moveGizmoToggleButton.textContent = label;
+  if (moveGizmoToggleButton.getAttribute("aria-pressed") !== pressed) moveGizmoToggleButton.setAttribute("aria-pressed", pressed);
+  if (viewer.classList.contains("is-move-gizmo-active") !== moveGizmoEnabled) {
+    viewer.classList.toggle("is-move-gizmo-active", moveGizmoEnabled);
+  }
+}
+
 function transitionCameraTo(position, target, targetUp = camera.up, duration = 650) {
   if (!camera || !controls) return;
   controls.autoRotate = false;
@@ -2032,6 +2290,7 @@ function selectCandidateRegion(region, button) {
     selectedIslands + " mapped topology islands | " +
     selectedTriangles.toLocaleString() + " mapped triangles";
 
+  syncMoveGizmoAvailability(true);
   setStatus(region.id.toUpperCase() + " REGION SELECTED", "ready");
 }
 
@@ -2628,6 +2887,12 @@ function installModel(gltf, fileName) {
   candidateAssemblyReady = false;
   viewer.classList.remove("is-component-pick-ready");
   componentPointerDown = null;
+  if (moveGizmoDrag) finishMoveGizmoDrag(null, true);
+  moveGizmoEnabled = false;
+  if (moveGizmoGroup) moveGizmoGroup.visible = false;
+  moveGizmoWasReady = false;
+  moveGizmoReferenceDistance = 0;
+  if (moveGizmoGroup) moveGizmoGroup.scale.setScalar(1);
   regionMotionGroups = [];
   regionSeparationTransitions.clear();
   reframeAfterSeparation = false;
@@ -3085,6 +3350,8 @@ function animate() {
     modelScene?.updateMatrixWorld(true);
     updateCandidateLabelLayout();
   }
+  syncMoveGizmoAvailability();
+  updateMoveGizmoScale();
   if (renderer) renderer.render(scene, camera);
   if (modelMixer) modelMixer.update(modelClock.getDelta());
   else modelClock.getDelta();
@@ -3106,6 +3373,12 @@ selectedFocusButton.addEventListener("click", focusSelectedComponent);
 selectedCameraAngle.addEventListener("change", focusSelectedComponent);
 selectedIsolateButton.addEventListener("click", isolateSelectedComponent);
 selectedRestoreButton.addEventListener("click", restoreComponentVisibility);
+moveGizmoToggleButton.addEventListener("click", () => {
+  if (!selectedCandidateRegionId || !isExplodedCompositionActive()) return;
+  moveGizmoEnabled = !moveGizmoEnabled;
+  syncMoveGizmoAvailability(true);
+  setStatus(moveGizmoEnabled ? "WORLD-AXIS MOVE HANDLES READY" : "MOVE HANDLES HIDDEN", "ready");
+});
 explosionLayoutButtons.forEach((button) => {
   button.addEventListener("click", () => applyExplosionLayoutPreset(button.dataset.explosionLayout));
 });
@@ -3181,5 +3454,15 @@ window.addEventListener("pagehide", () => {
   cancelAnimationFrame(animationFrame);
   resizeObserver?.disconnect();
   controls?.dispose();
+  if (moveGizmoGroup) {
+    moveGizmoGroup.traverse((object) => {
+      object.geometry?.dispose?.();
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.filter(Boolean).forEach((material) => {
+        if (material.map) material.map.dispose();
+        material.dispose();
+      });
+    });
+  }
   renderer?.dispose();
 });
