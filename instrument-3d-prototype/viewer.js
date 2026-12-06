@@ -270,6 +270,7 @@ let explosionMotion = { from: 0, to: 0, startedAt: 0, duration: 850, active: fal
 let defaultCameraPosition = new THREE.Vector3();
 let defaultTarget = new THREE.Vector3();
 let modelRadius = 0.4;
+let lastCandidateLabelLayoutAt = 0;
 
 function getExplosionDistance() {
   return clamp(modelRadius * 0.38, 0.12, 0.24);
@@ -842,11 +843,16 @@ function createRegionLabel(region, group) {
   const anchor = document.createElement("div");
   anchor.className = "model-pin-region-anchor";
   anchor.style.pointerEvents = "none";
+  const leader = document.createElement("span");
+  leader.className = "model-pin-region-leader";
+  leader.setAttribute("aria-hidden", "true");
   const button = document.createElement("button");
   button.type = "button";
   button.className = "model-pin model-pin-region";
-  anchor.appendChild(button);
+  anchor.append(leader, button);
   button.textContent = region.shortLabel;
+  button.style.setProperty("--layout-offset-x", "0px");
+  button.style.setProperty("--layout-offset-y", "0px");
   button.setAttribute("aria-label", "Select " + region.label);
   button.style.opacity = "0";
   button.style.pointerEvents = "none";
@@ -869,7 +875,103 @@ function createRegionLabel(region, group) {
   group.add(marker);
   region.labelElement = button;
   region.labelAnchorElement = anchor;
+  region.labelLeaderElement = leader;
+  region.labelObject = marker;
   return marker;
+}
+
+function updateCandidateLabelLayout() {
+  if (!candidateAssemblyReady || !camera || !viewer.clientWidth || !viewer.clientHeight) return;
+
+  const width = viewer.clientWidth;
+  const height = viewer.clientHeight;
+  const projectedItems = [];
+  const worldPosition = new THREE.Vector3();
+
+  for (const motion of regionMotionGroups) {
+    const region = motion.region;
+    const label = region.labelElement;
+    const marker = region.labelObject;
+    if (!label || !marker || Number.parseFloat(label.style.opacity || "0") < 0.08) continue;
+
+    marker.getWorldPosition(worldPosition);
+    const projected = worldPosition.clone().project(camera);
+    const inDepth = projected.z >= -1 && projected.z <= 1;
+    const x = (projected.x * 0.5 + 0.5) * width;
+    const y = (-projected.y * 0.5 + 0.5) * height;
+    const measured = label.getBoundingClientRect();
+    const labelWidth = Math.max(42, measured.width || label.textContent.length * 5.8 + 20);
+    const labelHeight = Math.max(20, measured.height || 24);
+
+    region.labelAnchorElement.style.visibility = inDepth ? "visible" : "hidden";
+    if (!inDepth) continue;
+
+    projectedItems.push({
+      region,
+      label,
+      x,
+      y,
+      width: labelWidth,
+      height: labelHeight,
+      priority: region.id === selectedCandidateRegionId ? -1 : candidateRegions.indexOf(region)
+    });
+  }
+
+  projectedItems.sort((a, b) => a.priority - b.priority);
+  const placed = [];
+  const angles = Array.from({ length: 24 }, (_, index) => index * Math.PI / 12);
+  const rings = [0, 32, 64, 96, 128, 160];
+
+  for (const item of projectedItems) {
+    let best = null;
+    for (const angle of angles) {
+      const dxUnit = Math.cos(angle);
+      const dyUnit = Math.sin(angle);
+      const edgeDistance = Math.abs(dxUnit) * item.width * 0.5 + Math.abs(dyUnit) * item.height * 0.5 + 18;
+
+      for (const ring of rings) {
+        const distance = edgeDistance + ring;
+        const dx = dxUnit * distance;
+        const dy = dyUnit * distance;
+        const collisionGap = 4;
+        const left = item.x + dx - item.width * 0.5 - collisionGap;
+        const right = left + item.width + collisionGap * 2;
+        const top = item.y + dy - item.height * 0.5 - collisionGap;
+        const bottom = top + item.height + collisionGap * 2;
+        const overflow = Math.max(0, 8 - left) + Math.max(0, right - (width - 8)) +
+          Math.max(0, 8 - top) + Math.max(0, bottom - (height - 8));
+        let overlapArea = 0;
+        for (const other of placed) {
+          const overlapWidth = Math.max(0, Math.min(right, other.right) - Math.max(left, other.left));
+          const overlapHeight = Math.max(0, Math.min(bottom, other.bottom) - Math.max(top, other.top));
+          overlapArea += overlapWidth * overlapHeight;
+        }
+        let anchorHits = 0;
+        for (const other of projectedItems) {
+          if (other === item) continue;
+          if (other.x >= left - 5 && other.x <= right + 5 && other.y >= top - 5 && other.y <= bottom + 5) anchorHits += 1;
+        }
+        const score = overlapArea * 800 + (overlapArea > 0 ? 5000 : 0) + overflow * 220 + anchorHits * 700 + ring * 0.18 + distance * 0.035;
+        if (!best || score < best.score) {
+          best = { dx, dy, score, left, right, top, bottom };
+        }
+      }
+    }
+
+    if (!best) continue;
+    item.label.style.setProperty("--layout-offset-x", best.dx.toFixed(1) + "px");
+    item.label.style.setProperty("--layout-offset-y", best.dy.toFixed(1) + "px");
+    const distance = Math.hypot(best.dx, best.dy);
+    const angle = Math.atan2(best.dy, best.dx);
+    const unitX = Math.abs(Math.cos(angle));
+    const unitY = Math.abs(Math.sin(angle));
+    const labelEdge = unitX * item.width * 0.5 + unitY * item.height * 0.5;
+    const leaderLength = Math.max(0, distance - labelEdge - 3);
+    item.region.labelAnchorElement.style.setProperty("--leader-angle", angle.toFixed(4) + "rad");
+    item.region.labelAnchorElement.style.setProperty("--leader-length", leaderLength.toFixed(1) + "px");
+    item.region.labelLeaderElement.style.opacity = item.label.style.opacity || "0";
+    placed.push(best);
+  }
 }
 
 function buildCandidateAssembly() {
@@ -1107,6 +1209,8 @@ function buildCandidateAssembly() {
       region.labelElement?.remove();
       region.labelAnchorElement = null;
       region.labelElement = null;
+      region.labelLeaderElement = null;
+      region.labelObject = null;
       region.button?.classList.remove("is-active");
     }
     for (const record of partRecords) {
@@ -2075,6 +2179,8 @@ function installModel(gltf, fileName) {
       region.labelElement?.remove();
       region.labelAnchorElement = null;
       region.labelElement = null;
+      region.labelLeaderElement = null;
+      region.labelObject = null;
       region.button = null;
     }
     modelWrapper.remove(modelScene);
@@ -2472,6 +2578,12 @@ function animate() {
   }
 
   if (controls) controls.update();
+  if (candidateAssemblyReady && now - lastCandidateLabelLayoutAt >= 80) {
+    lastCandidateLabelLayoutAt = now;
+    camera.updateMatrixWorld(true);
+    modelScene?.updateMatrixWorld(true);
+    updateCandidateLabelLayout();
+  }
   if (renderer) renderer.render(scene, camera);
   if (modelMixer) modelMixer.update(modelClock.getDelta());
   else modelClock.getDelta();
