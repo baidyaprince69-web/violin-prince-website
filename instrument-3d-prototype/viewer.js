@@ -29,6 +29,8 @@ const explosionLayoutName = $("#explosion-layout-name");
 const explosionLayoutButtons = [...document.querySelectorAll("[data-explosion-layout]")];
 const motionSeparationInput = $("#motion-separation");
 const motionSeparationValue = $("#motion-separation-value");
+const focusZoomInput = $("#focus-zoom");
+const focusZoomValue = $("#focus-zoom-value");
 const motionAxisInputs = { x: $("#motion-offset-x"), y: $("#motion-offset-y"), z: $("#motion-offset-z") };
 const motionAxisValues = { x: $("#motion-offset-x-value"), y: $("#motion-offset-y-value"), z: $("#motion-offset-z-value") };
 const motionDistanceInput = $("#motion-distance");
@@ -81,6 +83,8 @@ let candidateAssemblyReady = false;
 let regionMotionGroups = [];
 let componentSequenceMotion = null;
 let selectedCandidateRegionId = null;
+let focusedRegionId = null;
+const componentFocusScales = new Map();
 let explosionLayoutPreset = "studio";
 let regionSeparationTransitions = new Map();
 let reframeAfterSeparation = false;
@@ -1499,6 +1503,7 @@ function syncMotionTuningControls(regionId = null) {
   const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
   motionSeparationInput.value = String(values.separation);
   motionSeparationValue.value = values.separation.toFixed(2) + "×";
+  syncComponentFocusControls(regionId);
   for (const axis of ["x", "y", "z"]) {
     const value = values["offset" + axis.toUpperCase()] || 0;
     motionAxisInputs[axis].value = String(value);
@@ -1724,6 +1729,7 @@ function transitionCameraTo(position, target, targetUp = camera.up, duration = 6
 
 function frameExplodedAssembly() {
   if (!camera || !controls || !regionMotionGroups.length) return;
+  focusedRegionId = null;
   const bounds = new THREE.Box3();
   for (const motion of regionMotionGroups) {
     if (motion.group.visible) bounds.expandByObject(motion.group);
@@ -1765,19 +1771,66 @@ function frameExplodedAssembly() {
 
 function frameAssembledOverview() {
   if (!camera || !controls) return;
+  focusedRegionId = null;
   transitionCameraTo(defaultCameraPosition, defaultTarget, new THREE.Vector3(0, 1, 0), 680);
   explodedCameraFramed = false;
   resumeAutoRotateAfterCameraTransition = true;
 }
 
+function getComponentFocusDistance(bounds, direction, targetUp) {
+  const center = bounds.getCenter(new THREE.Vector3());
+  const right = new THREE.Vector3().crossVectors(targetUp, direction).normalize();
+  const up = new THREE.Vector3().crossVectors(direction, right).normalize();
+  const halfVertical = THREE.MathUtils.degToRad(camera.getEffectiveFOV() * 0.5);
+  const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(0.01, camera.aspect));
+  let maxHorizontal = 0;
+  let maxVertical = 0;
+  let maxTowardCamera = 0;
+
+  for (let corner = 0; corner < 8; corner++) {
+    const point = new THREE.Vector3(
+      corner & 1 ? bounds.max.x : bounds.min.x,
+      corner & 2 ? bounds.max.y : bounds.min.y,
+      corner & 4 ? bounds.max.z : bounds.min.z
+    ).sub(center);
+    maxHorizontal = Math.max(maxHorizontal, Math.abs(point.dot(right)));
+    maxVertical = Math.max(maxVertical, Math.abs(point.dot(up)));
+    maxTowardCamera = Math.max(maxTowardCamera, point.dot(direction));
+  }
+
+  const fitMargin = camera.aspect < 0.78 ? 1.2 : 1.12;
+  const horizontalDistance = maxTowardCamera +
+    fitMargin * maxHorizontal / Math.max(0.06, Math.tan(halfHorizontal));
+  const verticalDistance = maxTowardCamera +
+    fitMargin * maxVertical / Math.max(0.06, Math.tan(halfVertical));
+  const radius = Math.max(bounds.getSize(new THREE.Vector3()).length() * 0.5, 0.018);
+  return Math.max(horizontalDistance, verticalDistance, radius * 1.15, 0.04);
+}
+
+function syncComponentFocusControls(regionId = null) {
+  const enabled = Boolean(regionId);
+  const scale = enabled ? (componentFocusScales.get(regionId) || 1) : 1;
+  focusZoomInput.value = String(scale);
+  focusZoomValue.value = scale.toFixed(2) + "×";
+  focusZoomInput.disabled = !enabled;
+}
+
+function updateSelectedFocusZoom(rawValue) {
+  if (!selectedCandidateRegionId) return;
+  const scale = clamp(Number(rawValue), 0.75, 1.65);
+  componentFocusScales.set(selectedCandidateRegionId, scale);
+  syncComponentFocusControls(selectedCandidateRegionId);
+  if (focusedRegionId === selectedCandidateRegionId) focusSelectedComponent();
+  else setStatus("FOCUS ZOOM SAVED · NEXT FOCUS", "ready");
+}
+
 function focusSelectedComponent() {
   const motion = getSelectedRegionMotion();
   if (!motion || !camera || !controls) return;
+  motion.group.updateWorldMatrix(true, true);
   const bounds = new THREE.Box3().setFromObject(motion.group);
   if (bounds.isEmpty()) return;
   const center = bounds.getCenter(new THREE.Vector3());
-  const size = bounds.getSize(new THREE.Vector3());
-  const radius = Math.max(size.length() * 0.5, modelRadius * 0.035, 0.018);
   const view = selectedCameraAngle.value || "three-quarter";
   const directions = {
     "three-quarter": new THREE.Vector3(1, 0.18, 0.4).normalize(),
@@ -1790,11 +1843,14 @@ function focusSelectedComponent() {
   const targetUp = view === "top"
     ? new THREE.Vector3(0, 0, -1)
     : new THREE.Vector3(0, 1, 0);
-  const distance = Math.max(radius * 3.1, radius + 0.12);
+  const fitDistance = getComponentFocusDistance(bounds, direction, targetUp);
+  const focusScale = componentFocusScales.get(motion.region.id) || 1;
+  const distance = fitDistance / focusScale;
   resumeAutoRotateAfterCameraTransition = false;
+  focusedRegionId = motion.region.id;
   transitionCameraTo(center.clone().addScaledVector(direction, distance), center, targetUp, 620);
-  controls.minDistance = Math.max(0.025, radius * 1.05);
-  controls.maxDistance = Math.max(2.5, modelRadius * 9.5);
+  controls.minDistance = Math.max(0.012, fitDistance / 2.2);
+  controls.maxDistance = Math.max(2.5, distance * 8, modelRadius * 18);
   setStatus("FOCUS · " + motion.region.label.toUpperCase() + " · " + view.replace("-", " ").toUpperCase(), "ready");
 }
 
@@ -1887,6 +1943,7 @@ function selectCandidateRegion(region, button) {
   selectedPart.querySelector(".selected-index").textContent =
     String(selectedIslands).padStart(2, "0");
   selectedPart.querySelector(".selected-copy strong").textContent = region.label;
+  syncComponentFocusControls(region.id);
   selectedPart.querySelector(".selected-copy small").textContent =
     region.note + " · " + selectedIslands + " topology islands · " +
     selectedTriangles.toLocaleString() + " triangles · " + region.confidence;
@@ -2151,6 +2208,8 @@ function deselectPart() {
   selectedPart.querySelector(".selected-index").textContent = "—";
   selectedPart.querySelector(".selected-copy strong").textContent = "No component selected";
   selectedPart.querySelector(".selected-copy small").textContent = "Select a marker or component name to inspect it.";
+  focusedRegionId = null;
+  syncComponentFocusControls(null);
 }
 
 function getCurrentExplosion(now) {
@@ -2490,6 +2549,9 @@ function installModel(gltf, fileName) {
   reframeAfterSeparation = false;
   componentTuningOverrides.clear();
   componentTimelineOverrides.clear();
+  componentFocusScales.clear();
+  focusedRegionId = null;
+  syncComponentFocusControls(null);
   syncMotionTuningControls(null);
   componentSequenceMotion = null;
   explosionMotion = {
@@ -2961,6 +3023,7 @@ explosionLayoutButtons.forEach((button) => {
 });
 syncExplosionLayoutControls();
 motionSeparationInput.addEventListener("input", () => updateSelectedMotionTuning("separation", motionSeparationInput.value));
+focusZoomInput.addEventListener("input", () => updateSelectedFocusZoom(focusZoomInput.value));
 motionAxisInputs.x.addEventListener("input", () => updateSelectedMotionTuning("offsetX", motionAxisInputs.x.value));
 motionAxisInputs.y.addEventListener("input", () => updateSelectedMotionTuning("offsetY", motionAxisInputs.y.value));
 motionAxisInputs.z.addEventListener("input", () => updateSelectedMotionTuning("offsetZ", motionAxisInputs.z.value));
