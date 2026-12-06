@@ -168,3 +168,13 @@ This is a software-rendered Chromium test, not a physical-device GPU performance
 ## Isolation
 
 This directory is standalone. It is not imported by index.html, does not replace the live Instrument section, and does not modify any of the site's video or playlist data. The 55-video spiral remains untouched.
+
+
+## Component focus and solo inspection — December 6, 2026
+
+- Selecting a named candidate component enables **Focus**, **Isolate**, and **Restore** actions in the selected-part footer.
+- **Focus** computes the selected group’s world-space bounds and smoothly moves the camera target and position to frame that component. It preserves the current viewing direction, disables auto-rotation while focused, and respects reduced-motion preferences.
+- **Isolate** stores the current visibility state for all 17 candidate groups, then hides the other 16 groups without deleting geometry or changing their transforms. **Restore** reinstates the saved visibility state exactly.
+- Changing the selected candidate while isolated restores the full assembly first. Deselecting, choosing a raw mesh/topology island, replacing the model, and resetting the view also clean up solo state.
+- Desktop and mobile Chromium checks loaded the original GLB, selected the Top Plate candidate, completed camera focus, entered solo view, restored all components, and reset the camera. Both Focus and Isolate enabled only for candidate-region selections; Restore enabled only during solo view. The mobile document remained 390 px wide at a 390 px viewport, with no horizontal overflow. No page or console errors were recorded.
+- This remains a presentation-level focus and visibility mode on static separated geometry; it does not create a mechanical rig or infer physical hinges.
