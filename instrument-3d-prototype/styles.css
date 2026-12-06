@@ -1235,3 +1235,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   border-top: 1px solid rgba(231, 214, 186, .10);
   border-bottom: 1px solid rgba(231, 214, 186, .10);
 }
+
+
+/* Direct 3D component picking */
+.viewer.is-component-pick-ready canvas { cursor: crosshair; }
+@media (pointer: coarse) {
+  .viewer.is-component-pick-ready canvas { cursor: default; }
+}
