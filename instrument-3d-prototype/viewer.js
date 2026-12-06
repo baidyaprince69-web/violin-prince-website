@@ -2317,37 +2317,25 @@ function focusSelectedComponent() {
 
 function isolateSelectedComponent() {
   const motion = getSelectedRegionMotion();
-  if (!motion || !candidateAssemblyReady) return;
-
-  // The same control toggles back to the complete assembly when this part is already isolated.
-  if (visibilityBeforeIsolation && isolatedRegionId === motion.region.id) {
-    restoreComponentVisibility();
-    return;
-  }
-
+  if (!motion || !candidateAssemblyReady || isolatedRegionId === motion.region.id) return;
   if (visibilityBeforeIsolation) restoreComponentVisibility();
   visibilityBeforeIsolation = new Map(regionMotionGroups.map((item) => [item.region.id, item.group.visible]));
   for (const item of regionMotionGroups) item.group.visible = item.region.id === motion.region.id;
   isolatedRegionId = motion.region.id;
-  selectedIsolateButton.textContent = "Show all";
-  selectedIsolateButton.title = "Restore the complete violin";
-  selectedIsolateButton.setAttribute("aria-label", "Restore all components");
+  selectedIsolateButton.textContent = "Isolated";
   selectedIsolateButton.setAttribute("aria-pressed", "true");
   selectedRestoreButton.disabled = false;
-  setStatus("SOLO VIEW · " + motion.region.label.toUpperCase() + " · CLICK SHOW ALL TO RESTORE", "ready");
+  setStatus("SOLO VIEW · " + motion.region.label.toUpperCase(), "ready");
 }
 
 function restoreComponentVisibility() {
-  if (visibilityBeforeIsolation) {
-    for (const item of regionMotionGroups) {
-      if (visibilityBeforeIsolation.has(item.region.id)) item.group.visible = visibilityBeforeIsolation.get(item.region.id);
-    }
+  if (!visibilityBeforeIsolation) return;
+  for (const item of regionMotionGroups) {
+    if (visibilityBeforeIsolation.has(item.region.id)) item.group.visible = visibilityBeforeIsolation.get(item.region.id);
   }
   visibilityBeforeIsolation = null;
   isolatedRegionId = null;
   selectedIsolateButton.textContent = "Isolate";
-  selectedIsolateButton.title = "Show only the selected component";
-  selectedIsolateButton.setAttribute("aria-label", "Isolate selected component");
   selectedIsolateButton.setAttribute("aria-pressed", "false");
   selectedRestoreButton.disabled = true;
   setStatus("ALL COMPONENTS RESTORED", "ready");
