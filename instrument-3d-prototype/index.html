@@ -197,6 +197,11 @@
                 </div>
                 <p class="motion-axis-note">Fine offsets shift the selected part along the model's X, Y and Z axes. Zero keeps its authored exploded direction.</p>
               </div>
+              <div class="motion-focus-block">
+                <label class="motion-tuning-row" for="focus-zoom"><span>Focus zoom</span><output id="focus-zoom-value">1.00×</output></label>
+                <input id="focus-zoom" class="motion-range" type="range" min="0.75" max="1.65" step="0.05" value="1" disabled>
+                <p class="motion-axis-note">1.00× fits the selected component. Increase for a closer view; decrease for more surrounding space.</p>
+              </div>
               <label class="motion-tuning-row" for="motion-distance"><span>Travel distance</span><output id="motion-distance-value" for="motion-distance">1.00×</output></label>
               <input id="motion-distance" class="motion-range" type="range" min="0.50" max="2.75" step="0.05" value="1" disabled>
               <label class="motion-tuning-row" for="motion-rotation"><span>Rotation amount</span><output id="motion-rotation-value" for="motion-rotation">1.00×</output></label>
