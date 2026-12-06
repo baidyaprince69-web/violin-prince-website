@@ -412,6 +412,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
 .creator-review-field select, .creator-review-field input, .creator-review-field textarea { width:100%; min-width:0; padding:6px 7px; border:1px solid rgba(229,211,180,.17); border-radius:5px; color:#d8cebe; background:#171713; font:9px var(--sans); }
 .creator-review-field textarea { resize:vertical; min-height:42px; line-height:1.4; }
 .creator-review-field input::placeholder, .creator-review-field textarea::placeholder { color:#70685e; }
+.device-diagnostics { display:grid; gap:7px; margin:10px 12px 12px; padding:10px; border:1px solid rgba(205,171,112,.16); border-radius:8px; background:rgba(0,0,0,.14); }
+.device-diagnostics-heading { display:flex; justify-content:space-between; gap:8px; color:#b9a27e; font:7px var(--mono); letter-spacing:.10em; }
+.device-diagnostics-heading span:last-child { color:#7d766b; }
+.device-diagnostics-intro, .device-diagnostic-summary { margin:0; color:#a69b89; font-size:9px; line-height:1.5; }
+.device-diagnostics-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.device-diagnostics-actions button { min-height:26px; padding:0 8px; border:1px solid rgba(205,171,112,.25); border-radius:6px; color:#d3c09d; background:rgba(205,171,112,.05); cursor:pointer; font:8px var(--mono); }
+.device-diagnostics-actions button:disabled { opacity:.38; cursor:not-allowed; }
+.device-diagnostic-report { max-height:170px; overflow:auto; margin:0; padding:8px; border:1px solid rgba(229,211,180,.10); border-radius:5px; color:#a99b86; background:rgba(0,0,0,.25); font:7px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.device-diagnostic-report[hidden] { display:none; }
 .compare-workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .compare-workspace-heading > div { display:grid; gap:3px; min-width:0; }
 .compare-eyebrow { margin:0; color:#a99472; font:8px var(--mono); letter-spacing:.13em; }
@@ -762,6 +771,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brass-light); o
   .creator-review-card-title strong { font-size:9px; }
   .creator-review-card-title small { font-size:6px; }
   .creator-review-actions button { min-height:25px; padding:0 7px; font-size:7px; }
+  .device-diagnostics { margin:8px 8px 10px; padding:8px; gap:6px; }
+  .device-diagnostics-intro, .device-diagnostic-summary { font-size:8px; }
+  .device-diagnostics-actions button { min-height:25px; font-size:7px; }
   .compare-toolbar { padding:0 9px 7px; }
   .compare-workspace { padding:8px 9px 10px; gap:7px; }
   .compare-candidate-list { max-height:108px; }
