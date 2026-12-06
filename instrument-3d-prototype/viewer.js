@@ -103,6 +103,12 @@ const loadingKicker = $("#loading-kicker");
 const sceneStats = $("#scene-stats");
 const hierarchyReport = $("#hierarchy-report");
 const animationClips = $("#animation-clips");
+const rigReadinessPanel = $("#rig-readiness");
+const rigReadinessStatus = $("#rig-readiness-status");
+const rigReadinessGrid = $("#rig-readiness-grid");
+const rigReadinessNote = $("#rig-readiness-note");
+const rigReadinessExportButton = $("#rig-readiness-export");
+let lastRigReadinessReport = null;
 const geometryIslands = $("#geometry-islands");
 const sceneAudit = $("#scene-audit");
 let activeIslandOverlays = [];
@@ -958,6 +964,279 @@ function getObjectPath(object, root) {
     current = current.parent;
   }
   return path.join(" / ");
+}
+
+
+function readAttributeComponent(attribute, index, component) {
+  if (!attribute || component >= attribute.itemSize) return 0;
+  if (component === 0) return attribute.getX(index);
+  if (component === 1) return attribute.getY(index);
+  if (component === 2) return attribute.getZ(index);
+  if (component === 3) return attribute.getW(index);
+  return 0;
+}
+
+function inspectSkinnedMesh(mesh) {
+  const geometry = mesh.geometry;
+  const position = geometry?.getAttribute("position");
+  const skinIndex = geometry?.getAttribute("skinIndex") || geometry?.getAttribute("JOINTS_0");
+  const skinWeight = geometry?.getAttribute("skinWeight") || geometry?.getAttribute("WEIGHTS_0");
+  const bones = Array.isArray(mesh.skeleton?.bones) ? mesh.skeleton.bones : [];
+  const attributesMatch = Boolean(
+    position && skinIndex && skinWeight &&
+    skinIndex.itemSize >= 4 && skinWeight.itemSize >= 4 &&
+    skinIndex.count === position.count && skinWeight.count === position.count
+  );
+  let weightedVertices = 0;
+  let invalidWeightSumVertices = 0;
+  let outOfRangeJointInfluences = 0;
+
+  if (attributesMatch) {
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      let sum = 0;
+      let hasInfluence = false;
+      for (let component = 0; component < 4; component++) {
+        const weight = readAttributeComponent(skinWeight, vertex, component);
+        const joint = readAttributeComponent(skinIndex, vertex, component);
+        if (!Number.isFinite(weight) || weight < -0.0001) {
+          invalidWeightSumVertices++;
+          continue;
+        }
+        sum += weight;
+        if (weight > 0.0001) {
+          hasInfluence = true;
+          if (!Number.isFinite(joint) || joint < 0 || Math.floor(joint) !== joint || joint >= bones.length) {
+            outOfRangeJointInfluences++;
+          }
+        }
+      }
+      if (hasInfluence) {
+        weightedVertices++;
+        if (Math.abs(sum - 1) > 0.05) invalidWeightSumVertices++;
+      }
+    }
+  }
+
+  return {
+    name: mesh.name || "(unnamed skinned mesh)",
+    nodePath: mesh.name || "(unnamed)",
+    vertexCount: position?.count || 0,
+    skeletonBoneCount: bones.length,
+    hasSkinIndex: Boolean(skinIndex),
+    hasSkinWeight: Boolean(skinWeight),
+    attributesMatch,
+    weightedVertices,
+    invalidWeightSumVertices,
+    outOfRangeJointInfluences,
+    usable: Boolean(
+      attributesMatch && bones.length > 0 && weightedVertices > 0 &&
+      outOfRangeJointInfluences === 0
+    )
+  };
+}
+
+function collectRigReadiness(root, measured, clips) {
+  const meshes = [];
+  const bones = [];
+  const namedBowMeshes = [];
+  const morphTargetNames = new Set();
+  let morphTargetCount = 0;
+  let meshesWithMorphTargets = 0;
+  let meshesWithSkinAttributes = 0;
+
+  root.traverse((object) => {
+    if (object.isBone) bones.push(object);
+    if (!object.isMesh || !object.geometry) return;
+
+    meshes.push(object);
+    const geometry = object.geometry;
+    const attributes = geometry.attributes || {};
+    if (attributes.skinIndex || attributes.JOINTS_0 || attributes.skinWeight || attributes.WEIGHTS_0) {
+      meshesWithSkinAttributes++;
+    }
+
+    const morphAttributes = geometry.morphAttributes || {};
+    let meshMorphCount = 0;
+    for (const [attributeName, targets] of Object.entries(morphAttributes)) {
+      if (!Array.isArray(targets)) continue;
+      meshMorphCount += targets.length;
+      targets.forEach((target, index) => {
+        const name = geometry.morphTargetDictionary
+          ? Object.keys(geometry.morphTargetDictionary).find((key) => geometry.morphTargetDictionary[key] === index)
+          : null;
+        morphTargetNames.add(name || attributeName + " " + (index + 1));
+      });
+    }
+    morphTargetCount += meshMorphCount;
+    if (meshMorphCount) meshesWithMorphTargets++;
+
+    const namePath = getObjectPath(object, root) || object.name || "";
+    if (/\bbow\b/i.test(namePath)) {
+      namedBowMeshes.push({ name: object.name || "(unnamed)", nodePath: namePath });
+    }
+  });
+
+  const skinnedMeshes = meshes.filter((mesh) => mesh.isSkinnedMesh).map(inspectSkinnedMesh);
+  const usableSkinMeshes = skinnedMeshes.filter((mesh) => mesh.usable);
+  const skeletonBoneCount = new Set(
+    meshes.filter((mesh) => mesh.isSkinnedMesh)
+      .flatMap((mesh) => Array.isArray(mesh.skeleton?.bones) ? mesh.skeleton.bones : [])
+  ).size;
+  const animationClips = (Array.isArray(clips) ? clips : []).map((clip, index) => {
+    const tracks = Array.isArray(clip.tracks) ? clip.tracks : [];
+    const boneTracks = tracks.filter((track) =>
+      /(?:^|\.)bones\[[^\]]+\]\.(?:position|quaternion|scale)/i.test(track.name || "")
+    );
+    return {
+      name: clip.name || "Animation " + (index + 1),
+      durationSeconds: Number.isFinite(clip.duration) ? Number(clip.duration.toFixed(3)) : null,
+      trackCount: tracks.length,
+      boneTargetTrackCount: boneTracks.length,
+      trackNameSamples: tracks.slice(0, 8).map((track) => track.name)
+    };
+  });
+
+  const hasUsableSkinBinding = usableSkinMeshes.length > 0;
+  const checks = [
+    {
+      id: "skinned-mesh",
+      label: "Skinned mesh",
+      value: skinnedMeshes.length ? skinnedMeshes.length + " found" : "None found",
+      state: skinnedMeshes.length ? "pass" : "fail",
+      detail: skinnedMeshes.length
+        ? skinnedMeshes.map((mesh) => mesh.name).join(", ")
+        : "No Three.js SkinnedMesh objects were created from this file."
+    },
+    {
+      id: "joint-weights",
+      label: "Joint + weight bindings",
+      value: usableSkinMeshes.length + " / " + skinnedMeshes.length + " usable",
+      state: hasUsableSkinBinding ? "pass" : "fail",
+      detail: hasUsableSkinBinding
+        ? usableSkinMeshes.reduce((sum, mesh) => sum + mesh.weightedVertices, 0).toLocaleString() + " vertices have non-zero joint weights."
+        : "No skinned mesh has matching skinIndex / skinWeight attributes, non-zero vertex weights, and in-range joint references. These are the runtime equivalents of glTF JOINTS_0 / WEIGHTS_0."
+    },
+    {
+      id: "bone-hierarchy",
+      label: "Bone hierarchy",
+      value: measured.boneCount + " scene bones",
+      state: measured.boneCount ? "pass" : "fail",
+      detail: skeletonBoneCount
+        ? skeletonBoneCount + " bones are referenced by one or more skinned-mesh skeletons."
+        : "Scene nodes named like an armature are not sufficient; no skinned-mesh skeleton references these bones."
+    },
+    {
+      id: "animation-clips",
+      label: "Embedded animation",
+      value: animationClips.length + " clips",
+      state: animationClips.length ? "pass" : "warn",
+      detail: animationClips.length
+        ? animationClips.map((clip) => clip.name + " · " + clip.trackCount + " tracks · " + clip.boneTargetTrackCount + " explicit bone tracks").join("; ")
+        : "No animation clips are embedded. A valid weighted rig could still be animated by custom bone controls, but clips are not supplied."
+    },
+    {
+      id: "morph-targets",
+      label: "Morph targets",
+      value: morphTargetCount + " targets",
+      state: morphTargetCount ? "pass" : "warn",
+      detail: meshesWithMorphTargets
+        ? meshesWithMorphTargets + " meshes expose morph targets: " + [...morphTargetNames].slice(0, 8).join(", ")
+        : "No morph targets found. They are optional and do not replace a skeletal rig for finger, arm, or bow motion."
+    },
+    {
+      id: "bow-mesh",
+      label: "Named bow mesh",
+      value: namedBowMeshes.length ? namedBowMeshes.length + " found" : "Not found",
+      state: namedBowMeshes.length ? "pass" : "warn",
+      detail: namedBowMeshes.length
+        ? namedBowMeshes.map((item) => item.nodePath).join("; ")
+        : "No mesh node name contains “bow”. The bow may be combined into another mesh or named differently; confirm visually before assigning it a control."
+    }
+  ];
+
+  return {
+    schema: "violin-prince-rig-readiness",
+    version: 1,
+    model: {
+      name: root.name || "Imported model",
+      nodeCount: measured.nodeCount,
+      meshCount: measured.meshCount,
+      triangleCount: measured.triangleCount,
+      boneNodeCount: measured.boneCount
+    },
+    summary: {
+      skinReady: hasUsableSkinBinding,
+      label: hasUsableSkinBinding ? "SKINNED MESH STRUCTURE FOUND" : "STATIC / NON-SKINNED MODEL",
+      note: hasUsableSkinBinding
+        ? "Usable skin weights and joint references are present. This confirms structural skinning data only; an animator still needs to verify the skeleton hierarchy, influence quality, hand controls, and bow linkage."
+        : "This model cannot drive natural finger, arm, or bow articulation through a skeleton as loaded. The current Part in / Part out and exploded motions are presentation transforms, not skeletal animation. Import a replacement GLB with a skinned mesh and valid JOINTS_0 / WEIGHTS_0 bindings."
+    },
+    metrics: {
+      skinnedMeshCount: skinnedMeshes.length,
+      usableSkinnedMeshCount: usableSkinMeshes.length,
+      meshesWithSkinAttributes,
+      skeletonBoneCount,
+      animationClipCount: animationClips.length,
+      morphTargetCount,
+      meshesWithMorphTargets,
+      namedBowMeshCount: namedBowMeshes.length
+    },
+    checks,
+    skinnedMeshes,
+    namedBowMeshes,
+    animationClips,
+    morphTargetNames: [...morphTargetNames],
+    interpretation: "Automated structural inspection only. It does not certify deformation quality, anatomical correctness, hand/finger rigging, bow grip, or mechanical articulation. A visual animator review remains required."
+  };
+}
+
+function renderRigReadinessAudit(root, measured, clips) {
+  lastRigReadinessReport = {
+    ...collectRigReadiness(root, measured, clips),
+    exportedAt: new Date().toISOString()
+  };
+  rigReadinessStatus.textContent = lastRigReadinessReport.summary.label;
+  rigReadinessStatus.dataset.state = lastRigReadinessReport.summary.skinReady ? "pass" : "fail";
+  rigReadinessGrid.replaceChildren();
+
+  for (const check of lastRigReadinessReport.checks) {
+    const card = document.createElement("article");
+    card.className = "rig-check is-" + check.state;
+
+    const heading = document.createElement("div");
+    heading.className = "rig-check-heading";
+    const label = document.createElement("strong");
+    label.textContent = check.label;
+    const value = document.createElement("span");
+    value.textContent = check.value;
+    heading.append(label, value);
+
+    const detail = document.createElement("p");
+    detail.textContent = check.detail;
+    card.append(heading, detail);
+    rigReadinessGrid.appendChild(card);
+  }
+
+  rigReadinessNote.textContent = lastRigReadinessReport.summary.note;
+  rigReadinessExportButton.disabled = false;
+}
+
+function exportRigReadinessReport() {
+  if (!lastRigReadinessReport) return;
+  const payload = {
+    ...lastRigReadinessReport,
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "violin-prince-rig-readiness.json";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  rigReadinessNote.textContent = "Rig-readiness JSON exported locally. The report contains structural inspection only; it does not upload the model.";
 }
 
 function renderHierarchyReport(root, measured) {
@@ -2877,6 +3156,7 @@ function renderSceneAudit(measured, clips) {
     clips.length + " animation clips"
   ];
   sceneStats.textContent = metrics.join("  /  ");
+  renderRigReadinessAudit(modelScene, measured, clips);
   renderGeometryIslandAudit(partRecords);
   renderHierarchyReport(modelScene, measured);
   renderAnimationControls(clips);
@@ -4050,6 +4330,7 @@ for (const [key, input] of Object.entries(timelineInputs)) {
   });
 }
 timelinePreviewButton.addEventListener("click", previewSelectedTimeline);
+rigReadinessExportButton.addEventListener("click", exportRigReadinessReport);
 motionTuning.addEventListener("toggle", () => {
   partsPanel.classList.toggle("is-motion-open", motionTuning.open);
   if (!motionTuning.open) return;
