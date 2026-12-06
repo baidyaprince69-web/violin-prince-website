@@ -29,6 +29,8 @@ const explosionLayoutName = $("#explosion-layout-name");
 const explosionLayoutButtons = [...document.querySelectorAll("[data-explosion-layout]")];
 const motionSeparationInput = $("#motion-separation");
 const motionSeparationValue = $("#motion-separation-value");
+const motionAxisInputs = { x: $("#motion-offset-x"), y: $("#motion-offset-y"), z: $("#motion-offset-z") };
+const motionAxisValues = { x: $("#motion-offset-x-value"), y: $("#motion-offset-y-value"), z: $("#motion-offset-z-value") };
 const motionDistanceInput = $("#motion-distance");
 const motionRotationInput = $("#motion-rotation");
 const motionSpeedInput = $("#motion-speed");
@@ -85,7 +87,7 @@ let reframeAfterSeparation = false;
 const componentTuningOverrides = new Map();
 const componentTimelineOverrides = new Map();
 const DEFAULT_COMPONENT_TUNING = Object.freeze({
-  presetId: "studio", separation: 1, distance: 1, rotation: 1, speed: 1, arc: 1,
+  presetId: "studio", separation: 1, offsetX: 0, offsetY: 0, offsetZ: 0, distance: 1, rotation: 1, speed: 1, arc: 1,
   enterStyle: "profile", exitStyle: "profile",
   labelEnterStyle: "rise", labelExitStyle: "focus"
 });
@@ -1398,10 +1400,15 @@ function getExplosionLayoutScale() {
 }
 
 function getRegionExplosionTarget(motion) {
-  return motion.basePosition.clone().addScaledVector(
+  const layoutScale = getExplosionLayoutScale();
+  const target = motion.basePosition.clone().addScaledVector(
     motion.explodedPosition,
-    motion.tuning.separation * getExplosionLayoutScale()
+    motion.tuning.separation * layoutScale
   );
+  target.x += motion.tuning.offsetX * explosionDistance * layoutScale;
+  target.y += motion.tuning.offsetY * explosionDistance * layoutScale;
+  target.z += motion.tuning.offsetZ * explosionDistance * layoutScale;
+  return target;
 }
 
 function isExplodedCompositionActive() {
@@ -1491,6 +1498,12 @@ function syncMotionTuningControls(regionId = null) {
   const values = enabled ? getComponentTuning(regionId) : DEFAULT_COMPONENT_TUNING;
   motionSeparationInput.value = String(values.separation);
   motionSeparationValue.value = values.separation.toFixed(2) + "×";
+  for (const axis of ["x", "y", "z"]) {
+    const value = values["offset" + axis.toUpperCase()] || 0;
+    motionAxisInputs[axis].value = String(value);
+    motionAxisValues[axis].value = (value > 0 ? "+" : "") + value.toFixed(2);
+    motionAxisInputs[axis].disabled = !enabled;
+  }
   motionDistanceInput.value = String(values.distance);
   motionRotationInput.value = String(values.rotation);
   motionSpeedInput.value = String(values.speed);
@@ -1582,7 +1595,7 @@ function previewSelectedTimeline() {
 
 function updateSelectedMotionTuning(key, rawValue) {
   if (!selectedCandidateRegionId) return;
-  const limits = { separation: [0.45, 1.9], distance: [0.5, 2.75], rotation: [0, 2.5], speed: [0.5, 2] };
+  const limits = { separation: [0.45, 1.9], offsetX: [-1.25, 1.25], offsetY: [-1.25, 1.25], offsetZ: [-1.25, 1.25], distance: [0.5, 2.75], rotation: [0, 2.5], speed: [0.5, 2] };
   const range = limits[key];
   if (!range) return;
   const value = clamp(Number(rawValue), range[0], range[1]);
@@ -1594,13 +1607,13 @@ function updateSelectedMotionTuning(key, rawValue) {
   const motion = regionMotionGroups.find((item) => item.region.id === selectedCandidateRegionId);
   if (motion) motion.tuning = { ...tuning };
   syncMotionTuningControls(selectedCandidateRegionId);
-  if (key === "separation" && motion && isExplodedCompositionActive()) {
+  if (["separation", "offsetX", "offsetY", "offsetZ"].includes(key) && motion && isExplodedCompositionActive()) {
     explosionMotion.active = false;
     componentSequenceMotion = null;
     regionSeparationTransitions.clear();
     queueRegionSeparationTransition(motion);
     reframeAfterSeparation = true;
-    setStatus("PART SEPARATION · LIVE", "ready");
+    setStatus(key === "separation" ? "PART SEPARATION · LIVE" : "AXIS OFFSET · LIVE", "ready");
   } else {
     setStatus(key === "separation" ? "PART SPACING SAVED · NEXT EXPLODE" : "MOTION SETTINGS SAVED · NEXT MOVEMENT", "ready");
   }
@@ -2943,6 +2956,9 @@ explosionLayoutButtons.forEach((button) => {
 });
 syncExplosionLayoutControls();
 motionSeparationInput.addEventListener("input", () => updateSelectedMotionTuning("separation", motionSeparationInput.value));
+motionAxisInputs.x.addEventListener("input", () => updateSelectedMotionTuning("offsetX", motionAxisInputs.x.value));
+motionAxisInputs.y.addEventListener("input", () => updateSelectedMotionTuning("offsetY", motionAxisInputs.y.value));
+motionAxisInputs.z.addEventListener("input", () => updateSelectedMotionTuning("offsetZ", motionAxisInputs.z.value));
 motionDistanceInput.addEventListener("input", () => updateSelectedMotionTuning("distance", motionDistanceInput.value));
 motionRotationInput.addEventListener("input", () => updateSelectedMotionTuning("rotation", motionRotationInput.value));
 motionSpeedInput.addEventListener("input", () => updateSelectedMotionTuning("speed", motionSpeedInput.value));
