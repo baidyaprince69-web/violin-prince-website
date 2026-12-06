@@ -121,6 +121,19 @@
               <p class="compare-empty">Select at least two components to compare their geometry.</p>
             </div>
           </section>
+          <details class="creator-review" id="creator-review" hidden>
+            <summary>Creator review · component identities <span id="creator-review-progress">0 / 17 reviewed</span></summary>
+            <div class="creator-review-body">
+              <p class="creator-review-intro">Review the actual highlighted geometry before approving its identity. These names are provisional; geometry topology alone cannot confirm every physical part.</p>
+              <div class="creator-review-actions">
+                <button type="button" id="creator-review-export" disabled>Export review JSON</button>
+                <button type="button" id="creator-review-import" disabled>Import review JSON</button>
+                <input type="file" id="creator-review-file" accept="application/json,.json" hidden>
+              </div>
+              <p class="creator-review-state" id="creator-review-state">Review decisions are stored in this browser and can be exported for the next development step.</p>
+              <div class="creator-review-list" id="creator-review-list"></div>
+            </div>
+          </details>
           <div class="parts-list" id="parts-list">
             <div class="parts-empty">Waiting for model hierarchy…</div>
           </div>
