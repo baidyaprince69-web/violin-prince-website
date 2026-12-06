@@ -142,6 +142,20 @@
           <details class="scene-audit" id="scene-audit">
             <summary>Scene, rig &amp; component explorer</summary>
             <div class="scene-stats" id="scene-stats">Waiting for original model…</div>
+
+            <section class="rig-readiness" id="rig-readiness" aria-label="Rig readiness audit">
+              <div class="rig-readiness-head">
+                <div class="rig-readiness-heading">
+                  <span>ARTICULATION CHECK</span>
+                  <strong id="rig-readiness-status" data-state="idle">Waiting for model…</strong>
+                </div>
+                <button type="button" id="rig-readiness-export" disabled>Export rig report</button>
+              </div>
+              <div class="rig-readiness-grid" id="rig-readiness-grid">
+                <p class="panel-intro">Load the original GLB to inspect skin weights, bones, animations, morph targets, and a separately named bow mesh.</p>
+              </div>
+              <p class="rig-readiness-note" id="rig-readiness-note">This check distinguishes real skinning data from scene nodes that are merely named like an armature.</p>
+            </section>
             <div class="geometry-islands" id="geometry-islands"></div>
             <div class="animation-clips" id="animation-clips"></div>
             <pre class="hierarchy-report" id="hierarchy-report">The actual GLB hierarchy will be listed here.</pre>
