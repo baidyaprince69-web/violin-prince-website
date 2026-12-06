@@ -307,3 +307,18 @@ This directory is standalone. It is not imported by index.html, does not replace
 - The original candidate label is retained separately from the current displayed label. Exported review JSON therefore keeps stable IDs and original candidate labels even after names are applied.
 - The applied-name state persists locally and is included in the portable review JSON. Importing a matching model review restores both the decisions and whether approved names were applied. Restore provisional changes the display only; it does not erase creator decisions.
 - The explicit apply / restore cycle does not change mesh geometry, topology assignments, or source asset data.
+
+## Automated rig-readiness audit — December 6, 2026
+
+The **Scene, rig & component explorer** now runs a structural articulation check on every loaded model. It distinguishes a real skin-bound mesh from scene nodes that are merely named like an armature.
+
+- Checks for Three.js skinned meshes and matching runtime `skinIndex` / `skinWeight` attributes (the loader equivalents of glTF `JOINTS_0` / `WEIGHTS_0`).
+- Counts non-zero weighted vertices, verifies weighted joint indices against the mesh skeleton, and reports the number of bones actually referenced by skinned-mesh skeletons.
+- Lists embedded animation clips and their track counts, including explicit bone-target tracks.
+- Checks morph targets and separately named mesh nodes containing “bow”.
+- Labels a model as structurally skin-ready only when a skinned mesh has matching attributes, non-zero weights, a referenced skeleton, and no out-of-range weighted joint references. This is a data-presence check, not an animator certification.
+- Exports `violin-prince-rig-readiness.json` locally on explicit request. The report does not upload the model or diagnostic data.
+
+**Result for the supplied GLB:** 0 skinned meshes, 0 usable skin bindings, 0 bones referenced by a skinned-mesh skeleton, 0 embedded animation clips, 0 morph targets, and no separately named bow mesh. It is therefore reported as **STATIC / NON-SKINNED MODEL**. The existing component entrance, exit, explode, and focus interactions remain presentation transforms, not skeletal articulation.
+
+**Validation:** actual-GLB Playwright checks passed for the negative/static-model result, JSON download, 17-group component split, and 390×844 mobile layout with no horizontal overflow or browser errors. A separate temporary synthetic-rig test exercised the positive path (weighted skinned mesh, bone-target animation track, morph target, and named bow); its local QA hook was removed and is not part of the committed viewer. Browser tests used Chromium with SwiftShader, not a physical-device GPU. Artist review and a replacement genuinely rigged asset remain required.
