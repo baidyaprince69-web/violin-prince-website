@@ -2,8 +2,8 @@ name: Global Director — Daily Four-Slot Batch
 
 on:
   schedule:
-    # Prepare today's four story packages before the first 05:30 IST slot, away from the busy top-of-hour boundary.
-    - cron: "17 4 * * *"
+    # Prepare tomorrow's four story packages the evening before, leaving a wide buffer before the 05:30 IST slot.
+    - cron: "17 22 * * *"
       timezone: "Asia/Kolkata"
   workflow_dispatch:
     inputs:
@@ -51,22 +51,23 @@ jobs:
         id: production_date
         env:
           REQUESTED_DATE: ${{ inputs.production_date }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           python - <<'PY'
           import os
-          from datetime import date, datetime
+          from datetime import datetime
           from zoneinfo import ZoneInfo
+          from global_director_batch_date import resolve_production_date
 
           requested = os.environ.get("REQUESTED_DATE", "").strip()
-          if requested:
-              try:
-                  resolved = date.fromisoformat(requested).isoformat()
-              except ValueError as exc:
-                  raise SystemExit("production_date must use YYYY-MM-DD.") from exc
-              if resolved != requested:
-                  raise SystemExit("production_date must use canonical YYYY-MM-DD.")
-          else:
-              resolved = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+          try:
+              resolved = resolve_production_date(
+                  requested_date=requested,
+                  event_name=os.environ.get("EVENT_NAME", ""),
+                  now=datetime.now(ZoneInfo("Asia/Kolkata")),
+              )
+          except ValueError as exc:
+              raise SystemExit(str(exc)) from exc
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("value=" + resolved + "\n")
           print("Preparing Global Director batch for " + resolved + " Asia/Kolkata.")
