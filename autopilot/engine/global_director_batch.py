@@ -352,8 +352,8 @@ def build_global_director_batch(
 
         discovered = engine.discover_source_first_story_groups(
             research_items,
-            max_seed_queries=3,
-            max_phrases=4,
+            max_seed_queries=5,
+            max_phrases=5,
             as_of=now,
         )
         for group in discovered:
