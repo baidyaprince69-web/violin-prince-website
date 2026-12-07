@@ -1,4 +1,5 @@
 """Offline safety and routing tests for the FreeLLMAPI Master Director adapter."""
+# CI retrigger: validate FreeLLMAPI platform/model route parsing on this PR head.
 from __future__ import annotations
 
 import json
