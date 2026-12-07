@@ -48,7 +48,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             )
         self.assertFalse(self._batch_path().exists())
 
-    def test_existing_date_batch_is_never_overwritten(self):
+    def test_all_blocked_existing_batch_can_be_recovered_with_fresh_research(self):
         path = self._batch_path()
         path.parent.mkdir(parents=True)
         original = {
@@ -59,18 +59,36 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     "production_date": "2026-12-04",
                     "slot_id": slot,
                     "slot_status": "blocked",
-                    "blocked_reason": "Existing reviewed batch; preserve it.",
+                    "blocked_reason": "Existing batch did not pass production readiness.",
                 }
                 for slot in SLOT_CATALOG
             ],
         }
         path.write_text(json.dumps(original), encoding="utf-8")
-        before = path.read_bytes()
-        result = generator.build_global_director_batch(
-            self.root, production_date="2026-12-04", now=self.now, dry_run=True
-        )
-        self.assertEqual(result["status"], "existing_batch_preserved")
-        self.assertEqual(path.read_bytes(), before)
+
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=[]),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
+        ):
+            result = generator.build_global_director_batch(
+                self.root, production_date="2026-12-04", now=self.now, dry_run=True
+            )
+
+        self.assertEqual(result["status"], "completed_with_blocked_slots")
+        self.assertEqual(result["ready_slots"], 0)
+        self.assertEqual(len(result["blocked_slots"]), 4)
+        plans = load_daily_batch(path, expected_date="2026-12-04")
+        self.assertTrue(all(item["slot_status"] == "blocked" for item in plans))
+        self.assertTrue(all(
+            "Fresh research did not find enough distinct eligible story groups" in item["blocked_reason"]
+            for item in plans
+        ))
+        record_path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(record["attempt_number"], 1)
+        self.assertIn("no run ledger", record["recovery_reason"])
+
 
     def test_existing_run_claim_requires_reconciliation_not_repeat_research(self):
         path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
@@ -146,6 +164,14 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         )
         self.assertFalse(record["copilot_dependency"])
         self.assertFalse(record["publishing_enabled"])
+
+        before = self._batch_path().read_bytes()
+        second = generator.build_global_director_batch(
+            self.root, production_date="2026-12-04", now=self.now, dry_run=True
+        )
+        self.assertEqual(second["status"], "existing_batch_preserved")
+        self.assertEqual(second["ready_slots"], 4)
+        self.assertEqual(self._batch_path().read_bytes(), before)
 
     def test_insufficient_verified_story_groups_yields_four_honestly_blocked_slots(self):
         with (
