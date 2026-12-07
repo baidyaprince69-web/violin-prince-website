@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 
 os.environ.setdefault("CF_ACCOUNT_ID", "test-account")
 os.environ.setdefault("CF_AI_TOKEN", "test-ai-token")
@@ -16,6 +17,54 @@ import run as pipeline
 
 
 class GoogleNewsPublisherMetadataTests(unittest.TestCase):
+
+    def test_google_news_decode_budget_prioritizes_fresh_articles_over_old_leads(self):
+        as_of = datetime(2026, 12, 8, 0, 0, tzinfo=timezone.utc)
+        stale = [
+            {
+                "title": f"Old music headline {index}",
+                "url": f"https://news.google.com/rss/articles/old-{index}",
+                "date": (as_of - timedelta(days=12 + index)).strftime("%a, %d %b %Y %H:%M:%S GMT"),
+            }
+            for index in range(24)
+        ]
+        fresh = [
+            {
+                "title": f"Fresh music headline {index}",
+                "url": f"https://news.google.com/rss/articles/fresh-{index}",
+                "date": (as_of - timedelta(hours=6 + index)).strftime("%a, %d %b %Y %H:%M:%S GMT"),
+            }
+            for index in range(6)
+        ]
+
+        allowlist = pipeline.google_news_decode_allowlist(
+            stale + fresh, budget=18, as_of=as_of
+        )
+
+        self.assertEqual(len(allowlist), 6)
+        self.assertTrue(all(item["url"] in allowlist for item in fresh))
+        self.assertFalse(any(item["url"] in allowlist for item in stale))
+
+    def test_unknown_dates_follow_recent_articles_and_stale_dates_are_last(self):
+        as_of = datetime(2026, 12, 8, 0, 0, tzinfo=timezone.utc)
+        fresh = {"date": (as_of - timedelta(hours=12)).isoformat()}
+        unknown = {"title": "Undated article"}
+        stale = {"date": (as_of - timedelta(days=9)).isoformat()}
+        future = {"date": (as_of + timedelta(hours=1)).isoformat()}
+
+        self.assertGreater(
+            pipeline._article_recency_priority(fresh, as_of),
+            pipeline._article_recency_priority(unknown, as_of),
+        )
+        self.assertGreater(
+            pipeline._article_recency_priority(unknown, as_of),
+            pipeline._article_recency_priority(stale, as_of),
+        )
+        self.assertEqual(
+            pipeline._article_recency_priority(future, as_of),
+            pipeline._article_recency_priority(stale, as_of),
+        )
+
     def setUp(self):
         self.item = ET.fromstring(
             "<item>"

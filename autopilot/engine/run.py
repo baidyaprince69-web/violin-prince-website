@@ -743,6 +743,57 @@ def is_direct_publisher_article(item):
         return False
 
 
+def _article_recency_priority(item, as_of=None):
+    """Rank research leads by verifiable publication recency before expensive resolution."""
+    value = ""
+    if isinstance(item, dict):
+        for field in ("published_at_utc", "date", "published_at", "published"):
+            value = str(item.get(field) or "").strip()
+            if value:
+                break
+    published, _precision = parse_publication_timestamp(value)
+    if published is None:
+        # Unknown dates are lower priority than verified recent items, but are
+        # still tried before known-stale material because publisher metadata may
+        # provide a date when the article is resolved.
+        return (1, 0.0)
+
+    reference = as_of or datetime.now(timezone.utc)
+    if reference.tzinfo is None:
+        reference = reference.replace(tzinfo=timezone.utc)
+    age_hours = (reference.astimezone(timezone.utc) - published).total_seconds() / 3600.0
+    if 0.0 <= age_hours <= FRESHNESS_MAX_AGE_HOURS:
+        return (3, -age_hours)
+    # Future-dated or older-than-policy records are still discovery-only. They
+    # must not consume the bounded Google News decode budget ahead of current news.
+    return (0, 0.0)
+
+
+def google_news_decode_allowlist(items, budget=18, as_of=None):
+    """Select the newest dated Google News wrappers for the bounded article resolver."""
+    candidates = []
+    seen = set()
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "").strip()
+        if not url or url in seen or not _google_news_article_id(url):
+            continue
+        seen.add(url)
+        candidates.append(item)
+    candidates.sort(
+        key=lambda item: (
+            _article_recency_priority(item, as_of=as_of),
+            len(source_tokens(item.get("title", ""))),
+        ),
+        reverse=True,
+    )
+    return {
+        str(item.get("url") or "").strip()
+        for item in candidates[:max(0, int(budget))]
+    }
+
+
 def enrich_source_evidence(items):
     """Resolve discovery URLs, then retain evidence only from a verified article page."""
     request_headers = {"User-Agent": "Mozilla/5.0 (compatible; ViolinPrinceAutopilot/0.3)"}
@@ -894,11 +945,7 @@ def enrich_source_evidence(items):
         return items
     # Decoding costs two requests per Google News article. Bound the first pass and
     # prioritize the most relevant (already ranked) Google links to avoid rate bursts.
-    google_urls = [
-        str(item.get("url") or "") for item in candidates
-        if _google_news_article_id(item.get("url"))
-    ]
-    google_decode_allowlist = set(google_urls[:18])
+    google_decode_allowlist = google_news_decode_allowlist(candidates, budget=18)
     completed = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {
@@ -1296,9 +1343,14 @@ def research():
         feed = str(item.get("source_feed") or "")
         feed_priority = 0 if "DuckDuckGo" in feed else (1 if "GDELT" in feed else 2)
         title_quality = min(len(source_tokens(item.get("title", ""))), 20)
-        return (0 if direct_url else 1, feed_priority, -title_quality)
+        return (
+            _article_recency_priority(item),
+            1 if direct_url else 0,
+            2 - feed_priority,
+            title_quality,
+        )
 
-    result = sorted(unique.values(), key=discovery_priority)[:120]
+    result = sorted(unique.values(), key=discovery_priority, reverse=True)[:120]
     if not result:
         raise PipelineError("All free research feeds were unavailable; no video created.")
     result = enrich_source_evidence(result)
