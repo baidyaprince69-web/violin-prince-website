@@ -156,6 +156,50 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         self.assertFalse(pipeline.is_music_relevant_story_group(sports))
         self.assertFalse(pipeline.is_music_relevant_story_group(weather))
 
+    def test_ambiguous_headline_words_do_not_count_as_music_evidence(self):
+        ambiguous_groups = [
+            {
+                "topic_hint": "A new bass record is set at a local track",
+                "sources": [
+                    {"title": "A new bass record at the local track",
+                     "evidence_text": "A local event set a new record on the track."},
+                    {"title": "Record reported after the track event",
+                     "evidence_text": "The event organisers confirmed the result."},
+                ],
+            },
+            {
+                "topic_hint": "A studio producer announces a new audio facility",
+                "sources": [
+                    {"title": "Studio producer announces an audio facility",
+                     "evidence_text": "The company opened a new production facility."},
+                    {"title": "New studio facility announced by local producer",
+                     "evidence_text": "The business confirmed the expansion."},
+                ],
+            },
+            {
+                "topic_hint": "A manufacturer releases a new financial instrument",
+                "sources": [
+                    {"title": "A new instrument is released",
+                     "evidence_text": "The company announced a new financial instrument."},
+                    {"title": "Instrument release expands the market",
+                     "evidence_text": "The release covers a new market product."},
+                ],
+            },
+        ]
+
+        for group in ambiguous_groups:
+            with self.subTest(topic=group["topic_hint"]):
+                self.assertFalse(pipeline.is_music_relevant_story_group(group))
+
+    def test_ambiguous_article_seeds_are_not_sent_for_music_source_expansion(self):
+        unrelated = {
+            "title": "Studio producer sets a new track record",
+            "url": "https://example.com/industry/studio-track-record",
+            "publisher_domain": "example.com",
+            "evidence_text": "The company reported a record year at its new studio.",
+        }
+        self.assertFalse(pipeline.is_music_relevant_story_item(unrelated))
+
     def test_source_first_groups_keep_music_topics_and_multi_article_context(self):
         music = {
             "topic_hint": "MIT engineers develop a physics based virtual violin model",
