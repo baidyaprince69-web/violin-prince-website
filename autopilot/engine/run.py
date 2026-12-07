@@ -2082,6 +2082,11 @@ def build_verified_story_groups(research_items, minimum_publishers=2, maximum_gr
     return deduplicated
 
 
+def _music_relevance_tokens(value):
+    """Tokenize category wording without the general story-match stopword filter."""
+    return set(re.findall(r"[a-z0-9]{3,}", str(value or "").casefold()))
+
+
 MUSIC_STORY_TITLE_TERMS = frozenset({
     "violin", "viola", "cello", "fiddle", "orchestra", "instrument", "music",
     "musical", "classical", "composer", "song", "soundtrack", "piano", "opera",
@@ -2111,7 +2116,7 @@ def is_music_relevant_story_group(group):
         *(str(source.get("title") or "") for source in sources if isinstance(source, dict)),
     ]
     if any(
-        source_tokens(title).intersection(MUSIC_STORY_TITLE_TERMS)
+        _music_relevance_tokens(title).intersection(MUSIC_STORY_TITLE_TERMS)
         for title in subject_titles
     ):
         return True
@@ -2120,7 +2125,7 @@ def is_music_relevant_story_group(group):
     for source in sources:
         if not isinstance(source, dict):
             continue
-        terms = source_tokens(source.get("evidence_text") or "").intersection(
+        terms = _music_relevance_tokens(source.get("evidence_text") or "").intersection(
             MUSIC_STORY_BODY_TERMS
         )
         if terms:
@@ -2135,11 +2140,11 @@ def is_music_relevant_story_item(item):
     """Keep source-expansion seeds focused on music, not merely high-quality articles."""
     if not isinstance(item, dict):
         return False
-    if source_tokens(item.get("title") or "").intersection(
+    if _music_relevance_tokens(item.get("title") or "").intersection(
         MUSIC_STORY_TITLE_TERMS
     ):
         return True
-    body_terms = source_tokens(item.get("evidence_text") or "").intersection(
+    body_terms = _music_relevance_tokens(item.get("evidence_text") or "").intersection(
         MUSIC_STORY_BODY_TERMS
     )
     return len(body_terms) >= 3
@@ -2169,7 +2174,7 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
         seen_titles.add(title.casefold())
         if not is_music_relevant_story_item(item):
             continue
-        topical = len(source_tokens(title).intersection(music_terms))
+        topical = len(_music_relevance_tokens(title).intersection(music_terms))
         direct = 1 if is_direct_publisher_article(item) else 0
         seed_candidates.append((topical * 3 + direct, len(title), item))
 
