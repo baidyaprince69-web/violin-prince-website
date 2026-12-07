@@ -235,6 +235,103 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         }
         self.assertFalse(pipeline.is_music_relevant_story_item(unrelated))
 
+    def test_personal_health_story_is_not_music_relevant_when_music_is_only_biographical_context(self):
+        health_group = {
+            "topic_hint": "Phil Collins opens up about health struggles and near-death experience",
+            "sources": [
+                {
+                    "title": "Phil Collins opens up about health struggles and near-death experience",
+                    "evidence_text": (
+                        "Phil Collins is a musician and singer who recorded many albums and songs. "
+                        "His work with Genesis and his solo music remain popular with listeners. "
+                        "The interview focuses on his medical condition and recent health struggles."
+                    ),
+                },
+                {
+                    "title": "Phil Collins admits he was close to death's door",
+                    "evidence_text": (
+                        "Phil Collins discussed his health, alcohol abuse and medical recovery. "
+                        "The article mentions his music career and famous songs as background."
+                    ),
+                },
+            ],
+        }
+        self.assertFalse(pipeline.is_music_relevant_story_group(health_group))
+
+    def test_explicit_music_subject_can_still_be_relevant_when_health_is_mentioned(self):
+        music_health_group = {
+            "topic_hint": "How music supports recovery and wellbeing",
+            "sources": [
+                {
+                    "title": "How music supports recovery and wellbeing",
+                    "evidence_text": "Researchers studied music listening and rhythm during rehabilitation.",
+                },
+                {
+                    "title": "Music sessions explored as part of recovery care",
+                    "evidence_text": "The study examines musical listening and its role in patient care.",
+                },
+            ],
+        }
+        self.assertTrue(pipeline.is_music_relevant_story_group(music_health_group))
+
+    def test_overlapping_personal_story_groups_collapse_only_when_the_event_matches(self):
+        body = (
+            "Phil Collins is a musician and singer. He discussed his health struggles, "
+            "medical treatment and recovery in a recent interview."
+        )
+        first = {
+            "group_id": "HEALTH_A",
+            "topic_hint": "Phil Collins opens up about health struggles and near-death experience",
+            "source_ids": ["SRC_A", "SRC_B", "SRC_C", "SRC_D"],
+            "sources": [
+                {"title": "Phil Collins opens up about health struggles", "evidence_text": body},
+                {"title": "Phil Collins discusses medical struggles", "evidence_text": body},
+            ],
+            "preferred_source_count": 2,
+            "oldest_source_age_hours": 12,
+            "independent_publisher_count": 4,
+            "evidence_characters": 500,
+        }
+        second = {
+            "group_id": "HEALTH_B",
+            "topic_hint": "Phil Collins admits he was close to death's door",
+            "source_ids": ["SRC_A", "SRC_E", "SRC_F"],
+            "sources": [
+                {"title": "Phil Collins admits he was close to death's door", "evidence_text": body},
+                {"title": "Phil Collins opens up about alcohol abuse", "evidence_text": body},
+            ],
+            "preferred_source_count": 1,
+            "oldest_source_age_hours": 20,
+            "independent_publisher_count": 3,
+            "evidence_characters": 350,
+        }
+        unrelated = {
+            "group_id": "ALBUM_C",
+            "topic_hint": "Phil Collins previews a remastered Genesis album",
+            "source_ids": ["SRC_G", "SRC_H"],
+            "sources": [
+                {
+                    "title": "Phil Collins previews a remastered Genesis album",
+                    "evidence_text": "Phil Collins discussed newly remastered recordings from Genesis sessions.",
+                },
+                {
+                    "title": "A new Genesis album box set is announced",
+                    "evidence_text": "The release features remastered music and previously unheard recordings.",
+                },
+            ],
+            "preferred_source_count": 1,
+            "oldest_source_age_hours": 24,
+            "independent_publisher_count": 2,
+            "evidence_characters": 250,
+        }
+
+        self.assertTrue(pipeline._story_groups_describe_same_event(first, second))
+        self.assertFalse(pipeline._story_groups_describe_same_event(first, unrelated))
+
+        retained = pipeline._deduplicate_story_groups([first, second, unrelated])
+        self.assertEqual(len(retained), 2)
+        self.assertEqual(retained[0]["group_id"], first.get("group_id"))
+
     def test_source_first_groups_keep_music_topics_and_multi_article_context(self):
         music = {
             "topic_hint": "MIT engineers develop a physics based virtual violin model",

@@ -2071,8 +2071,11 @@ def build_verified_story_groups(research_items, minimum_publishers=2, maximum_gr
             "freshness_policy": {"preferred_hours": FRESHNESS_PREFERRED_HOURS, "maximum_age_hours": FRESHNESS_MAX_AGE_HOURS},
         })
 
-    # Several seed articles can describe the same story. Keep one strongest
-    # group so the editorial planner sees distinct candidates, not duplicates.
+    return _deduplicate_story_groups(groups, maximum_groups=maximum_groups)
+
+
+def _deduplicate_story_groups(groups, maximum_groups=8):
+    """Keep the strongest independent story clusters without repeating one event."""
     deduplicated = []
     for group in sorted(
         groups,
@@ -2087,8 +2090,11 @@ def build_verified_story_groups(research_items, minimum_publishers=2, maximum_gr
     ):
         ids = set(group["source_ids"])
         if any(
-            len(ids.intersection(set(existing["source_ids"])))
-            / max(1, len(ids.union(set(existing["source_ids"])))) >= 0.55
+            (
+                len(ids.intersection(set(existing["source_ids"])))
+                / max(1, len(ids.union(set(existing["source_ids"])))) >= 0.55
+            )
+            or _story_groups_describe_same_event(group, existing)
             for existing in deduplicated
         ):
             continue
@@ -2119,6 +2125,122 @@ MUSIC_STORY_BODY_TERMS = MUSIC_STORY_TITLE_TERMS | frozenset({
     "pitch", "melodic", "harmonic", "amplifier", "amplification",
 })
 
+# A musician's occupation or identity is not, by itself, a music subject.
+# Exclude profile/health/celebrity headlines unless the headline is actually
+# about a musical object, work, technique, sound, instrument or production fact.
+DIRECT_MUSIC_SUBJECT_TITLE_TERMS = MUSIC_STORY_TITLE_TERMS - frozenset({
+    "musician", "composer", "singer", "dj", "djay", "classical",
+})
+NON_MUSIC_PERSONAL_HEADLINE_TERMS = frozenset({
+    "health", "medical", "hospital", "hospitalized", "illness", "diagnosis",
+    "condition", "fatal", "death", "abuse", "addiction", "alcohol", "rehab",
+    "recovery", "struggle", "struggles", "divorce", "marriage", "relationship",
+    "separation", "breakup", "arrest", "lawsuit", "trial", "court", "charges",
+    "crime", "biography", "biographical", "profile", "personal", "award",
+    "awards", "winner", "winning", "finalist", "competition", "prize",
+    "prodigy", "networth", "childhood", "career",
+})
+STORY_EVENT_CONTEXT_GROUPS = {
+    "health_crisis": frozenset({
+        "health", "medical", "hospital", "hospitalized", "illness", "diagnosis",
+        "condition", "fatal", "death", "abuse", "addiction", "alcohol", "rehab",
+        "recovery", "struggle", "struggles",
+    }),
+    "legal_case": frozenset({
+        "arrest", "lawsuit", "trial", "court", "charges", "crime",
+    }),
+    "relationship": frozenset({
+        "divorce", "marriage", "relationship", "separation", "breakup",
+    }),
+    "award_competition": frozenset({
+        "award", "awards", "winner", "winning", "finalist", "competition", "prize",
+    }),
+    "career_profile": frozenset({
+        "biography", "biographical", "profile", "childhood", "career",
+    }),
+}
+
+
+def _has_personal_story_headline_without_music_subject(group):
+    """Reject person-focused non-music stories even when article bodies mention music."""
+    topic_hint = str(group.get("topic_hint") or "").strip()
+    source_titles = [
+        str(source.get("title") or "").strip()
+        for source in group.get("sources", [])
+        if isinstance(source, dict) and str(source.get("title") or "").strip()
+    ]
+
+    def is_personal_headline(title):
+        tokens = _music_relevance_tokens(title)
+        return bool(
+            tokens.intersection(NON_MUSIC_PERSONAL_HEADLINE_TERMS)
+            and not tokens.intersection(DIRECT_MUSIC_SUBJECT_TITLE_TERMS)
+        )
+
+    if topic_hint and is_personal_headline(topic_hint):
+        return True
+    if not source_titles:
+        return False
+    personal_count = sum(1 for title in source_titles if is_personal_headline(title))
+    # Require at least two publisher headlines so one stray headline cannot
+    # suppress an otherwise coherent musical subject.
+    return personal_count >= max(2, (len(source_titles) + 1) // 2)
+
+
+def _story_group_named_subject_anchors(group):
+    """Return named subjects grounded in the grouped article bodies."""
+    title = str(group.get("topic_hint") or "")
+    sources = [source for source in group.get("sources", []) if isinstance(source, dict)]
+    body = " ".join(str(source.get("evidence_text") or "") for source in sources)
+    anchors = story_entity_anchor_groups({
+        "topic": title,
+        "title": title,
+        "description": body,
+    })
+    body_tokens = source_tokens(body)
+    result = set()
+    for anchor in anchors:
+        distinctive = frozenset(
+            token for token in anchor
+            if token not in _STORY_GROUP_GENERIC_TERMS
+            and token not in _GENERIC_ENTITY_WORDS
+        )
+        if distinctive and distinctive.issubset(body_tokens):
+            result.add(distinctive)
+    return result
+
+
+def _story_group_event_contexts(group):
+    """Classify explicit headline event context without inferring it from a person alone."""
+    titles = [str(group.get("topic_hint") or "")]
+    titles.extend(
+        str(source.get("title") or "")
+        for source in group.get("sources", [])
+        if isinstance(source, dict)
+    )
+    tokens = set().union(*(_music_relevance_tokens(title) for title in titles if title))
+    return {
+        label for label, terms in STORY_EVENT_CONTEXT_GROUPS.items()
+        if tokens.intersection(terms)
+    }
+
+
+def _story_groups_describe_same_event(left, right):
+    """Collapse overlapping publisher clusters only when person and event context agree."""
+    left_ids = {str(value) for value in left.get("source_ids", []) if str(value)}
+    right_ids = {str(value) for value in right.get("source_ids", []) if str(value)}
+    if not left_ids.intersection(right_ids):
+        return False
+    if not _story_group_named_subject_anchors(left).intersection(
+        _story_group_named_subject_anchors(right)
+    ):
+        return False
+    return bool(
+        _story_group_event_contexts(left).intersection(
+            _story_group_event_contexts(right)
+        )
+    )
+
 
 def is_music_relevant_story_group(group):
     """Require explicit music subject evidence before editorial planning."""
@@ -2126,6 +2248,8 @@ def is_music_relevant_story_group(group):
         return False
     sources = group.get("sources")
     if not isinstance(sources, list) or len(sources) < 2:
+        return False
+    if _has_personal_story_headline_without_music_subject(group):
         return False
 
     subject_titles = [
