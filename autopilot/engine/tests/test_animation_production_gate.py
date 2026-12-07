@@ -144,7 +144,17 @@ class AnimationProductionGateTests(unittest.TestCase):
 
         import run_daily_plan as daily
 
-        with patch.object(daily, "require_approved_own_voice") as own_voice:
+        # This test must be independent of the repository's real creator approval
+        # record, which is intentionally committed for production readiness.
+        with (
+            patch(
+                "animation_production_gate.require_approved_animation_production",
+                side_effect=AnimationProductionGateError(
+                    "Genuine-animation production blocked by isolated test fixture."
+                ),
+            ),
+            patch.object(daily, "require_approved_own_voice") as own_voice,
+        ):
             with self.assertRaisesRegex(daily.engine.PipelineError, "Genuine-animation production blocked"):
                 daily.run_daily_plan(Path("missing-plan.json"))
             own_voice.assert_not_called()
