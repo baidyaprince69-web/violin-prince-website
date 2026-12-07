@@ -2111,7 +2111,7 @@ def is_music_relevant_story_group(group):
         *(str(source.get("title") or "") for source in sources if isinstance(source, dict)),
     ]
     if any(
-        _story_group_tokens(title).intersection(MUSIC_STORY_TITLE_TERMS)
+        source_tokens(title).intersection(MUSIC_STORY_TITLE_TERMS)
         for title in subject_titles
     ):
         return True
@@ -2120,7 +2120,7 @@ def is_music_relevant_story_group(group):
     for source in sources:
         if not isinstance(source, dict):
             continue
-        terms = _story_group_tokens(source.get("evidence_text") or "").intersection(
+        terms = source_tokens(source.get("evidence_text") or "").intersection(
             MUSIC_STORY_BODY_TERMS
         )
         if terms:
@@ -2135,11 +2135,11 @@ def is_music_relevant_story_item(item):
     """Keep source-expansion seeds focused on music, not merely high-quality articles."""
     if not isinstance(item, dict):
         return False
-    if _story_group_tokens(item.get("title") or "").intersection(
+    if source_tokens(item.get("title") or "").intersection(
         MUSIC_STORY_TITLE_TERMS
     ):
         return True
-    body_terms = _story_group_tokens(item.get("evidence_text") or "").intersection(
+    body_terms = source_tokens(item.get("evidence_text") or "").intersection(
         MUSIC_STORY_BODY_TERMS
     )
     return len(body_terms) >= 3
@@ -2169,7 +2169,7 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
         seen_titles.add(title.casefold())
         if not is_music_relevant_story_item(item):
             continue
-        topical = len(_story_group_tokens(title).intersection(music_terms))
+        topical = len(source_tokens(title).intersection(music_terms))
         direct = 1 if is_direct_publisher_article(item) else 0
         seed_candidates.append((topical * 3 + direct, len(title), item))
 
