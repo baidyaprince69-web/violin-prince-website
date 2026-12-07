@@ -7,25 +7,25 @@
       "production_date": "2026-12-08",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Planner did not return JSON. Response preview: skip"
+      "blocked_reason": "Editorial agent skipped: The editorial planner explicitly declined the available evidence."
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: editorial planner did not select an eligible source-first story_group_id."
+      "blocked_reason": "Editorial agent skipped: The editorial planner explicitly declined the available evidence."
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: editorial planner did not select an eligible source-first story_group_id."
+      "blocked_reason": "Editorial agent skipped:"
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "real-performance",
       "slot_status": "blocked",
-      "blocked_reason": "Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: editorial planner did not select an eligible source-first story_group_id."
+      "blocked_reason": "Editorial agent skipped:"
     }
   ]
 }
