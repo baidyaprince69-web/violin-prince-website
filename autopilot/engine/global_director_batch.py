@@ -442,11 +442,6 @@ def build_global_director_batch(
                 engine._validate_creator_violin_recording(recording)
 
             if not available_groups:
-                if slot_id == "real-performance":
-                    raise GlobalDirectorBatchError(
-                        "No distinct current verified story group remains for Real Performance. "
-                        "This slot will not invent a creator performance."
-                    )
                 seed = engine.generate_evergreen_story_seed(
                     slot_id,
                     allowed_story_types,
