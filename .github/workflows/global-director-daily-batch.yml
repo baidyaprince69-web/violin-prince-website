@@ -57,6 +57,7 @@ jobs:
         env:
           REQUESTED_DATE: ${{ inputs.production_date }}
           EVENT_NAME: ${{ github.event_name }}
+          PYTHONPATH: autopilot/engine
         run: |
           python - <<'PY'
           import os
