@@ -31,7 +31,7 @@ test("looped violin-bow joints repeat on cycle boundaries and root motion loops"
         expression: "neutral",
         loop: true,
         cycle_duration_seconds: 1.5,
-        root_motion: { type: "walk_cycle", intensity: .35 }
+        root_motion: { type: "sway", intensity: .35 }
       }
     }}],
     characters: [performer]
@@ -69,4 +69,37 @@ test("non-looped gestures still settle rather than wrapping", () => {
   assert.notEqual(arm.values[10], arm.values[0], "the gesture must visibly move during its active interval");
   assert.equal(arm.values[35], arm.values.at(-1), "the non-looping gesture must settle at its final pose");
   assert.equal(arm.duration, 4);
+});
+
+
+test("intact source composites can use a low-amplitude, non-puppet sway", () => {
+  const project = {
+    duration_seconds: 4,
+    fps: 25,
+    scenes: [{ id: "composite", start: 0, duration: 4, character_actions: {
+      performer: {
+        visible: true,
+        root_motion: {
+          type: "sway",
+          intensity: 0.1,
+          distance_px: 2,
+          rotation_deg: 0.18
+        }
+      }
+    }}],
+    characters: [performer]
+  };
+  const tracks = compileMotionTracks(project, { fps: 25 });
+  const root = tracks.find(track =>
+    track.target === "composite-performer-motion" && track.property === "transform"
+  );
+  assert.ok(root, "the source composite should retain one whole-character motion track");
+  assert.ok(
+    root.values.some(value => String(value).includes("translateX(-0.7px) rotate(-0.18deg)")),
+    "the left sway should stay within the configured low-amplitude range"
+  );
+  assert.ok(
+    root.values.some(value => String(value).includes("translateX(0.7px) rotate(0.18deg)")),
+    "the right sway should stay within the configured low-amplitude range"
+  );
 });

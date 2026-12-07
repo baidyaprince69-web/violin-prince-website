@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   buildStagecraftMotion,
   renderStagecraftMarkup,
+  renderStagecraftForegroundMarkup,
   stagecraftMotionNodeIds,
   stagecraftNodeCounts
 } from "../src/stagecraft.mjs";
@@ -21,6 +22,16 @@ for (const environment of ["city_night", "forest_dusk", "space", "concert_stage"
     assert.ok(markup.includes("<svg"));
     assert.ok(markup.includes("scene-stagecraft--" + environment));
     assert.ok(markup.includes('class="clip scene-stagecraft'));
+    if (environment === "concert_stage") {
+      assert.ok(markup.includes('class="concert-stage-architecture"'));
+      assert.ok(markup.includes("beam-teal"), "concert hall must include volumetric light shafts");
+      assert.ok(markup.includes("velvet"), "concert hall must include velvet curtain material");
+      assert.ok(stagecraftNodeCounts(scene).environment >= 14,
+        "premium concert stage must animate lighting and atmospheric depth");
+      const foreground = renderStagecraftForegroundMarkup(scene);
+      assert.ok(foreground.includes('class="clip scene-stagecraft-foreground"'));
+      assert.ok(foreground.includes("audience-fade"), "foreground audience plate must establish cinematic depth");
+    }
     assert.ok(markup.includes('data-start="1"'));
     assert.ok(markup.includes('data-duration="6"'));
     assert.ok(ids.length >= 3);
@@ -175,5 +186,31 @@ test("stagecraft enters the real Motion composition with independent loop tracks
     assert.equal(lint.status, 0, lint.stderr || lint.stdout || "HyperFrames rejected the procedural stagecraft composition");
   } finally {
     rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test("float and bob motions use valid comma-separated CSS translate arguments", () => {
+  const scene = {
+    id: "motion-css-test",
+    start: 0,
+    duration: 4,
+    stagecraft: {
+      environment: "abstract",
+      objects: [
+        { id: "float-note", kind: "music_note", x: .35, y: .35, motion: "float", amplitude: 24 },
+        { id: "bob-orb", kind: "orb", x: .65, y: .65, motion: "bob", amplitude: 18 }
+      ]
+    }
+  };
+  const tracks = buildStagecraftMotion(scene);
+  for (const id of stagecraftMotionNodeIds(scene).filter(value => value.includes("-object-"))) {
+    const track = tracks.find(item => item.target === id && item.property === "transform");
+    assert.ok(track, "missing ambient motion for " + id);
+    for (const value of track.values) {
+      if (String(value).includes("translate(")) {
+        const transform = String(value).slice(String(value).indexOf("translate("), String(value).indexOf(")") + 1);
+        assert.ok(transform.includes(","), "two-axis translate must separate coordinates with a comma: " + value);
+      }
+    }
   }
 });
