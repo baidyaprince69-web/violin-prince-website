@@ -190,31 +190,99 @@ def build_global_director_batch(
 
     batch_path = root / ".autopilot" / "daily-batches" / f"{production_date}.json"
     run_path = root / ".autopilot" / "global-director-runs" / f"{production_date}.json"
+    previous_run_record: dict[str, Any] = {}
+    existing_plans: list[dict[str, Any]] = []
+    recovery_reason = ""
+
     if batch_path.exists():
         try:
-            existing = load_daily_batch(batch_path, expected_date=production_date)
-            ready_count = sum(1 for item in existing if item.get("slot_status", "ready") == "ready")
-        except (SlotContractError, OSError):
-            ready_count = 0
-        return {
-            "status": "existing_batch_preserved",
-            "production_date": production_date,
-            "ready_slots": ready_count,
-            "reason": "A batch already exists for this date; the unattended generator will not overwrite it.",
-        }
-    if run_path.exists():
-        return {
-            "status": "reconciliation_required",
-            "production_date": production_date,
-            "reason": "A durable Global Director run claim already exists; refusing to repeat research or generation.",
-        }
+            existing_batch_payload = json.loads(batch_path.read_text(encoding="utf-8"))
+            if not isinstance(existing_batch_payload, dict):
+                raise SlotContractError("Existing daily batch must be one JSON object.")
+            existing_plans = load_daily_batch(batch_path, expected_date=production_date)
+        except (SlotContractError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return {
+                "status": "invalid_batch_preserved",
+                "production_date": production_date,
+                "ready_slots": 0,
+                "reason": "The existing batch failed its contract and was preserved for manual reconciliation: " + str(exc)[:500],
+            }
+
+        ready_count = sum(1 for item in existing_plans if item.get("slot_status", "ready") == "ready")
+        blocked_count = len(SLOT_CATALOG) - ready_count
+        if ready_count == len(SLOT_CATALOG):
+            return {
+                "status": "existing_batch_preserved",
+                "production_date": production_date,
+                "ready_slots": ready_count,
+                "reason": "All four slots already contain valid ready plans; the generator will not replace them.",
+            }
+
+        if run_path.exists():
+            try:
+                previous_run_record = json.loads(run_path.read_text(encoding="utf-8"))
+                if not isinstance(previous_run_record, dict):
+                    raise ValueError("run record must be one JSON object")
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+                return {
+                    "status": "reconciliation_required",
+                    "production_date": production_date,
+                    "reason": "The existing run ledger could not be read safely; refusing to repeat research: " + str(exc)[:500],
+                }
+
+            previous_status = str(previous_run_record.get("status") or "")
+            if previous_status == "researching":
+                return {
+                    "status": "reconciliation_required",
+                    "production_date": production_date,
+                    "reason": "A previous durable run claim is still marked researching; inspect its ledger before retrying.",
+                }
+            if previous_status != "completed_with_blocked_slots":
+                return {
+                    "status": "reconciliation_required",
+                    "production_date": production_date,
+                    "reason": "The existing run ledger is not a completed blocked-slot attempt; refusing to replace its batch.",
+                }
+            recovery_reason = "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained."
+        elif ready_count:
+            return {
+                "status": "existing_batch_preserved",
+                "production_date": production_date,
+                "ready_slots": ready_count,
+                "reason": "The batch contains ready plans but has no matching run ledger; it is preserved rather than partially replaced.",
+            }
+        else:
+            recovery_reason = "The existing batch contains no ready slots and has no run ledger; retrying its blocked slots with fresh research."
+
+        batch = existing_batch_payload
+    else:
+        if run_path.exists():
+            return {
+                "status": "reconciliation_required",
+                "production_date": production_date,
+                "reason": "A durable Global Director run claim exists without its daily batch; refusing to repeat research or generation.",
+            }
+        batch = _empty_batch(production_date)
 
     now = now or datetime.now(ZoneInfo(TIMEZONE))
-    batch = _empty_batch(production_date)
+    attempt_history = previous_run_record.get("attempt_history", [])
+    if not isinstance(attempt_history, list):
+        attempt_history = []
+    if previous_run_record:
+        attempt_history.append({
+            "attempt_number": previous_run_record.get("attempt_number", 1),
+            "status": previous_run_record.get("status"),
+            "started_at": previous_run_record.get("started_at"),
+            "completed_at": previous_run_record.get("completed_at"),
+            "blocked_slots": previous_run_record.get("blocked_slots", []),
+            "batch_sha256": previous_run_record.get("batch_sha256", ""),
+        })
+    attempt_number = int(previous_run_record.get("attempt_number", 0) or 0) + 1
     run_record: dict[str, Any] = {
         "schema_version": 1,
         "production_date": production_date,
         "status": "researching",
+        "attempt_number": attempt_number,
         "started_at": now.isoformat(),
         "generation_mode": "unattended_global_director",
         "text_provider": "freellmapi",
@@ -223,11 +291,16 @@ def build_global_director_batch(
         "copilot_dependency": False,
         "publishing_enabled": False,
     }
+    if attempt_history:
+        run_record["attempt_history"] = attempt_history[-10:]
+    if recovery_reason:
+        run_record["recovery_reason"] = recovery_reason
+
     _write_json(batch_path, batch)
     _write_json(run_path, run_record)
     _commit_paths(
         root, [batch_path, run_path],
-        f"Claim Global Director batch {production_date}",
+        f"Claim Global Director batch {production_date} attempt {attempt_number}",
         dry_run=dry_run,
     )
 
@@ -239,7 +312,26 @@ def build_global_director_batch(
 
     all_topics = engine.all_researched_topics()
     recent_topics = list(all_topics[-100:])
+    if previous_run_record:
+        for research_item in previous_run_record.get("research_items", []):
+            if isinstance(research_item, dict):
+                prior_title = str(research_item.get("title") or "").strip()
+                if prior_title:
+                    recent_topics.append(prior_title)
+        for group in previous_run_record.get("story_groups", []):
+            if isinstance(group, dict):
+                prior_hint = str(group.get("topic_hint") or "").strip()
+                if prior_hint:
+                    recent_topics.append(prior_hint)
+    for existing_plan in existing_plans:
+        if existing_plan.get("slot_status", "ready") == "ready":
+            for field in ("topic", "core_claim", "title"):
+                value = str(existing_plan.get(field) or "").strip()
+                if value:
+                    recent_topics.append(value)
+    recent_topics = list(dict.fromkeys(recent_topics))
     run_record["existing_topic_count"] = len(all_topics)
+    run_record["excluded_recent_topic_count"] = len(recent_topics)
     raw_research: list[dict[str, Any]] = []
     research_items: list[dict[str, Any]] = []
     story_groups: list[dict[str, Any]] = []
@@ -254,7 +346,7 @@ def build_global_director_batch(
             if not isinstance(item, dict):
                 continue
             headline = str(item.get("title") or item.get("headline") or "").strip()
-            if headline and any(_same_story_topic(headline, old) for old in all_topics):
+            if headline and any(_same_story_topic(headline, old) for old in recent_topics):
                 continue
             research_items.append(item)
 
@@ -295,10 +387,31 @@ def build_global_director_batch(
         }
         for group in story_groups
     ]
-    used_group_ids: set[str] = set()
+    used_group_ids: set[str] = {
+        str((item.get("source_group") or {}).get("group_id"))
+        for item in existing_plans
+        if item.get("slot_status", "ready") == "ready"
+        and isinstance(item.get("source_group"), dict)
+        and (item.get("source_group") or {}).get("group_id")
+    }
     slot_results: list[dict[str, Any]] = []
 
     for slot_id in SLOT_CATALOG:
+        existing_plan = next(
+            (item for item in batch.get("plans", []) if item.get("slot_id") == slot_id),
+            None,
+        )
+        if existing_plan and existing_plan.get("slot_status", "ready") == "ready":
+            slot_results.append({
+                "slot_id": slot_id,
+                "status": "ready",
+                "title": str(existing_plan.get("title") or ""),
+                "source_group_id": str((existing_plan.get("source_group") or {}).get("group_id") or ""),
+                "source_count": len(existing_plan.get("sources", [])),
+                "preserved_existing_plan": True,
+            })
+            continue
+
         if discovery_error:
             batch["plans"] = [
                 _blocked_plan(production_date, slot_id, discovery_error)
