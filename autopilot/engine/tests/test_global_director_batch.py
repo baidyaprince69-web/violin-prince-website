@@ -280,7 +280,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "user.email=41898282+github-actions[bot]@users.noreply.github.com",
             rebase,
         )
-        commit = next(command for command in calls if command[-2:-1] == ["commit"])
+        commit = next(command for command in calls if "commit" in command)
         self.assertIn("user.name=github-actions[bot]", commit)
         self.assertIn(
             "user.email=41898282+github-actions[bot]@users.noreply.github.com",
