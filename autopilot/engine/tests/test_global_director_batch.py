@@ -252,6 +252,41 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         })
         self.assertEqual(legacy["_director_provider"]["provider"], "chatgpt-global-director")
 
+    def test_batch_rebase_sets_the_github_actions_committer_identity(self):
+        from subprocess import CompletedProcess
+
+        target = self._batch_path()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}", encoding="utf-8")
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            return_code = 1 if command[1:3] == ["diff", "--cached"] else 0
+            return CompletedProcess(command, return_code, stdout="", stderr="")
+
+        with patch.object(generator.subprocess, "run", side_effect=fake_run):
+            generator._commit_paths(
+                self.root,
+                [target],
+                "test batch persistence",
+                dry_run=False,
+            )
+
+        rebase = next(command for command in calls if command[-2:] == ["rebase", "origin/main"])
+        self.assertEqual(rebase[0], "git")
+        self.assertIn("user.name=github-actions[bot]", rebase)
+        self.assertIn(
+            "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+            rebase,
+        )
+        commit = next(command for command in calls if command[-2:-1] == ["commit"])
+        self.assertIn("user.name=github-actions[bot]", commit)
+        self.assertIn(
+            "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+            commit,
+        )
+
     def test_date_must_be_canonical(self):
         with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "YYYY-MM-DD"):
             generator.build_global_director_batch(
