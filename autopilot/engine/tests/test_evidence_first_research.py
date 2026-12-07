@@ -1,3 +1,4 @@
+# CI retrigger: validate the latest music-relevance regression tests.
 """Tests for evidence-first article discovery and story grouping."""
 import os
 import sys
@@ -13,14 +14,18 @@ sys.path.insert(0, str(ENGINE))
 import run as pipeline
 
 
+# General fixtures stay fresh; freshness boundary tests below inject an explicit as_of.
+FIXTURE_PUBLICATION_TIME = datetime.now(timezone.utc).replace(microsecond=0)
+
+
 def article(title, domain, path, body):
     return {
         "title": title,
         "publisher_name": domain,
         "publisher_domain": domain,
         "url": f"https://{domain}/{path}",
-        "date": "2026-11-14",
-        "published_at_utc": "2026-11-14T00:00:00Z",
+        "date": FIXTURE_PUBLICATION_TIME.date().isoformat(),
+        "published_at_utc": FIXTURE_PUBLICATION_TIME.isoformat().replace("+00:00", "Z"),
         "publication_date_source": "test publisher metadata",
         "article_page_verified": True,
         "article_page_kind": "article_metadata",
@@ -125,6 +130,113 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         self.assertTrue(all(len(item["evidence_text"]) >= 90 for item in group["sources"]))
 
 
+
+    def test_gdelt_discovery_query_is_music_specific(self):
+        query = pipeline.GDELT_MUSIC_DISCOVERY_QUERY.casefold()
+        for term in ("music", "violin", "composer", "acoustics", "string vibration"):
+            self.assertIn(term, query)
+        for unrelated_category in ("entertainment", "culture", "film", "science"):
+            self.assertNotIn(unrelated_category, query)
+        # "music technology" is a relevant phrase; only bare, broad technology
+        # discovery is excluded.
+        self.assertIn('"music technology"', query)
+        self.assertNotIn("(technology", query)
+        self.assertNotIn(" or technology", query)
+
+    def test_source_first_groups_reject_sports_and_weather_topics(self):
+        sports = {
+            "topic_hint": "New Jersey Devils vs New York Rangers prediction and odds",
+            "sources": [
+                {"title": "New Jersey Devils and New York Rangers game preview",
+                 "evidence_text": "The teams meet tonight. The Devils seek a win in the hockey game."},
+                {"title": "New Jersey Devils vs Rangers betting preview",
+                 "evidence_text": "The Devils and Rangers face off in a hockey matchup with game odds."},
+            ],
+        }
+        weather = {
+            "topic_hint": "High winds topple trees and prompt road closures",
+            "sources": [
+                {"title": "High winds topple trees in Hillsborough",
+                 "evidence_text": "Wind gusts toppled trees and poles, prompting road closures."},
+                {"title": "Road closures follow high winds in Hillsborough",
+                 "evidence_text": "Strong winds brought down trees and utility poles near roads."},
+            ],
+        }
+
+        self.assertFalse(pipeline.is_music_relevant_story_group(sports))
+        self.assertFalse(pipeline.is_music_relevant_story_group(weather))
+
+    def test_ambiguous_headline_words_do_not_count_as_music_evidence(self):
+        ambiguous_groups = [
+            {
+                "topic_hint": "A new bass record is set at a local track",
+                "sources": [
+                    {"title": "A new bass record at the local track",
+                     "evidence_text": "A local event set a new record on the track."},
+                    {"title": "Record reported after the track event",
+                     "evidence_text": "The event organisers confirmed the result."},
+                ],
+            },
+            {
+                "topic_hint": "A studio producer announces a new audio facility",
+                "sources": [
+                    {"title": "Studio producer announces an audio facility",
+                     "evidence_text": "The company opened a new production facility."},
+                    {"title": "New studio facility announced by local producer",
+                     "evidence_text": "The business confirmed the expansion."},
+                ],
+            },
+            {
+                "topic_hint": "A manufacturer releases a new financial instrument",
+                "sources": [
+                    {"title": "A new instrument is released",
+                     "evidence_text": "The company announced a new financial instrument."},
+                    {"title": "Instrument release expands the market",
+                     "evidence_text": "The release covers a new market product."},
+                ],
+            },
+        ]
+
+        for group in ambiguous_groups:
+            with self.subTest(topic=group["topic_hint"]):
+                self.assertFalse(pipeline.is_music_relevant_story_group(group))
+
+    def test_ambiguous_article_seeds_are_not_sent_for_music_source_expansion(self):
+        unrelated = {
+            "title": "Studio producer sets a new track record",
+            "url": "https://example.com/industry/studio-track-record",
+            "publisher_domain": "example.com",
+            "evidence_text": "The company reported a record year at its new studio.",
+        }
+        self.assertFalse(pipeline.is_music_relevant_story_item(unrelated))
+
+    def test_source_first_groups_keep_music_topics_and_multi_article_context(self):
+        music = {
+            "topic_hint": "MIT engineers develop a physics based virtual violin model",
+            "sources": [MIT_ARTICLE, SECOND_ARTICLE],
+        }
+        body_only_music = {
+            "topic_hint": "An artist recalls an unusual collaboration",
+            "sources": [
+                {"title": "An artist recalls an unusual collaboration",
+                 "evidence_text": "The bassist described the melody, harmony and rhythm of the song."},
+                {"title": "An interview revisits the collaboration",
+                 "evidence_text": "The composer discussed the guitar arrangement and recorded music."},
+            ],
+        }
+
+        self.assertTrue(pipeline.is_music_relevant_story_group(music))
+        self.assertTrue(pipeline.is_music_relevant_story_group(body_only_music))
+
+    def test_source_expansion_skips_nonmusic_seeds_before_search(self):
+        unrelated = {
+            "title": "New Jersey Devils vs New York Rangers prediction and odds",
+            "url": "https://example.com/sports/devils-rangers-preview",
+            "publisher_domain": "example.com",
+            "evidence_text": "The teams meet in a hockey game with betting odds.",
+        }
+        self.assertFalse(pipeline.is_music_relevant_story_item(unrelated))
+        self.assertTrue(pipeline.is_music_relevant_story_item(MIT_ARTICLE))
 
     def test_narration_evidence_bridge_returns_an_exact_article_quote(self):
         sentence = "MIT engineers developed a physics based computational violin model."
