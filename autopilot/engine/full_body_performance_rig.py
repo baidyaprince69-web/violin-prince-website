@@ -3095,6 +3095,85 @@ def _build_preserved_composite_base(
     }
 
 
+def _build_premium_character_quality_gate(
+    *,
+    composite_base: dict[str, Any],
+    continuous_body_deformation: dict[str, Any],
+    approved_joint_count: int,
+    arm_bridge_count: int,
+    joint_surface_count: int,
+    finger_digit_count: int,
+    finger_segment_count: int,
+) -> dict[str, Any]:
+    """Describe the real source-sprite implementation without inventing mesh work."""
+    underpaint_quality = str(
+        composite_base.get("underpaint_quality") or "not_reported"
+    )
+    inpaint_method = str(composite_base.get("inpaint") or "not_reported")
+    deformable_roles = list(continuous_body_deformation.get("deformable_roles") or [])
+    deformable_layer_count = int(
+        continuous_body_deformation.get("deformable_layer_count", len(deformable_roles))
+    )
+    deformation_method = str(
+        continuous_body_deformation.get("method") or "not_reported"
+    )
+    source_alpha_preserved = composite_base.get("source_alpha_preserved") is True
+
+    if inpaint_method == "none_alpha_cutout_only" and source_alpha_preserved:
+        underpaint_policy = "source_alpha_preserving_cutout_only_no_generated_inpaint"
+    else:
+        underpaint_policy = "visual_review_required_method_" + inpaint_method
+
+    if approved_joint_count == 6 and arm_bridge_count == 4:
+        joint_surface_summary = (
+            "six previously user-approved lower-body source polygons and four exact "
+            "upper-body source-alpha bridge surfaces use blended rigid source-sprite "
+            "transforms; no synthetic joint pads or outside pixels are created"
+        )
+    else:
+        joint_surface_summary = (
+            f"{approved_joint_count} of 6 previously approved lower-body joint surfaces "
+            f"and {arm_bridge_count} of 4 exact upper-body bridge surfaces were created; "
+            "inspect the rig report for missing source-aligned surfaces"
+        )
+
+    return {
+        "status": "blocked_pending_visual_character_qa",
+        "underpaint": underpaint_quality,
+        "underpaint_policy": underpaint_policy,
+        "inpaint_method": inpaint_method,
+        "source_alpha_preserved": source_alpha_preserved,
+        "head": (
+            "source-aligned head and face plates use neck-pivot transforms; "
+            "head/neck alignment and expression continuity still require visual review"
+        ),
+        "hands": (
+            "palms remain source-faithful image sprites attached to wrist transforms; "
+            f"{finger_digit_count} finger chains use {finger_segment_count} independently "
+            "articulated source-pixel phalanx sprites"
+        ),
+        "body": (
+            f"{deformation_method}; {deformable_layer_count} deformable mesh roles; "
+            "body parts and joint surfaces render as source-faithful rigid sprites"
+        ),
+        "joint_surfaces": joint_surface_summary,
+        "hand_surface_motion": (
+            "palm mesh deformation is disabled; wrist-attached source sprites and "
+            "note-driven finger phalanges remain articulated independently"
+        ),
+        "release_blockers": [
+            "visual seam, silhouette and occlusion review of the six previously approved lower-body source-pixel surfaces under rigid hip, knee and ankle transforms; no re-tracing or re-approval of those polygons is required",
+            "visual review of the four exact source-alpha elbow and wrist bridge sprites throughout the full arm motion range",
+            "visual verification of head/neck alignment and facial-feature continuity across the supported head-pose and expression changes",
+            "visual review of the bow-grip palm, all finger phalanx sprites, bow-stick and bow-hair alignment, bow-to-string contact, and fretting-hand/fingerboard occlusion throughout the pose range",
+            "full-frame visual QA across the sampled pose range using the source-sprite renderer",
+        ],
+        "joint_surface_layer_count": int(joint_surface_count),
+        "approved_lower_body_joint_count": int(approved_joint_count),
+        "upper_body_arm_bridge_count": int(arm_bridge_count),
+    }
+
+
 def extend_full_body_character(
     source_path: str | Path,
     bundle_dir: str | Path,
@@ -3456,29 +3535,15 @@ def extend_full_body_character(
         "publishing": "disabled",
         "preview_only": True,
         "visual_review_required": True,
-        # Do not describe this rig as premium-ready while the source art lacks
-        # clean hidden backplates, joint-aligned multi-part hands and deformable
-        # anatomy. A passing render is only a render/engineering check.
-        "premium_character_quality_gate": {
-            "status": "blocked_pending_character_art_reconstruction",
-            "underpaint": "approximate_nonsemantic_inpaint",
-            "head": "normalized_plate_crossfades_not_continuous_mesh_deformation",
-            "hands": "left and right palms remain source-faithful image sprites attached to their wrist transforms; four independent three-segment finger chains remain separately articulated source sprites",
-            "body": "source-faithful torso, arm, palm and leg image sprites follow hierarchical joint transforms; SVG mesh deformation is disabled",
-            "joint_surfaces": (
-                "six user-approved lower-body source polygons plus four exact upper-body parent/child source-alpha intersections follow blended rigid transforms; no synthetic pads or pixels outside the original intersections are created"
-                if len(joint_surface_layers) == 6 and len(arm_bridge_layers) == 4
-                else "only approved lower-body polygons and validated exact source-alpha arm intersections may be extracted; no generated joint pads"
-            ),
-            "hand_surface_deformation": "both palm surfaces use source-faithful image sprites with wrist transforms; four three-segment finger chains remain independently articulated and retain original source pixels",
-            "release_blockers": [
-                "visual seam, silhouette and occlusion review of six approved lower-body source-pixel surfaces after blended mesh deformation; generated joint pads are not accepted",
-                "visual review of four exact source-alpha elbow and wrist bridges across the full arm motion range",
-                "anatomically aligned head neck and facial feature deformation",
-                "visual review of deformable bow-grip palm, finger-joint overlap, bow contact and violin-hand occlusion throughout the pose range",
-                "pose-range and full-frame visual QA after mesh deformation",
-            ],
-        },
+        "premium_character_quality_gate": _build_premium_character_quality_gate(
+            composite_base=composite_base,
+            continuous_body_deformation=continuous_body_deformation,
+            approved_joint_count=len(joint_surface_layers),
+            arm_bridge_count=len(arm_bridge_layers),
+            joint_surface_count=len(all_joint_surface_layers),
+            finger_digit_count=len(finger_areas),
+            finger_segment_count=len(finger_layers),
+        ),
     }
     (bundle / "full-body-performance-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",

@@ -4,6 +4,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from full_body_performance_rig import _build_premium_character_quality_gate
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "violin-prince-autopilot.yml"
 FULL_BODY_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "full-body-performance-rig.yml"
@@ -15,6 +17,39 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         cls.workflow_text = WORKFLOW.read_text(encoding="utf-8")
         cls.full_body_workflow_text = FULL_BODY_WORKFLOW.read_text(encoding="utf-8")
 
+
+    def test_full_body_quality_gate_describes_actual_rigid_sprite_release_state(self):
+        report = _build_premium_character_quality_gate(
+            composite_base={
+                "underpaint_quality": "source_aligned_static_remainder_transparent_moving_head_bow_cutouts",
+                "inpaint": "none_alpha_cutout_only",
+                "source_alpha_preserved": True,
+            },
+            continuous_body_deformation={
+                "method": "hierarchical_rigid_source_sprite_articulation",
+                "deformable_roles": [],
+                "deformable_layer_count": 0,
+            },
+            approved_joint_count=6,
+            arm_bridge_count=4,
+            joint_surface_count=10,
+            finger_digit_count=4,
+            finger_segment_count=12,
+        )
+
+        self.assertEqual(report["status"], "blocked_pending_visual_character_qa")
+        self.assertEqual(report["inpaint_method"], "none_alpha_cutout_only")
+        self.assertEqual(report["underpaint_policy"],
+            "source_alpha_preserving_cutout_only_no_generated_inpaint")
+        self.assertTrue(report["source_alpha_preserved"])
+        self.assertIn("0 deformable mesh roles", report["body"])
+        self.assertIn("blended rigid source-sprite transforms", report["joint_surfaces"])
+        self.assertTrue(any("no re-tracing or re-approval" in item
+                            for item in report["release_blockers"]))
+        self.assertTrue(any("bow-stick and bow-hair alignment" in item
+                            for item in report["release_blockers"]))
+        self.assertTrue(all("mesh deformation" not in item
+                            for item in report["release_blockers"]))
 
     def test_four_ist_cron_slots_are_declared_once(self):
         expected = [

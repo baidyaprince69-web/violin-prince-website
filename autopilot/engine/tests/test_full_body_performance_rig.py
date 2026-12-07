@@ -29,6 +29,7 @@ from full_body_performance_rig import (
     _configure_continuous_body_meshes,
     _partition_torso_and_joint_surfaces_from_base,
     _build_source_motion_backplate,
+    _build_premium_character_quality_gate,
 )
 
 
@@ -591,6 +592,50 @@ class FullBodyPerformanceRigTests(unittest.TestCase):
                 self.assertEqual((root / (role + ".png")).read_bytes(), original_bytes[role])
             self.assertFalse((root / "joint_surface_left_knee.png").exists())
             self.assertFalse((root / "joint-surface-moving-mask.png").exists())
+
+    def test_premium_quality_gate_reports_source_sprite_methods_and_visual_blockers(self):
+        report = _build_premium_character_quality_gate(
+            composite_base={
+                "underpaint_quality": "source_aligned_static_remainder_transparent_moving_head_bow_cutouts",
+                "inpaint": "none_alpha_cutout_only",
+                "source_alpha_preserved": True,
+            },
+            continuous_body_deformation={
+                "method": "hierarchical_rigid_source_sprite_articulation",
+                "deformable_roles": [],
+                "deformable_layer_count": 0,
+            },
+            approved_joint_count=6,
+            arm_bridge_count=4,
+            joint_surface_count=10,
+            finger_digit_count=4,
+            finger_segment_count=12,
+        )
+
+        self.assertEqual(report["status"], "blocked_pending_visual_character_qa")
+        self.assertEqual(
+            report["underpaint"],
+            "source_aligned_static_remainder_transparent_moving_head_bow_cutouts",
+        )
+        self.assertEqual(report["underpaint_policy"],
+            "source_alpha_preserving_cutout_only_no_generated_inpaint")
+        self.assertEqual(report["inpaint_method"], "none_alpha_cutout_only")
+        self.assertTrue(report["source_alpha_preserved"])
+        self.assertIn("hierarchical_rigid_source_sprite_articulation", report["body"])
+        self.assertIn("0 deformable mesh roles", report["body"])
+        self.assertIn("blended rigid source-sprite transforms", report["joint_surfaces"])
+        self.assertEqual(report["joint_surface_layer_count"], 10)
+        self.assertEqual(report["approved_lower_body_joint_count"], 6)
+        self.assertEqual(report["upper_body_arm_bridge_count"], 4)
+        self.assertIn("4 finger chains use 12", report["hands"])
+        self.assertIn("palm mesh deformation is disabled", report["hand_surface_motion"])
+        self.assertTrue(any("no re-tracing or re-approval" in item
+                            for item in report["release_blockers"]))
+        self.assertTrue(any("bow-stick and bow-hair alignment" in item
+                            for item in report["release_blockers"]))
+        self.assertTrue(all("mesh deformation" not in item
+                            for item in report["release_blockers"]))
+
 
     def test_all_body_and_joint_surfaces_remain_source_faithful_rigid_image_sprites(self):
         roles = [
