@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/story-depth-integration
+      - feat/real-music-video-depth-workflow
     paths:
       - "autopilot/engine/**"
       - ".github/workflows/master-director-story-depth-preview.yml"
@@ -48,7 +49,12 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: |
           python -m unittest discover -s autopilot/engine/tests -p "test_master_creative_director.py" -v
+          python -m py_compile autopilot/engine/master_creative_director.py autopilot/engine/copilot_director_provider.py autopilot/engine/create_music_video_director_plan.py autopilot/engine/prepare_music_video_project.py autopilot/engine/create_full_body_performance_preview.py autopilot/engine/create_master_director_video_project.py autopilot/engine/tests/test_create_music_video_director_plan.py autopilot/engine/tests/test_create_full_body_performance_preview.py autopilot/engine/tests/test_prepare_music_video_project.py
           python -m unittest discover -s autopilot/engine/tests -p "test_create_master_director_video_project.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_create_full_body_performance_preview.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_create_music_video_director_plan.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_prepare_music_video_project.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_verify_master_director_render.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_bow_stroke_axis.py" -v
 
       - name: Rebuild the existing source-aligned Violin Prince rig
@@ -160,59 +166,59 @@ jobs:
           }, indent=2))
           PY
 
-      - name: Build the 24-second performance timeline from the same violin take
+      - name: Prepare the complete music video through the real production entry point
         env:
           PYTHONPATH: autopilot/engine
         run: |
-          python autopilot/engine/create_full_body_performance_preview.py \
-            --bundle work/full-body-rig/bundle \
-            --output work/full-body-rig/master-director-base \
+          python autopilot/engine/prepare_music_video_project.py \
+            --rig-bundle work/full-body-rig/bundle \
             --audio work/full-body-rig/audio/violin-prince-cc0-solo-violin.wav \
             --music-map work/full-body-rig/audio/violin-prince-cc0-solo-violin.music-map.json \
-            --duration-seconds 24
-
-      - name: Compile the eight authored story shots and preserve the rig manifest
-        env:
-          PYTHONPATH: autopilot/engine
-        run: |
-          python autopilot/engine/create_master_director_video_project.py \
-            --base-project work/full-body-rig/master-director-base/project.json \
-            --director-plan autopilot/engine/tests/fixtures/master-director-fullbody-integration-demo.json \
-            --output work/full-body-rig/master-director/project.json
+            --director-plan autopilot/engine/tests/fixtures/master-director-music-video-integration-demo.json \
+            --output-dir work/full-body-rig
           python - <<'PY'
           import hashlib
           import json
           from pathlib import Path
 
-          base = json.loads(Path("work/full-body-rig/master-director-base/project.json").read_text())
-          project = json.loads(Path("work/full-body-rig/master-director/project.json").read_text())
-          assert project["characters"] == base["characters"], "Director compilation modified the source character rig manifest."
-          assert project["diagnostics"]["character_rig_manifest_preserved"] is True
-          assert project["diagnostics"]["camera_linked_environment_depth"] is True
-          assert project["diagnostics"]["story_depth_plane_object_count"] == 24
-          assert project["diagnostics"]["story_depth_plane_assignments_complete"] is True
+          root = Path("work/full-body-rig")
+          base = json.loads((root / "base-performance/project.json").read_text())
+          project = json.loads((root / "master-director/project.json").read_text())
+          report = json.loads((root / "music-video-project-report.json").read_text())
+          assert project["characters"] == base["characters"], "Music-video compilation changed the approved character rig."
+          assert report["character_rig_manifest_preserved"] is True
+          assert report["camera_linked_environment_depth"] is True
+          assert report["production_format"] == "music_video"
+          assert report["duration_seconds"] == float(base["duration_seconds"]) == 24.0
+          assert report["story_depth_plane_object_count"] == 24
+          assert report["story_depth_plane_counts"] == {"background": 5, "midground": 10, "foreground": 9}
+          assert report["shot_count"] == 8
           assert len(project["scenes"]) == 8
-          visible = sum(scene["character_actions"]["violin-prince"]["visible"] for scene in project["scenes"])
-          assert visible == 3, visible
+          assert all(
+              not scene.get("narration_cue")
+              for scene in project["scenes"]
+          ), "Music-video workflow must not insert narration cues."
+          assert all(
+              item.get("depth_plane") in {"background", "midground", "foreground"}
+              for scene in project["scenes"]
+              for item in scene["stagecraft"]["objects"]
+          )
           characters_hash = hashlib.sha256(
               json.dumps(base["characters"], sort_keys=True, separators=(",", ":")).encode()
           ).hexdigest()
-          Path("work/full-body-rig/master-director/character-rig-manifest.sha256").write_text(
+          Path(root / "master-director/character-rig-manifest.sha256").write_text(
               characters_hash + "\n", encoding="utf-8"
           )
-          assert all(
-              object.get("depth_plane") in {"background", "midground", "foreground"}
-              for scene in project["scenes"]
-              for object in scene["stagecraft"]["objects"]
-          )
           print(json.dumps({
-              "shot_count": len(project["scenes"]),
-              "performer_visible_shots": visible,
-              "performer_hidden_shots": len(project["scenes"]) - visible,
-              "story_depth_plane_objects": project["diagnostics"]["story_depth_plane_object_count"],
-              "depth_plane_counts": project["diagnostics"]["story_depth_plane_counts"],
+              "status": report["status"],
+              "duration_seconds": report["duration_seconds"],
+              "shot_count": report["shot_count"],
+              "depth_plane_counts": report["story_depth_plane_counts"],
               "character_rig_manifest_sha256": characters_hash,
-              "character_rig_manifest_preserved": True
+              "character_rig_manifest_preserved": True,
+              "rendered": False,
+              "published": False,
+              "scheduled": False
           }, indent=2))
           PY
 
@@ -249,7 +255,7 @@ jobs:
             --project ../../../work/full-body-rig/master-director/project.json \
             --out-dir ../../../work/full-body-rig/master-director/composition
           mkdir -p ../../../work/full-body-rig/master-director/composition/assets/characters ../../../work/full-body-rig/master-director/composition/assets/fonts
-          cp -R ../../../work/full-body-rig/master-director-base/assets/characters/violin-prince \
+          cp -R ../../../work/full-body-rig/master-director/assets/characters/violin-prince \
             ../../../work/full-body-rig/master-director/composition/assets/characters/
           cp ../assets/fonts/DMSans.woff2 ../assets/fonts/DMSerifDisplay-Regular.woff2 \
             ../assets/fonts/DM-Sans-OFL.txt ../assets/fonts/DM-Serif-Display-OFL.txt \
@@ -353,5 +359,6 @@ jobs:
             work/full-body-rig/master-director/review/motion-report.json
             work/full-body-rig/master-director/review/master-director-render-qa.json
             work/full-body-rig/master-director/character-rig-manifest.sha256
+            work/full-body-rig/music-video-project-report.json
           if-no-files-found: error
           retention-days: 7

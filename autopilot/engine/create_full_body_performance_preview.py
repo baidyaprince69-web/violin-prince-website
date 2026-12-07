@@ -120,7 +120,7 @@ def _build_preview_music_sync(
         if music_map is not None:
             raw_events = music_map.get("note_events")
             if not isinstance(raw_events, list) or not raw_events:
-                raise ValueError("The sampled-violin arrangement has no note-level event map.")
+                raise ValueError("The supplied audio event map has no note-level event data.")
             for event in raw_events:
                 try:
                     note_time = float(event["time"])
@@ -128,24 +128,37 @@ def _build_preview_music_sync(
                     velocity = int(event["velocity"])
                     note_duration = float(event["duration_seconds"])
                 except (KeyError, TypeError, ValueError) as exc:
-                    raise ValueError("A sampled-violin note event is incomplete.") from exc
+                    raise ValueError("A measured audio note event is incomplete.") from exc
                 if (
                     not 0 <= note_time < float(music_map["duration_seconds"])
                     or not 0 <= note <= 127
                     or not 1 <= velocity <= 127
                     or not 0 < note_duration <= 8
                 ):
-                    raise ValueError("A sampled-violin note event is outside its valid range.")
+                    raise ValueError("A measured audio note event is outside its valid range.")
                 note_events.append({
                     "time": round(note_time, 4),
                     "note": note,
                     "velocity": velocity,
                     "duration_seconds": round(note_duration, 4),
                 })
-            mapped_onsets = [event["time"] for event in note_events]
-            declared_onsets = [round(float(value), 4) for value in music_map["onsets"]]
-            if mapped_onsets != declared_onsets:
-                raise ValueError("The note-event times do not match the declared sampled-violin onsets.")
+            event_map_source = str(
+                music_map.get("event_map_source")
+                or (
+                    "sampled_violin_arrangement_note_events"
+                    if music_map.get("audio_source") == "sampled_violin_cc0"
+                    else ""
+                )
+            )
+            if event_map_source == "sampled_violin_arrangement_note_events":
+                mapped_onsets = [event["time"] for event in note_events]
+                declared_onsets = [round(float(value), 4) for value in music_map["onsets"]]
+                if mapped_onsets != declared_onsets:
+                    raise ValueError("Sampled arrangement note-event times must match its declared onsets.")
+            elif event_map_source != "creator_recording_pitch_analysis":
+                raise ValueError("The supplied note-event map has an unsupported or missing provenance source.")
+            # Creator pitch events and general audio onsets are independently
+            # measured signals; they must not be forced into timestamp equality.
             note_events = [event for event in note_events if event["time"] < duration]
         else:
             from violin_note_analysis import analyse_violin_note_events
@@ -195,12 +208,20 @@ def _build_preview_music_sync(
             "audio_license": music_map.get("license") if music_map is not None else None,
             "audio_attribution": music_map.get("attribution") if music_map is not None else None,
             "event_map_source": (
-                "sampled_violin_arrangement_note_events"
+                music_map.get("event_map_source", "sampled_violin_arrangement_note_events")
                 if music_map is not None else
                 ("creator_recording_pitch_analysis" if note_analysis is not None else None)
             ),
-            "note_analysis_status": note_analysis.get("status") if note_analysis else None,
-            "note_analysis_source": note_analysis.get("source") if note_analysis else None,
+            "note_analysis_status": (
+                music_map.get("note_analysis_status")
+                if music_map is not None else
+                (note_analysis.get("status") if note_analysis else None)
+            ),
+            "note_analysis_source": (
+                music_map.get("note_analysis_source")
+                if music_map is not None else
+                (note_analysis.get("source") if note_analysis else None)
+            ),
             "note_analysis_event_count": len(note_events),
             "analysis_status": analysis.get("status"),
             "analysis_source": analysis.get("source"),
@@ -253,7 +274,7 @@ def build_preview_project(
     output = Path(output_dir).resolve()
     duration = (
         _read_audio_duration_seconds(audio_path)
-        if duration_seconds is None and audio_path and not music_map_path else
+        if duration_seconds is None and audio_path else
         (8.0 if duration_seconds is None else float(duration_seconds))
     )
     if not math.isfinite(duration) or not 1.0 <= duration <= 600.0:

@@ -169,7 +169,11 @@ test("stagecraft enters the real Motion composition with independent loop tracks
           ]
         }
       }],
-      characters: []
+      characters: [{
+        id: "violin-prince",
+        canvas: { width: 720, height: 1280 },
+        layers: []
+      }]
     };
     writeFileSync(projectPath, JSON.stringify(project, null, 2));
     const result = spawnSync(process.execPath, [
@@ -205,7 +209,27 @@ test("stagecraft enters the real Motion composition with independent loop tracks
     assert.ok(html.includes('"loop":true'), "composition must preserve looping track metadata");
     assert.ok(html.includes('"music_sync_event":"Beat accent"'), "composition must preserve the timed music cue animation");
     assert.ok(html.includes('id="night-drive-camera-world"'), "the environment must be placed in a camera-controlled scene world");
-    assert.ok(html.includes('"target":"night-drive-camera-world"'), "camera motion must target the complete scene world");
+    assert.ok(html.includes('"target":"night-drive-camera-world"'), "the existing shot-camera move must target the complete scene world");
+
+    // Depth-plane parallax must wrap only the environment SVG. The frozen
+    // performer is a sibling in the scene world, not a child of any depth plane.
+    const stagecraftRoot = html.indexOf('id="night-drive-stagecraft"');
+    const stagecraftRootEnd = html.indexOf("</div>", stagecraftRoot);
+    const performerRoot = html.indexOf(
+      'class="clip character-rig" id="night-drive-violin-prince"'
+    );
+    assert.ok(stagecraftRoot >= 0 && stagecraftRootEnd > stagecraftRoot,
+      "the environment must render as its own stagecraft container");
+    assert.ok(performerRoot > stagecraftRootEnd,
+      "the performer rig must be emitted outside the transformed environment-layer container");
+    for (const plane of ["background", "midground", "foreground"]) {
+      const planeId = 'id="night-drive-stagecraft-plane-' + plane + '"';
+      assert.ok(html.includes(planeId), "missing " + plane + " environment plane");
+      assert.ok(html.indexOf(planeId) < stagecraftRootEnd,
+        plane + " plane must remain inside the environment-only container");
+    }
+    assert.ok(!html.slice(stagecraftRoot, stagecraftRootEnd).includes("night-drive-violin-prince"),
+      "the performer must never be nested inside a depth-aware environment transform");
 
     const lint = spawnSync(resolve(engineDirectory, "node_modules/.bin/hyperframes"), [
       "lint", outputDirectory

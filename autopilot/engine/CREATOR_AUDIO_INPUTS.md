@@ -109,3 +109,177 @@ Its raw reference package and private transfer remain in the private voice repos
 the public render workspace receives only the validated narration output required by that
 run. This eight-second rig smoke fixture does not invoke that 35-word production narration
 bridge, and passing its workflow does not certify the creator's narration or violin take.
+
+## Full-length creator-recorded music-video workflow
+
+This is the private production route for a complete song. It uses the existing Master
+Creative Director, full-body Violin Prince rig, three-plane environment compositor,
+Motion and HyperFrames. It does not use the daily Shorts renderer and does not publish,
+schedule or enable Autopilot.
+
+### Inputs and privacy
+
+- Use the approved full-body rig bundle built from the existing Violin Prince source
+  artwork and reviewed rig assets. Do not regenerate, redesign or edit the rig for this
+  stage.
+- Keep the creator WAV, brief, extracted music map, Director plan, composition, render
+  and QA report in a private workspace outside the repository.
+- The first timing pass must use the actual creator-recorded violin WAV without a
+  sampled-violin music map. It performs the measured beat and note analysis once.
+- The Director receives the song brief and compact beat/downbeat timing metadata only.
+  It does not receive the WAV, note waveform, source path or private media.
+- Use the extracted event map for project preparation so source, beat and note provenance
+  are preserved. The project builder verifies the exact character manifest and SHA-256.
+- The result is a private review render. Do not upload creator media or the render to
+  public GitHub Actions artifacts.
+
+### 1. Build measured timing from the actual recording
+
+Run from the repository root. Substitute the private paths and approved rig bundle:
+
+```powershell
+$Repository = (Get-Location).Path
+$Engine = Join-Path $Repository "autopilot\engine"
+$Private = "D:\ViolinPrincePrivate\YOUR-SONG"
+$Audio = Join-Path $Private "creator-violin.wav"
+$Rig = Join-Path $Private "approved-full-body-rig"
+$TimingBase = Join-Path $Private "timing-base"
+
+python "$Engine\create_full_body_performance_preview.py" `
+  --bundle $Rig `
+  --output $TimingBase `
+  --audio $Audio
+if ($LASTEXITCODE -ne 0) { throw "Creator-audio timing analysis failed." }
+```
+
+Do not pass `--duration-seconds`: the complete WAV duration is measured and used. The
+builder stops if the beat map is unreliable or the creator recording does not yield at
+least four usable monophonic note events. Unsupported notes are not assigned invented
+fingerings.
+
+### 2. Supply the song-specific creative brief and generate the Director plan
+
+Create `$Private\music-video-brief.json`. The following is a structure example; replace
+the placeholder content with the actual song's meaning and emotional arc:
+
+```json
+{
+  "title": "YOUR SONG TITLE",
+  "theme": "The central emotional meaning of the song",
+  "creative_brief": "An original cinematic visual interpretation of the song's emotional journey. Build a clear beginning, development, turning point and musical resolution. Do not illustrate lyrics literally.",
+  "mood": "Intimate, reflective and finally expansive",
+  "emotional_direction": [
+    "opening emotion",
+    "development",
+    "turning point",
+    "resolution"
+  ],
+  "section_markers": [],
+  "visual_preferences": {
+    "direction": "Story-specific environments, motivated light, composed camera movement and meaningful transitions"
+  },
+  "creator_preferences": {
+    "typography": "Minimal direct-over-footage typography; no cards, panels, glass boxes or opaque backing",
+    "performer": "Use the existing Violin Prince full-body rig unchanged",
+    "environment_depth": "Background, midground and foreground follow each shot's camera direction; performer stays outside those depth transforms"
+  }
+}
+```
+
+Generate the plan from the timing project. This also writes the full private music map for
+the next stage:
+
+```powershell
+$Brief = Join-Path $Private "music-video-brief.json"
+$DirectorPlan = Join-Path $Private "director-plan.json"
+$MusicMap = Join-Path $Private "creator.music-map.json"
+
+python "$Engine\create_music_video_director_plan.py" `
+  --brief $Brief `
+  --base-project (Join-Path $TimingBase "project.json") `
+  --output $DirectorPlan `
+  --music-map-output $MusicMap
+if ($LASTEXITCODE -ne 0) { throw "Music-video Director planning failed." }
+```
+
+The base-project route accepts only creator-recording pitch-analysis provenance. It
+rejects preview tempo grids and sampled arrangement maps instead of mislabelling them as
+creator audio. The storyboard is full-length, non-narrated, beat-aligned and contains
+8–80 story-directed shots for recordings from 20 to 600 seconds.
+
+### 3. Prepare the real music-video project
+
+```powershell
+$Project = Join-Path $Private "music-video-project"
+
+python "$Engine\prepare_music_video_project.py" `
+  --rig-bundle $Rig `
+  --audio $Audio `
+  --music-map $MusicMap `
+  --director-plan $DirectorPlan `
+  --output-dir $Project
+if ($LASTEXITCODE -ne 0) { throw "Music-video project preparation failed." }
+```
+
+The project report must show `camera_linked_environment_depth=true` and
+`character_rig_manifest_preserved=true`. Stop if either check fails.
+
+### 4. Build and render through the existing multi-layer compositor
+
+```powershell
+$Animation = Join-Path $Engine "animation2d"
+$Composition = Join-Path $Project "master-director\composition"
+$CharacterAssets = Join-Path $Project "master-director\assets\characters\violin-prince"
+$Review = Join-Path $Project "review"
+New-Item -ItemType Directory -Force -Path $Review | Out-Null
+
+Push-Location $Animation
+npm install --no-audit --no-fund
+node build.mjs --project (Join-Path $Project "master-director\project.json") --out-dir $Composition
+if ($LASTEXITCODE -ne 0) { throw "Motion composition build failed." }
+
+New-Item -ItemType Directory -Force -Path (Join-Path $Composition "assets\characters"), (Join-Path $Composition "assets\fonts") | Out-Null
+Copy-Item $CharacterAssets (Join-Path $Composition "assets\characters") -Recurse -Force
+Copy-Item (Join-Path $Animation "..\assets\fonts\DMSans.woff2") (Join-Path $Composition "assets\fonts") -Force
+Copy-Item (Join-Path $Animation "..\assets\fonts\DMSerifDisplay-Regular.woff2") (Join-Path $Composition "assets\fonts") -Force
+Copy-Item (Join-Path $Animation "..\assets\fonts\DM-Sans-OFL.txt") (Join-Path $Composition "assets\fonts") -Force
+Copy-Item (Join-Path $Animation "..\assets\fonts\DM-Serif-Display-OFL.txt") (Join-Path $Composition "assets\fonts") -Force
+
+$Hyperframes = Join-Path $Animation "node_modules\.bin\hyperframes.cmd"
+Push-Location $Composition
+& $Hyperframes lint
+if ($LASTEXITCODE -ne 0) { throw "HyperFrames lint failed." }
+& $Hyperframes render --output (Join-Path $Review "video-only.mp4") --fps 25 --quality standard
+if ($LASTEXITCODE -ne 0) { throw "HyperFrames render failed." }
+Pop-Location
+Pop-Location
+```
+
+### 5. Mix the original recording and run final media QA
+
+```powershell
+$VideoOnly = Join-Path $Review "video-only.mp4"
+$FinalVideo = Join-Path $Review "creator-music-video-review.mp4"
+$MotionReport = Join-Path $Composition "motion-report.json"
+$QAReport = Join-Path $Review "master-director-render-qa.json"
+
+ffmpeg -hide_banner -loglevel error -y `
+  -i $VideoOnly -i $Audio `
+  -map 0:v:0 -map 1:a:0 `
+  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart `
+  $FinalVideo
+if ($LASTEXITCODE -ne 0) { throw "Creator-audio mux failed." }
+
+python "$Engine\verify_master_director_render.py" `
+  --video $FinalVideo `
+  --project (Join-Path $Project "master-director\project.json") `
+  --motion-report $MotionReport `
+  --report-output $QAReport
+if ($LASTEXITCODE -ne 0) { throw "Final music-video media QA failed." }
+```
+
+For a music-video project, final QA confirms that narration remains absent; narration is
+not a missing requirement. The report still keeps `production_ready=false` until the
+creator has visually reviewed the actual song render and explicitly approves production.
+Publishing and scheduling remain disabled.
+
