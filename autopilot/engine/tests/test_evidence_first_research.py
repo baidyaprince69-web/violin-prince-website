@@ -626,6 +626,88 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             finally:
                 pipeline.WORK = original_work
 
+    def test_evergreen_reference_group_accepts_old_verified_pages_but_requires_independent_publishers(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge is a mechanical coupling that helps move string energy into the "
+                "wooden body of the instrument. Its shape and position affect how the violin "
+                "radiates sound into the surrounding air."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "This coupling allows the wooden body to vibrate and radiate acoustic energy. "
+                "The bridge is fitted between the strings and the body of the instrument."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+
+        group = pipeline.build_evergreen_reference_story_group(
+            topic,
+            [first, second],
+            as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
+        )
+
+        self.assertEqual(group["evidence_mode"], "evergreen_reference")
+        self.assertEqual(group["independent_publisher_count"], 2)
+        self.assertEqual(len(group["sources"]), 2)
+        self.assertTrue(all(item["evergreen_reference_eligible"] for item in group["sources"]))
+        self.assertTrue(all(item["article_page_verified"] for item in group["sources"]))
+
+    def test_evergreen_quality_report_does_not_apply_the_seven_day_news_window(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge couples the strings to the wooden body, which then radiates sound."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "The wooden body vibrates and radiates acoustic energy into the room."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+        plan = {
+            "evidence_mode": "evergreen_reference",
+            "narration_script": (
+                "Why does this bridge matter? It transfers string vibration into the soundboard. "
+                "The wooden body then radiates acoustic energy. That is how the violin projects sound."
+            ),
+            "narration_evidence": [
+                {"sentence_number": 2, "sentence": "It transfers string vibration into the soundboard."},
+                {"sentence_number": 3, "sentence": "The wooden body then radiates acoustic energy."},
+                {"sentence_number": 4, "sentence": "That is how the violin projects sound."},
+            ],
+        }
+        report = pipeline.build_story_quality_report(
+            plan,
+            [first, second],
+            {"status": "passed"},
+            as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
+        )
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["freshness"]["status"], "not_required_for_evergreen_reference")
+        self.assertEqual(report["minimum_independent_publishers"], 2)
+
     def test_planner_cannot_select_a_story_group_that_was_not_supplied(self):
         groups = pipeline.build_verified_story_groups([MIT_ARTICLE, SECOND_ARTICLE])
         self.assertEqual(len(groups), 1)
