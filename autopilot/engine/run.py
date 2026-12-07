@@ -1160,6 +1160,21 @@ def source_supports_story(plan, item, minimum_score=0.20):
     ))
     return any(group.issubset(article) for group in anchors)
 
+def source_supports_evergreen_reference(plan, item, minimum_score=0.18):
+    """Require several topic-specific terms without treating a sentence-case first word as a person."""
+    core = source_tokens(" ".join(
+        str(plan.get(key, "")) for key in ("topic", "title", "description", "core_claim")
+    ))
+    article = source_tokens(" ".join(
+        str(item.get(key, "")) for key in ("title", "evidence_text")
+    ))
+    distinctive = core - _GENERIC_ENTITY_WORDS
+    shared = distinctive.intersection(article)
+    return (
+        source_relevance_score(plan, item) >= minimum_score
+        and len(shared) >= min(3, len(distinctive))
+    )
+
 
 def _normalized_publisher_domain(value):
     """Normalize a publisher hostname supplied with or without a URL scheme."""
@@ -2646,7 +2661,7 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
         key = source_key(item.get("url"))
         if not domain or not family or not key or not _is_authoritative_evergreen_reference(domain):
             continue
-        if not source_supports_story(topic_plan, item, minimum_score=0.14):
+        if not source_supports_evergreen_reference(topic_plan, item, minimum_score=0.14):
             continue
         candidate = dict(item)
         candidate["publisher_domain"] = domain
@@ -2778,7 +2793,12 @@ def select_verified_story_sources(
             else _story_article_eligibility(item, as_of=as_of)
         )
         eligible, _reason, freshness = eligibility
-        if not eligible or not source_supports_story(plan, item):
+        supports = (
+            source_supports_evergreen_reference(plan, item)
+            if evidence_mode == "evergreen_reference"
+            else source_supports_story(plan, item)
+        )
+        if not eligible or not supports:
             continue
         score = source_relevance_score(plan, item)
         ranked.append((
