@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-08-attempt-4",
+  "request_id": "daily-batch-2026-12-08-attempt-5",
   "production_date": "2026-12-08",
-  "requested_at_ist": "2026-12-08T02:57:16+05:30",
+  "requested_at_ist": "2026-12-08T03:19:50+05:30",
   "requested_by": "creator",
-  "source": "explicit creator request to continue restoring the daily content pipeline after PR #170 merged",
-  "attempt": 4,
-  "retry_reason": "Retry the blocked Dec 8 four-slot preparation after merging PR #170, which fixes recovery incorrectly excluding all unselected prior research leads. Preserve direct-article verification, two independent publishers, seven-day freshness, music relevance, narration, Master Director quality gates, and preparation-only mode; do not render or publish."
+  "source": "explicit creator request to continue restoring the daily content pipeline after PR #171 merged",
+  "attempt": 5,
+  "retry_reason": "Retry the blocked Dec 8 four-slot preparation after merging PR #171. The patch tightens same-subject story corroboration, accepts the planner's documented literal skip response, and safely resolves omitted source-group IDs only from unique independent citations. Preserve direct-article verification, two independent publishers, seven-day freshness, music relevance, narration, Master Director quality gates, and preparation-only mode; do not render or publish."
 }
