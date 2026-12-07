@@ -708,6 +708,91 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         self.assertEqual(report["freshness"]["status"], "not_required_for_evergreen_reference")
         self.assertEqual(report["minimum_independent_publishers"], 2)
 
+    def test_evergreen_source_selection_accepts_old_direct_articles_but_not_unverified_leads(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge couples the strings to the wooden body, which then radiates sound."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "The wooden body vibrates and radiates acoustic energy into the room."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+        unverified = {
+            "title": "A new violin bridge fact",
+            "publisher_domain": "mit.edu",
+            "url": "https://news.mit.edu/unverified/bridge",
+            "article_page_verified": False,
+            "evidence_text": "The violin bridge transfers string vibration to the soundboard.",
+        }
+        plan = {
+            "topic": topic,
+            "title": topic,
+            "description": topic,
+        }
+        selected = pipeline.select_verified_story_sources(
+            plan,
+            [first, second, unverified],
+            minimum_sources=2,
+            evidence_mode="evergreen_reference",
+        )
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(
+            {pipeline.publisher_family_domain(item["publisher_domain"]) for item in selected},
+            {"mit.edu", "physicsworld.com"},
+        )
+
+    def test_evergreen_seed_generator_returns_a_slot_bounded_original_concept(self):
+        response = {
+            "response": json.dumps({
+                "story_type": "violin_physics",
+                "topic": "Why a violin bridge transfers string vibration",
+                "title": "The Violin Bridge's Hidden Job",
+                "search_query": "violin bridge string vibration soundboard physics university research",
+            })
+        }
+        with patch.object(pipeline, "ai", return_value=response) as model:
+            seed = pipeline.generate_evergreen_story_seed(
+                "music-secrets",
+                ("violin_physics", "instrument_design"),
+                recent_topics=["Violin string harmonics"],
+            )
+        self.assertEqual(seed["story_type"], "violin_physics")
+        self.assertEqual(seed["evidence_mode"], "evergreen_reference")
+        self.assertIn("violin bridge", seed["topic"].casefold())
+        model.assert_called_once()
+
+    def test_evergreen_seed_generator_rejects_news_like_generated_topics(self):
+        response = {
+            "response": json.dumps({
+                "story_type": "music_technology",
+                "topic": "The latest audio plugin launch",
+                "title": "A new production tool",
+                "search_query": "latest audio plugin launch today",
+            })
+        }
+        with patch.object(pipeline, "ai", return_value=response):
+            with self.assertRaisesRegex(
+                pipeline.PipelineError,
+                "time-sensitive news wording",
+            ):
+                pipeline.generate_evergreen_story_seed(
+                    "production-tech",
+                    ("music_production", "music_technology"),
+                )
+
     def test_planner_cannot_select_a_story_group_that_was_not_supplied(self):
         groups = pipeline.build_verified_story_groups([MIT_ARTICLE, SECOND_ARTICLE])
         self.assertEqual(len(groups), 1)
