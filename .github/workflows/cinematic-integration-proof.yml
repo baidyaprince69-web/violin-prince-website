@@ -1,4 +1,5 @@
 name: Violin Prince Cinematic Integration Proof
+# Trigger a current-main proof pass after creator approval and QA-contract repair.
 
 on:
   push:
