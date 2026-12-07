@@ -26,7 +26,7 @@ import run as engine  # noqa: E402
 from freellmapi_director_provider import generate_director_plan  # noqa: E402
 from master_creative_director import DIRECTOR_CONTRACT_VERSION  # noqa: E402
 from run_daily_plan import validate_and_enrich_plan  # noqa: E402
-from scheduled_story_builder import SLOT_STORY_TYPES, _build_ready_plan  # noqa: E402
+from scheduled_story_builder import SLOT_STORY_TYPES, _build_ready_plan, _performance_recording_path  # noqa: E402
 from slot_registry import SLOT_CATALOG, SlotContractError, load_daily_batch  # noqa: E402
 
 TIMEZONE = "Asia/Kolkata"
@@ -367,16 +367,19 @@ def build_global_director_batch(
             story_groups.append(group)
         if not story_groups:
             discovery_error = (
-                "Fresh research did not find enough distinct eligible story groups with "
-                "two independent, readable and date-verified publisher sources."
+                "Current-news research found no eligible story groups; the original evergreen AI explainer "
+                "fallback will be considered separately for each non-performance slot."
             )
+            engine.log(discovery_error)
     except Exception as exc:
         discovery_error = str(exc).strip()[:1000] or exc.__class__.__name__
+        engine.log("Current-news discovery failed; trying the evergreen AI explainer path where permitted: " + discovery_error)
 
-    history_groups = [
-        {
+    def history_group_record(group: dict[str, Any]) -> dict[str, Any]:
+        return {
             "group_id": group.get("group_id"),
             "topic_hint": group.get("topic_hint"),
+            "evidence_mode": group.get("evidence_mode", "news"),
             "source_ids": group.get("source_ids", []),
             "publisher_families": group.get("publisher_families", []),
             "sources": [
@@ -389,8 +392,8 @@ def build_global_director_batch(
                 for source in group.get("sources", [])
             ],
         }
-        for group in story_groups
-    ]
+
+    history_groups = [history_group_record(group) for group in story_groups]
     used_group_ids: set[str] = {
         str((item.get("source_group") or {}).get("group_id"))
         for item in existing_plans
@@ -416,15 +419,6 @@ def build_global_director_batch(
             })
             continue
 
-        if discovery_error:
-            batch["plans"] = [
-                _blocked_plan(production_date, slot_id, discovery_error)
-                if item["slot_id"] == slot_id else item
-                for item in batch["plans"]
-            ]
-            slot_results.append({"slot_id": slot_id, "status": "blocked", "reason": discovery_error})
-            continue
-
         slot_workspace = workspace / slot_id
         engine.WORK = slot_workspace / "work"
         engine.OUT = slot_workspace / "output"
@@ -434,18 +428,67 @@ def build_global_director_batch(
             group for group in story_groups
             if str(group.get("group_id") or "") not in used_group_ids
         ]
+        evidence_mode = "news"
+        slot_research_items = research_items
+        allowed_story_types = SLOT_STORY_TYPES[slot_id]
         try:
+            if slot_id == "real-performance":
+                recording = _performance_recording_path()
+                if not recording.is_file():
+                    raise GlobalDirectorBatchError(
+                        "Real Performance remains creator-recording-only. Add the actual PCM violin take; "
+                        "AI-generated narration or artwork cannot substitute for your performance."
+                    )
+                engine._validate_creator_violin_recording(recording)
+
             if not available_groups:
-                raise GlobalDirectorBatchError(
-                    "No distinct verified source group remains for this category; no topic will be reused."
+                if slot_id == "real-performance":
+                    raise GlobalDirectorBatchError(
+                        "No distinct current verified story group remains for Real Performance. "
+                        "This slot will not invent a creator performance."
+                    )
+                seed = engine.generate_evergreen_story_seed(
+                    slot_id,
+                    allowed_story_types,
+                    recent_topics=recent_topics,
                 )
+                expanded_references = engine.research_story_sources(
+                    seed,
+                    [],
+                    max_phrases=4,
+                )
+                evergreen_group = engine.build_evergreen_reference_story_group(
+                    seed["topic"],
+                    expanded_references,
+                    as_of=now,
+                )
+                available_groups = [evergreen_group]
+                story_groups.append(evergreen_group)
+                history_groups.append(history_group_record(evergreen_group))
+                slot_research_items = expanded_references
+                evidence_mode = "evergreen_reference"
+                allowed_story_types = (str(seed["story_type"]),)
+                research_items.extend(
+                    item for item in expanded_references
+                    if isinstance(item, dict)
+                    and not any(
+                        str(existing.get("url") or "") == str(item.get("url") or "")
+                        for existing in research_items
+                    )
+                )
+                engine.log(
+                    f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
+                )
+
             plan = _build_ready_plan(
                 slot_id,
                 production_date,
-                research_items,
+                slot_research_items,
                 available_groups,
                 recent_topics,
                 now,
+                evidence_mode=evidence_mode,
+                allowed_story_types_override=allowed_story_types,
             )
             group_id = str((plan.get("source_group") or {}).get("group_id") or "")
             if not group_id or group_id not in {str(item.get("group_id") or "") for item in available_groups}:
@@ -480,6 +523,8 @@ def build_global_director_batch(
                 "title": title,
                 "source_group_id": group_id,
                 "source_count": len(plan.get("sources", [])),
+                "evidence_mode": evidence_mode,
+                "content_origin": plan.get("content_origin", "source_verified_current_story"),
                 "director_shot_count": len(director.get("storyboard", {}).get("shots") or []),
                 "director_model": (director.get("_director_provider") or {}).get("model"),
                 "director_route": (director.get("_director_provider") or {}).get("routed_via"),
@@ -510,6 +555,10 @@ def build_global_director_batch(
         "completed_at": datetime.now(ZoneInfo("UTC")).isoformat(),
         "research_item_count": len(raw_research),
         "eligible_research_item_count": len(research_items),
+        "evergreen_ai_story_count": sum(
+            1 for item in slot_results
+            if item.get("evidence_mode") == "evergreen_reference"
+        ),
         "verified_story_group_count": len(story_groups),
         "selected_story_group_ids": sorted(used_group_ids),
         "research_items": [
@@ -519,7 +568,7 @@ def build_global_director_batch(
                 "publisher_domain": item.get("publisher_domain") or item.get("domain") or "",
                 "published_at": item.get("published_at") or item.get("published") or item.get("date") or "",
             }
-            for item in raw_research if isinstance(item, dict)
+            for item in research_items if isinstance(item, dict)
         ],
         "story_groups": history_groups,
         "slots": slot_results,
