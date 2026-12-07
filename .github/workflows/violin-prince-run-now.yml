@@ -2,6 +2,11 @@ name: Violin Prince — Run Pending Public Video Now
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/run-public-queue-trigger.json"
 
 permissions:
   contents: write
@@ -44,6 +49,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+
+      - name: Verify explicit one-shot public queue request
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path(".autopilot/run-public-queue-trigger.json")
+          request = json.loads(path.read_text(encoding="utf-8"))
+          if request.get("schema_version") != 1 or request.get("status") != "requested" or request.get("mode") != "one_public_queue_item":
+              raise SystemExit("The push event does not contain a valid one-shot public queue request.")
+          if not str(request.get("request_id") or "").strip():
+              raise SystemExit("The one-shot public queue request_id is missing.")
+          print("Explicit one-shot public queue request verified: " + request["request_id"])
+          PY
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -109,7 +129,7 @@ jobs:
         run: |
           python autopilot/engine/select_public_queue.py \
             --root . \
-            --production-date "$PRODUCTION_DATE"
+            --after-date "$PRODUCTION_DATE"
 
       - name: Validate source, voice and illustration readiness
         id: readiness

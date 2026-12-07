@@ -19,6 +19,7 @@ on:
       - ".github/workflows/master-creative-director-freellmapi.yml"
   pull_request:
     paths:
+      - ".github/workflows/violin-prince-run-now.yml"
       - "autopilot/**"
       - "voice-vault/voice-package.mjs"
       - ".github/voice-tests/**"
