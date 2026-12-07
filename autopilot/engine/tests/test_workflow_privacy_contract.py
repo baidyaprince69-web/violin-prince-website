@@ -6,12 +6,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "violin-prince-autopilot.yml"
+FULL_BODY_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "full-body-performance-rig.yml"
 
 
 class WorkflowPublicationContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.workflow_text = WORKFLOW.read_text(encoding="utf-8")
+        cls.full_body_workflow_text = FULL_BODY_WORKFLOW.read_text(encoding="utf-8")
 
 
     def test_four_ist_cron_slots_are_declared_once(self):
@@ -110,6 +112,36 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertNotIn("inputs.visual_feedback", self.workflow_text)
         self.assertNotIn("source_run_id:", self.workflow_text)
         self.assertNotIn("visual_feedback:", self.workflow_text)
+
+    def test_full_body_extended_preview_requires_explicit_manual_visual_review(self):
+        workflow = self.full_body_workflow_text
+        dispatch = workflow.split("  workflow_dispatch:", 1)[1].split(
+            "permissions:", 1
+        )[0]
+        self.assertIn("visual_review_approved:", dispatch)
+        self.assertIn("type: boolean", dispatch)
+        self.assertIn("required: false", dispatch)
+        self.assertIn("default: false", dispatch)
+        self.assertIn("watching a previous full-body-character-only-review", dispatch)
+        self.assertIn("This does not", dispatch)
+        self.assertIn(
+            "MASTER_DIRECTOR_VISUAL_REVIEW_APPROVED: ${{ github.event_name == "
+            "'workflow_dispatch' && inputs.visual_review_approved && 'true' || 'false' }}",
+            workflow,
+        )
+        self.assertEqual(
+            workflow.count("env.MASTER_DIRECTOR_VISUAL_REVIEW_APPROVED == 'true'"),
+            9,
+        )
+
+    def test_full_body_preview_review_gate_never_enables_publishing_or_autopilot(self):
+        workflow = self.full_body_workflow_text
+        self.assertIn('PUBLISH_ENABLED: "false"', workflow)
+        self.assertIn('AUTOPILOT_ENABLED: "false"', workflow)
+        self.assertNotIn('PUBLISH_ENABLED: "true"', workflow)
+        self.assertNotIn('AUTOPILOT_ENABLED: "true"', workflow)
+        self.assertIn("Upload character-only rig review evidence", workflow)
+        self.assertIn("Upload preview and QA evidence only", workflow)
 
 
 if __name__ == "__main__":
