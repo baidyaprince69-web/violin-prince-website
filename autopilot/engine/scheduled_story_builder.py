@@ -90,10 +90,11 @@ def _build_ready_plan(
     recent_topics: list[str],
     now: datetime,
     evidence_mode: str = "news",
+    allowed_story_types_override: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     import run as engine
 
-    allowed_types = SLOT_STORY_TYPES[slot_id]
+    allowed_types = tuple(allowed_story_types_override or SLOT_STORY_TYPES[slot_id])
     plan, _story_items, verified_sources = engine.prepare_story_with_source_recovery(
         research_items,
         recent=recent_topics,
