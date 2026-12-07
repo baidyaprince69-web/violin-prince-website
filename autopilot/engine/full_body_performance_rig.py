@@ -3552,6 +3552,8 @@ def extend_full_body_character(
     composite_base["composition_source_alpha_reconstituted"] = True
     composite_base["surface_partition_method"] = torso_surface_partition["method"]
     character["base_art"] = composite_base
+    character["performance_base_mode"] = "segmented_source_body"
+    character["props"] = props
     instrument_occlusion = _build_instrument_occlusion_report(
         bundle, character, prop_masks
     )
@@ -3560,8 +3562,6 @@ def extend_full_body_character(
             "Instrument attachment, bowing-hand contact or duplicate-bow occlusion QA failed: "
             + json.dumps(instrument_occlusion.get("checks", {}), ensure_ascii=False)
         )
-    character["performance_base_mode"] = "segmented_source_body"
-    character["props"] = props
     character["performance"] = {
         "schema": "violin-prince-fullbody-performance-v3",
         "instrument_performance": True,
