@@ -14,14 +14,18 @@ sys.path.insert(0, str(ENGINE))
 import run as pipeline
 
 
+# General fixtures stay fresh; freshness boundary tests below inject an explicit as_of.
+FIXTURE_PUBLICATION_TIME = datetime.now(timezone.utc).replace(microsecond=0)
+
+
 def article(title, domain, path, body):
     return {
         "title": title,
         "publisher_name": domain,
         "publisher_domain": domain,
         "url": f"https://{domain}/{path}",
-        "date": "2026-11-14",
-        "published_at_utc": "2026-11-14T00:00:00Z",
+        "date": FIXTURE_PUBLICATION_TIME.date().isoformat(),
+        "published_at_utc": FIXTURE_PUBLICATION_TIME.isoformat().replace("+00:00", "Z"),
         "publication_date_source": "test publisher metadata",
         "article_page_verified": True,
         "article_page_kind": "article_metadata",
@@ -131,8 +135,12 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         query = pipeline.GDELT_MUSIC_DISCOVERY_QUERY.casefold()
         for term in ("music", "violin", "composer", "acoustics", "string vibration"):
             self.assertIn(term, query)
-        for unrelated_category in ("entertainment", "culture", "film", "science", "technology"):
+        for unrelated_category in ("entertainment", "culture", "film", "science"):
             self.assertNotIn(unrelated_category, query)
+        # "music technology" is a relevant phrase; only bare, broad technology
+        # discovery is excluded.
+        self.assertIn('"music technology"', query)
+        self.assertNotRegex(query, r"(?:\\(|\\bor)\\s*technology\\b")
 
     def test_source_first_groups_reject_sports_and_weather_topics(self):
         sports = {
