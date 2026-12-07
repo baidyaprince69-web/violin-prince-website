@@ -56,7 +56,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
                     "finish_reason": "stop",
                     "message": {"content": '{"sentence_1_words":["Music","can","travel","through","air."]}'},
                 }]},
-                {"x-routed-via": "kilo"},
+                {"x-routed-via": "kilo/sample/free-model"},
             )
 
         with patch.object(provider, "_load_runtime", return_value=(
@@ -80,7 +80,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
             return (
                 200,
                 {"choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}'}}]},
-                {"x-routed-via": "unapproved-provider"},
+                {"x-routed-via": "google/gemini-pro"},
             )
 
         with patch.object(provider, "_load_runtime", return_value=(
