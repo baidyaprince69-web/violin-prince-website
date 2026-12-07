@@ -7,25 +7,25 @@
       "production_date": "2026-12-08",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: response route was missing or not on the anonymous allowlist; recursive/flint-v1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; reflection/beam-contributor: response route was missing or not on the anonymous allowlist; liquid/lfm-3-1.7b:free: response route was missing or not on the anonymous allowlist; particle-ai/particle-1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys. This request pinned model 'particle-ai/particle-1:free'; use \"auto\" ; kilo-auto/free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; auto: response route was missing"
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: response route was missing or not on the anonymous allowlist; recursive/flint-v1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; reflection/beam-contributor: response route was missing or not on the anonymous allowlist; liquid/lfm-3-1.7b:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; particle-ai/particle-1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; kilo-auto/free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a p"
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: response route was missing or not on the anonymous allowlist; recursive/flint-v1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; reflection/beam-contributor: response route was missing or not on the anonymous allowlist; liquid/lfm-3-1.7b:free: response route was missing or not on the anonymous allowlist; particle-ai/particle-1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; kilo-auto/free: response route was missing or not on the anonymous allowlist; auto: response route was missing or not on the anonymous allowlist"
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
     },
     {
       "production_date": "2026-12-08",
       "slot_id": "real-performance",
       "slot_status": "blocked",
-      "blocked_reason": "FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: response route was missing or not on the anonymous allowlist; recursive/flint-v1.1:free: HTTP 429 3 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; reflection/beam-contributor: response route was missing or not on the anonymous allowlist; liquid/lfm-3-1.7b:free: response route was missing or not on the anonymous allowlist; particle-ai/particle-1:free: HTTP 429 3 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; kilo-auto/free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attempt; auto: response route was missing or not on the anonymous allowlist"
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
     }
   ]
 }
