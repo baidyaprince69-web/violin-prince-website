@@ -363,6 +363,20 @@ jobs:
           bundle = Path("work/full-body-rig/bundle")
           report = json.loads((bundle / "full-body-performance-report.json").read_text())
           character = json.loads((bundle / "character.json").read_text())
+          instrument = report.get("instrument_occlusion", {})
+          instrument_checks = instrument.get("checks", {})
+          assert instrument.get("status") == "passed", instrument
+          assert instrument_checks and all(instrument_checks.values()), instrument
+          assert instrument.get("attachment_roles") == {
+              "violin": "torso", "bow": "left_hand"
+          }, instrument
+          assert instrument.get("z_order", {}).get("policy") == (
+              "violin_below_bow_below_bowing_hand"
+          ), instrument
+          instrument_metrics = instrument.get("source_pixel_metrics", {})
+          assert instrument_metrics.get("bowing_hand_bow_contact_pixels", 0) > 0, instrument
+          assert instrument_metrics.get("static_bow_residual_pixels", -1) == 0, instrument
+          assert instrument.get("visual_review_still_required") is True, instrument
           import numpy as np
           from PIL import Image
           backplate_layers = [
