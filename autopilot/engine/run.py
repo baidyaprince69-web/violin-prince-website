@@ -1983,6 +1983,14 @@ def story_articles_cover_same_subject(left, right):
     shared_anchors = _story_article_anchors(left).intersection(_story_article_anchors(right))
     if not shared_anchors:
         return False
+    # A person or artist can be mentioned across unrelated stories. Require
+    # headline-level context in addition to an entity appearing in both bodies.
+    # If the headlines share only the named subject, they must otherwise be
+    # unusually close; otherwise at least one non-entity headline term must match.
+    shared_anchor_tokens = set().union(*(set(anchor) for anchor in shared_anchors))
+    shared_title_context = shared_title - shared_anchor_tokens
+    if len(shared_title_context) < 2 and title_overlap < 0.55:
+        return False
     # A genre/category overlap is not corroboration. At least one distinctive
     # named subject must occur in both article bodies, along with some shared
     # contextual evidence. Generic words such as "film", "music" and "weekly"
@@ -3180,6 +3188,11 @@ def parse_planner_result(result):
                 raw = str(content or "").strip()
 
         cleaned = raw.strip()
+        if cleaned.casefold() == "skip":
+            return {
+                "skip": True,
+                "reason": "The editorial planner explicitly declined the available evidence.",
+            }
         fence = chr(96) * 3
         if cleaned.startswith(fence):
             cleaned = cleaned.split("\n", 1)[-1]
@@ -3853,6 +3866,50 @@ def compact_seo_discovery(discovery):
     }
 
 
+def _resolve_selected_story_group_id(plan, groups_by_id):
+    """Resolve an omitted group ID only when citations identify one group unambiguously."""
+    explicit_group_id = str(plan.get("story_group_id") or "").strip()
+    if explicit_group_id:
+        return explicit_group_id
+
+    references = plan.get("sources") or []
+    if isinstance(references, (str, dict)):
+        references = [references]
+    if not isinstance(references, list):
+        return ""
+
+    referenced_ids = []
+    for reference in references:
+        if isinstance(reference, dict):
+            value = reference.get("source_id") or reference.get("id")
+        else:
+            value = reference
+        value = str(value or "").strip()
+        if value:
+            referenced_ids.append(value)
+    unique_ids = set(referenced_ids)
+    if len(unique_ids) < 2:
+        return ""
+
+    matching_groups = []
+    for group_id, group in groups_by_id.items():
+        allowed_ids = set(group.get("source_ids", []))
+        if not unique_ids.issubset(allowed_ids):
+            continue
+        cited_families = {
+            publisher_family_domain(
+                source.get("publisher_domain") or urlparse(source.get("url", "")).netloc
+            )
+            for source in group.get("sources", [])
+            if str(source.get("source_id") or "") in unique_ids
+        }
+        cited_families.discard("")
+        if len(cited_families) >= 2:
+            matching_groups.append(str(group_id))
+
+    return matching_groups[0] if len(matching_groups) == 1 else ""
+
+
 def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_group_ids=None, allowed_story_types=None):
     groups_by_id = {}
     eligible_story_groups = []
@@ -4022,7 +4079,7 @@ def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_
         raise PipelineError("Editorial agent skipped: " + str(plan.get("reason", ""))[:200])
 
     if story_groups is not None:
-        selected_group_id = str(plan.get("story_group_id") or "").strip()
+        selected_group_id = _resolve_selected_story_group_id(plan, groups_by_id)
         selected_group = groups_by_id.get(selected_group_id)
         if not selected_group:
             raise PipelineError(

@@ -76,6 +76,31 @@ UNRELATED_ARTICLE = article(
 )
 
 
+PHIL_COLLINS_FAREWELL = article(
+    "Phil Collins details farewell tour dates and plans for a new album",
+    "tournews.example",
+    "music/phil-collins-farewell-tour",
+    (
+        "Phil Collins is a British musician and singer. He has released many albums "
+        "and songs with Genesis and as a solo artist. This report explains his "
+        "farewell tour schedule and final concert dates, including venues and "
+        "ticket details. His music remains popular with fans."
+    ),
+)
+
+PHIL_COLLINS_REMASTER = article(
+    "Phil Collins previews a remastered album from Genesis sessions with unheard recordings",
+    "albumnews.example",
+    "music/phil-collins-genesis-remaster",
+    (
+        "Phil Collins is a British musician and singer. He has released many albums "
+        "and songs with Genesis and as a solo artist. This article previews a "
+        "remastered Genesis box set with previously unheard studio recordings. "
+        "His music remains popular with fans."
+    ),
+)
+
+
 SPACE_CADET_BILLBOARD = article(
     "Hear Karen O's Original Song Soft Machine in Kid Koala's Space Cadet",
     "billboard.com",
@@ -248,6 +273,43 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
     def test_narration_evidence_bridge_rejects_a_claim_not_supported_by_the_article(self):
         sentence = "The violin creates a mysterious emotional colour through magic."
         self.assertEqual(pipeline._exact_publisher_quote_for_claim(sentence, MIT_ARTICLE), "")
+    def test_same_musician_mention_does_not_join_unrelated_story_events(self):
+        self.assertFalse(
+            pipeline.story_articles_cover_same_subject(
+                PHIL_COLLINS_FAREWELL, PHIL_COLLINS_REMASTER
+            )
+        )
+        self.assertEqual(
+            pipeline.build_verified_story_groups([
+                PHIL_COLLINS_FAREWELL, PHIL_COLLINS_REMASTER
+            ]),
+            [],
+        )
+
+    def test_editorial_planner_literal_skip_is_a_valid_decline(self):
+        parsed = pipeline.parse_planner_result({"response": "skip"})
+        self.assertTrue(parsed["skip"])
+        self.assertIn("declined", parsed["reason"])
+
+    def test_missing_group_id_is_inferred_only_from_unique_independent_citations(self):
+        groups = pipeline.build_verified_story_groups([MIT_ARTICLE, SECOND_ARTICLE])
+        self.assertEqual(len(groups), 1)
+        group = groups[0]
+        self.assertEqual(
+            pipeline._resolve_selected_story_group_id(
+                {"sources": group["source_ids"]},
+                {group["group_id"]: group},
+            ),
+            group["group_id"],
+        )
+        self.assertEqual(
+            pipeline._resolve_selected_story_group_id(
+                {"sources": [group["source_ids"][0], "SRC_NOT_IN_GROUP"]},
+                {group["group_id"]: group},
+            ),
+            "",
+        )
+
     def test_weekly_film_music_roundup_is_not_corroboration_for_space_cadet(self):
         self.assertFalse(
             pipeline.story_articles_cover_same_subject(
