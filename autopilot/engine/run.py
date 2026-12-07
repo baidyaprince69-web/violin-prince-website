@@ -1989,7 +1989,7 @@ def story_articles_cover_same_subject(left, right):
     # unusually close; otherwise at least one non-entity headline term must match.
     shared_anchor_tokens = set().union(*(set(anchor) for anchor in shared_anchors))
     shared_title_context = shared_title - shared_anchor_tokens
-    if not shared_title_context and title_overlap < 0.55:
+    if len(shared_title_context) < 2 and title_overlap < 0.55:
         return False
     # A genre/category overlap is not corroboration. At least one distinctive
     # named subject must occur in both article bodies, along with some shared
