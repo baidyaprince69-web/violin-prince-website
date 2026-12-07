@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11110f">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="An isolated Three.js study of an acoustic violin, with independent component animation, model inspection and assembly controls.">
+  <title>Violin Model Lab — Violin Prince</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "fflate": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"
+      }
+    }
+  </script>
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <main>
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="intro-top">
+        <a class="wordmark" href="#top" aria-label="Violin Prince instrument lab">VIOLIN <span>PRINCE</span></a>
+        <span class="edition">INSTRUMENT STUDY / 001</span>
+      </div>
+
+      <div class="intro-copy" id="top">
+        <p class="eyebrow">A closer look at the instrument</p>
+        <h1 id="intro-title">Every part has<br><em>a purpose.</em></h1>
+        <p class="intro-description">A real-time 3D study of the acoustic violin. Rotate the instrument, inspect its model nodes, and move between assembled and exploded views.</p>
+        <a class="scroll-cue" href="#experience">
+          <span>SCROLL TO EXPLORE</span>
+          <span class="scroll-cue-mark" aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <div class="intro-foot">
+        <span>THREE.JS / GLB VIEWER</span>
+        <span>DESKTOP + MOBILE</span>
+      </div>
+    </section>
+
+    <section class="experience" id="experience" aria-label="Interactive violin model">
+      <div class="sticky-stage">
+        <div class="stage-backdrop" aria-hidden="true"></div>
+        <div class="stage-grain" aria-hidden="true"></div>
+        <div id="viewer" class="viewer" aria-label="Interactive 3D violin viewer">
+          <div class="loading-card" id="loading-card" aria-live="polite">
+            <span class="loading-kicker" id="loading-kicker">ORIGINAL MODEL REQUIRED</span>
+            <span class="loading-title" id="loading-title">Bring the violin into view.</span>
+            <span class="loading-copy" id="loading-copy">Open the Sketchfab model page, download the original asset, then load the GLB or ZIP here. You can also drop the file onto this viewer.</span>
+            <a class="model-source-button" href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">Open rigged violin model ↗</a>
+            <button type="button" id="choose-file-btn" class="load-file-button">Load GLB / Sketchfab ZIP <span aria-hidden="true">↑</span></button>
+            <span class="loading-meter"><span></span></span>
+            <input id="model-file" class="visually-hidden" type="file" accept=".glb,.zip,model/gltf-binary,application/zip,application/x-zip-compressed" aria-label="Choose the original violin GLB or Sketchfab ZIP download">
+          </div>
+        </div>
+
+        <header class="stage-header">
+          <a class="stage-wordmark" href="#top">VP<span>/</span>LAB</a>
+          <div class="model-state">
+            <span class="state-dot" id="state-dot"></span>
+            <span id="model-status">WAITING FOR GLB</span>
+          </div>
+          <a class="source-link" href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">MODEL SOURCE ↗</a>
+        </header>
+
+        <div class="stage-heading">
+          <p class="eyebrow">01 / VIOLIN MODEL</p>
+          <h2>Explore the<br><em>construction.</em></h2>
+          <p>Drag to rotate · Scroll to zoom</p>
+        </div>
+
+        <div class="toolbar" aria-label="Model controls">
+          <div class="assembly-control" role="group" aria-label="Assembly state">
+            <button type="button" id="assemble-btn" class="mode-button is-active" aria-pressed="true">Assemble</button>
+            <button type="button" id="explode-btn" class="mode-button" aria-pressed="false">Explode parts</button>
+          </div>
+          <div class="sequence-control" role="group" aria-label="Component animation sequences">
+            <button type="button" id="incoming-btn" class="sequence-button" aria-pressed="false" disabled>Part entrance</button>
+            <button type="button" id="outgoing-btn" class="sequence-button" aria-pressed="false" disabled>Part exit</button>
+          </div>
+          <button type="button" id="labels-btn" class="utility-button" aria-pressed="true" title="Show or hide component markers">
+            <span class="control-symbol" aria-hidden="true">◎</span>
+            <span>Labels</span>
+          </button>
+          <button type="button" id="reset-btn" class="utility-button" title="Reset model and camera">
+            <span class="control-symbol" aria-hidden="true">↺</span>
+            <span>Reset view</span>
+          </button>
+        </div>
+
+        <aside class="parts-panel" aria-labelledby="parts-title">
+          <div class="panel-topline">
+            <div>
+              <p class="eyebrow">MODEL INSPECTOR</p>
+              <h3 id="parts-title">Source meshes <span id="part-count">—</span></h3>
+            </div>
+            <span class="panel-status" id="parts-state">WAITING</span>
+          </div>
+          <p class="panel-intro" id="parts-intro">Load the violin to inspect its components. Click a part to select it; double-click a part or its callout label to zoom in.</p>
+          <div class="compare-toolbar">
+            <button type="button" id="compare-mode" class="compare-mode-button" aria-pressed="false" disabled>Compare parts</button>
+            <span id="compare-count" class="compare-count">0 / 4 selected</span>
+          </div>
+          <section class="compare-workspace" id="compare-workspace" aria-label="Multi-component comparison" hidden>
+            <div class="compare-workspace-heading">
+              <div>
+                <p class="compare-eyebrow">COMPONENT COMPARISON</p>
+                <strong id="compare-title">Choose components to inspect together</strong>
+              </div>
+              <button type="button" id="compare-clear" class="compare-clear-button" disabled>Clear</button>
+            </div>
+            <p class="compare-instructions" id="compare-instructions">Choose two to four parts below, or click visible components in the 3D view. Each selected part gets its own highlight. Spans use the source model's coordinate units.</p>
+            <div class="compare-candidate-list" id="compare-candidates"></div>
+            <div class="compare-results" id="compare-results" aria-live="polite">
+              <p class="compare-empty">Select at least two components to compare their geometry.</p>
+            </div>
+          </section>
+          <details class="creator-review" id="creator-review" hidden>
+            <summary>Creator review · component identities <span id="creator-review-progress">0 / 17 reviewed</span></summary>
+            <div class="creator-review-body">
+              <p class="creator-review-intro">Review the actual highlighted geometry before approving its identity. These names are provisional; geometry topology alone cannot confirm every physical part.</p>
+              <div class="creator-review-actions">
+                <button type="button" id="creator-review-apply" class="creator-review-apply" disabled>Apply approved names</button>
+                <button type="button" id="creator-review-restore" disabled>Restore provisional</button>
+                <button type="button" id="creator-review-export" disabled>Export review JSON</button>
+                <button type="button" id="creator-review-import" disabled>Import review JSON</button>
+                <input type="file" id="creator-review-file" accept="application/json,.json" hidden>
+              </div>
+              <p class="creator-review-state" id="creator-review-state">Review decisions are stored in this browser and can be exported for the next development step.</p>
+              <div class="creator-review-list" id="creator-review-list"></div>
+            </div>
+          </details>
+          <div class="parts-list" id="parts-list">
+            <div class="parts-empty">Waiting for model hierarchy…</div>
+          </div>
+          <details class="scene-audit" id="scene-audit">
+            <summary>Scene &amp; component explorer</summary>
+            <div class="scene-stats" id="scene-stats">Waiting for original model…</div>
+            <div class="geometry-islands" id="geometry-islands"></div>
+            <div class="animation-clips" id="animation-clips"></div>
+            <pre class="hierarchy-report" id="hierarchy-report">The actual GLB hierarchy will be listed here.</pre>
+
+          </details>
+          <details class="device-diagnostics-panel" id="device-diagnostics-panel">
+            <summary>Local device test · 5 sec <span>NO UPLOAD</span></summary>
+            <section class="device-diagnostics" aria-label="Local device performance test">
+              <p class="device-diagnostics-intro">Measures frame pacing and long tasks in the current 3D view. Run this on the computer you want to check.</p>
+              <div class="device-diagnostics-actions">
+                <button type="button" id="device-diagnostic-run" disabled>Run 5-second test</button>
+                <button type="button" id="device-diagnostic-export" disabled>Export JSON</button>
+              </div>
+              <p class="device-diagnostic-summary" id="device-diagnostic-summary">Load the inspected violin to enable the five-second device test.</p>
+              <pre class="device-diagnostic-report" id="device-diagnostic-report" hidden></pre>
+            </section>
+          </details>
+          <details class="motion-tuning" id="motion-tuning">
+            <summary>Exploded layout · Part motion</summary>
+            <div class="motion-tuning-body">
+              <div class="explosion-layout-block motion-preset-block">
+                <div class="motion-preset-heading"><span>EXPLODED LAYOUT</span><output id="explosion-layout-name">STUDIO</output></div>
+                <div class="explosion-layout-list" role="group" aria-label="Choose the overall exploded spacing">
+                  <button type="button" class="motion-preset explosion-layout-preset" data-explosion-layout="compact" aria-pressed="false" disabled>Compact</button>
+                  <button type="button" class="motion-preset explosion-layout-preset is-active" data-explosion-layout="studio" aria-pressed="true" disabled>Studio</button>
+                  <button type="button" class="motion-preset explosion-layout-preset" data-explosion-layout="wide" aria-pressed="false" disabled>Wide</button>
+                </div>
+              </div>
+              <div class="motion-preset-block">
+                <div class="motion-preset-heading"><span>ANIMATION PRESET</span><output id="motion-preset-name">STUDIO</output></div>
+                <div class="motion-preset-list" role="group" aria-label="Choose a named motion preset">
+                  <button type="button" class="motion-preset is-active" data-motion-preset="studio" aria-pressed="true" disabled>Studio</button>
+                  <button type="button" class="motion-preset" data-motion-preset="glide" aria-pressed="false" disabled>Glide</button>
+                  <button type="button" class="motion-preset" data-motion-preset="orbit" aria-pressed="false" disabled>Orbit</button>
+                  <button type="button" class="motion-preset" data-motion-preset="pulse" aria-pressed="false" disabled>Pulse</button>
+                  <button type="button" class="motion-preset" data-motion-preset="drift" aria-pressed="false" disabled>Drift</button>
+                </div>
+              </div>
+              <div class="motion-path-block">
+                <div class="motion-preset-heading"><span>INDEPENDENT PATHS</span><span>PER PART</span></div>
+                <div class="motion-path-grid">
+                  <label class="motion-path-row" for="motion-enter-style">
+                    <span>Entrance</span>
+                    <select id="motion-enter-style" disabled>
+                      <option value="profile">Original path</option>
+                      <option value="glide">Glide</option>
+                      <option value="lift">Lift</option>
+                      <option value="sweep">Sweep</option>
+                      <option value="orbit">Orbit</option>
+                      <option value="twist">Twist</option>
+                    </select>
+                  </label>
+                  <label class="motion-path-row" for="motion-exit-style">
+                    <span>Exit</span>
+                    <select id="motion-exit-style" disabled>
+                      <option value="profile">Original path</option>
+                      <option value="glide">Glide</option>
+                      <option value="lift">Lift</option>
+                      <option value="sweep">Sweep</option>
+                      <option value="orbit">Orbit</option>
+                      <option value="twist">Twist</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="motion-path-block motion-label-block">
+                <div class="motion-preset-heading"><span>LABEL ANIMATION</span><span>PER PART</span></div>
+                <div class="motion-path-grid">
+                  <label class="motion-path-row" for="motion-label-enter">
+                    <span>Label in</span>
+                    <select id="motion-label-enter" disabled>
+                      <option value="rise">Rise</option>
+                      <option value="fade">Fade</option>
+                      <option value="slide">Slide</option>
+                      <option value="scale">Scale</option>
+                      <option value="focus">Focus</option>
+                    </select>
+                  </label>
+                  <label class="motion-path-row" for="motion-label-exit">
+                    <span>Label out</span>
+                    <select id="motion-label-exit" disabled>
+                      <option value="focus">Focus</option>
+                      <option value="fade">Fade</option>
+                      <option value="slide">Slide</option>
+                      <option value="rise">Rise</option>
+                      <option value="scale">Scale</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <label class="motion-tuning-row" for="motion-separation"><span>Part separation</span><output id="motion-separation-value" for="motion-separation">1.00×</output></label>
+              <input id="motion-separation" class="motion-range" type="range" min="0.45" max="1.90" step="0.05" value="1" disabled>
+              <div class="motion-axis-block">
+                <div class="motion-preset-heading motion-axis-heading"><span>EXPLODED POSITION · WORLD AXES</span><button id="move-gizmo-toggle" class="move-gizmo-toggle" type="button" disabled aria-pressed="false">Show handles</button></div>
+                <div class="motion-axis-grid">
+                  <label class="motion-axis-row" for="motion-offset-x"><span>X</span><output id="motion-offset-x-value">0.00</output><input id="motion-offset-x" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
+                  <label class="motion-axis-row" for="motion-offset-y"><span>Y</span><output id="motion-offset-y-value">0.00</output><input id="motion-offset-y" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
+                  <label class="motion-axis-row" for="motion-offset-z"><span>Z</span><output id="motion-offset-z-value">0.00</output><input id="motion-offset-z" type="range" min="-1.25" max="1.25" step="0.05" value="0" disabled></label>
+                </div>
+                <p class="motion-axis-note">Show handles to drag the selected part in 3D. Sliders remain available for precise X / Y / Z offsets.</p>
+              </div>
+              <div class="motion-focus-block">
+                <label class="motion-tuning-row" for="focus-zoom"><span>Focus zoom</span><output id="focus-zoom-value">1.00×</output></label>
+                <input id="focus-zoom" class="motion-range" type="range" min="0.75" max="1.65" step="0.05" value="1" disabled>
+                <p class="motion-axis-note">1.00× fits the selected component. Increase for a closer view; decrease for more surrounding space.</p>
+              </div>
+              <label class="motion-tuning-row" for="motion-distance"><span>Travel distance</span><output id="motion-distance-value" for="motion-distance">1.00×</output></label>
+              <input id="motion-distance" class="motion-range" type="range" min="0.50" max="2.75" step="0.05" value="1" disabled>
+              <label class="motion-tuning-row" for="motion-rotation"><span>Rotation amount</span><output id="motion-rotation-value" for="motion-rotation">1.00×</output></label>
+              <input id="motion-rotation" class="motion-range" type="range" min="0" max="2.50" step="0.05" value="1" disabled>
+              <label class="motion-tuning-row" for="motion-speed"><span>Animation speed</span><output id="motion-speed-value" for="motion-speed">1.00×</output></label>
+              <input id="motion-speed" class="motion-range" type="range" min="0.50" max="2.00" step="0.05" value="1" disabled>
+              <div class="component-timeline" aria-label="Selected component animation timeline">
+                <div class="component-timeline-heading">
+                  <span>PART TIMELINE · MS</span>
+                  <output id="timeline-total">3.10s CYCLE</output>
+                </div>
+                <div class="timeline-stages">
+                  <fieldset class="timeline-stage">
+                    <legend>IN</legend>
+                    <label for="timeline-enter-delay">Delay</label>
+                    <input id="timeline-enter-delay" type="number" min="0" max="4000" step="50" value="0" disabled>
+                    <label for="timeline-enter-duration">Move</label>
+                    <input id="timeline-enter-duration" type="number" min="100" max="3000" step="50" value="650" disabled>
+                  </fieldset>
+                  <fieldset class="timeline-stage">
+                    <legend>HOLD</legend>
+                    <label for="timeline-hold-duration">Stay</label>
+                    <input id="timeline-hold-duration" type="number" min="0" max="6000" step="50" value="800" disabled>
+                    <span class="timeline-stage-note">At rest</span>
+                  </fieldset>
+                  <fieldset class="timeline-stage">
+                    <legend>OUT</legend>
+                    <label for="timeline-exit-delay">Delay</label>
+                    <input id="timeline-exit-delay" type="number" min="0" max="4000" step="50" value="0" disabled>
+                    <label for="timeline-exit-duration">Move</label>
+                    <input id="timeline-exit-duration" type="number" min="100" max="3000" step="50" value="650" disabled>
+                  </fieldset>
+                </div>
+                <button type="button" id="timeline-preview" class="timeline-preview" disabled>Preview full cycle <span aria-hidden="true">↗</span></button>
+              </div>
+              <div class="motion-tuning-footer"><span>Part spacing updates live · animation changes apply on next move</span><button type="button" id="motion-reset" class="motion-reset" disabled>Reset</button></div>
+            </div>
+          </details>
+          <div class="selected-part" id="selected-part" aria-live="polite">
+            <span class="selected-index">—</span>
+            <span class="selected-copy">
+              <strong>No component selected</strong>
+              <small>Select a marker or component name to inspect it.</small>
+            </span>
+            <div class="selected-actions" aria-label="Animate selected component">
+              <label class="selected-view-control" for="selected-camera-angle">
+                <span>ANGLE</span>
+                <select id="selected-camera-angle" aria-label="Selected-component camera angle" disabled>
+                  <option value="three-quarter">3/4</option>
+                  <option value="front">Front</option>
+                  <option value="side">Side</option>
+                  <option value="back">Back</option>
+                  <option value="top">Top</option>
+                </select>
+              </label>
+              <button type="button" id="selected-focus" class="selected-action" disabled>Focus</button>
+              <button type="button" id="selected-isolate" class="selected-action" disabled>Isolate</button>
+              <button type="button" id="selected-restore" class="selected-action" disabled>Restore</button>
+              <button type="button" id="selected-part-in" class="selected-action" disabled>Part in</button>
+              <button type="button" id="selected-part-out" class="selected-action" disabled>Part out</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage-footer">
+          <span>ASSEMBLED VIEW <i></i> EXPLODED VIEW</span>
+          <span class="scroll-state" id="scroll-state">SCROLL TO REVEAL</span>
+        </div>
+
+        <div class="model-error" id="model-error" hidden>
+          <p class="eyebrow">MODEL LOAD FAILED</p>
+          <h3>The GLB did not reach this viewer.</h3>
+          <p id="model-error-copy">The original model could not be parsed. Choose the original GLB or the full Sketchfab ZIP download. No substitute model is shown.</p>
+          <a href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">Open the rigged violin model page ↗</a>
+          <button type="button" id="choose-file-error-btn">Choose a GLB file</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-label="Model attribution">
+      <div class="closing-mark" aria-hidden="true">VP</div>
+      <div class="closing-copy">
+        <p class="eyebrow">END OF STUDY / 001</p>
+        <h2>Understand the<br><em>whole instrument.</em></h2>
+        <p>This prototype is intentionally separate from the live homepage. It does not edit the Instrument section or the 55-video spiral.</p>
+      </div>
+      <div class="credit-block">
+        <span class="eyebrow">MODEL CREDIT</span>
+        <strong>“Rigged Violin” — AGUNG.IHACKSTUFF</strong>
+        <a href="https://sketchfab.com/3d-models/rigged-violin-5861a7409a354c5abb3def9e94101385" target="_blank" rel="noopener noreferrer">Sketchfab · AGUNG.IHACKSTUFF ↗</a>
+        <span>CC BY · Attribution required</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2078 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-11-26",
+  "global_director_run": {
+    "run_mode": "manual_run_now",
+    "prepared_at": "2026-11-25",
+    "reviewed_previous_day": "2026-11-24",
+    "previous_day_scheduled_runs": "No scheduled Violin Prince Autopilot run was found for 24 November 2026; no slot was classified as a failed run.",
+    "architecture": "Pre-authored ChatGPT Global Director batch consumed by the four GitHub cron slots; Copilot token is no longer required."
+  },
+  "plans": [
+    {
+      "production_date": "2026-11-26",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete_pending_official_publisher_page_recheck",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "The official Acoustical Society publisher article was returned with its title, date and abstract in indexed publisher content, but browser-open redirects to an inaccessible article-minimal endpoint; scheduled source enrichment must confirm the direct page before editorial readiness. Production is separately blocked because autopilot/engine/animation-production-approval.json is absent and the saved presenter rig has no production-approval.json. Creator visual approval is still required. Public YouTube publication is authorised; no private preview is required.",
+      "story_type": "violin_physics",
+      "title": "Why Real Violin Pizzicato Fades Differently from Samples",
+      "topic": "What a recent single-string study found when comparing acoustic violin pizzicato with MuseScore Basic playback.",
+      "core_claim": "A November 23 Proceedings of Meetings on Acoustics paper compares pizzicato from one acoustic violin E string with MuseScore Basic playback and reports differences in inharmonicity and harmonic decay; it does not establish universal sample quality or listener preference.",
+      "hook": "Why does violin pizzicato fade differently?",
+      "description": "A source-backed look at a November 2026 comparison of acoustic violin pizzicato and MuseScore Basic playback. The reported harmonic-decay differences are limited to one string and one software implementation; listener preference and perceived realism need separate testing. Sources: Dior Violin and the Acoustical Society of America, Proceedings of Meetings on Acoustics. No copied audio or experimental measurement is recreated.",
+      "hashtags": [
+        "#ViolinAcoustics",
+        "#Pizzicato",
+        "#MusicScience",
+        "#ViolinPrince"
+      ],
+      "tags": [
+        "violin pizzicato",
+        "violin acoustics",
+        "harmonic decay",
+        "overtones",
+        "MuseScore Basic",
+        "music science",
+        "Violin Prince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Finish with a short original non-copied Violin Prince phrase after the decay comparison. Use a pizzicato sample only if an appropriate rights-cleared asset is confirmed; otherwise keep the scientific decay graphic illustrative and do not claim a recreated experiment.",
+      "narration_script": "Why does violin pizzicato fade differently? Dior Violin reports shorter decay at higher string harmonics. The Acoustical Society paper compared one violin string with MuseScore Basic. But perceptual realism and preference still require further testing.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "The acoustic violin also exhibited a shorter decay time constant at higher harmonics."
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S002",
+          "quote": "Synthesized violin pizzicato recordings of the same technique and frequencies were generated using MuseScore Basic."
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S001",
+          "quote": "or that listeners necessarily prefer one recording to another."
+        }
+      ],
+      "narration_asr_hotwords": [
+        "pizzicato",
+        "inharmonicity",
+        "overtones",
+        "MuseScore Basic",
+        "Acoustical Society of America"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "Why Real Violin Pizzicato Fades Differently: New 2026 Study Compares MuseScore",
+          "url": "https://www.diorviolin.com/post/why-real-violin-pizzicato-fades-differently-new-2026-study-compares-musescore",
+          "publisher_domain": "diorviolin.com",
+          "publisher_name": "Dior Violin",
+          "date": "2026-11-23",
+          "verification_status": "direct_article_open_verified"
+        },
+        {
+          "source_id": "S002",
+          "title": "A study of inharmonicity and harmonic decay in real versus synthesized violin pizzicato",
+          "url": "https://pubs.aip.org/asa/poma/article/61/1/035005/3409213/A-study-of-inharmonicity-and-harmonic-decay-in",
+          "publisher_domain": "pubs.aip.org",
+          "publisher_name": "Acoustical Society of America — Proceedings of Meetings on Acoustics",
+          "date": "2026-11-23",
+          "verification_status": "official_publisher_article_indexed_direct_open_blocked",
+          "verification_note": "Official article content and November 23 publication date were returned in the publisher-indexed search result. Browser open redirects to an inaccessible article-minimal endpoint; the automated direct-page fetch must confirm availability before editorial readiness."
+        }
+      ],
+      "scenes": [
+        {
+          "id": "pizzicato-attack-tail",
+          "caption": "A plucked note is more than its attack",
+          "visual_mode": "waveform",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Original scientific violin-acoustics illustration: a single pizzicato note attack expands into a fading harmonic tail, clear time axis and layered overtones, deep green and warm amber, no real experimental chart or copied data."
+        },
+        {
+          "id": "acoustic-vs-sample",
+          "caption": "One acoustic string compared with one software playback",
+          "visual_mode": "comparison",
+          "narration_sentence_indexes": [
+            1,
+            2
+          ],
+          "image_prompt": "Original two-lane comparison concept: acoustic violin E-string pizzicato above and a software-rendered pizzicato sample below, with harmonic decay curves and a restrained 66 percent third-harmonic callout; explicitly labelled illustrative, not raw measurement."
+        },
+        {
+          "id": "original-violin-payoff",
+          "caption": "A fresh violin phrase, with its tail in focus",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Original Violin Prince musical payoff concept: close-up violin silhouette and one plucked-note light trail fading into silence, premium cinematic studio lighting, no claim of creator live recording and no existing melody."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Metricool YouTube evolution, 2026-10-23 to 2026-11-22 (brand timezone Asia/Calcutta).",
+        "sample_count": 27,
+        "confidence": "Low for topic or format ranking: per-video views, retention, average view duration, traffic sources and country rows were not available in the returned report.",
+        "channel_observation": "The returned daily channel rows totalled 1,877 views; the subscriber values ranged from 516 to 517, with five gained and two lost across the returned rows.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and an original musical payoff.",
+          "Bengali and Indian repertoire remain part of a worldwide channel rather than a geographic limit."
+        ],
+        "one_change_to_test": "Open with one clear first-second curiosity hook, use one source-backed visual explanation, then finish with a distinct original violin phrase.",
+        "measurement_for_next_upload": "Capture 24-hour and seven-day views, engaged views, average view duration, average percentage viewed, stayed-to-watch, likes, comments, shares, traffic sources and country data when available."
+      },
+      "publish_metadata": {
+        "title": "Why Real Violin Pizzicato Fades Differently from Samples",
+        "description": "A concise explanation of how one study compared acoustic violin pizzicato with MuseScore Basic playback. Its measured harmonic differences do not establish universal sample quality or listener preference. Sources: Dior Violin and the Acoustical Society of America, November 2026.",
+        "tags": [
+          "violin pizzicato",
+          "violin acoustics",
+          "harmonic decay",
+          "overtones",
+          "music science",
+          "Violin Prince"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "production_binding": {
+          "production_date": "2026-11-26",
+          "slot_id": "music-secrets",
+          "title": "Why Real Violin Pizzicato Fades Differently from Samples",
+          "topic": "What a recent single-string study found when comparing acoustic violin pizzicato with MuseScore Basic playback.",
+          "narration_script": "Why does violin pizzicato fade differently? Dior Violin reports shorter decay at higher string harmonics. The Acoustical Society paper compared one violin string with MuseScore Basic. But perceptual realism and preference still require further testing."
+        },
+        "story_understanding": {
+          "central_truth": "A November 23 study measured differences between one acoustic violin E-string pizzicato recording and MuseScore Basic playback: the real string showed inharmonicity and harmonic-dependent decay, while the software example was more uniform. The study does not establish universal sample quality or listener preference.",
+          "viewer_question": "Why can a plucked violin note have a different fading harmonic tail from a software sample?",
+          "emotional_arc": [
+            "Curiosity about the tiny sound after a pluck",
+            "A measured reveal of differing upper-harmonic decay",
+            "A careful boundary between physical measurements and listener preference"
+          ],
+          "key_revelations": [
+            "The comparison examined an acoustic violin E string against MuseScore Basic pizzicato playback.",
+            "The acoustic violin showed measurable inharmonicity while the software sample's value fell below measurement resolution.",
+            "The real violin's third-harmonic decay time constant was reported 66 percent lower; the study was limited to one string and one playback implementation."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Overtone Tail",
+          "visual_metaphor": "A single plucked string releases a ladder of harmonic light; the upper steps fade at different rates in the acoustic lane and more uniformly in the software lane.",
+          "creative_rationale": "The research concerns measurable physical details in a very short note. The decaying light ladder makes the post-attack detail visible without claiming that a diagram is a raw measurement or that one sound is universally better.",
+          "art_direction": "High-end violin-acoustics documentary: macro string details, clean signal traces, warm wood and restrained laboratory geometry, no copied experimental figure or product interface.",
+          "palette": {
+            "dominant": "#153B38",
+            "secondary": "#65A99B",
+            "accent": "#F2A65A",
+            "harmony": "complementary",
+            "reasoning": "Deep green carries the acoustic wood-and-laboratory mood, a lighter green differentiates the measured signal, and warm amber draws attention to the fading upper harmonics.",
+            "contrast_strategy": "Use warm ivory labels over the dark field, keep amber for measured highlights only, and preserve phone-size axis labels and clear side-by-side separation."
+          },
+          "lighting_plan": "Warm grazing light across the string and bridge, cool green rim around the software comparison, and a narrow amber accent when the third-harmonic difference appears.",
+          "composition_language": "Keep the acoustic and software lanes separate until the measured difference is clear; reserve the right safe area for the upper-body presenter and avoid dense graph labels."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "A plucked violin note",
+              "setting": "A dark studio where one plucked-note glow appears and quickly begins to fade",
+              "visual_description": "A dark studio where one plucked-note glow appears and quickly begins to fade",
+              "composition": "Wide vertical frame; the note trail runs diagonally across the center",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "Low three-quarter angle along the fading trail",
+                "movement": "dolly_in",
+                "focus": "The short attack and the longer decay tail"
+              },
+              "animation": {
+                "subject_action": "The note blooms at once, then its tail gradually loses brightness.",
+                "environment_motion": "A warm halo contracts around the note.",
+                "graphic_action": "A short attack marker appears before the decay trace.",
+                "depth_motion": "Foreground motes drift past the note at a different depth.",
+                "motion_rationale": "The viewer sees the question as a moving sound envelope."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "pizz-1-a",
+                    "kind": "music_note",
+                    "x": 0.28,
+                    "y": 0.32,
+                    "size": 28,
+                    "color": "#168C80",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-1-b",
+                    "kind": "ring",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Why does violin pizzicato fade differently?",
+              "music_cue": "A question-shaped original violin accent introduces the note.",
+              "sound_effects": [
+                "soft plucked-note accent"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 7,
+              "purpose": "context",
+              "visual_subject": "The acoustic violin E string",
+              "setting": "A close illustrative view of a single violin string and bridge, not a laboratory photograph",
+              "visual_description": "A close illustrative view of a single violin string and bridge, not a laboratory photograph",
+              "composition": "Macro diagonal frame with string and bridge separated by shallow depth",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "Near-surface angle along the string",
+                "movement": "tracking",
+                "focus": "The string's vibrating length"
+              },
+              "animation": {
+                "subject_action": "The string oscillates and its vibration narrows as energy dissipates.",
+                "environment_motion": "A fine reflection travels along the bridge.",
+                "graphic_action": "A small E-string marker follows the string.",
+                "depth_motion": "The bridge and string move at separate parallax depths.",
+                "motion_rationale": "The string movement makes the one-string scope visible."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pizz-2-a",
+                    "kind": "light_streak",
+                    "x": 0.44000000000000006,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "sway",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-2-b",
+                    "kind": "particle",
+                    "x": 0.62,
+                    "y": 0.51,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "float",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "The acoustic note has a changing harmonic tail.",
+              "music_cue": "A soft string-like tremor follows the narration.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 7,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "The harmonic ladder",
+              "setting": "A vertical harmonic ladder with several bright overtones that shift as the note fades",
+              "visual_description": "A vertical harmonic ladder with several bright overtones that shift as the note fades",
+              "composition": "Close-up composition with the fundamental low and upper harmonics rising above it",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "Front-on view across the harmonic ladder",
+                "movement": "parallax_track",
+                "focus": "The changing brightness of upper harmonics"
+              },
+              "animation": {
+                "subject_action": "Upper harmonic traces shorten at different rates while the fundamental remains visible.",
+                "environment_motion": "Small sparks drift upward behind the ladder.",
+                "graphic_action": "Each overtone illuminates briefly before fading.",
+                "depth_motion": "Near harmonics move slower than distant ones.",
+                "motion_rationale": "The differing tails reveal why one note cannot be judged only by its attack."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pizz-3-a",
+                    "kind": "ring",
+                    "x": 0.6000000000000001,
+                    "y": 0.32,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "orbit",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-3-b",
+                    "kind": "spark",
+                    "x": 0.52,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "flicker",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_left",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Higher harmonics decay at a different rate.",
+              "music_cue": "A short upper-register accent highlights the overtone reveal.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "Measured decay differences",
+              "setting": "Two clean decay curves compare the acoustic violin's changing harmonic tail with the more uniform software playback",
+              "visual_description": "Two clean decay curves compare the acoustic violin's changing harmonic tail with the more uniform software playback",
+              "composition": "Overhead data-inspired composition with two clearly separated lanes and no invented axes",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "Direct overhead view of the paired decay lanes",
+                "movement": "crane_up",
+                "focus": "The third-harmonic comparison marker"
+              },
+              "animation": {
+                "subject_action": "The acoustic harmonic envelopes shrink by different amounts as the software lane stays more uniform.",
+                "environment_motion": "A soft grid slides beneath both lanes.",
+                "graphic_action": "A measured 66 percent callout appears beside the third harmonic only.",
+                "depth_motion": "Foreground tick marks pass independently of the curve.",
+                "motion_rationale": "The graphic makes the paper's reported third-harmonic difference legible without implying a universal rule."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pizz-4-a",
+                    "kind": "gear",
+                    "x": 0.28,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "rotate",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-4-b",
+                    "kind": "light_streak",
+                    "x": 0.72,
+                    "y": 0.51,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "travel_left",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "The study measured a third-harmonic decay difference.",
+              "music_cue": "A restrained accent marks the third-harmonic result.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19,
+              "purpose": "contrast",
+              "visual_subject": "The MuseScore Basic comparison",
+              "setting": "A separate software-playback lane produces a clean, even harmonic tail",
+              "visual_description": "A separate software-playback lane produces a clean, even harmonic tail",
+              "composition": "Medium side-by-side composition with the software lane on the right",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level lateral angle across both examples",
+                "movement": "truck_right",
+                "focus": "The difference between the acoustic and software decay patterns"
+              },
+              "animation": {
+                "subject_action": "The software harmonic lines descend with a more uniform decay shape.",
+                "environment_motion": "Cool background particles travel in a steady rhythm.",
+                "graphic_action": "A MuseScore Basic label appears as editorial identification only.",
+                "depth_motion": "A foreground divider moves away to reveal both lanes.",
+                "motion_rationale": "The motion clarifies that the paper compared one specific software implementation."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pizz-5-a",
+                    "kind": "orb",
+                    "x": 0.44000000000000006,
+                    "y": 0.32,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-5-b",
+                    "kind": "light_streak",
+                    "x": 0.62,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "travel_right",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "The software comparison had more uniform measured decay.",
+              "music_cue": "A steady soft pulse marks the software comparison.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19,
+              "end_seconds": 23,
+              "purpose": "method",
+              "visual_subject": "One string, one playback implementation",
+              "setting": "A simplified research bench shows one E string, a plucked-note trace and a software playback trace",
+              "visual_description": "A simplified research bench shows one E string, a plucked-note trace and a software playback trace",
+              "composition": "Balanced split composition with generous labels and no simulated patient or participant imagery",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "Three-quarter view across the comparison bench",
+                "movement": "orbit",
+                "focus": "The one-string scope and the two sound sources"
+              },
+              "animation": {
+                "subject_action": "The two traces move side by side while the single-string marker remains fixed.",
+                "environment_motion": "The background bench lights pulse gently.",
+                "graphic_action": "The labels acoustic E string and MuseScore Basic appear separately.",
+                "depth_motion": "A near-field ruler slides slower than the sound traces.",
+                "motion_rationale": "The scene keeps the research method bounded and prevents overgeneralisation."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pizz-6-a",
+                    "kind": "gear",
+                    "x": 0.6000000000000001,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "rotate",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-6-b",
+                    "kind": "orb",
+                    "x": 0.52,
+                    "y": 0.51,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "One E string was compared with one playback implementation.",
+              "music_cue": "Two light percussive accents separate the comparison inputs.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23,
+              "end_seconds": 27,
+              "purpose": "limitation",
+              "visual_subject": "What the study does not prove",
+              "setting": "The two trails reach a boundary marked as one string and one playback version, with listener preference left outside the frame",
+              "visual_description": "The two trails reach a boundary marked as one string and one playback version, with listener preference left outside the frame",
+              "composition": "Wide portrait composition with a clear open area for the limitation label",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "Slightly elevated view toward the boundary",
+                "movement": "pan",
+                "focus": "The boundary between measured sound and untested listener perception"
+              },
+              "animation": {
+                "subject_action": "The measured traces stop at the boundary while a separate perception marker remains unlit.",
+                "environment_motion": "Background light dims without freezing the scene.",
+                "graphic_action": "The limitations label arrives after the measured comparison.",
+                "depth_motion": "Foreground dust moves slowly across the boundary.",
+                "motion_rationale": "The audience sees the difference between measurable acoustics and subjective preference."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pizz-7-a",
+                    "kind": "particle",
+                    "x": 0.28,
+                    "y": 0.32,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "drift",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-7-b",
+                    "kind": "ring",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "This does not establish listener preference or universal realism.",
+              "music_cue": "Music drops back for a short explanatory pause.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "A musical tail and the presenter",
+              "setting": "The presenter returns beside one original violin note whose decay fades into a clean line",
+              "visual_description": "The presenter returns beside one original violin note whose decay fades into a clean line",
+              "composition": "Medium balanced frame with presenter in the right safe area and the note trail at left",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level closing composition",
+                "movement": "crane_up",
+                "focus": "The final note tail and title"
+              },
+              "animation": {
+                "subject_action": "The illustrative note tail resolves into a single glowing contour.",
+                "environment_motion": "Warm stage haze rises behind the presenter.",
+                "graphic_action": "The final title appears after the decay line settles.",
+                "depth_motion": "A foreground fleck rises past the frame edge.",
+                "motion_rationale": "The final image joins the science explanation to an original Violin Prince musical identity."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "pizz-8-a",
+                    "kind": "music_note",
+                    "x": 0.44000000000000006,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#65A99B",
+                    "motion": "float",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pizz-8-b",
+                    "kind": "spark",
+                    "x": 0.62,
+                    "y": 0.51,
+                    "size": 18,
+                    "color": "#F2A65A",
+                    "motion": "flicker",
+                    "period_seconds": 1.7
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "none",
+              "narration_cue": "End on a fresh, original musical phrase.",
+              "music_cue": "End with a short non-copied musical resolve; use a pizzicato sample only if the rights-cleared asset is confirmed.",
+              "sound_effects": [
+                "gentle final decay"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second vertical science-and-music arc: attack, string, harmonic ladder, measured contrast, scope limitation and original musical payoff. Each cut adds a distinct fact or visual angle.",
+          "transition_language": "Move from cut to match cut, whip pan, dissolve, luma wipe, light transition and shape match as the story shifts from note to method to limitation; do not apply transitions mechanically.",
+          "typography": "Use concise mobile-safe labels. Show the 66 percent third-harmonic result only with its exact scope; avoid axis values or raw-data claims not present in the source.",
+          "sound_design": "Keep the narration clear, use only rights-cleared violin or sample assets, and duck the musical bed under speech. Do not label a generated sample as the experiment's original recording.",
+          "music_mood": "Curious and intimate, with one short original violin phrase after the measured comparison. A pizzicato illustration is used only if a suitable rights-cleared asset is present.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.4,
+              "event": "Opening pluck and visual decay reveal",
+              "reason": "Editorial target only; align to a real decoded onset or transient in the actual supplied audio, not an invented beat."
+            },
+            {
+              "time_seconds": 11.2,
+              "event": "Third-harmonic measurement reveal",
+              "reason": "Editorial target only; snap to a detected audio event during render."
+            },
+            {
+              "time_seconds": 26.5,
+              "event": "Original violin payoff begins",
+              "reason": "Editorial target only; align to a measured event in the final licensed or creator-supplied audio."
+            }
+          ],
+          "final_payoff": "End with a concise original Violin Prince phrase and the visual tail fading away. Do not claim it reproduces the experiment or a creator-recorded live performance unless the matching source recording is verified."
+        }
+      }
+    },
+    {
+      "production_date": "2026-11-26",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Editorial plan and two independent publisher pages are complete, but scheduled rendering remains blocked because autopilot/engine/animation-production-approval.json is absent and the saved presenter rig has no production-approval.json. These gates require genuine moving-animation evidence and creator visual approval. Public YouTube publication is authorised; no private preview is required.",
+      "story_type": "music_technology",
+      "title": "DW-8K: A New Voice for a Hybrid Synth Classic",
+      "topic": "How Cherry Audio DW-8K revisits the Korg DW-8000 hybrid synthesizer architecture with digital waveforms, analogue filtering and dual-timbral voices.",
+      "core_claim": "DW-8K recreates the Korg DW-8000 hybrid design, pairing digital waveforms with analogue filtering and amplification while adding a dual-timbral architecture with sixteen voices per layer.",
+      "hook": "Can old synths sound new again in software?",
+      "description": "Cherry Audio DW-8K revisits the Korg DW-8000 hybrid synthesizer: digital waveform generation meets analogue filtering and amplification, with two timbral layers. The visuals and sound example are original editorial illustrations, not product-interface copies or a sampled commercial preset. Sources: https://www.gearnews.com/cherry-audio-dw-8k-synths/ and https://synthanatomy.com/2026/11/cherry-audio-dw-8k-korg-dw-8000-synthesizer-emulation-with-extras-as-a-plugin.html",
+      "hashtags": [
+        "#Synthesizer",
+        "#MusicProduction",
+        "#SoundDesign",
+        "#ViolinPrince"
+      ],
+      "tags": [
+        "DW-8K",
+        "Korg DW-8000",
+        "hybrid synthesizer",
+        "digital waveforms",
+        "analogue filter",
+        "music technology",
+        "sound design",
+        "Violin Prince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Create an original, rights-cleared violin phrase that contrasts a bright digital-style attack with a warmer sustained tone. Do not imitate a factory preset, existing song or commercial recording.",
+      "narration_script": "Can old synths sound new again in software? Gearnews pairs digital oscillators with analogue filters and amplifiers. Synth Anatomy says DW-8K follows the original signal path. Dual layers now offer sixteen voices on each layer.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "digital oscillators and analogue filters and amplifiers"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S002",
+          "quote": "The core has been modeled and follows the same signal path"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S002",
+          "quote": "each with 16 voices with split and layer functions"
+        }
+      ],
+      "narration_asr_hotwords": [
+        "DW-8K",
+        "Korg DW-8000",
+        "SYNTH ANATOMY",
+        "Gearnews"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "Cherry Audio DW-8K – A Classic Hybrid Synth Revisited!",
+          "url": "https://www.gearnews.com/cherry-audio-dw-8k-synths/",
+          "publisher_domain": "gearnews.com",
+          "publisher_name": "Gearnews",
+          "date": "2026-11-24"
+        },
+        {
+          "source_id": "S002",
+          "title": "Cherry Audio DW-8K: Korg DW-8000 Synthesizer emulation with extras as a plugin",
+          "url": "https://synthanatomy.com/2026/11/cherry-audio-dw-8k-korg-dw-8000-synthesizer-emulation-with-extras-as-a-plugin.html",
+          "publisher_domain": "synthanatomy.com",
+          "publisher_name": "SYNTH ANATOMY",
+          "date": "2026-11-24"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "hybrid-origin",
+          "caption": "A classic hybrid idea returns",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Original premium synthesizer-documentary macro illustration of an unbranded vintage-inspired keyboard panel emerging from shadow, brushed metal, glass controls and a glowing waveform, no product logo or copied product photography."
+        },
+        {
+          "id": "hybrid-path",
+          "caption": "Digital waveforms meet analogue shaping",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            1,
+            2
+          ],
+          "image_prompt": "A precise original signal-flow cutaway showing digital waveform oscillators feeding analogue filter and amplifier stages; clear separated components, tasteful copper and cool steel highlights, no false circuit details or copied diagrams."
+        },
+        {
+          "id": "voice-payoff",
+          "caption": "Two layers, one original sound idea",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Original Violin Prince musical payoff: two contrasting abstract sound layers converge around a violin silhouette, one crisp and bright, one warm and rounded; cinematic contrast, no recognizable song, preset or branded instrument art."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Metricool YouTube evolution, 2026-10-23 to 2026-11-22 (brand timezone Asia/Calcutta).",
+        "sample_count": 27,
+        "confidence": "Low for topic or format ranking: per-video views, retention, average view duration, traffic sources and country rows were not available in the returned report.",
+        "channel_observation": "The returned daily channel rows totalled 1,877 views; the subscriber values ranged from 516 to 517, with five gained and two lost across the returned rows.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and an original musical payoff.",
+          "Bengali and Indian repertoire remain part of a worldwide channel rather than a geographic limit."
+        ],
+        "one_change_to_test": "Open with one clear first-second curiosity hook, use one source-backed visual explanation, then finish with a distinct original violin phrase.",
+        "measurement_for_next_upload": "Capture 24-hour and seven-day views, engaged views, average view duration, average percentage viewed, stayed-to-watch, likes, comments, shares, traffic sources and country data when available."
+      },
+      "publish_metadata": {
+        "title": "DW-8K: A New Voice for a Hybrid Synth Classic",
+        "description": "A concise explanation of the DW-8K hybrid architecture: digital waveforms, analogue tone shaping and dual-timbral voices. Original Violin Prince sound-design illustration. Sources: Gearnews and SYNTH ANATOMY, November 2026.",
+        "tags": [
+          "DW-8K",
+          "Korg DW-8000",
+          "hybrid synthesizer",
+          "digital waveform",
+          "analogue filter",
+          "music technology",
+          "Violin Prince"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "production_binding": {
+          "production_date": "2026-11-26",
+          "slot_id": "production-tech",
+          "title": "DW-8K: A New Voice for a Hybrid Synth Classic",
+          "topic": "How Cherry Audio DW-8K revisits the Korg DW-8000 hybrid synthesizer architecture with digital waveforms, analogue filtering and dual-timbral voices.",
+          "narration_script": "Can old synths sound new again in software? Gearnews pairs digital oscillators with analogue filters and amplifiers. Synth Anatomy says DW-8K follows the original signal path. Dual layers now offer sixteen voices on each layer."
+        },
+        "story_understanding": {
+          "central_truth": "The DW-8K revisits the Korg DW-8000 hybrid architecture: digital waveforms paired with analogue filtering, with a modern dual-timbral design offering sixteen voices per layer.",
+          "viewer_question": "What makes a hybrid synthesizer sound and behave differently?",
+          "emotional_arc": [
+            "A vintage instrument idea returns as a modern plugin",
+            "The signal path reveals the meeting of digital waveforms and analogue tone shaping",
+            "Two original timbral layers resolve into a fresh musical phrase"
+          ],
+          "key_revelations": [
+            "The original DW-8000 combined digital waveforms with an analogue resonant low-pass filter and analogue VCA.",
+            "DW-8K's modeled core follows the original signal path.",
+            "The plugin is dual-timbral, with sixteen voices per layer and split/layer functions."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Hybrid Signal Chamber",
+          "visual_metaphor": "A digital waveform travels through a physical-feeling filter chamber, then splits into two independently coloured timbral paths.",
+          "creative_rationale": "The story is about the combination of two synthesis traditions; a tactile signal chamber makes the architecture understandable without copying the DW-8K interface or an actual product image.",
+          "art_direction": "Industrial music-technology cinema: brushed metal, restrained control-room geometry, animated signal traces, close mechanical details and a strong warm/cool contrast.",
+          "palette": {
+            "dominant": "#20242B",
+            "secondary": "#71808A",
+            "accent": "#F2A541",
+            "harmony": "temperature_contrast",
+            "reasoning": "Cool graphite and steel establish the digital/control-room space while a warm amber accent signals analogue filtering and the final sound.",
+            "contrast_strategy": "Keep text ivory against graphite; use amber only for the filter stage and the final layer merge, with no tiny control labels."
+          },
+          "lighting_plan": "A cool steel key on the digital path, warm amber edge light around the analogue stage, and a narrow backlight when the two timbres split.",
+          "composition_language": "Build a readable left-to-right signal path with foreground hardware silhouettes, a clear midground filter chamber, and a clean title-safe upper zone."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "A vintage-inspired synthesizer silhouette",
+              "setting": "A dim industrial music studio",
+              "visual_description": "An unbranded keyboard silhouette emerges from darkness as a single waveform glows above its controls, hinting at a classic design returning in software.",
+              "composition": "Low wide composition with the instrument across the bottom third.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "Low three-quarter angle across the keyboard",
+                "movement": "dolly_in",
+                "focus": "The first glowing waveform above the instrument"
+              },
+              "animation": {
+                "subject_action": "The waveform rises from the keyboard and begins to pulse.",
+                "environment_motion": "Studio haze drifts behind the instrument silhouette.",
+                "graphic_action": "A small signal trace lights up across the top edge.",
+                "depth_motion": "Foreground metal reflections slide past the lens.",
+                "motion_rationale": "Motion makes the a vintage-inspired synthesizer silhouette legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "tech-obj-1-a",
+                    "kind": "gear",
+                    "x": 0.25,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "rotate",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-1-b",
+                    "kind": "light_streak",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "travel_right",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Can old synths sound new again in software?",
+              "music_cue": "A bright digital note sparks the opening.",
+              "sound_effects": [
+                "soft tonal reveal"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 7,
+              "purpose": "context",
+              "visual_subject": "Digital waveform oscillators",
+              "setting": "A precise signal-generation chamber",
+              "visual_description": "Three original waveform traces roll forward as distinct digital shapes, each changing continuously rather than appearing as a still graphic.",
+              "composition": "Vertical stack of waveform layers with a clear center line.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "Front-on macro view of the moving traces",
+                "movement": "tracking",
+                "focus": "The repeating waveform cycles"
+              },
+              "animation": {
+                "subject_action": "Waveform traces cycle and travel continuously across the screen.",
+                "environment_motion": "Cool grid marks drift slowly behind the signals.",
+                "graphic_action": "Each oscillator trace turns on in sequence.",
+                "depth_motion": "A foreground trace passes faster than the rear grid.",
+                "motion_rationale": "Motion makes the digital waveform oscillators legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "tech-obj-2-a",
+                    "kind": "ring",
+                    "x": 0.45,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-2-b",
+                    "kind": "light_streak",
+                    "x": 0.6,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "travel_left",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Digital oscillators form the source layer.",
+              "music_cue": "Three short digital pulses establish the texture.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 7,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "Analogue filter and amplifier stages",
+              "setting": "A warm metal filter chamber",
+              "visual_description": "The waveform enters a resonant filter chamber; a moving cutoff arc sweeps across the signal and a warm amplifier glow follows.",
+              "composition": "Close technical side view with the filter as the central mechanical subject.",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "Side-on close view through the chamber",
+                "movement": "parallax_track",
+                "focus": "The moving filter curve and its resonance peak"
+              },
+              "animation": {
+                "subject_action": "A cutoff arc sweeps upward and the filtered waveform changes shape.",
+                "environment_motion": "Amber motes drift out from the filter chamber.",
+                "graphic_action": "The filter stage illuminates before the amplifier stage.",
+                "depth_motion": "A foreground metal edge moves in parallax against the signal.",
+                "motion_rationale": "Motion makes the analogue filter and amplifier stages legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "tech-obj-3-a",
+                    "kind": "gear",
+                    "x": 0.65,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "rotate",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-3-b",
+                    "kind": "orb",
+                    "x": 0.48,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "pulse",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_right",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Analogue filters and amplifiers shape the signal.",
+              "music_cue": "A warm sustained note follows the filter sweep.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "The hybrid signal path",
+              "setting": "A long left-to-right signal corridor",
+              "visual_description": "The digital waveform path and analogue filter path join through a clearly labeled signal corridor, following the original hybrid architecture.",
+              "composition": "Overhead path diagram with distinct source and shaping zones.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "Top-down view down the signal corridor",
+                "movement": "truck_right",
+                "focus": "The connection point between digital and analogue stages"
+              },
+              "animation": {
+                "subject_action": "A bright signal travels through each stage without stopping.",
+                "environment_motion": "Background path markers scroll slowly in the opposite direction.",
+                "graphic_action": "The two stage labels illuminate as the signal passes.",
+                "depth_motion": "Foreground cables move faster than the distant chamber.",
+                "motion_rationale": "Motion makes the the hybrid signal path legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "tech-obj-4-a",
+                    "kind": "light_streak",
+                    "x": 0.25,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-4-b",
+                    "kind": "ring",
+                    "x": 0.72,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "rotate",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "The design combines digital waveforms with analogue processing.",
+              "music_cue": "A digital pulse warms into a rounded tone.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19,
+              "purpose": "contrast",
+              "visual_subject": "Two independent timbral layers",
+              "setting": "A dual-lane sound chamber",
+              "visual_description": "The single signal divides into two parallel timbral lanes, each with its own waveform colour and independent movement.",
+              "composition": "Symmetrical split frame with equal space for both lanes.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level view directly between the two lanes",
+                "movement": "orbit",
+                "focus": "The split where one signal becomes two timbres"
+              },
+              "animation": {
+                "subject_action": "Two waveform lanes travel at contrasting rates and amplitudes.",
+                "environment_motion": "A low-contrast star field drifts behind the split lanes.",
+                "graphic_action": "Layer A and Layer B appear as separate labels.",
+                "depth_motion": "The central divider moves backward to reveal depth.",
+                "motion_rationale": "Motion makes the two independent timbral layers legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "tech-obj-5-a",
+                    "kind": "orb",
+                    "x": 0.45,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "orbit",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-5-b",
+                    "kind": "light_streak",
+                    "x": 0.6,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "travel_right",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "The plugin can use two sounds at once.",
+              "music_cue": "A second harmony enters as the lanes divide.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19,
+              "end_seconds": 23,
+              "purpose": "explanation",
+              "visual_subject": "Sixteen voices on each layer",
+              "setting": "A vertical voice-array gallery",
+              "visual_description": "Two separate arrays of sixteen slender voice strands animate in parallel, showing the dual-timbral voice capacity without inventing measured audio values.",
+              "composition": "Tall symmetrical array with a clean dividing line and large labels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "Slightly elevated frontal angle across both arrays",
+                "movement": "crane_up",
+                "focus": "The repeated voice strands in each layer"
+              },
+              "animation": {
+                "subject_action": "The voice strands illuminate one at a time in a wave across both arrays.",
+                "environment_motion": "The deep background gradient shifts gently from cool to warm.",
+                "graphic_action": "The labels identify sixteen voices per layer.",
+                "depth_motion": "Foreground sparks pass the array in a controlled diagonal.",
+                "motion_rationale": "Motion makes the sixteen voices on each layer legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "tech-obj-6-a",
+                    "kind": "particle",
+                    "x": 0.65,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "bob",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-6-b",
+                    "kind": "spark",
+                    "x": 0.48,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "flicker",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "Each timbral layer offers sixteen voices.",
+              "music_cue": "A measured arpeggio suggests the expanded polyphony.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23,
+              "end_seconds": 27,
+              "purpose": "payoff",
+              "visual_subject": "Two layers resolving into an original phrase",
+              "setting": "A dark studio stage with a central sound sculpture",
+              "visual_description": "The two original timbral lanes weave into one short non-copied motif, with no imitation of a factory preset or recognizable commercial recording.",
+              "composition": "Low diagonal close-wide composition with the converging layers centered.",
+              "camera": {
+                "shot_size": "point_of_view",
+                "angle": "Low point-of-view angle toward the converging sound sculpture",
+                "movement": "arc",
+                "focus": "The exact point where the two timbral lanes meet"
+              },
+              "animation": {
+                "subject_action": "The two waveform lanes interlace, then settle into a unified moving contour.",
+                "environment_motion": "Warm backlight blooms only as the phrase resolves.",
+                "graphic_action": "A subtle title marker follows the convergence.",
+                "depth_motion": "A near-field light streak crosses at the final transition.",
+                "motion_rationale": "Motion makes the two layers resolving into an original phrase legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "tech-obj-7-a",
+                    "kind": "music_note",
+                    "x": 0.25,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-7-b",
+                    "kind": "ring",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "orbit",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "An original phrase demonstrates the two-layer concept.",
+              "music_cue": "A short two-voice original phrase resolves.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "Presenter beside the completed signal path",
+              "setting": "The studio opening into a clean final frame",
+              "visual_description": "The presenter returns in the right safe area as the two coloured paths settle into a single glowing line beneath the DW-8K story title.",
+              "composition": "Medium portrait frame with clear negative space and readable title placement.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level closing angle",
+                "movement": "crane_up",
+                "focus": "The final unified path and title"
+              },
+              "animation": {
+                "subject_action": "The final line moves forward and gently pulses once.",
+                "environment_motion": "The studio light eases from cool steel to warm amber.",
+                "graphic_action": "The final title settles after the last pulse.",
+                "depth_motion": "Foreground dust drifts more slowly than the main signal.",
+                "motion_rationale": "Motion makes the presenter beside the completed signal path legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "tech-obj-8-a",
+                    "kind": "orb",
+                    "x": 0.45,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#71808A",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "tech-obj-8-b",
+                    "kind": "spark",
+                    "x": 0.6,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#F2A541",
+                    "motion": "float",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "none",
+              "narration_cue": "A hybrid design turns an old signal path into a modern sound tool.",
+              "music_cue": "A warm final chord closes the idea.",
+              "sound_effects": [
+                "gentle final accent"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second vertical documentary arc: hook, evidence, explanation and original musical payoff. Vary shot duration and composition; never hold a still frame as a substitute for motion.",
+          "transition_language": "Use the directed sequence of hard cut, match cut, whip pan, dissolve, luma wipe, light transition and shape match; each transition follows a change in the story rather than a fixed template.",
+          "typography": "Use short high-contrast mobile-safe labels, no more than one key idea at a time; maintain safe margins and keep the presenter's face and hands clear.",
+          "sound_design": "Use original transition accents and light percussive detail. Keep narration intelligible and duck the music under speech. Do not add movie, game, artist or product audio.",
+          "music_mood": "Measured and tactile, shifting from crisp digital pulses to a warmer analogue-feeling original motif.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.4,
+              "event": "Opening visual reveal and first tonal accent",
+              "reason": "Editorial target only; align to a detected transient or beat from the actual decoded audio during render."
+            },
+            {
+              "time_seconds": 11.2,
+              "event": "Main explanatory transition into the story's central reveal",
+              "reason": "Editorial target only; snap to a measured audio onset or beat, never treat this target as measured timing."
+            },
+            {
+              "time_seconds": 26.5,
+              "event": "Final musical payoff begins",
+              "reason": "Editorial target only; align this payoff to a real detected event in the supplied or licensed audio."
+            }
+          ],
+          "final_payoff": "Finish on a clear original Violin Prince musical idea and one resolved visual statement. Never imply the presenter is playing a violin with this upper-body-only rig; do not claim creator-recorded performance unless a verified creator recording is present."
+        }
+      }
+    },
+    {
+      "production_date": "2026-11-26",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Editorial plan and two independent publisher pages are complete, but scheduled rendering remains blocked because autopilot/engine/animation-production-approval.json is absent and the saved presenter rig has no production-approval.json. These gates require genuine moving-animation evidence and creator visual approval. Public YouTube publication is authorised; no private preview is required.",
+      "story_type": "melody_and_composition",
+      "title": "E-Mortal Boy: Rema's Seven-Track Genre Map",
+      "topic": "A concise arrangement story about Rema's E-Mortal Boy: its seven-track format, varied genre influences, two earlier singles, five new records and guest features.",
+      "core_claim": "E-Mortal Boy is a seven-track EP combining dancehall, rumba, R&B, electronic, grunge and house influences; its two previously released singles are joined by five new records and guest appearances named by the publishers.",
+      "hook": "Can Rema's new EP surprise global listeners?",
+      "description": "A music-focused look at the structure and stylistic range of Rema's seven-track E-Mortal Boy EP. Premium Times reviews its genre mixture, while WeTalkSound reports its two-plus-five release structure and guest appearances. All musical examples in this video are original and do not reproduce the EP's melodies, lyrics, recordings, cover art or game visuals. Sources: https://www.premiumtimesng.com/entertainment/music/927213-album-review-rema-tries-everything-on-e-mortal-boy-but-not-everything-works.html and https://www.wetalksound.co/blog/reviews/remas-e-mortal-boy-mortal-kombat-no-fatalities",
+      "hashtags": [
+        "#Rema",
+        "#EMortalBoy",
+        "#MusicAnalysis",
+        "#ViolinPrince"
+      ],
+      "tags": [
+        "Rema",
+        "E-Mortal Boy",
+        "Afrobeats",
+        "music arrangement",
+        "rumba",
+        "dancehall",
+        "music analysis",
+        "Violin Prince"
+      ],
+      "narrative_style": "cinematic_story",
+      "cover_payoff": "Compose an original Violin Prince motif that shifts between a rounded rhythmic pulse and a bright modern ostinato. Do not copy, sample or closely imitate any E-Mortal Boy melody, lyric, recording or artist performance.",
+      "narration_script": "Can Rema's new EP surprise global listeners? Premium Times describes seven tracks across several musical genres. WeTalkSound says five new records join two previously released singles. Wizkid, BNYX, Theodora, and Kah-Lo all feature as guests.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "The seven-track EP showcases Rema’s genre-spanning curiosity"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S002",
+          "quote": "two previously released singles, TEA and Oh No, with five new records"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S002",
+          "quote": "Its guest appearances include Wizkid, BNYX, Theodora and Kah-Lo"
+        }
+      ],
+      "narration_asr_hotwords": [
+        "E-Mortal Boy",
+        "WeTalkSound",
+        "Premium Times",
+        "Wizkid",
+        "BNYX",
+        "Theodora",
+        "Kah-Lo"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "ALBUM REVIEW: Rema tries everything on ‘E-Mortal Boy’, but not everything works",
+          "url": "https://www.premiumtimesng.com/entertainment/music/927213-album-review-rema-tries-everything-on-e-mortal-boy-but-not-everything-works.html",
+          "publisher_domain": "premiumtimesng.com",
+          "publisher_name": "Premium Times",
+          "date": "2026-11-22"
+        },
+        {
+          "source_id": "S002",
+          "title": "Rema’s E-Mortal Boy – Mortal Kombat, No Fatalities",
+          "url": "https://www.wetalksound.co/blog/reviews/remas-e-mortal-boy-mortal-kombat-no-fatalities",
+          "publisher_domain": "wetalksound.co",
+          "publisher_name": "WeTalkSound",
+          "date": "2026-11-23"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "seven-track-world",
+          "caption": "Seven tracks, several musical directions",
+          "visual_mode": "melody_map",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "image_prompt": "Original editorial score-map concept with seven abstract track markers branching into distinct rhythmic textures; violet, teal and amber palette, no album artwork, no game interface, no lyrics or copied notation."
+        },
+        {
+          "id": "release-structure",
+          "caption": "Two earlier singles meet five new records",
+          "visual_mode": "comparison",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "image_prompt": "A clear seven-part release structure with two highlighted earlier-release tiles and five new-record tiles; elegant studio typography, abstract music textures, no commercial cover art or invented chart data."
+        },
+        {
+          "id": "rhythm-to-melody",
+          "caption": "A new violin phrase moves between textures",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Original Violin Prince payoff concept: a violin silhouette framed by evolving rhythmic arcs and warm string-light, moving from rounded dance pulse to a brighter modern motif; no Rema likeness, lyrics, sampled recording or borrowed melody."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Metricool YouTube evolution, 2026-10-23 to 2026-11-22 (brand timezone Asia/Calcutta).",
+        "sample_count": 27,
+        "confidence": "Low for topic or format ranking: per-video views, retention, average view duration, traffic sources and country rows were not available in the returned report.",
+        "channel_observation": "The returned daily channel rows totalled 1,877 views; the subscriber values ranged from 516 to 517, with five gained and two lost across the returned rows.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and an original musical payoff.",
+          "Bengali and Indian repertoire remain part of a worldwide channel rather than a geographic limit."
+        ],
+        "one_change_to_test": "Open with one clear first-second curiosity hook, use one source-backed visual explanation, then finish with a distinct original violin phrase.",
+        "measurement_for_next_upload": "Capture 24-hour and seven-day views, engaged views, average view duration, average percentage viewed, stayed-to-watch, likes, comments, shares, traffic sources and country data when available."
+      },
+      "publish_metadata": {
+        "title": "E-Mortal Boy: Rema's Seven-Track Genre Map",
+        "description": "A concise music-focused review of E-Mortal Boy's seven-track structure, varied influences and guest features. Original Violin Prince arrangement illustration; no EP audio, lyrics or cover art are reproduced. Sources: Premium Times and WeTalkSound, November 2026.",
+        "tags": [
+          "Rema",
+          "E-Mortal Boy",
+          "Afrobeats",
+          "music arrangement",
+          "music analysis",
+          "Violin Prince"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "production_binding": {
+          "production_date": "2026-11-26",
+          "slot_id": "melody-stories",
+          "title": "E-Mortal Boy: Rema's Seven-Track Genre Map",
+          "topic": "A concise arrangement story about Rema's E-Mortal Boy: its seven-track format, varied genre influences, two earlier singles, five new records and guest features.",
+          "narration_script": "Can Rema's new EP surprise global listeners? Premium Times describes seven tracks across several musical genres. WeTalkSound says five new records join two previously released singles. Wizkid, BNYX, Theodora, and Kah-Lo all feature as guests."
+        },
+        "story_understanding": {
+          "central_truth": "E-Mortal Boy is a compact seven-track EP that moves across several genres, brings two prior singles together with five new records, and includes four guest artists named by the reviewed publishers.",
+          "viewer_question": "How can one short EP move through so many musical directions?",
+          "emotional_arc": [
+            "A seven-track release opens as a compact musical world",
+            "Genre and release structure reveal its range without assuming every experiment succeeds",
+            "An original violin phrase turns that range into a coherent musical payoff"
+          ],
+          "key_revelations": [
+            "Premium Times describes the EP as seven tracks and roughly twenty-two minutes, with dancehall, rumba, R&B, electronic, grunge and house influences.",
+            "WeTalkSound reports two earlier singles and five new records.",
+            "WeTalkSound lists Wizkid, BNYX, Theodora and Kah-Lo among the guest appearances."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "Seven Rooms of Sound",
+          "visual_metaphor": "Seven floating music rooms orbit a central release timeline, each room carrying a different rhythmic material before the pieces resolve into one original violin phrase.",
+          "creative_rationale": "The EP is short but stylistically varied; the rooms make its range visible while the timeline anchors the verifiable two-plus-five release structure.",
+          "art_direction": "Contemporary music-culture documentary: rich layered colour, editorial track markers, tactile paper and stage-light materials, and rhythmic transitions without artist likeness or album/game artwork.",
+          "palette": {
+            "dominant": "#4A1D6E",
+            "secondary": "#168C8C",
+            "accent": "#FFC857",
+            "harmony": "triadic",
+            "reasoning": "Violet, teal and amber form a lively triadic relationship suited to contrasting musical textures while remaining clearly separated.",
+            "contrast_strategy": "Use warm ivory typography over the violet field, reserve teal and amber for separate track groups, and keep all seven markers individually readable on mobile."
+          },
+          "lighting_plan": "Purple-blue ambient base with teal side light on the track map and warm amber highlights for the new-record and final-motif reveals.",
+          "composition_language": "Present the seven-part structure in a clear central arc; place guest names as restrained typography and hold the lower-right safe zone open for the presenter."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "Seven track markers orbiting one release",
+              "setting": "A vivid music-culture sound room",
+              "visual_description": "Seven abstract track markers rise into an orbit around a central EP title card, each carrying a different rhythm texture without using album artwork.",
+              "composition": "Wide vertical composition with the seven markers spread around a clear center.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "Low three-quarter view through the orbit",
+                "movement": "dolly_in",
+                "focus": "The seven markers as they form a single release"
+              },
+              "animation": {
+                "subject_action": "Seven markers rise and rotate into an orderly orbit.",
+                "environment_motion": "Violet and teal light planes drift behind the markers.",
+                "graphic_action": "The EP title appears after the orbit forms.",
+                "depth_motion": "Foreground track tiles cross at different depths.",
+                "motion_rationale": "Motion makes the seven track markers orbiting one release legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "melody-obj-1-a",
+                    "kind": "music_note",
+                    "x": 0.25,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "orbit",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-1-b",
+                    "kind": "orb",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "pulse",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Can Rema's new EP surprise global listeners?",
+              "music_cue": "A new original violin phrase opens with a bright question.",
+              "sound_effects": [
+                "soft tonal reveal"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 7,
+              "purpose": "context",
+              "visual_subject": "A map of genre influences",
+              "setting": "A multi-texture editorial music gallery",
+              "visual_description": "The seven markers pass through distinct abstract zones hinting at dancehall, rumba, R&B, electronic, grunge and house textures; no borrowed melody or artist imagery appears.",
+              "composition": "Diagonal journey from lower-left warm percussion forms to upper-right cool electronic lines.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level lateral view across the genre zones",
+                "movement": "tracking",
+                "focus": "The transitions between the different texture zones"
+              },
+              "animation": {
+                "subject_action": "Markers travel from one texture zone to the next in a continuous arc.",
+                "environment_motion": "Material textures move independently in the background.",
+                "graphic_action": "Genre labels appear one at a time.",
+                "depth_motion": "Foreground tiles cross more quickly than the distant texture fields.",
+                "motion_rationale": "Motion makes the a map of genre influences legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "melody-obj-2-a",
+                    "kind": "leaf",
+                    "x": 0.45,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "drift",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-2-b",
+                    "kind": "ring",
+                    "x": 0.6,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "orbit",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Premium Times describes the EP's range of musical genres.",
+              "music_cue": "A rounded pulse changes to a brighter offbeat.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 7,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "The compact EP timeline",
+              "setting": "A minimal release-timeline studio",
+              "visual_description": "A seven-part timeline extends across a dark field and resolves into a twenty-two-minute arc, communicating the compact scale of the release.",
+              "composition": "Overhead layout with seven aligned track segments and a clear run-time marker.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "Directly overhead with a slight perspective tilt",
+                "movement": "crane_up",
+                "focus": "The seven track segments and total runtime label"
+              },
+              "animation": {
+                "subject_action": "The seven segments illuminate sequentially and the full timeline draws forward.",
+                "environment_motion": "A subtle paper-grain plane shifts behind the timeline.",
+                "graphic_action": "The track count and approximate runtime appear as editorial text.",
+                "depth_motion": "A near-field line slides past the lens.",
+                "motion_rationale": "Motion makes the the compact ep timeline legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "melody-obj-3-a",
+                    "kind": "light_streak",
+                    "x": 0.65,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-3-b",
+                    "kind": "spark",
+                    "x": 0.48,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "flicker",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_left",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "The release is seven tracks and about twenty-two minutes.",
+              "music_cue": "Seven measured accents lead to the timeline reveal.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "Two earlier singles and five new records",
+              "setting": "A split release archive",
+              "visual_description": "Two highlighted track tiles sit beside five newly introduced tiles; the seven-piece structure remains readable throughout the move.",
+              "composition": "Balanced two-column composition with two earlier tiles on the left and five new tiles on the right.",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "Slightly elevated close view across the two groups",
+                "movement": "truck_left",
+                "focus": "The clear two-plus-five division"
+              },
+              "animation": {
+                "subject_action": "Two tiles settle first, then five new tiles unfold beside them.",
+                "environment_motion": "A warm highlight travels across the complete seven-tile row.",
+                "graphic_action": "Earlier singles and new records are labeled distinctly.",
+                "depth_motion": "The background archive slides backward at a slower rate.",
+                "motion_rationale": "Motion makes the two earlier singles and five new records legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "melody-obj-4-a",
+                    "kind": "orb",
+                    "x": 0.25,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-4-b",
+                    "kind": "light_streak",
+                    "x": 0.72,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "travel_left",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "WeTalkSound describes the two-plus-five structure.",
+              "music_cue": "A pair of short motifs opens into a wider sequence.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19,
+              "purpose": "reveal",
+              "visual_subject": "Guest appearances across the project",
+              "setting": "A clean contributor constellation",
+              "visual_description": "Four name cards orbit the center title in a restrained editorial constellation, with no portraits, likenesses or invented role claims.",
+              "composition": "Medium symmetrical layout with the four names distributed around a central track marker.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level direct view across the name constellation",
+                "movement": "orbit",
+                "focus": "The four guest names as they resolve into place"
+              },
+              "animation": {
+                "subject_action": "The four name cards rotate gently into balanced positions.",
+                "environment_motion": "Small amber particles drift around the outer ring.",
+                "graphic_action": "Wizkid, BNYX, Theodora and Kah-Lo appear as guest names.",
+                "depth_motion": "The rear constellation rotates at a slower rate than the cards.",
+                "motion_rationale": "Motion makes the guest appearances across the project legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "melody-obj-5-a",
+                    "kind": "orb",
+                    "x": 0.45,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "orbit",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-5-b",
+                    "kind": "spark",
+                    "x": 0.6,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "float",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "The publishers list four guest appearances.",
+              "music_cue": "Four soft accents lead into the arrangement payoff.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19,
+              "end_seconds": 23,
+              "purpose": "explanation",
+              "visual_subject": "Velvet's rhythmic and guitar textures",
+              "setting": "A warm abstract arrangement room",
+              "visual_description": "A rounded percussion pulse moves beneath a clean guitar-like string contour, illustrating the review's description of rumba-inspired drums and guitar riffs without playing or copying the recording.",
+              "composition": "Close side composition with percussion low and the moving string contour above.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "Low macro angle along the string contour",
+                "movement": "parallax_track",
+                "focus": "The relationship between the rhythmic pulse and string line"
+              },
+              "animation": {
+                "subject_action": "The percussion pulse advances while the string contour bends above it.",
+                "environment_motion": "The stage haze drifts behind both musical layers.",
+                "graphic_action": "A restrained Velvet label identifies the reviewed arrangement example.",
+                "depth_motion": "Foreground string-like streaks move independently from the pulse.",
+                "motion_rationale": "Motion makes the velvet's rhythmic and guitar textures legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "melody-obj-6-a",
+                    "kind": "music_note",
+                    "x": 0.65,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "bob",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-6-b",
+                    "kind": "ring",
+                    "x": 0.48,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "pulse",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "Premium Times describes Velvet's rumba-inspired drums and guitar riffs.",
+              "music_cue": "A new rhythm cell demonstrates the texture shift.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23,
+              "end_seconds": 27,
+              "purpose": "payoff",
+              "visual_subject": "An original violin motif changing texture",
+              "setting": "A vivid stage at the center of the seven-room orbit",
+              "visual_description": "An original sample-based violin motif moves through contrasting rhythmic accents, from a rounded rumba-inspired pulse to a brighter electronic-like ostinato; it does not imitate any E-Mortal Boy melody.",
+              "composition": "Low diagonal stage composition with one violin silhouette and three layers of colour.",
+              "camera": {
+                "shot_size": "point_of_view",
+                "angle": "Low point-of-view angle toward the central musical silhouette",
+                "movement": "arc",
+                "focus": "The motif as each texture joins the next"
+              },
+              "animation": {
+                "subject_action": "The original motif's three abstract contours move in sequence and then interlock.",
+                "environment_motion": "The seven-room orbit continues a slow rotation in the distance.",
+                "graphic_action": "A short text cue marks the original musical interpretation.",
+                "depth_motion": "A bright foreground streak crosses on the final rhythmic accent.",
+                "motion_rationale": "Motion makes the an original violin motif changing texture legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "melody-obj-7-a",
+                    "kind": "music_note",
+                    "x": 0.25,
+                    "y": 0.3,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-7-b",
+                    "kind": "light_streak",
+                    "x": 0.72,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "sway",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "A new violin phrase turns the range into one coherent payoff.",
+              "music_cue": "The original violin motif resolves into a clear final cadence.",
+              "sound_effects": [
+                "restrained transition accent"
+              ]
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "The seven markers resolving around the presenter",
+              "setting": "The sound room returning to a clean final stage",
+              "visual_description": "The presenter appears in the right safe area as the seven markers draw into a single orbit and the final title holds without borrowed album or game imagery.",
+              "composition": "Balanced medium-wide portrait frame with title above and open musical space below.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "Eye-level final composition",
+                "movement": "crane_up",
+                "focus": "The final title and unified marker orbit"
+              },
+              "animation": {
+                "subject_action": "The seven markers settle into a single slowly turning ring.",
+                "environment_motion": "The background colours soften without losing their separation.",
+                "graphic_action": "The final title appears once the orbit closes.",
+                "depth_motion": "Foreground particles rise gently into the final hold.",
+                "motion_rationale": "Motion makes the the seven markers resolving around the presenter legible as a changing musical or research idea rather than a still illustration."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "melody-obj-8-a",
+                    "kind": "ring",
+                    "x": 0.45,
+                    "y": 0.52,
+                    "size": 28,
+                    "color": "#168C8C",
+                    "motion": "orbit",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "melody-obj-8-b",
+                    "kind": "particle",
+                    "x": 0.6,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#FFC857",
+                    "motion": "float",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 1.8
+              },
+              "transition_to_next": "none",
+              "narration_cue": "A compact release can still contain several musical worlds.",
+              "music_cue": "A fresh original violin cadence ends the short.",
+              "sound_effects": [
+                "gentle final accent"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second vertical documentary arc: hook, evidence, explanation and original musical payoff. Vary shot duration and composition; never hold a still frame as a substitute for motion.",
+          "transition_language": "Use the directed sequence of hard cut, match cut, whip pan, dissolve, luma wipe, light transition and shape match; each transition follows a change in the story rather than a fixed template.",
+          "typography": "Use short high-contrast mobile-safe labels, no more than one key idea at a time; maintain safe margins and keep the presenter's face and hands clear.",
+          "sound_design": "Use original transition accents and light percussive detail. Keep narration intelligible and duck the music under speech. Do not add movie, game, artist or product audio.",
+          "music_mood": "Playful and rhythmically varied, with an original violin phrase that moves through contrasting textures without borrowing the EP's melodies.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.4,
+              "event": "Opening visual reveal and first tonal accent",
+              "reason": "Editorial target only; align to a detected transient or beat from the actual decoded audio during render."
+            },
+            {
+              "time_seconds": 11.2,
+              "event": "Main explanatory transition into the story's central reveal",
+              "reason": "Editorial target only; snap to a measured audio onset or beat, never treat this target as measured timing."
+            },
+            {
+              "time_seconds": 26.5,
+              "event": "Final musical payoff begins",
+              "reason": "Editorial target only; align this payoff to a real detected event in the supplied or licensed audio."
+            }
+          ],
+          "final_payoff": "Finish on a clear original Violin Prince musical idea and one resolved visual statement. Never imply the presenter is playing a violin with this upper-body-only rig; do not claim creator-recorded performance unless a verified creator recording is present."
+        }
+      }
+    },
+    {
+      "production_date": "2026-11-26",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "editorial_plan_status": "blocked_pending_creator_recording_and_full_body_rig",
+      "production_status": "blocked_pending_creator_recording_full_body_rig_and_approval",
+      "topic": "A genuine Violin Prince performance: a creator-recorded take with full-body violin, bow and finger articulation.",
+      "core_claim": "No performance claim will be made until a creator-recorded recording, a visually approved full-body violin/bow/finger rig and verified note-synchronised motion are available.",
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "Do violins’ physical characteristics really improve with regular playing?",
+          "url": "https://www.cnrs.fr/en/press/do-violons-physical-characteristics-really-improve-regular-playing",
+          "publisher_domain": "cnrs.fr",
+          "publisher_name": "CNRS",
+          "date": "2026-11-19"
+        },
+        {
+          "source_id": "S002",
+          "title": "Do violins' physical characteristics improve with regular playing?",
+          "url": "https://phys.org/news/2026-11-violin-physical-characteristics-regular-playing.html",
+          "publisher_domain": "phys.org",
+          "publisher_name": "Phys.org",
+          "date": "2026-11-23",
+          "verification_note": "Syndicated from CNRS; not counted as an independent publisher family."
+        }
+      ],
+      "blocked_reason": "No validated creator-recorded PCM WAV is available to the unattended runner. PR #130's full-body violin, bow and finger rig remains separately unapproved; the rig needs creator visual review, articulated-motion review, verified note synchronisation and a hash-pinned production approval. The global animation-production-approval.json is also absent. The Phys.org report is syndicated from CNRS and is not an independent second publisher. No synthetic or sample-based audio, avatar or generated performance will be represented as the creator's live playing. Public YouTube publication is authorised; no private preview is required.",
+      "required_creator_assets": [
+        "Creator-recorded violin PCM WAV",
+        "Full-body violin/bow/finger rig visual review and approval",
+        "Note-synchronised motion evidence",
+        "Hash-pinned real-performance production approval",
+        "Global genuine-animation production approval"
+      ]
+    }
+  ]
+}

@@ -2903,11 +2903,27 @@ def require_approved_illustration_provider(approval_file=None):
 
 
 def ai(model, payload, timeout=180):
-    """Use isolated Copilot JSON planning; image generation remains a separate gated system."""
+    """Use the explicitly selected text provider; image generation stays separately gated."""
     if "image" in str(model).lower() or "illustration" in str(model).lower():
         raise PipelineError(
             "Remote image generation is disabled; approved scene plates must use the local vector illustrator."
         )
+
+    selected_provider = os.environ.get("AUTOPILOT_TEXT_PROVIDER", "copilot").strip().casefold()
+    if selected_provider == "freellmapi":
+        try:
+            from freellmapi_director_provider import (
+                FreeLLMAPIError,
+                generate_text_completion,
+            )
+            response = generate_text_completion(payload, timeout_seconds=int(timeout))
+        except (FreeLLMAPIError, TypeError, ValueError) as exc:
+            raise PipelineError("FreeLLMAPI text planning failed: " + str(exc)[:1000]) from exc
+        return {"response": response}
+
+    if selected_provider != "copilot":
+        raise PipelineError("Unsupported text-planning provider: " + selected_provider)
+
     require_approved_text_provider()
     try:
         from copilot_text_provider import (
