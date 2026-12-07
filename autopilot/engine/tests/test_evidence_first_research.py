@@ -589,6 +589,43 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             finally:
                 pipeline.WORK = original_work
 
+    def test_source_first_expansion_prioritizes_fresh_music_seed_before_older_headlines(self):
+        as_of = datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc)
+        older_but_topical = {
+            "title": "Music composition, harmony, orchestra, violin and symphony developments",
+            "url": "https://archive.example.com/music/old-review",
+            "publisher_domain": "archive.example.com",
+            "published_at_utc": "2026-06-01T08:00:00Z",
+        }
+        recent = {
+            "title": "New violin bow material study reveals acoustic changes",
+            "url": "https://strings.example.com/research/violin-bow-material",
+            "publisher_domain": "strings.example.com",
+            "published_at_utc": "2026-12-07T08:00:00Z",
+        }
+
+        with tempfile.TemporaryDirectory() as folder:
+            original_work = pipeline.WORK
+            try:
+                pipeline.WORK = Path(folder)
+                with patch.object(
+                    pipeline,
+                    "research_story_sources",
+                    return_value=[],
+                ) as targeted_search:
+                    pipeline.discover_source_first_story_groups(
+                        [older_but_topical, recent],
+                        max_seed_queries=1,
+                        as_of=as_of,
+                    )
+                self.assertEqual(targeted_search.call_count, 1)
+                self.assertEqual(
+                    targeted_search.call_args.args[0]["topic"],
+                    recent["title"],
+                )
+            finally:
+                pipeline.WORK = original_work
+
     def test_planner_cannot_select_a_story_group_that_was_not_supplied(self):
         groups = pipeline.build_verified_story_groups([MIT_ARTICLE, SECOND_ARTICLE])
         self.assertEqual(len(groups), 1)
