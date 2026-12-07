@@ -239,12 +239,14 @@ jobs:
               if item.get("manual_trace_reason") == "parent_source_pixels_absent_near_anchor"
           ), template
           print(
-              f"Prepared six source-aligned joint reviews: {candidate_count} shared-pixel draft contours, "
-              f"{manual_trace_count} manual seam traces; zero approved production patches."
+              f"Prepared residual overlap diagnostics after the six previously approved "
+              f"lower-body source polygons were applied; {candidate_count} overlap-evidence "
+              f"contours and {manual_trace_count} zero-overlap diagnostic regions. "
+              "This diagnostic pack does not replace or invalidate the approved polygons."
           )
           PY
 
-      - name: Summarise lower-body joint artwork review blockers
+      - name: Summarise activated lower-body joint artwork and remaining visual checks
         if: always()
         run: |
           python - <<'PY'
@@ -252,101 +254,106 @@ jobs:
           import os
           from pathlib import Path
 
-          root = Path("work/full-body-rig/joint-artwork-review")
-          report_path = root / "joint-artwork-review-report.json"
-          template_path = root / "joint-artwork-template.json"
-          if not report_path.is_file() or not template_path.is_file():
-              message = "## Lower-body joint artwork review\n\nReview pack was not created; inspect the earlier workflow step."
+          bundle = Path("work/full-body-rig/bundle")
+          report_path = bundle / "full-body-performance-report.json"
+          if not report_path.is_file():
+              message = "## Lower-body joint artwork\n\nRig report was not created; inspect earlier workflow steps."
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
                   output.write(message + "\n")
               raise SystemExit(0)
 
-          report = json.loads(report_path.read_text(encoding="utf-8"))
-          template = json.loads(template_path.read_text(encoding="utf-8"))
-          regions = template.get("joint_surfaces", {}).get("regions", {})
+          rig = json.loads(report_path.read_text(encoding="utf-8"))
+          approval = rig.get("joint_artwork_approval", {})
+          joint_art = rig.get("source_aligned_joint_surface_art", {})
+          regions = joint_art.get("regions", {})
           names = [
               "left_hip", "right_hip", "left_knee",
               "right_knee", "left_ankle", "right_ankle",
           ]
-          if set(regions) != set(names) or len(regions) != 6:
-              raise SystemExit("Joint review summary requires exactly the six canonical lower-body regions.")
+          activated = {
+              name: regions.get(name, {})
+              for name in names
+              if regions.get(name, {}).get("status") == "artist_source_polygon_patch_created"
+          }
+          hashes_verified = (
+              approval.get("source_sha256_verified") is True
+              and approval.get("joint_region_hashes_verified") is True
+          )
+          approval_activated = (
+              approval.get("status") == "six_user_approved_source_polygons_activated"
+              and int(approval.get("approved_joint_count", 0)) == 6
+              and len(activated) == 6
+              and hashes_verified
+          )
 
-          rows = []
-          manual_count = 0
-          overlap_only_count = 0
-          approved_count = 0
+          diagnostic_path = Path("work/full-body-rig/joint-artwork-review/joint-artwork-review-report.json")
+          diagnostic = (
+              json.loads(diagnostic_path.read_text(encoding="utf-8"))
+              if diagnostic_path.is_file()
+              else {}
+          )
+          candidate_count = int(diagnostic.get("candidate_joint_polygons", 0))
+          zero_overlap_count = int(diagnostic.get("manual_seam_trace_required", 0))
+          source_pixels = sum(int(activated[name].get("source_pixels", 0)) for name in activated)
+          patch_rows = []
           for name in names:
-              item = regions[name]
-              status = str(item.get("candidate_status") or "unknown")
-              gap = item.get("candidate_parent_child_gap_px")
-              if item.get("artwork_status") == "artist_approved" and item.get("artist_source_polygon"):
-                  review_state = "Artist-approved polygon present"
-                  approved_count += 1
-              elif status == "manual_seam_trace_required_no_shared_parent_child_pixels":
-                  review_state = "Manual source seam trace required"
-                  manual_count += 1
-              elif status == "source_alpha_overlap_evidence_only_not_full_joint_surface":
-                  review_state = "Overlap outline only; not a full joint"
-                  overlap_only_count += 1
-              else:
-                  review_state = "Unverified; manual review required"
-                  manual_count += 1
-
-              reason = str(item.get("manual_trace_reason") or "")
-              if reason == "parent_source_pixels_absent_near_anchor":
-                  detail = "Parent pixels absent near anchor"
-              elif gap is not None and float(gap) > 0:
-                  detail = f"Parent/child source layers separated by {float(gap):.1f} px"
-              elif status == "source_alpha_overlap_evidence_only_not_full_joint_surface":
-                  detail = f"Only {int(item.get('shared_source_pixels', item.get('candidate_source_pixels', 0)))} shared source pixels"
-              else:
-                  detail = "Full source-clothing boundary still needs visual review"
-              rows.append(
-                  f"| {name} | {item.get('parent_role', '')} → {item.get('child_role', '')} "
-                  f"| {review_state} | {detail} |"
+              item = regions.get(name, {})
+              status = item.get("status", "not-created")
+              pixels = int(item.get("source_pixels", 0))
+              parent = item.get("parent_role", "")
+              child = item.get("child_role", "")
+              patch_rows.append(
+                  f"| {name} | {parent} -> {child} | {status} | {pixels:,} |"
               )
 
-          report_approved = int(report.get("candidate_polygons_artist_approved", 0))
-          if report_approved != approved_count:
-              raise SystemExit(
-                  f"Joint review report/template approval mismatch: report={report_approved}, template={approved_count}"
-              )
-          if report.get("production_art_assets_created") != 0 or report.get("rig_layers_modified") != 0:
-              raise SystemExit("Candidate review preparation must not create production art or modify rig layers.")
+          if approval_activated:
+              approval_status = "**SIX PREVIOUSLY APPROVED POLYGONS VERIFIED AND ACTIVATED**"
+          else:
+              approval_status = "**APPROVAL OR PIXEL-HASH VALIDATION NOT CONFIRMED**"
 
+          quality = rig.get("premium_character_quality_gate", {})
+          blockers = quality.get("release_blockers", [])
           summary = [
-              "## Lower-body joint artwork review",
+              "## Lower-body joint artwork",
               "",
-              "**Status: REVIEW ONLY — NOT PRODUCTION APPROVED**",
+              approval_status,
               "",
-              f"- Joints requiring manual seam tracing: **{manual_count}**",
-              f"- Joints with overlap evidence only: **{overlap_only_count}**",
-              f"- Creator-approved production polygons: **{approved_count} of 6**",
-              "- Production art assets created in this stage: **0**",
+              f"- Approved lower-body source polygons activated: **{len(activated)} of 6**",
+              f"- Source-image and six-region pixel hashes verified: **{'yes' if hashes_verified else 'not confirmed'}**",
+              f"- Dedicated source-pixel joint surfaces created: **{len(activated)} of 6**",
+              f"- Original source pixels transferred into these six surfaces: **{source_pixels:,}**",
+              f"- Joint-surface mode: {joint_art.get('joint_surface_mode', 'not reported')}",
+              "- These polygons were explicitly approved previously; do not trace or re-approve them again.",
               "",
-              "| Joint | Parent → child | Review state | Observed source issue |",
-              "|---|---|---|---|",
-              *rows,
+              "| Joint | Parent -> child | Applied patch status | Source pixels |",
+              "|---|---|---|---:|",
+              *patch_rows,
               "",
-              "The magenta/shared-pixel outline is evidence only, not a complete joint surface. "
-              "Do not use it as production artwork or substitute generic circles/capsules.",
+              "### Separate residual-overlap diagnostic",
               "",
-              "To review: download and extract the full-body-character-only-review artifact, "
-              "keep its folder structure intact, and open "
-              "joint-artwork-review/joint-artwork-annotator.html in a browser. Trace the actual "
-              "source clothing/shoe boundary for each joint, export the reviewed JSON, and submit "
-              "that JSON for validation. The annotator works locally and does not upload changes.",
+              f"- Shared-alpha overlap candidate contours in the diagnostic pack: **{candidate_count}**",
+              f"- Zero-overlap parent/child regions in the diagnostic pack: **{zero_overlap_count}**",
+              "- This pack is generated after the approved joint pixels have been extracted into dedicated surfaces. Its parent/child overlap counts are diagnostic measurements of the remaining limb masks, not a count of missing approvals and not a request to redraw the six approved joint polygons.",
+              "- Magenta outlines are shared-pixel evidence only; they are not replacement artwork.",
+              "",
+              "### Remaining visual release checks",
+              "",
+              *[f"- {item}" for item in blockers],
+              "",
+              "**The six lower-body polygons being applied does not mean the complete character is production-approved.** The 8-second preview still needs visual seam, silhouette, occlusion, hand/bow/violin and pose-range review. The overall premium-character gate remains authoritative.",
           ]
           markdown = "\n".join(summary) + "\n"
-          (root / "JOINT-REVIEW-SUMMARY.md").write_text(markdown, encoding="utf-8")
+          review_root = Path("work/full-body-rig/joint-artwork-review")
+          if review_root.is_dir():
+              (review_root / "JOINT-REVIEW-SUMMARY.md").write_text(markdown, encoding="utf-8")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
               output.write(markdown)
           print(
-              f"Joint review summary: {manual_count} manual traces, "
-              f"{overlap_only_count} overlap-only outlines, {approved_count}/6 approved."
+              f"Lower-body joint summary: {len(activated)}/6 previously approved patches activated; "
+              f"hashes_verified={hashes_verified}; post-extraction diagnostic candidates={candidate_count}, "
+              f"zero-overlap regions={zero_overlap_count}; production approval remains separate."
           )
           PY
-
       - name: Verify six approved lower-body joint patches
         run: |
           python - <<'PY'
