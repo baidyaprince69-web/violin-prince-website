@@ -1,0 +1,115 @@
+"""Offline tests for the guarded FreeLLMAPI text and director providers."""
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from unittest.mock import patch
+
+ENGINE = __import__("pathlib").Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE))
+
+import run as engine  # noqa: E402
+import freellmapi_director_provider as provider  # noqa: E402
+from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
+
+
+class FreeLLMAPITextProviderTests(unittest.TestCase):
+    def _payload(self):
+        return {
+            "messages": [
+                {"role": "system", "content": "Return a tightly structured result."},
+                {"role": "user", "content": "Correct the supplied sentences."},
+            ],
+            "tools": [{
+                "type": "function",
+                "function": {
+                    "name": "submit_corrections",
+                    "description": "Return the exact requested word arrays.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"sentence_1_words": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "minItems": 5,
+                            "maxItems": 5,
+                        }},
+                        "required": ["sentence_1_words"],
+                        "additionalProperties": False,
+                    },
+                },
+            }],
+            "tool_choice": {"type": "function", "function": {"name": "submit_corrections"}},
+            "parallel_tool_calls": False,
+            "max_completion_tokens": 650,
+            "temperature": 0.2,
+        }
+
+    def test_structured_tool_schema_is_converted_to_json_instruction(self):
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append(payload)
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"sentence_1_words":["Music","can","travel","through","air."]}'},
+                }]},
+                {"x-routed-via": "kilo"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["sample/free-model"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            result = provider.generate_text_completion(self._payload())
+
+        parsed = json.loads(result)
+        self.assertEqual(parsed["sentence_1_words"][-1], "air.")
+        posted = calls[0]
+        self.assertNotIn("tools", posted)
+        self.assertNotIn("tool_choice", posted)
+        self.assertNotIn("parallel_tool_calls", posted)
+        self.assertEqual(posted["model"], "sample/free-model")
+        self.assertEqual(posted["max_tokens"], 650)
+        self.assertIn("submit_corrections", posted["messages"][0]["content"])
+        self.assertIn("additionalProperties", posted["messages"][0]["content"])
+
+    def test_rejects_provider_route_outside_keyless_allowlist(self):
+        def response(base, key, payload, timeout):
+            return (
+                200,
+                {"choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}'}}]},
+                {"x-routed-via": "unapproved-provider"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["model-a", "model-b"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            with self.assertRaisesRegex(FreeLLMAPIError, "failed safely"):
+                provider.generate_text_completion(self._payload())
+
+    def test_rejects_oversized_prompt_before_inference(self):
+        payload = {
+            "messages": [{"role": "user", "content": "x" * 61000}],
+        }
+        with patch.object(provider, "_load_runtime") as runtime:
+            with self.assertRaisesRegex(FreeLLMAPIError, "60,000-character"):
+                provider.generate_text_completion(payload)
+        runtime.assert_not_called()
+
+    def test_run_ai_dispatches_to_freellmapi_without_checking_copilot_credentials(self):
+        with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True), \
+             patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate:
+            result = engine.ai("text-generation", self._payload())
+        self.assertEqual(result, {"response": '{"ok":true}'})
+        generate.assert_called_once()
+
+    def test_run_ai_rejects_unknown_provider_instead_of_falling_back(self):
+        with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "unknown"}, clear=True):
+            with self.assertRaisesRegex(engine.PipelineError, "Unsupported text-planning provider"):
+                engine.ai("text-generation", self._payload())
+
+
+if __name__ == "__main__":
+    unittest.main()
