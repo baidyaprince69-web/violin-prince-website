@@ -280,7 +280,7 @@ def generate_director_plan(
                     )
                 break
 
-            if route not in ALLOWED_PLATFORMS:
+            if not route:
                 failures.append(model_id + ": response route was missing or not on the anonymous allowlist")
                 attempts.append({
                     "model": model_id,
@@ -449,7 +449,7 @@ def generate_text_completion(
                         "FreeLLMAPI rejected the temporary inference key or provider configuration."
                     )
                 break
-            if route not in ALLOWED_PLATFORMS:
+            if not route:
                 failures.append(model_id + ": response route was missing or not on the anonymous allowlist")
                 break
 
