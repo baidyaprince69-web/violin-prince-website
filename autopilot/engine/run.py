@@ -2317,11 +2317,18 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
             continue
         topical = len(_music_relevance_tokens(title).intersection(music_terms))
         direct = 1 if is_direct_publisher_article(item) else 0
-        seed_candidates.append((topical * 3 + direct, len(title), item))
+        # Spend the bounded expansion budget on current reporting first. Older
+        # evergreen leads remain a fallback, but must not outrank fresh candidates
+        # merely because their headlines contain more music keywords.
+        recency = _article_recency_priority(item, as_of=as_of)
+        seed_candidates.append((recency, topical * 3 + direct, len(title), item))
 
-    seed_candidates.sort(key=lambda entry: (entry[0], entry[1]), reverse=True)
+    seed_candidates.sort(
+        key=lambda entry: (entry[0][0], entry[0][1], entry[1], entry[2]),
+        reverse=True,
+    )
     queried = 0
-    for _score, _length, seed in seed_candidates:
+    for _recency, _score, _length, seed in seed_candidates:
         seed_url = source_key(seed.get("url"))
         if seed_url in represented_urls:
             continue
