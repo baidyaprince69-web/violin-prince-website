@@ -480,16 +480,26 @@ def build_global_director_batch(
                     f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
                 )
 
-            plan = _build_ready_plan(
-                slot_id,
-                production_date,
-                slot_research_items,
-                available_groups,
-                recent_topics,
-                now,
-                evidence_mode=evidence_mode,
-                allowed_story_types_override=allowed_story_types,
-            )
+            if evidence_mode == "evergreen_reference":
+                plan = _build_ready_plan(
+                    slot_id,
+                    production_date,
+                    slot_research_items,
+                    available_groups,
+                    recent_topics,
+                    now,
+                    evidence_mode=evidence_mode,
+                    allowed_story_types_override=allowed_story_types,
+                )
+            else:
+                plan = _build_ready_plan(
+                    slot_id,
+                    production_date,
+                    slot_research_items,
+                    available_groups,
+                    recent_topics,
+                    now,
+                )
             group_id = str((plan.get("source_group") or {}).get("group_id") or "")
             if not group_id or group_id not in {str(item.get("group_id") or "") for item in available_groups}:
                 raise GlobalDirectorBatchError("Story planner did not bind the story to a remaining verified source group.")
