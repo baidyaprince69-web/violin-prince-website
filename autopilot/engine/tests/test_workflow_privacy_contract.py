@@ -134,6 +134,17 @@ class WorkflowPublicationContractTests(unittest.TestCase):
             9,
         )
 
+    def test_full_body_joint_review_summary_exposes_manual_blockers_without_approval(self):
+        workflow = self.full_body_workflow_text
+        self.assertIn("Summarise lower-body joint artwork review blockers", workflow)
+        self.assertIn("REVIEW ONLY — NOT PRODUCTION APPROVED", workflow)
+        self.assertIn("candidate_polygons_artist_approved", workflow)
+        self.assertIn("manual_seam_trace_required_no_shared_parent_child_pixels", workflow)
+        self.assertIn("JOINT-REVIEW-SUMMARY.md", workflow)
+        self.assertIn("GITHUB_STEP_SUMMARY", workflow)
+        self.assertIn("production_art_assets_created", workflow)
+        self.assertIn("rig_layers_modified", workflow)
+
     def test_full_body_preview_review_gate_never_enables_publishing_or_autopilot(self):
         workflow = self.full_body_workflow_text
         self.assertIn('PUBLISH_ENABLED: "false"', workflow)
