@@ -237,5 +237,74 @@ class MasterDirectorJobTests(unittest.TestCase):
                 create_master_director_plan(root / "missing.json", "music-secrets", root / "out")
 
 
+    def test_freellmapi_provider_uses_existing_evidence_gate_and_records_provider(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            batch = make_batch(root / "batch.json")
+            output = root / "artifacts"
+            enriched = {
+                "topic": "A verified music story",
+                "title": "A Clear Music Fact",
+                "hook": "Why does it sound this way?",
+                "core_claim": "An evidence-backed claim.",
+                "narration_script": "A verified narration script with four clear sentences.",
+            }
+            sources = [
+                {"source_id": "S1", "publisher_domain": "publisher-one.example"},
+                {"source_id": "S2", "publisher_domain": "publisher-two.example"},
+            ]
+            plan = fake_director_plan()
+            plan["_director_provider"].update({"provider": "freellmapi", "model": "free-test-model"})
+
+            def fake_writer(generated, destination):
+                Path(destination).parent.mkdir(parents=True, exist_ok=True)
+                Path(destination).write_text(json.dumps(generated), encoding="utf-8")
+                return Path(destination)
+
+            with (
+                patch("create_master_director_plan.validate_and_enrich_plan", return_value=(enriched, sources)),
+                patch("freellmapi_director_provider.generate_director_plan", return_value=plan) as generate,
+                patch("create_master_director_plan.write_director_plan", side_effect=fake_writer),
+            ):
+                summary = create_master_director_plan(
+                    batch, "music-secrets", output, provider="freellmapi"
+                )
+
+            self.assertEqual(summary["director_provider"], "freellmapi")
+            self.assertEqual(summary["director_model"], "free-test-model")
+            self.assertEqual(summary["source_count"], 2)
+            self.assertFalse(summary["rendered"])
+            self.assertFalse(summary["published"])
+            self.assertEqual(generate.call_args.args[0]["verified_sources"], sources)
+            self.assertIsNone(generate.call_args.kwargs["creator_preferences"])
+            saved = json.loads((output / "master-director-plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["_director_provider"]["provider"], "freellmapi")
+
+    def test_unsupported_provider_fails_before_any_director_model_call(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            batch = make_batch(root / "batch.json")
+            enriched = {
+                "topic": "A verified music story",
+                "title": "A Clear Music Fact",
+                "hook": "Why does it sound this way?",
+                "core_claim": "An evidence-backed claim.",
+                "narration_script": "A verified narration script with four clear sentences.",
+            }
+            sources = [
+                {"source_id": "S1", "publisher_domain": "publisher-one.example"},
+                {"source_id": "S2", "publisher_domain": "publisher-two.example"},
+            ]
+            with (
+                patch("create_master_director_plan.validate_and_enrich_plan", return_value=(enriched, sources)),
+                patch("create_master_director_plan.generate_director_plan") as copilot,
+            ):
+                with self.assertRaisesRegex(DirectorJobError, "Unsupported Master Director provider"):
+                    create_master_director_plan(
+                        batch, "music-secrets", root / "out", provider="unapproved"
+                    )
+            copilot.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
