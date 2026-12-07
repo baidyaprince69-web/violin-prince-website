@@ -10,10 +10,16 @@ PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "violin-prince-autopilot.yml
 
 
 class GlobalDirectorWorkflowContractTests(unittest.TestCase):
-    def test_batch_generator_is_scheduled_once_before_first_ist_slot(self):
+    def test_batch_generator_is_scheduled_the_evening_before_and_targets_next_day(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn('cron: "17 4 * * *"', workflow)
+        self.assertIn('cron: "17 22 * * *"', workflow)
         self.assertIn('timezone: "Asia/Kolkata"', workflow)
+        self.assertIn("EVENT_NAME: ${{ github.event_name }}", workflow)
+        self.assertIn(
+            "from global_director_batch_date import resolve_production_date",
+            workflow,
+        )
+        self.assertIn('event_name=os.environ.get("EVENT_NAME", "")', workflow)
         self.assertIn("global_director_batch.py", workflow)
 
     def test_batch_workflow_has_no_copilot_dependency_or_publishing_commands(self):
