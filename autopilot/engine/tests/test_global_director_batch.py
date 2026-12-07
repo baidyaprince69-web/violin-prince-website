@@ -337,6 +337,93 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["published"])
 
 
+    def test_real_performance_evergreen_story_requires_actual_creator_recording(self):
+        recording = self.root / "creator-performance.wav"
+        recording.write_bytes(b"creator PCM recording fixture")
+
+        def seed(slot_id, allowed_types, recent_topics=None):
+            return {
+                "story_type": allowed_types[0],
+                "topic": f"evergreen technique concept for {slot_id}",
+                "title": f"An original technique explainer for {slot_id}",
+                "description": f"verified technique research query for {slot_id}",
+                "evidence_mode": "evergreen_reference",
+            }
+
+        def make_group(topic, research_items, *, as_of=None):
+            suffix = topic.split()[-1].upper()
+            return {
+                "group_id": "EVERGREEN_" + suffix,
+                "topic_hint": topic,
+                "evidence_mode": "evergreen_reference",
+                "source_ids": ["REF_A_" + suffix, "REF_B_" + suffix],
+                "publisher_families": ["mit.edu", "physicsworld.com"],
+                "independent_publisher_count": 2,
+                "sources": [],
+            }
+
+        def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now,
+                       evidence_mode="news", allowed_story_types_override=None):
+            allowed = tuple(allowed_story_types_override or generator.SLOT_STORY_TYPES[slot_id])
+            return {
+                "production_date": production_date,
+                "slot_id": slot_id,
+                "slot_status": "ready",
+                "story_type": allowed[0],
+                "title": f"AI original {slot_id}",
+                "topic": f"distinct AI original topic {slot_id}",
+                "narration_script": "A validated four sentence narration for this original explainer.",
+                "source_group": {"group_id": story_groups[0]["group_id"]},
+                "sources": [],
+                "evidence_mode": evidence_mode,
+                "content_origin": "ai_original_evergreen_explainer",
+            }
+
+        def director_plan(plan, *, production_date, slot_id):
+            return {
+                "schema_version": 2,
+                "render_mode": "procedural_2d",
+                "_director_provider": {
+                    "provider": "freellmapi",
+                    "contract_version": DIRECTOR_CONTRACT_VERSION,
+                    "routed_via": "kilo",
+                },
+                "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
+            }
+
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=[]),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
+            patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
+            patch.object(engine, "research_story_sources", return_value=[]),
+            patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
+            patch.object(engine, "_validate_creator_violin_recording", return_value={"duration_seconds": 24}),
+            patch.object(generator, "_performance_recording_path", return_value=recording),
+            patch.object(generator, "_build_ready_plan", side_effect=build_plan),
+            patch.object(generator, "_director_for_plan", side_effect=director_plan),
+        ):
+            result = generator.build_global_director_batch(
+                self.root, production_date="2026-12-04", now=self.now, dry_run=True
+            )
+
+        self.assertEqual(result["ready_slots"], 4)
+        self.assertEqual(result["blocked_slots"], [])
+        self.assertEqual(seed_generator.call_count, 4)
+        plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
+        performance = next(item for item in plans if item["slot_id"] == "real-performance")
+        self.assertEqual(performance["slot_status"], "ready")
+        self.assertEqual(performance["story_type"], "violin_cover_breakdown")
+        self.assertEqual(performance["evidence_mode"], "evergreen_reference")
+        self.assertEqual(performance["content_origin"], "ai_original_evergreen_explainer")
+        ledger = json.loads(
+            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(ledger["evergreen_ai_story_count"], 4)
+        self.assertFalse(ledger["rendered"])
+        self.assertFalse(ledger["published"])
+
+
     def test_master_director_plan_is_bound_to_story_and_renderer_labels_batch_origin(self):
         from procedural_daily_renderer import _validated_batch_director_plan
 
