@@ -26,6 +26,12 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         cls.full_body_workflow_text = FULL_BODY_WORKFLOW.read_text(encoding="utf-8")
 
 
+    def test_full_body_workflow_enforces_instrument_occlusion_quality_report(self):
+        self.assertIn('report.get("instrument_occlusion", {})', self.full_body_workflow_text)
+        self.assertIn('instrument.get("status") == "passed"', self.full_body_workflow_text)
+        self.assertIn('instrument_metrics.get("static_bow_residual_pixels", -1) == 0', self.full_body_workflow_text)
+        self.assertIn('instrument.get("visual_review_still_required") is True', self.full_body_workflow_text)
+
     def test_full_body_quality_gate_describes_actual_rigid_sprite_release_state(self):
         report = _build_premium_character_quality_gate(
             composite_base={
