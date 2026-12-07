@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "approved",
+  "mode": "animation_only",
+  "provider": "master-director-procedural-2d",
+  "renderer": "master_director_video",
+  "production_pipeline": "procedural_2d",
+  "static_image_fallback_allowed": false,
+  "test_evidence": {
+    "workflow_run_id": 47885062139,
+    "workflow_status": "success",
+    "proof_commit_sha": "2e2ca3793cc6de3d4ea7ca07593c83965ee20c41",
+    "proof_artifact_id": 16090077204,
+    "render_mode": "procedural_2d",
+    "director_shot_count": 8,
+    "rendered_shot_count": 8,
+    "animated_stagecraft_scene_count": 8,
+    "animated_stagecraft_object_count": 24,
+    "animated_presenter_count": 3,
+    "rendered_layer_count": 0,
+    "music_sync_cue_count": 3,
+    "music_sync_event_count": 3,
+    "measured_audio_sync_verified": true,
+    "actual_motion_verified": true,
+    "static_image_only_shot_count": 0,
+    "motion_coverage": 1,
+    "final_video_verified": true,
+    "preview_only": true,
+    "publish_enabled": false,
+    "test_only_audio": true,
+    "audio_source": "sampled_violin_cc0",
+    "creator_recorded_violin_verified": false,
+    "approved_narration_present": false,
+    "production_ready": false,
+    "evidence_scope": "animation_renderer_and_motion_verification_only"
+  },
+  "creator_review": {
+    "approved": true,
+    "approved_on": "2026-12-07",
+    "approval_source": "explicit_creator_approval_in_chat",
+    "approval_statement": "The creator explicitly approved the Violin Prince full-body character and performance rig for production.",
+    "scope": "full_body_character_identity_appearance_articulation_and_violin_bow_attachment",
+    "review_basis": "Creator confirmation in this conversation. The current proof run supplies technical renderer evidence; it does not replace or broaden the creator's visual approval."
+  },
+  "production_audio_limits": {
+    "test_audio_approved_for_publication": false,
+    "synthetic_test_narration_approved_for_publication": false,
+    "requirement": "Public production must continue to use the separately approved creator voice and the appropriate creator-recorded violin audio for performance-led content. This animation approval does not approve test audio for publication."
+  }
+}
