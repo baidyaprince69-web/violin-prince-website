@@ -140,7 +140,8 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         # "music technology" is a relevant phrase; only bare, broad technology
         # discovery is excluded.
         self.assertIn('"music technology"', query)
-        self.assertNotRegex(query, r"(?:\\(|\\bor)\\s*technology\\b")
+        self.assertNotIn("(technology", query)
+        self.assertNotIn(" or technology", query)
 
     def test_source_first_groups_reject_sports_and_weather_topics(self):
         sports = {
