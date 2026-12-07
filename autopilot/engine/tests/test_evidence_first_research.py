@@ -126,6 +126,57 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
 
 
 
+    def test_source_first_groups_reject_sports_and_weather_topics(self):
+        sports = {
+            "topic_hint": "New Jersey Devils vs New York Rangers prediction and odds",
+            "sources": [
+                {"title": "New Jersey Devils and New York Rangers game preview",
+                 "evidence_text": "The teams meet tonight. The Devils seek a win in the hockey game."},
+                {"title": "New Jersey Devils vs Rangers betting preview",
+                 "evidence_text": "The Devils and Rangers face off in a hockey matchup with game odds."},
+            ],
+        }
+        weather = {
+            "topic_hint": "High winds topple trees and prompt road closures",
+            "sources": [
+                {"title": "High winds topple trees in Hillsborough",
+                 "evidence_text": "Wind gusts toppled trees and poles, prompting road closures."},
+                {"title": "Road closures follow high winds in Hillsborough",
+                 "evidence_text": "Strong winds brought down trees and utility poles near roads."},
+            ],
+        }
+
+        self.assertFalse(pipeline.is_music_relevant_story_group(sports))
+        self.assertFalse(pipeline.is_music_relevant_story_group(weather))
+
+    def test_source_first_groups_keep_music_topics_and_multi_article_context(self):
+        music = {
+            "topic_hint": "MIT engineers develop a physics based virtual violin model",
+            "sources": [MIT_ARTICLE, SECOND_ARTICLE],
+        }
+        body_only_music = {
+            "topic_hint": "A musician recalls an unusual collaboration",
+            "sources": [
+                {"title": "A musician recalls an unusual collaboration",
+                 "evidence_text": "The bassist described the melody, harmony and rhythm of the song."},
+                {"title": "An interview revisits the collaboration",
+                 "evidence_text": "The composer discussed the guitar arrangement and recorded music."},
+            ],
+        }
+
+        self.assertTrue(pipeline.is_music_relevant_story_group(music))
+        self.assertTrue(pipeline.is_music_relevant_story_group(body_only_music))
+
+    def test_source_expansion_skips_nonmusic_seeds_before_search(self):
+        unrelated = {
+            "title": "New Jersey Devils vs New York Rangers prediction and odds",
+            "url": "https://example.com/sports/devils-rangers-preview",
+            "publisher_domain": "example.com",
+            "evidence_text": "The teams meet in a hockey game with betting odds.",
+        }
+        self.assertFalse(pipeline.is_music_relevant_story_item(unrelated))
+        self.assertTrue(pipeline.is_music_relevant_story_item(MIT_ARTICLE))
+
     def test_narration_evidence_bridge_returns_an_exact_article_quote(self):
         sentence = "MIT engineers developed a physics based computational violin model."
         quote = pipeline._exact_publisher_quote_for_claim(sentence, MIT_ARTICLE)
