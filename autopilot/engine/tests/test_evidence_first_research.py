@@ -155,9 +155,9 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             "sources": [MIT_ARTICLE, SECOND_ARTICLE],
         }
         body_only_music = {
-            "topic_hint": "A musician recalls an unusual collaboration",
+            "topic_hint": "An artist recalls an unusual collaboration",
             "sources": [
-                {"title": "A musician recalls an unusual collaboration",
+                {"title": "An artist recalls an unusual collaboration",
                  "evidence_text": "The bassist described the melody, harmony and rhythm of the song."},
                 {"title": "An interview revisits the collaboration",
                  "evidence_text": "The composer discussed the guitar arrangement and recorded music."},
