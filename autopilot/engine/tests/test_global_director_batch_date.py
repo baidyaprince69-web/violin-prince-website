@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 
-from global_director_batch_date import resolve_production_date  # noqa: E402
+from global_director_batch_date import resolve_production_date, resolve_push_trigger_date  # noqa: E402
 
 
 class GlobalDirectorBatchDateTests(unittest.TestCase):
@@ -59,6 +59,38 @@ class GlobalDirectorBatchDateTests(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaisesRegex(ValueError, "YYYY-MM-DD"):
                     resolve_production_date(requested_date=value, now=datetime(2026, 12, 7, tzinfo=ZoneInfo("Asia/Kolkata")))
+
+    def test_explicit_push_trigger_targets_its_requested_future_ist_date(self):
+        now = datetime(2026, 12, 7, 23, 20, tzinfo=ZoneInfo("Asia/Kolkata"))
+        request = {
+            "schema_version": 1,
+            "status": "requested",
+            "mode": "prepare_daily_batch",
+            "request_id": "daily-batch-2026-12-08",
+            "production_date": "2026-12-08",
+        }
+        self.assertEqual(resolve_push_trigger_date(request, now=now), "2026-12-08")
+
+    def test_push_trigger_rejects_invalid_request_contract(self):
+        now = datetime(2026, 12, 7, 23, 20, tzinfo=ZoneInfo("Asia/Kolkata"))
+        base = {
+            "schema_version": 1,
+            "status": "requested",
+            "mode": "prepare_daily_batch",
+            "request_id": "daily-batch-2026-12-08",
+            "production_date": "2026-12-08",
+        }
+        invalid = [
+            {**base, "schema_version": 2},
+            {**base, "status": "completed"},
+            {**base, "mode": "publish_video"},
+            {**base, "request_id": ""},
+            {**base, "production_date": "2026-12-7"},
+            {**base, "production_date": "2026-12-06"},
+        ]
+        for request in invalid:
+            with self.subTest(request=request), self.assertRaises(ValueError):
+                resolve_push_trigger_date(request, now=now)
 
 
 if __name__ == "__main__":
