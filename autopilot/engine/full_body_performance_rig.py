@@ -1444,6 +1444,120 @@ def _canvas_alpha_mask_for_layers(
     return result
 
 
+
+
+def _build_instrument_occlusion_report(
+    bundle_dir: Path,
+    character: dict[str, Any],
+    prop_masks: dict[str, np.ndarray],
+) -> dict[str, Any]:
+    """Measure bow/violin/hand layering and reject duplicate static bow artwork."""
+    props = character.get("props") or {}
+    layers = character.get("layers") or []
+    layer_by_role = {
+        str(layer.get("role") or ""): layer
+        for layer in layers
+        if isinstance(layer, dict)
+    }
+    required = {"violin", "bow"}
+    if not required.issubset(props) or not required.issubset(prop_masks):
+        missing = sorted(required - set(props).intersection(prop_masks))
+        raise ManualReviewRequired(
+            "Instrument occlusion QA requires extracted violin and bow props/masks: "
+            + ", ".join(missing)
+        )
+
+    bow_mask = np.asarray(prop_masks["bow"], dtype=np.uint8) > 12
+    violin_mask = np.asarray(prop_masks["violin"], dtype=np.uint8) > 12
+    if bow_mask.ndim != 2 or violin_mask.shape != bow_mask.shape:
+        raise AutoRigError("Instrument occlusion masks must share one source-canvas shape.")
+    canvas_height, canvas_width = bow_mask.shape
+
+    def _layer_mask(specification: dict[str, Any], label: str) -> np.ndarray:
+        source_path = bundle_dir / str(specification.get("src") or "")
+        if not source_path.is_file():
+            raise AutoRigError(f"Missing {label} artwork for instrument occlusion QA: {source_path.name}")
+        with Image.open(source_path) as opened:
+            alpha = np.asarray(opened.convert("RGBA").getchannel("A"), dtype=np.uint8)
+        x = int(round(float(specification.get("x", 0))))
+        y = int(round(float(specification.get("y", 0))))
+        height, width = alpha.shape
+        x0, y0 = max(0, x), max(0, y)
+        x1, y1 = min(canvas_width, x + width), min(canvas_height, y + height)
+        if x1 <= x0 or y1 <= y0:
+            raise ManualReviewRequired(f"The {label} artwork lies outside the instrument QA canvas.")
+        result = np.zeros((canvas_height, canvas_width), dtype=bool)
+        result[y0:y1, x0:x1] = alpha[y0 - y:y1 - y, x0 - x:x1 - x] > 12
+        return result
+
+    violin = props["violin"]
+    bow = props["bow"]
+    bowing_hand = layer_by_role.get("left_hand")
+    if not isinstance(bowing_hand, dict):
+        raise ManualReviewRequired("Instrument occlusion QA requires a separate left-hand sprite.")
+
+    violin_z = int(violin.get("z_index", 25))
+    bow_z = int(bow.get("z_index", 25))
+    hand_z = int(bowing_hand.get("z_index", 0))
+    expected_attachments = (
+        str(violin.get("attach_to") or "torso") == "torso"
+        and str(bow.get("attach_to") or "torso") == "left_hand"
+    )
+    z_order_ok = violin_z < bow_z < hand_z
+
+    hand_mask = _layer_mask(bowing_hand, "bowing-hand")
+    hand_bow_contact_pixels = int(np.count_nonzero(hand_mask & bow_mask))
+    violin_bow_overlap_pixels = int(np.count_nonzero(violin_mask & bow_mask))
+
+    static_residuals: dict[str, int] = {}
+    for role in ("torso", "head", "face", "source_motion_backplate"):
+        specification = layer_by_role.get(role)
+        if isinstance(specification, dict):
+            static_residuals[role] = int(
+                np.count_nonzero(_layer_mask(specification, role) & bow_mask)
+            )
+
+    base_art = character.get("base_art")
+    if isinstance(base_art, dict) and base_art.get("src"):
+        static_residuals["base_art"] = int(
+            np.count_nonzero(_layer_mask(base_art, "base-art") & bow_mask)
+        )
+
+    static_bow_residual_pixels = sum(static_residuals.values())
+    checks = {
+        "violin_attached_to_torso": str(violin.get("attach_to") or "torso") == "torso",
+        "bow_attached_to_left_hand": str(bow.get("attach_to") or "torso") == "left_hand",
+        "violin_bow_hand_z_order": z_order_ok,
+        "bowing_hand_contacts_bow_source_pixels": hand_bow_contact_pixels > 0,
+        "mobile_bow_absent_from_static_art": static_bow_residual_pixels == 0,
+    }
+    return {
+        "status": "passed" if all(checks.values()) else "blocked",
+        "checks": checks,
+        "attachment_roles": {
+            "violin": str(violin.get("attach_to") or "torso"),
+            "bow": str(bow.get("attach_to") or "torso"),
+        },
+        "z_order": {
+            "violin": violin_z,
+            "bow": bow_z,
+            "left_hand": hand_z,
+            "policy": "violin_below_bow_below_bowing_hand",
+        },
+        "source_pixel_metrics": {
+            "bowing_hand_bow_contact_pixels": hand_bow_contact_pixels,
+            "bow_violin_intersection_pixels": violin_bow_overlap_pixels,
+            "static_bow_residual_pixels": static_bow_residual_pixels,
+            "static_layer_bow_overlap_pixels": static_residuals,
+        },
+        "visual_review_still_required": True,
+        "visual_review_scope": (
+            "bow-grip shape, hair/stick continuity, contact across the violin strings, "
+            "and hand/violin occlusion over the complete sampled pose range"
+        ),
+    }
+
+
 def _build_source_motion_backplate(
     source: Image.Image,
     bundle_dir: Path,
@@ -3440,6 +3554,14 @@ def extend_full_body_character(
     character["base_art"] = composite_base
     character["performance_base_mode"] = "segmented_source_body"
     character["props"] = props
+    instrument_occlusion = _build_instrument_occlusion_report(
+        bundle, character, prop_masks
+    )
+    if instrument_occlusion.get("status") != "passed":
+        raise ManualReviewRequired(
+            "Instrument attachment, bowing-hand contact or duplicate-bow occlusion QA failed: "
+            + json.dumps(instrument_occlusion.get("checks", {}), ensure_ascii=False)
+        )
     character["performance"] = {
         "schema": "violin-prince-fullbody-performance-v3",
         "instrument_performance": True,
@@ -3520,6 +3642,7 @@ def extend_full_body_character(
         "finger_pixel_areas": finger_areas,
         "finger_segment_quality": finger_quality,
         "prop_report": prop_report,
+        "instrument_occlusion": instrument_occlusion,
         "body_plate_prop_pixels_removed": {"torso": 0, "arms": 0},
         "prop_compositing": "source_aligned_body_base_with_separate_limb_and_prop_layers",
         "composite_base": composite_base,
