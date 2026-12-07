@@ -126,6 +126,13 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
 
 
 
+    def test_gdelt_discovery_query_is_music_specific(self):
+        query = pipeline.GDELT_MUSIC_DISCOVERY_QUERY.casefold()
+        for term in ("music", "violin", "composer", "acoustics", "string vibration"):
+            self.assertIn(term, query)
+        for unrelated_category in ("entertainment", "culture", "film", "science", "technology"):
+            self.assertNotIn(unrelated_category, query)
+
     def test_source_first_groups_reject_sports_and_weather_topics(self):
         sports = {
             "topic_hint": "New Jersey Devils vs New York Rangers prediction and odds",
