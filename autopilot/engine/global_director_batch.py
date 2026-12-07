@@ -100,7 +100,12 @@ def _commit_paths(root: Path, paths: list[Path], message: str, *, dry_run: bool)
     for _attempt in range(3):
         subprocess.run(["git", "fetch", "origin", "main"], cwd=root, check=True)
         rebased = subprocess.run(
-            ["git", "rebase", "origin/main"],
+            [
+                "git",
+                "-c", "user.name=github-actions[bot]",
+                "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                "rebase", "origin/main",
+            ],
             cwd=root,
             text=True,
             capture_output=True,
