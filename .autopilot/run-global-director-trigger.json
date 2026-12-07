@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-08-attempt-3",
+  "request_id": "daily-batch-2026-12-08-attempt-4",
   "production_date": "2026-12-08",
-  "requested_at_ist": "2026-12-08T00:26:54+05:30",
+  "requested_at_ist": "2026-12-08T02:57:16+05:30",
   "requested_by": "creator",
-  "source": "explicit creator request to restore the daily content pipeline",
-  "attempt": 3,
-  "retry_reason": "Freshness-first research ranking merged in PR #167. Retry the blocked Dec 8 slots using the newest dated publisher leads first while preserving direct-article verification, two independent publishers, seven-day freshness, narration quote and Master Director quality gates."
+  "source": "explicit creator request to continue restoring the daily content pipeline after PR #170 merged",
+  "attempt": 4,
+  "retry_reason": "Retry the blocked Dec 8 four-slot preparation after merging PR #170, which fixes recovery incorrectly excluding all unselected prior research leads. Preserve direct-article verification, two independent publishers, seven-day freshness, music relevance, narration, Master Director quality gates, and preparation-only mode; do not render or publish."
 }
