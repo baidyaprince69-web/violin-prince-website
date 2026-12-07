@@ -2082,20 +2082,82 @@ def build_verified_story_groups(research_items, minimum_publishers=2, maximum_gr
     return deduplicated
 
 
+MUSIC_STORY_TITLE_TERMS = frozenset({
+    "violin", "viola", "cello", "fiddle", "orchestra", "instrument", "music",
+    "musical", "classical", "composer", "song", "soundtrack", "piano", "opera",
+    "symphony", "musician", "guitar", "bass", "drum", "melody", "harmony",
+    "chord", "rhythm", "tempo", "album", "recording", "track", "producer",
+    "studio", "audio", "mixing", "mastering", "singer", "vocal", "choir",
+    "arrangement", "composition", "synthesizer", "dj", "djay",
+})
+MUSIC_STORY_BODY_TERMS = MUSIC_STORY_TITLE_TERMS | frozenset({
+    "acoustic", "acoustics", "bow", "string", "strings", "sound", "soundscape",
+    "concert", "performer", "performance", "record", "release", "label",
+    "rehearsal", "tuning", "timbre", "frequency", "resonance", "waveform",
+    "plugin", "plugins", "daw", "mix", "equalizer", "synth", "synthesis",
+})
+
+
+def is_music_relevant_story_group(group):
+    """Require explicit music subject evidence before editorial planning."""
+    if not isinstance(group, dict):
+        return False
+    sources = group.get("sources")
+    if not isinstance(sources, list) or len(sources) < 2:
+        return False
+
+    subject_titles = [
+        str(group.get("topic_hint") or ""),
+        *(str(source.get("title") or "") for source in sources if isinstance(source, dict)),
+    ]
+    if any(
+        _story_group_tokens(title).intersection(MUSIC_STORY_TITLE_TERMS)
+        for title in subject_titles
+    ):
+        return True
+
+    body_hits = []
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        terms = _story_group_tokens(source.get("evidence_text") or "").intersection(
+            MUSIC_STORY_BODY_TERMS
+        )
+        if terms:
+            body_hits.append(terms)
+    distinct_terms = set().union(*body_hits) if body_hits else set()
+    # A story without musical wording in its headline must show several
+    # independent music-context terms across at least two publisher articles.
+    return len(body_hits) >= 2 and len(distinct_terms) >= 3
+
+
+def is_music_relevant_story_item(item):
+    """Keep source-expansion seeds focused on music, not merely high-quality articles."""
+    if not isinstance(item, dict):
+        return False
+    if _story_group_tokens(item.get("title") or "").intersection(
+        MUSIC_STORY_TITLE_TERMS
+    ):
+        return True
+    body_terms = _story_group_tokens(item.get("evidence_text") or "").intersection(
+        MUSIC_STORY_BODY_TERMS
+    )
+    return len(body_terms) >= 3
+
+
 def discover_source_first_story_groups(research_items, max_seed_queries=2, max_phrases=3, as_of=None):
     """Find fresh corroborated story groups before asking the editorial planner to choose a topic."""
     pooled = [dict(item) for item in research_items if isinstance(item, dict)]
-    groups = build_verified_story_groups(pooled, as_of=as_of)
+    groups = [
+        group for group in build_verified_story_groups(pooled, as_of=as_of)
+        if is_music_relevant_story_group(group)
+    ]
     represented_urls = {
         source_key(source.get("url"))
         for group in groups for source in group.get("sources", [])
     }
 
-    music_terms = {
-        "violin", "orchestra", "instrument", "music", "classical", "composer",
-        "film", "soundtrack", "concert", "festival", "piano", "opera",
-        "performer", "symphony", "musician", "acoustic", "conductor",
-    }
+    music_terms = MUSIC_STORY_TITLE_TERMS
     seed_candidates = []
     seen_titles = set()
     for item in pooled:
@@ -2105,6 +2167,8 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
         if not title or not url or not key or title.casefold() in seen_titles:
             continue
         seen_titles.add(title.casefold())
+        if not is_music_relevant_story_item(item):
+            continue
         topical = len(_story_group_tokens(title).intersection(music_terms))
         direct = 1 if is_direct_publisher_article(item) else 0
         seed_candidates.append((topical * 3 + direct, len(title), item))
@@ -2132,7 +2196,10 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
             item for item in expanded
             if source_key(item.get("url")) and source_key(item.get("url")) not in seen
         )
-        groups = build_verified_story_groups(pooled, as_of=as_of)
+        groups = [
+            group for group in build_verified_story_groups(pooled, as_of=as_of)
+            if is_music_relevant_story_group(group)
+        ]
         represented_urls = {
             source_key(source.get("url"))
             for group in groups for source in group.get("sources", [])
@@ -2186,7 +2253,8 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
         "grouping_rule": (
             "Specific readable publisher article pages with a known publication date no older than seven days; "
             "prefer <=50 hours; at least two independent publisher families; "
-            "syndicated/near-identical bodies and directory pages excluded."
+            "syndicated/near-identical bodies and directory pages excluded; "
+            "groups without explicit music-subject evidence excluded before planning."
         ),
         "groups": [
             {
