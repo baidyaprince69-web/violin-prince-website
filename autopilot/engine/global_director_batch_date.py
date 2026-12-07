@@ -1,0 +1,42 @@
+"""Resolve the production date for Global Director batch preparation."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+TIMEZONE_NAME = "Asia/Kolkata"
+TIMEZONE = ZoneInfo(TIMEZONE_NAME)
+
+
+def resolve_production_date(
+    *,
+    requested_date: str | None = None,
+    event_name: str = "workflow_dispatch",
+    now: datetime | None = None,
+) -> str:
+    """Resolve an explicit date, or today/manual vs tomorrow/scheduled in IST.
+
+    The scheduled batch runs the evening before its production date so that
+    research and validation have a substantial buffer before the 05:30 slot.
+    Manual runs with no date continue to target the current IST calendar day.
+    """
+    requested = str(requested_date or "").strip()
+    if requested:
+        try:
+            parsed = date.fromisoformat(requested)
+        except ValueError as exc:
+            raise ValueError("production_date must use YYYY-MM-DD.") from exc
+        if parsed.isoformat() != requested:
+            raise ValueError("production_date must use canonical YYYY-MM-DD.")
+        return parsed.isoformat()
+
+    current = now or datetime.now(TIMEZONE)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=TIMEZONE)
+    else:
+        current = current.astimezone(TIMEZONE)
+
+    target_date = current.date()
+    if event_name == "schedule":
+        target_date += timedelta(days=1)
+    return target_date.isoformat()
