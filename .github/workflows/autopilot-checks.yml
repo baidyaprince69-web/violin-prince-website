@@ -121,6 +121,7 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: |
           python -m unittest discover -s autopilot/engine/tests -p "test_global_director_batch.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_global_director_batch_date.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_global_director_workflow_contract.py" -v
 
       - name: Run GitHub Copilot Master Director provider tests
