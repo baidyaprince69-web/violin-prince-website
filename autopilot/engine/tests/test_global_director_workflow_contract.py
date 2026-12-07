@@ -19,7 +19,10 @@ class GlobalDirectorWorkflowContractTests(unittest.TestCase):
             "from global_director_batch_date import resolve_production_date",
             workflow,
         )
-        self.assertIn('event_name=os.environ.get("EVENT_NAME", "")', workflow)
+        self.assertIn('event_name=event_name', workflow)
+        self.assertIn('if event_name == "push":', workflow)
+        self.assertIn("resolve_push_trigger_date", workflow)
+        self.assertIn(".autopilot/run-global-director-trigger.json", workflow)
         self.assertIn("global_director_batch.py", workflow)
 
     def test_batch_workflow_has_no_copilot_dependency_or_publishing_commands(self):

@@ -11,12 +11,17 @@ on:
         description: "Production date in Asia/Kolkata (YYYY-MM-DD); blank means today"
         required: false
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/run-global-director-trigger.json"
 
 permissions:
   contents: write
 
 concurrency:
-  group: violin-prince-global-director-daily-batch
+  group: violin-prince-global-director-daily-batch-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -57,15 +62,24 @@ jobs:
           import os
           from datetime import datetime
           from zoneinfo import ZoneInfo
-          from global_director_batch_date import resolve_production_date
+          import json
+          from pathlib import Path
+          from global_director_batch_date import resolve_production_date, resolve_push_trigger_date
 
           requested = os.environ.get("REQUESTED_DATE", "").strip()
+          event_name = os.environ.get("EVENT_NAME", "")
+          now = datetime.now(ZoneInfo("Asia/Kolkata"))
           try:
-              resolved = resolve_production_date(
-                  requested_date=requested,
-                  event_name=os.environ.get("EVENT_NAME", ""),
-                  now=datetime.now(ZoneInfo("Asia/Kolkata")),
-              )
+              if event_name == "push":
+                  trigger = json.loads(Path(".autopilot/run-global-director-trigger.json").read_text(encoding="utf-8"))
+                  resolved = resolve_push_trigger_date(trigger, now=now)
+                  print("One-shot Global Director request: " + str(trigger.get("request_id")))
+              else:
+                  resolved = resolve_production_date(
+                      requested_date=requested,
+                      event_name=event_name,
+                      now=now,
+                  )
           except ValueError as exc:
               raise SystemExit(str(exc)) from exc
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

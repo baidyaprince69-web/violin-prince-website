@@ -210,6 +210,7 @@ jobs:
               ".github/workflows/youtube-seo-learning.yml",
               ".github/workflows/youtube-seo-discover-verification.yml",
               ".github/workflows/character-rig-test.yml",
+              ".github/workflows/global-director-daily-batch.yml",
               ".github/workflows/full-body-performance-rig.yml",
           ]
           for name in files:

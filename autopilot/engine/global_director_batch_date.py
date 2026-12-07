@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
 
 TIMEZONE_NAME = "Asia/Kolkata"
@@ -40,3 +41,35 @@ def resolve_production_date(
     if event_name == "schedule":
         target_date += timedelta(days=1)
     return target_date.isoformat()
+
+
+def resolve_push_trigger_date(
+    request: Any,
+    *,
+    now: datetime | None = None,
+) -> str:
+    """Resolve and validate an explicit one-shot push request for a dated batch."""
+    if not isinstance(request, dict):
+        raise ValueError("Global Director push trigger must be one JSON object.")
+    if request.get("schema_version") != 1:
+        raise ValueError("Global Director push trigger schema_version must be 1.")
+    if request.get("status") != "requested":
+        raise ValueError("Global Director push trigger status must be requested.")
+    if request.get("mode") != "prepare_daily_batch":
+        raise ValueError("Global Director push trigger mode must be prepare_daily_batch.")
+    if not str(request.get("request_id") or "").strip():
+        raise ValueError("Global Director push trigger request_id is required.")
+
+    resolved = resolve_production_date(
+        requested_date=str(request.get("production_date") or "").strip(),
+        event_name="workflow_dispatch",
+        now=now,
+    )
+    current = now or datetime.now(TIMEZONE)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=TIMEZONE)
+    else:
+        current = current.astimezone(TIMEZONE)
+    if date.fromisoformat(resolved) < current.date():
+        raise ValueError("Global Director push trigger production_date must not be in the past.")
+    return resolved
