@@ -1,3 +1,4 @@
+# CI retrigger: validate the latest music-relevance regression tests.
 """Tests for evidence-first article discovery and story grouping."""
 import os
 import sys
