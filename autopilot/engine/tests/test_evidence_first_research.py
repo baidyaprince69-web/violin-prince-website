@@ -77,7 +77,7 @@ UNRELATED_ARTICLE = article(
 
 
 PHIL_COLLINS_FAREWELL = article(
-    "Phil Collins details farewell tour schedule and final concert dates",
+    "Phil Collins details farewell tour dates and plans for a new album",
     "tournews.example",
     "music/phil-collins-farewell-tour",
     (
@@ -89,7 +89,7 @@ PHIL_COLLINS_FAREWELL = article(
 )
 
 PHIL_COLLINS_REMASTER = article(
-    "Phil Collins previews remastered Genesis box set and unheard studio recordings",
+    "Phil Collins previews a remastered album from Genesis sessions with unheard recordings",
     "albumnews.example",
     "music/phil-collins-genesis-remaster",
     (
