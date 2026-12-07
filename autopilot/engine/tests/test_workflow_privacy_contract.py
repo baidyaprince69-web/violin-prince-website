@@ -115,8 +115,8 @@ class WorkflowPublicationContractTests(unittest.TestCase):
 
     def test_full_body_extended_preview_requires_explicit_manual_visual_review(self):
         workflow = self.full_body_workflow_text
-        dispatch = workflow.split("  workflow_dispatch:\\n", 1)[1].split(
-            "\\npermissions:", 1
+        dispatch = workflow.split("  workflow_dispatch:", 1)[1].split(
+            "permissions:", 1
         )[0]
         self.assertIn("visual_review_approved:", dispatch)
         self.assertIn("type: boolean", dispatch)
