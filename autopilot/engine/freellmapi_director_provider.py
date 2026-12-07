@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from master_creative_director import (
     DIRECTOR_CONTRACT_VERSION,
@@ -33,6 +33,17 @@ DEFAULT_MAX_TOKENS = 7000
 EXPANDED_MAX_TOKENS = 12000
 REQUEST_TIMEOUT_SECONDS = 180
 MAX_RESPONSE_BYTES = 2_000_000
+
+
+def _verified_routed_via(value: Any) -> str:
+    """Parse FreeLLMAPI's documented '<platform>/<model>' route header safely."""
+    route = unquote(str(value or "").strip())
+    platform, separator, model = route.partition("/")
+    platform = platform.strip().casefold()
+    model = model.strip()
+    if not separator or platform not in ALLOWED_PLATFORMS or not model:
+        return ""
+    return f"{platform}/{model}"
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -253,7 +264,7 @@ def generate_director_plan(
                 attempts.append({"model": model_id, "status": "transport_error"})
                 break
 
-            route = str(headers.get("x-routed-via") or "").strip().casefold()
+            route = _verified_routed_via(headers.get("x-routed-via"))
             if status < 200 or status >= 300:
                 message = str((data.get("error") or {}).get("message") or "HTTP " + str(status))
                 failures.append(model_id + ": HTTP " + str(status) + " " + message[:180])
@@ -429,7 +440,7 @@ def generate_text_completion(
                 failures.append(model_id + ": " + str(exc)[:220])
                 break
 
-            route = str(headers.get("x-routed-via") or "").strip().casefold()
+            route = _verified_routed_via(headers.get("x-routed-via"))
             if status < 200 or status >= 300:
                 message = str((data.get("error") or {}).get("message") or "HTTP " + str(status))
                 failures.append(model_id + ": HTTP " + str(status) + " " + message[:180])
