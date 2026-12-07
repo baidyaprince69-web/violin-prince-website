@@ -134,6 +134,49 @@ test("invalid environment, object kind, duplicate id and color are rejected", ()
   assert.throws(() => renderStagecraftMarkup({ id:"bad", stagecraft:{ environment:"space", objects:[{id:"x",color:"url(javascript:alert(1))"}] } }), /six-digit hexadecimal/);
 });
 
+
+test("non-Director daily performance scenes receive camera-linked stagecraft depth tracks", () => {
+  const project = {
+    title: "Daily stagecraft parallax integration",
+    width: 720,
+    height: 1280,
+    fps: 25,
+    duration_seconds: 2.2,
+    scenes: [{
+      id: "scene-procedural-performance",
+      start: 0,
+      duration: 2.2,
+      visual_mode: "cover_performance",
+      director_camera: { movement: "dolly_in", shot_size: "medium" },
+      camera_motion_start_offset: 0,
+      camera_motion_duration: 2.2,
+      stagecraft: {
+        environment: "concert_stage",
+        objects: [
+          { id: "music-note", kind: "music_note", x: .2, y: .3, motion: "float" },
+          { id: "light", kind: "light_streak", x: .8, y: .7, motion: "travel_left" }
+        ]
+      }
+    }]
+  };
+
+  const tracks = compileMotionTracks(project, { fps: 25 });
+  const parallax = tracks.filter(track => track.camera_parallax_depth_plane);
+  assert.deepEqual(
+    parallax.map(track => track.camera_parallax_depth_plane).sort(),
+    ["background", "foreground", "midground"]
+  );
+  for (const plane of ["background", "midground", "foreground"]) {
+    const track = parallax.find(item => item.camera_parallax_depth_plane === plane);
+    assert.equal(track.target, "scene-procedural-performance-stagecraft-plane-" + plane);
+    assert.equal(track.property, "transform");
+    assert.equal(track.duration, 2.2);
+    assert.equal(track.camera_parallax_source, "scene_camera");
+    assert.notDeepEqual(track.values[0], track.values[track.values.length - 1]);
+  }
+});
+
+
 test("stagecraft enters the real Motion composition with independent loop tracks", () => {
   const engineDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const buildScript = resolve(engineDirectory, "build.mjs");
