@@ -2095,19 +2095,20 @@ def _music_relevance_tokens(value):
     return set(re.findall(r"[a-z0-9]{3,}", str(value or "").casefold()))
 
 
+# Keep headline matches specific. Words such as "track", "record", "studio",
+# "producer", "bass" and "instrument" are ambiguous without music context.
 MUSIC_STORY_TITLE_TERMS = frozenset({
-    "violin", "viola", "cello", "fiddle", "orchestra", "instrument", "music",
-    "musical", "classical", "composer", "song", "soundtrack", "piano", "opera",
-    "symphony", "musician", "guitar", "bass", "drum", "melody", "harmony",
-    "chord", "rhythm", "tempo", "album", "recording", "track", "producer",
-    "studio", "audio", "mixing", "mastering", "singer", "vocal", "choir",
-    "arrangement", "composition", "synthesizer", "dj", "djay",
+    "violin", "viola", "cello", "fiddle", "orchestra", "music", "musical",
+    "classical", "composer", "song", "soundtrack", "piano", "opera",
+    "symphony", "musician", "guitar", "melody", "harmony", "chord", "rhythm",
+    "tempo", "album", "recording", "mixing", "mastering", "singer", "vocal",
+    "choir", "arrangement", "composition", "synthesizer", "dj", "djay",
 })
 MUSIC_STORY_BODY_TERMS = MUSIC_STORY_TITLE_TERMS | frozenset({
-    "acoustic", "acoustics", "bow", "string", "strings", "sound", "soundscape",
-    "concert", "performer", "performance", "record", "release", "label",
+    "acoustic", "acoustics", "bow", "string", "strings", "soundscape",
     "rehearsal", "tuning", "timbre", "frequency", "resonance", "waveform",
-    "plugin", "plugins", "daw", "mix", "equalizer", "synth", "synthesis",
+    "plugin", "plugins", "daw", "equalizer", "synth", "synthesis", "vibrato",
+    "pitch", "melodic", "harmonic", "amplifier", "amplification",
 })
 
 
