@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-07",
+  "plans": [
+    {
+      "production_date": "2026-12-07",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "blocked_reason": "Research gate not passed: no two direct, article-specific articles from independent publisher families published within the runner's 168-hour freshness limit were both opened and verified for one shared violin/music-secrets claim. The available CNRS and The Strad coverage is dated November 19 and November 25, respectively, and is outside the limit."
+    },
+    {
+      "production_date": "2026-12-07",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "blocked_reason": "Editorial package not completed to the production contract: two recent direct pages about Scaler Liquify were located, but the complete 35-word narration evidence package and nested Master Director plan were not built and validated against the current main-branch validator. No production authorization is implied."
+    },
+    {
+      "production_date": "2026-12-07",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "blocked_reason": "Research gate not passed: the December 3 Bachtrack interview about Inmo Yang and Sibelius was opened, but a second independent direct publisher article supporting the same core claim was not verified. No narration or Master Director plan was fabricated."
+    },
+    {
+      "production_date": "2026-12-07",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "blocked_reason": "Performance gate not passed: no creator-recorded violin WAV is available to the unattended runner; the approved presenter bundle remains upper-body only without an attached violin or bow, and the separate full-body rig, creator production approval and note-synchronised performance animation are not established."
+    }
+  ]
+}
