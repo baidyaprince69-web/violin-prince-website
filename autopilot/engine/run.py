@@ -1250,12 +1250,20 @@ def resolve_plan_sources(plan, research_items):
     return []
 
 
+GDELT_MUSIC_DISCOVERY_QUERY = (
+    '(music OR musician OR violin OR viola OR cello OR fiddle OR orchestra OR composer '
+    'OR soundtrack OR piano OR guitar OR instrument OR melody OR harmony OR rhythm '
+    'OR recording OR acoustics OR "music production" OR "music technology" '
+    'OR "music theory" OR "string vibration")'
+)
+
+
 def research():
     """Discover publisher article leads broadly, prioritising music-relevant direct links."""
     items = []
     try:
         r = http.get("https://api.gdeltproject.org/api/v2/doc/doc",
-                     params={"query": "(music OR violin OR entertainment OR culture OR film OR science OR technology)",
+                     params={"query": GDELT_MUSIC_DISCOVERY_QUERY,
                              "mode": "ArtList", "format": "json", "maxrecords": "40",
                              "sort": "HybridRel", "timespan": "7d"}, timeout=25)
         r.raise_for_status()
