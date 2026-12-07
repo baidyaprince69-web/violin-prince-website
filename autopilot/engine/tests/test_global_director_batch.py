@@ -69,12 +69,15 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         with (
             patch.object(engine, "all_researched_topics", return_value=[]),
             patch.object(engine, "research", return_value=[]),
-            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]) as discover,
         ):
             result = generator.build_global_director_batch(
                 self.root, production_date="2026-12-04", now=self.now, dry_run=True
             )
 
+        discover.assert_called_once_with(
+            [], max_seed_queries=5, max_phrases=5, as_of=self.now
+        )
         self.assertEqual(result["status"], "completed_with_blocked_slots")
         self.assertEqual(result["ready_slots"], 0)
         self.assertEqual(len(result["blocked_slots"]), 4)
