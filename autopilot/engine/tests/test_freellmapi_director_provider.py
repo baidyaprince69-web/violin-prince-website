@@ -75,7 +75,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             (200, {"choices": [{
                 "finish_reason": "stop",
                 "message": {"content": json.dumps(self._plan())},
-            }]}, {"x-routed-via": "kilo"}),
+            }]}, {"x-routed-via": "kilo/example/model-a:free"}),
         ])
         with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}), \
@@ -83,7 +83,16 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             result = generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
         self.assertEqual(calls[0]["model"], "example/model-a:free")
         self.assertEqual(result["_director_provider"]["provider"], "freellmapi")
-        self.assertEqual(result["_director_provider"]["routed_via"], "kilo")
+        self.assertEqual(result["_director_provider"]["routed_via"], "kilo/example/model-a:free")
+
+    def test_parses_documented_platform_model_route_and_percent_encoding(self):
+        self.assertEqual(
+            provider._verified_routed_via("KILO/example/model-a%3Afree"),
+            "kilo/example/model-a:free",
+        )
+        self.assertEqual(provider._verified_routed_via("kilo"), "")
+        self.assertEqual(provider._verified_routed_via("kilo/"), "")
+        self.assertEqual(provider._verified_routed_via("google/gemini-pro"), "")
 
     def test_retries_same_model_once_with_larger_token_limit_after_truncation(self):
         plan_text = json.dumps(self._plan())
@@ -91,11 +100,11 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             (200, {"choices": [{
                 "finish_reason": "length",
                 "message": {"content": "{"},
-            }]}, {"x-routed-via": "kilo"}),
+            }]}, {"x-routed-via": "kilo/example/model-a:free"}),
             (200, {"choices": [{
                 "finish_reason": "stop",
                 "message": {"content": plan_text},
-            }]}, {"x-routed-via": "kilo"}),
+            }]}, {"x-routed-via": "kilo/example/model-a:free"}),
         ])
         with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}), \
@@ -111,7 +120,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
         response = (200, {"choices": [{
             "finish_reason": "stop",
             "message": {"content": json.dumps(self._plan())},
-        }]}, {"x-routed-via": "google"})
+        }]}, {"x-routed-via": "google/gemini-pro"})
         calls, mocked = self._mock_request([response, response, response, response])
         with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}):
