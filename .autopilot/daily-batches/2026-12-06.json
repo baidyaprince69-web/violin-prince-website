@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-06",
+  "plans": [
+    {
+      "production_date": "2026-12-06",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "blocked_reason": "Research gate failed: no two accessible, direct, article-specific pages from independent publisher families published within the runner's 168-hour freshness limit were verified for one shared violin/music-secrets claim. The available CNRS article is dated 2026-11-19 and is outside the limit."
+    },
+    {
+      "production_date": "2026-12-06",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "blocked_reason": "Research gate failed: the MusicTechTips Scaler Liquify article dated 2026-12-03 was accessible, but a second independent publisher's direct article page supporting the same core claim could not be opened and verified. No narration or director plan was fabricated."
+    },
+    {
+      "production_date": "2026-12-06",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "blocked_reason": "Research gate failed: the Bachtrack article about Inmo Yang and Sibelius dated 2026-12-03 was accessible, but no second independent, article-specific publisher page supporting the same core claim was verified. No narration or director plan was fabricated."
+    },
+    {
+      "production_date": "2026-12-06",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "blocked_reason": "Performance production gate failed: the unattended runner has no creator-recorded violin WAV; the current presenter bundle is upper-body only with no attached violin or bow, and its production-approval.json is absent. The separate full-body performance rig, creator approval and note-synchronised performance animation are not established."
+    }
+  ]
+}

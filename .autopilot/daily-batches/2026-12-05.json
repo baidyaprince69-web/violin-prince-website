@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-05",
+  "generation_mode": "unattended_global_director",
+  "plans": [
+    {
+      "production_date": "2026-12-05",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
+    },
+    {
+      "production_date": "2026-12-05",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
+    },
+    {
+      "production_date": "2026-12-05",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
+    },
+    {
+      "production_date": "2026-12-05",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "blocked_reason": "Fresh research did not find enough distinct eligible story groups with two independent, readable and date-verified publisher sources."
+    }
+  ]
+}

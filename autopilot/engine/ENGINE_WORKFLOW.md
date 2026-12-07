@@ -14,10 +14,11 @@ This section is authoritative and supersedes older commissioning and private-pre
 
 - **Publishing policy:** direct public YouTube publishing only. The creator explicitly authorised `privacy_status=public` and no private preview is required. The scheduled workflow uses `upload_public_short_uploadpost.py` after the public creator-approval and production gates pass.
 - **Schedule:** four Asia/Kolkata cron events are declared at 05:30, 11:30, 17:30 and 23:30. The shared non-cancelling queue lock prevents overlapping runs from claiming the same slot.
-- **Per-trigger research:** each scheduled event maps to one fixed category and invokes `scheduled_story_builder.py`. It performs live feed discovery, direct-publisher article grouping, freshness/source verification and Copilot-assisted story/narration planning. A research identity is committed before network discovery; the resulting four-slot batch and topic/source ledger are committed before the production selector runs. Exact slot selection prevents one cron from consuming another category.
-- **Research boundary:** story and narration text planning is connected to the isolated Copilot CLI adapter and requires `COPILOT_GITHUB_TOKEN`; the model receives only verified publisher text and has no repository, shell, web or MCP tools. The Master Creative Director shot-led visual direction remains manually dispatched and is not yet wired into every scheduled cycle.
+- **Daily editorial batch:** the combined ChatGPT Global Director runs once per day, reviews the preceding production day and commits the following day's four-slot batch to `.autopilot/daily-batches/YYYY-MM-DD.json`. Each fully prepared slot includes verified independent publisher evidence, the 35-word/four-sentence narration, and a validated `master_director_plan` containing 8–18 distinct procedural shots.
+- **Scheduled production:** each GitHub cron maps to one fixed slot and selects only that slot from the already-committed daily batch. The producer validates the source evidence and narration, then consumes the batch's ChatGPT-authored Master Director JSON to render procedural environments, moving objects, presenter actions and camera moves using Motion + HyperFrames. The scheduled path does not run `scheduled_story_builder.py`, invoke Copilot CLI, or require `COPILOT_GITHUB_TOKEN`. The older isolated Copilot adapter remains outside the scheduled production path.
+- **Batch integrity:** the renderer requires the nested Master Director plan's `production_binding` to match the exact batch date, slot ID, title, topic and narration script before it will render.
 - **No-repeat controls:** the queue checks prior date-batches for topics and core claims, including blocked plans; the public uploader checks YouTube title history, date/slot attempt records and exact MP4 SHA-256 values across all prior attempts and receipts. Uncertain uploads are never blindly retried.
-- **Genuine-animation gate:** public release still requires the real animation-production approval, tested Motion/HyperFrames character coverage, verified final MP4 and creator review. Do not fabricate approval, substitute a still-image slideshow, or bypass the gate. The Real Performance category additionally requires a validated creator-recorded violin WAV; it cannot fall back to sampled/generated audio.
+- **Genuine-animation gate:** public release still requires `animation-production-approval.json`, the presenter's `production-approval.json`, tested Motion/HyperFrames coverage, measured audio synchronization, a verified final MP4 and creator visual review. These approval files are absent from `main`; do not fabricate them. The technical upper-body presenter preview is not creator approval. Draft PR #130 adds full-body violin/bow/finger work, but lower-body source-aligned joint surfaces remain awaiting artist review. The Real Performance category additionally requires a validated creator-recorded violin WAV; it cannot fall back to sampled/generated audio.
 - **Daily target:** four distinct completed videos and four independently verified public upload receipts per production day. Cron triggers and ready batch plans alone do not satisfy that target.
 
 ## 1. How to read implementation status
@@ -44,10 +45,10 @@ The complete creative/production architecture is broader than the currently auto
 ## 3. High-level system map
 
 ```text
-ChatGPT daily operator / explicit production request
+GitHub Actions scheduled IST category trigger
                     |
                     v
-       .autopilot production plan + request
+       Scheduled slot identity + durable research claim
                     |
                     v
           GitHub Actions cloud runner
@@ -59,16 +60,19 @@ ChatGPT daily operator / explicit production request
        Script, narration and scene direction
                     |
                     v
-     Soundtrack + scene illustration generation
+      Copilot Master Director storyboard
                     |
                     v
-       Character asset staging and validation
+     Procedural 2D scene/stagecraft direction
+                    |
+                    v
+       Existing presenter rig + prop validation
           |                         |
-          |                 Optional separate path
-          |                 master artwork -> auto-rig
-          |                 -> rig proof -> visual review
+          |                 Full-body instrument rig
+          |                 is a separate draft/review path
+          |                 and remains release-blocked
           v
-       Motion + HyperFrames 2D animation
+       Motion + HyperFrames procedural animation
                     |
                     v
        FFmpeg finishing, captions and encoding
@@ -77,41 +81,34 @@ ChatGPT daily operator / explicit production request
          Media QA + provenance + manifest
                     |
                     v
-        Verified PRIVATE YouTube preview
+       Public Upload-Post publisher (public)
                     |
                     v
-       Creator reviews at night / weekly
+       YouTube visibility + title verification
                     |
                     v
-    Separate explicit public-publishing approval
+        Durable public upload receipt
                     |
                     v
-      Future public schedule (disabled in commissioning)
-                    |
-                    v
-      YouTube analytics and performance review
+       YouTube analytics and performance review
                     |
                     +------> next production plan
 ```
 
 ## 4. Production triggers and orchestration
 
-### 4.1 Daily trigger — implemented
+### 4.1 Daily trigger — implemented on main
 
-- ChatGPT is the daily scheduler and production operator.
-- ChatGPT prepares the source-checked JSON production plan.
-- The plan is saved on `main` and `.autopilot/prepare-request.json` is updated.
-- A push affecting that request file triggers `.github/workflows/violin-prince-autopilot.yml`.
-- Do not introduce an additional scheduler; ChatGPT is the operator and its request-file push is the only automatic trigger.
+- GitHub Actions is the only scheduler. It runs at 05:30, 11:30, 17:30 and 23:30 Asia/Kolkata, with a non-cancelling concurrency group.
+- Each cron maps to one fixed category: Music Secrets, Production Tech, Melody Stories or Real Performance.
+- The combined ChatGPT Global Director commits a date-specific four-slot batch before production day. Each production slot is researched and authored once in that batch; blocked slots remain blocked and must never be filled with placeholder content.
+- Each scheduled cron checks out the prepared batch, selects only its canonical date/slot and invokes the scheduled production runner. The runner validates the batch-bound Master Director plan and renders procedural 2D scenes with Motion + HyperFrames; it does not accept a static-image slideshow as a substitute.
+- After Qwen3 voice, source/provenance, animation, measured audio-sync, MP4, channel-identity and duplicate checks pass, the scheduled route calls the Upload-Post public YouTube publisher. It verifies the resulting YouTube details and commits the slot attempt/receipt. Uncertain uploads are terminal until reconciled.
+- `workflow_dispatch` and the `.autopilot/prepare-request.json` push remain separate recovery/manual routes; they are not a second daily scheduler. Direct public uploads are performed by the approved scheduled slot route only.
 
-### 4.2 Manual/recovery trigger — implemented
+### 4.2 Manual/recovery trigger — limited
 
-The same GitHub Actions workflow exposes `workflow_dispatch` with four stage choices:
-
-- `full`: legacy Prepare → Visuals → Render sequence.
-- `prepare`: research, story, narration and soundtrack preparation.
-- `visuals`: generate scene art and storyboard using an earlier prepared package.
-- `render`: render an earlier saved package without repeating AI generation.
+The workflow still contains a request-file push path for manually prepared recovery packages. Scheduled production uses the four cron routes above. The public publishing step is not exposed as an unrestricted manual upload button; it is reached only after the exact scheduled slot and all production gates pass. Partial legacy Prepare/Visuals/Render staging is not the live scheduled route.
 
 Visuals and Render recovery require the earlier GitHub Actions run ID. Preserve successful run IDs while their artifacts are needed. Artifacts are retained for 14 days.
 
@@ -332,20 +329,13 @@ A successful process exit alone is not enough. Apply these gates before release:
 
 ## 13. Release handoff and YouTube publishing
 
-### 13.1 Scheduled private YouTube previews — active on `main` after PR #118
+### 13.1 Historical private-preview commissioning — superseded 24 November 2026
 
-- The four cron slots on `main` remain at 00:00, 06:00, 12:00 and 18:00 UTC (05:30, 11:30, 17:30 and 23:30 Asia/Kolkata). Each ready slot uses its own date/slot workspace and proceeds independently.
-- The batch path in `run_daily_plan.py` forces `publish_metadata.privacy_status=private` before publisher metadata validation and writes a manifest whose `youtube_privacy` is `private`. The public-only plan metadata is not allowed to override this setting.
-- After the existing renderer completes and the manifest/provenance/MP4 pass validation, the workflow invokes `autopilot/engine/upload_private_preview.py`.
-- The private uploader reuses `publisher.py`'s existing OAuth/resumable YouTube adapter and the read-only uploads-playlist audit. It requires `YOUTUBE_PRIVACY_STATUS=private`, the configured Violin Prince channel ID, explicit private visibility in both plan and manifest, two independent publisher sources, the exact 35-word/four-sentence narration evidence, accepted soundtrack and illustration provenance, and a matching final-video SHA-256/MP4 probe.
-- An exact-title scan includes private uploads. Before calling YouTube, the uploader commits a slot/run-specific attempt marker to `.autopilot/private-preview-attempts/`; after YouTube confirms `privacyStatus=private`, it commits a receipt to `.autopilot/private-preview-receipts/`. An uncertain response or visibility mismatch is recorded as a no-retry state.
-- The workflow never invokes `publish_daily_short.py` for scheduled slots. Legacy requests with `publish_to_youtube=true` are rejected while preview-only commissioning is active. The standalone public publisher remains separate and does not form part of the scheduled route.
-- No public GitHub Release asset or Upload-Post queue entry is created by this private-preview flow. Private YouTube video IDs and URLs are not written to the public repository or Actions summary. Review previews in YouTube Studio → Content → Private, matching each title and production date.
-- The creator can inspect the accumulated previews together at night or during a weekly review; there is no per-video manual approval step in the scheduled production loop.
+This section records the private-preview architecture that was used earlier in commissioning. It is no longer the active publishing path. The current operating contract is direct public YouTube publishing via Upload-Post, as documented at the top of this file. Do not use this historical section to override the current direct-public approval or the scheduled uploader.
 
-### 13.2 Public publishing — separately authorised future stage
+### 13.2 Current public publishing — direct approved YouTube route
 
-Public publishing is intentionally disabled during commissioning. The scheduled private-preview path must first demonstrate four complete previews, pass visual/audio review, and verify the private uploader and publisher route. A separate explicit authorisation is required before any future change enables scheduled public visibility. Do not change approval records or secrets as part of private-preview commissioning.
+The creator has explicitly approved direct public YouTube publishing without private preview copies. The scheduled route may publish only after the current source, narration, presenter, genuine-animation, measured audio-sync, provenance, final-MP4, channel-identity, duplicate and publication-receipt gates pass. The dedicated `upload_public_short_uploadpost.py` step is the final publishing stage. Do not bypass a failed gate or retry an uncertain upload.
 
 ## 14. Analytics and feedback loop
 
@@ -509,15 +499,29 @@ The default YouTube Data API quota documents 100 `videos.insert` calls per day f
 - The first batch `.autopilot/daily-batches/2026-11-22.json` has two ready plans and two blocked plans. The two blocked slots will be skipped; no placeholder content will be generated.
 
 **Publishing gate:** scheduled runs are private previews only. The checked-in trigger still sets `publish_to_youtube: false`, and PR #118 forces `privacy_status=private` regardless of the artwork approval's public-artwork scope. Public releases/YouTube uploads require successful commissioning, actual visual/audio review, one confirmed publisher route and a separate explicit publishing-workflow activation. Never present sampled/symbolic audio as the creator's live violin recording.
-## Addendum — scheduled public publishing deferred during commissioning (2026-11-21)
+## Historical addendum — private-preview commissioning (2026-11-21; superseded 2026-11-24)
 
-**Status:** The separate direct-public scheduled route is not active on `main`. PR #118 merged the private-preview-only route and supersedes the public-scheduled implementation described in the earlier feature-branch work.
+**Historical status as of 21 November 2026 — no longer current:** the workflow was then configured for private previews. PRs #132 and #133 subsequently corrected the scheduler and wired live per-slot research; PR #129 then merged the scheduled procedural Master Director renderer and restored the direct public Upload-Post publisher path. The current publishing policy is public YouTube only, subject to the hard creator/animation/media approval gates documented at the top of this file.
 
 - The four existing cron triggers remain at 05:30, 11:30, 17:30 and 23:30 Asia/Kolkata.
 - Each ready scheduled slot runs production and verification, then `autopilot/engine/upload_private_preview.py` with YouTube privacy explicitly set to `private`.
 - The scheduled workflow does not invoke `publish_daily_short.py`, does not create a public GitHub Release or Upload-Post queue entry, and does not persist private video IDs or URLs in public receipts or logs.
 - Blocked slots and failed production, provenance, media-quality, channel-identity or upload-visibility checks stop that slot's upload.
 - Public publishing remains the final operating goal, but enabling scheduled public visibility requires a separate implementation change after the commissioning cycle and nightly review.
+
+## Isolated Kaggle Blender CUDA experiment — not production-integrated
+
+**Status: proof-of-concept harness authored; a real Kaggle GPU execution and visual inspection are still required.**
+
+The optional experiment lives under `autopilot/gpu-poc/kaggle-blender-cuda/`. It downloads a pinned Blender 5.2.5 LTS Linux archive, verifies the published SHA-256, builds a small stylised violin-studio scene, and renders the same three frames on Kaggle CPU and Cycles CUDA. It records device discovery, per-frame and total render timing, image-difference metrics, checksums, logs and a side-by-side contact sheet.
+
+The Kaggle kernel is private by default and targets the currently documented NvidiaTeslaT4 accelerator. The CUDA branch fails closed if Blender cannot detect an active CUDA device; it must never report a CPU fallback as a successful GPU run.
+
+**Boundaries:** this experiment is separate from the live Motion + HyperFrames renderer. It does not render daily stories, modify FFmpeg finishing, publish, dispatch a worker, or create production approvals. CPU-vs-CUDA timings compare the same Blender scene on the same Kaggle session; they are not a direct apples-to-apples comparison with the existing Motion + HyperFrames end-to-end production route.
+
+Do not implement the persistent worker or GitHub Actions dispatch integration until a Kaggle run produces a successful report, the CPU/CUDA image pairs are visually inspected, and the measured result justifies proceeding. The experiment's report and contact sheet are evidence, not production approval.
+
+
 
 ---
 
