@@ -89,6 +89,7 @@ def _build_ready_plan(
     story_groups: list[dict[str, Any]],
     recent_topics: list[str],
     now: datetime,
+    evidence_mode: str = "news",
 ) -> dict[str, Any]:
     import run as engine
 
@@ -101,6 +102,7 @@ def _build_ready_plan(
         as_of=now,
         allowed_story_types=allowed_types,
         story_groups=story_groups,
+        evidence_mode=evidence_mode,
     )
     if str(plan.get("story_type") or "").strip() not in set(allowed_types):
         raise engine.PipelineError(
@@ -109,6 +111,12 @@ def _build_ready_plan(
     plan["sources"] = verified_sources
     plan["production_date"] = production_date
     plan["slot_id"] = slot_id
+    plan["evidence_mode"] = evidence_mode
+    plan["content_origin"] = (
+        "ai_original_evergreen_explainer"
+        if evidence_mode == "evergreen_reference"
+        else "source_verified_current_story"
+    )
     plan["slot_status"] = "ready"
     plan.pop("blocked_reason", None)
 
