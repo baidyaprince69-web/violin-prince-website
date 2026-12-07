@@ -328,7 +328,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertTrue(all(item["content_origin"] == "ai_original_evergreen_explainer" for item in evergreen))
         performance = next(item for item in plans if item["slot_id"] == "real-performance")
         self.assertEqual(performance["slot_status"], "blocked")
-        self.assertIn("creator-recorded", performance["blocked_reason"])
+        self.assertIn("creator-recording-only", performance["blocked_reason"])
         ledger = json.loads(
             (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
         )
