@@ -569,6 +569,7 @@ def build_global_director_batch(
             1 for item in slot_results
             if item.get("evidence_mode") == "evergreen_reference"
         ),
+        "current_news_discovery_note": discovery_error,
         "verified_story_group_count": len(story_groups),
         "selected_story_group_ids": sorted(used_group_ids),
         "research_items": [
