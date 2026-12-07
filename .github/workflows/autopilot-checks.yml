@@ -208,6 +208,7 @@ jobs:
               ".github/workflows/youtube-seo-learning.yml",
               ".github/workflows/youtube-seo-discover-verification.yml",
               ".github/workflows/character-rig-test.yml",
+              ".github/workflows/full-body-performance-rig.yml",
           ]
           for name in files:
               parsed = yaml.safe_load(Path(name).read_text(encoding="utf-8"))
