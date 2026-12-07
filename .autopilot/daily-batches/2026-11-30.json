@@ -1,0 +1,877 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-11-30",
+  "global_director_run": {
+    "run_mode": "scheduled_task",
+    "prepared_at": "2026-11-29",
+    "reviewed_previous_day": "2026-11-28",
+    "previous_day_scheduled_runs": "Four scheduled cron runs were found for 2026-11-28. Each selected a blocked fallback because the exact-date batch was absent; no production started.",
+    "architecture": "Pre-authored ChatGPT Global Director batch consumed by the four GitHub cron slots; scheduled runs do not perform per-cron Copilot research."
+  },
+  "plans": [
+    {
+      "production_date": "2026-11-30",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "topic": "Candidate research: bow-string friction and how it shapes a violin note's attack and tone.",
+      "blocked_reason": "Research not cleared: only one fresh direct article could be verified for this candidate. The Dior Violin page displayed a relative '2 days ago' date without a verifiable absolute publication date; the accessible Queen's University Belfast research record for the underlying paper is dated 2026-11-11, outside the runner's 168-hour freshness gate. No second qualifying independent fresh publisher article was available, so no narration or Master Director plan was authored."
+    },
+    {
+      "production_date": "2026-11-30",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Animation-only production is locked: animation-production-approval.json is missing or invalid. The scheduled presenter gate is also closed: creator production approval (production-approval.json) is missing from the current Violin Prince rig bundle. The presenter approval must be hash-pinned to the current rig and include this slot. Direct public YouTube publishing is authorized; no private preview is required.",
+      "story_type": "music_technology",
+      "title": "HOFA Analyzer V3: Why Mix Analysis Is Moving to the GPU",
+      "topic": "How HOFA Analyzer V3 moves processing and graphics to the GPU, doubles filter-bank resolution and reduces CPU load.",
+      "core_claim": "HOFA Analyzer V3 moves all processing and graphics to the GPU, doubles its filter-bank resolution and sharply reduces CPU load during analysis.",
+      "hook": "Your mix can sometimes hide problems in plain sight, even today.",
+      "description": "A source-checked music-technology explainer of HOFA Analyzer V3: GPU-based processing and graphics, doubled filter-bank resolution and reduced CPU load. The visuals are original procedural explanations, not a hands-on benchmark or product-interface demonstration. Sources: Production Expert, Dubspot and Noizefield, 27 November 2026.",
+      "hashtags": [
+        "#ViolinPrince",
+        "#MusicProduction",
+        "#AudioEngineering",
+        "#HOFAAnalyzerV3",
+        "#MusicTechnology"
+      ],
+      "tags": [
+        "HOFA Analyzer V3",
+        "spectrum analyzer",
+        "GPU audio processing",
+        "filter bank analysis",
+        "music production",
+        "audio engineering",
+        "Violin Prince"
+      ],
+      "narrative_style": "Fast, curious and precise; explain one technical change in plain English, keep factual sentences tied to publisher evidence, and avoid product endorsement or benchmark claims.",
+      "cover_payoff": "A distinct original violin-inspired musical motif paired with a spectrum-to-note visual resolve; no claim that the creator is playing live.",
+      "narration_script": "Your mix can sometimes hide problems in plain sight, even today. HOFA’s Analyzer V3 moves processing and graphics onto the GPU. Its filter bank doubles resolution. The GPU shift sharply reduces CPU load during analysis.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "Version 3 moves all processing and graphics to the GPU."
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S002",
+          "quote": "V3 doubles the filter-bank resolution of V2"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S003",
+          "quote": "As a result, CPU load is sharply reduced."
+        }
+      ],
+      "narration_asr_hotwords": [
+        "HOFA",
+        "Analyzer V3",
+        "GPU",
+        "filter bank"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "HOFA Analyzer V3 Moves Its Filter Bank Analysis To The GPU And Adds A Custom Layout Mode",
+          "url": "https://pro-tools-expert.squarespace.com/production-expert-1/hofa-analyzer-v3-moves-its-filter-bank-analysis-to-the-gpu-and-adds-a-custom-layout-mode",
+          "publisher_domain": "pro-tools-expert.squarespace.com",
+          "publisher_name": "Production Expert",
+          "date": "2026-11-27"
+        },
+        {
+          "source_id": "S002",
+          "title": "HOFA Analyzer V3 Moves Spectrum Analysis to the GPU",
+          "url": "https://blog.dubspot.com/hofa-analyzer-3-2026",
+          "publisher_domain": "blog.dubspot.com",
+          "publisher_name": "Dubspot",
+          "date": "2026-11-27"
+        },
+        {
+          "source_id": "S003",
+          "title": "HOFA Analyzer V3 Brings GPU-Accelerated Spectrum Analysis",
+          "url": "https://www.noizefield.com/news/hofa-analyzer-v3-brings-gpu-accelerated-spectrum-analysis",
+          "publisher_domain": "noizefield.com",
+          "publisher_name": "Noizefield",
+          "date": "2026-11-27"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "spectrum-hook",
+          "caption": "The spectrum hides detail in plain sight",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Procedural-only scene brief: animate one antique-gold spectral trace emerging across a muted-teal grid. Do not generate a still image or use a slideshow.",
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "A hidden mix detail becomes visible."
+        },
+        {
+          "id": "gpu-mechanism",
+          "caption": "The GPU carries analysis and display",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            1,
+            2,
+            3
+          ],
+          "image_prompt": "Procedural-only scene brief: animate a CPU-to-GPU signal path and finer filter-bank bands with original moving vector objects. Do not generate a still image or copy the product interface.",
+          "graphic_label": "THE KEY DETAIL",
+          "graphic_detail": "GPU processing, finer filter-bank resolution and reduced CPU load."
+        },
+        {
+          "id": "violin-payoff",
+          "caption": "A violin-inspired tone resolves into a spectrum",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Procedural-only scene brief: animate an unbranded symbolic violin silhouette, a gold note and a teal spectrum trace. This is not a creator-recorded performance; do not generate a still image.",
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "An original violin-inspired motif closes the explanation."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Public channel snapshot and Metricool YouTube evolution, 2026-11-21 to 2026-11-29 (brand timezone Asia/Calcutta).",
+        "sample_count": 2,
+        "confidence": "Low for topic or format ranking: two recent public production-tech Shorts were retrievable, but per-video retention, impressions, CTR and audience geography were unavailable. Windsor.ai analytics reads were paused by its connected-account plan limit.",
+        "channel_observation": "TubeAlfred's public channel snapshot returned 517 subscribers, 144 public videos and 119,187 lifetime views. The 2026-11-22 upload 'Sonible pure:smooth: AI De-Harshing Explained' showed 240 views, 4 likes and 0 comments; the 2026-11-20 upload 'SplitEQ 2: Shape a Violin's Attack and Tone Separately' showed 144 views, 3 likes and 0 comments. Metricool daily channel views were 275 on 2026-11-21, 304 on 2026-11-22, 100 on 2026-11-23 and 109 on 2026-11-24; no daily rows were returned for 2026-11-25 through 2026-11-28.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and a distinct original musical payoff.",
+          "Keep the audience worldwide; Bengali and Indian repertoire are part of the channel, not a geographic limit.",
+          "Use one source-backed visual explanation rather than a crowded list of features."
+        ],
+        "one_change_to_test": "Open with a clear first-second curiosity hook, show the GPU signal path immediately, and finish with a short original violin-inspired motif.",
+        "measurement_for_next_upload": "When analytics access is available, compare per-video views, engaged views, average view duration, average percentage viewed, likes, comments and shares. Do not infer retention, CTR or viewer geography from public view counts."
+      },
+      "publish_metadata": {
+        "title": "HOFA Analyzer V3: Why Mix Analysis Is Moving to the GPU",
+        "description": "A concise source-checked explanation of HOFA Analyzer V3: GPU-based processing and graphics, doubled filter-bank resolution and reduced CPU load. Original procedural visuals and an original violin-inspired payoff. Sources: Production Expert, Dubspot and Noizefield (27 Nov 2026).",
+        "tags": [
+          "HOFA Analyzer V3",
+          "spectrum analyzer",
+          "GPU audio processing",
+          "filter bank analysis",
+          "music production",
+          "audio engineering",
+          "Violin Prince"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "production_binding": {
+          "production_date": "2026-11-30",
+          "slot_id": "production-tech",
+          "title": "HOFA Analyzer V3: Why Mix Analysis Is Moving to the GPU",
+          "topic": "How HOFA Analyzer V3 moves processing and graphics to the GPU, doubles filter-bank resolution and reduces CPU load.",
+          "narration_script": "Your mix can sometimes hide problems in plain sight, even today. HOFA’s Analyzer V3 moves processing and graphics onto the GPU. Its filter bank doubles resolution. The GPU shift sharply reduces CPU load during analysis."
+        },
+        "story_understanding": {
+          "central_truth": "HOFA Analyzer V3 shifts processing and graphics to the GPU, doubles filter-bank resolution and reduces CPU load during analysis.",
+          "viewer_question": "What changed inside this spectrum analyzer, and why does that matter to a working mix?",
+          "emotional_arc": [
+            "A familiar spectrum curve hints at hidden detail",
+            "The GPU path and finer filter bank reveal the technical change",
+            "The curves resolve into a symbolic violin tone and original musical payoff"
+          ],
+          "key_revelations": [
+            "Analyzer V3 moves all processing and graphics to the GPU.",
+            "Its filter-bank resolution is doubled and reported CPU load is reduced."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Spectrum Observatory",
+          "visual_metaphor": "A dark observatory where frequency curves travel through a GPU-powered signal chamber and emerge more finely resolved.",
+          "creative_rationale": "The story explains an invisible processing change; animated curves, workload lanes and modular meters make it legible without copying the product interface.",
+          "art_direction": "Midnight-navy technical cinema, muted-teal grids, antique-gold signal paths, crisp vector geometry, restrained glow and minimal editorial labels.",
+          "palette": {
+            "dominant": "#101B2B",
+            "secondary": "#3C7774",
+            "accent": "#D2A65A",
+            "harmony": "temperature_contrast",
+            "reasoning": "Cool navy and teal establish a precise analytical space; warm antique gold marks the GPU path and the final musical reveal.",
+            "contrast_strategy": "Use warm ivory for essential text, keep labels large, and reserve gold for the focal signal so the graph remains legible on a phone."
+          },
+          "lighting_plan": "Low-key navy field, muted-teal edge light on the analysis grid, and a narrow antique-gold highlight on the GPU path and final note.",
+          "composition_language": "Left-to-right signal flow, one explanatory idea per shot, clean title-safe negative space and the presenter kept clear of essential labels."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "A spectrum curve emerges from darkness",
+              "setting": "A midnight-navy audio-analysis observatory",
+              "visual_description": "A single antique-gold spectral trace blooms across a muted-teal grid; the upper-body presenter opens both palms toward the hidden detail.",
+              "composition": "Wide vertical frame with the spectrum occupying the left two-thirds and the presenter held in the right safe area.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "low three-quarter angle",
+                "movement": "dolly_in",
+                "focus": "The first gold spectral trace"
+              },
+              "animation": {
+                "subject_action": "The spectral trace draws from left to right and pulses gently.",
+                "environment_motion": "Muted-teal grid lines drift at a slower depth.",
+                "graphic_action": "A short hook label resolves above the trace.",
+                "depth_motion": "Small foreground particles cross independently of the grid.",
+                "motion_rationale": "The reveal turns an invisible mix detail into a visible question."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "gpu01-curve",
+                    "kind": "light_streak",
+                    "x": 0.22,
+                    "y": 0.52,
+                    "size": 38,
+                    "color": "#D2A65A",
+                    "motion": "travel_right",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "gpu01-grid",
+                    "kind": "ring",
+                    "x": 0.76,
+                    "y": 0.32,
+                    "size": 24,
+                    "color": "#3C7774",
+                    "motion": "pulse",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "gpu01-spark",
+                    "kind": "spark",
+                    "x": 0.12,
+                    "y": 0.78,
+                    "size": 12,
+                    "color": "#F1E9D8",
+                    "motion": "flicker",
+                    "period_seconds": 1.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Your mix can sometimes hide problems in plain sight, even today.",
+              "music_cue": "A low original pulse; align the first gold reveal to a measured onset.",
+              "sound_effects": [
+                "soft spectral shimmer"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 7,
+              "purpose": "context",
+              "visual_subject": "Processing and display move to the GPU",
+              "setting": "A split CPU and GPU control chamber",
+              "visual_description": "A stream of teal particles leaves a quiet CPU lane and enters a gold-lit GPU field, where analysis and display travel together.",
+              "composition": "Macro side-on signal path, CPU lane on the left and GPU field on the right, with labels outside the moving trace.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "front-on technical angle",
+                "movement": "tracking",
+                "focus": "The signal crossing into the GPU field"
+              },
+              "animation": {
+                "subject_action": "A stream of particles transfers from the CPU lane into the GPU field.",
+                "environment_motion": "The chamber's teal grid scrolls gently behind the lanes.",
+                "graphic_action": "Three process labels illuminate in sequence.",
+                "depth_motion": "Near particles travel faster than the rear grid.",
+                "motion_rationale": "The moving path explains the central architectural change without copying the product interface."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "gpu02-cpu",
+                    "kind": "gear",
+                    "x": 0.18,
+                    "y": 0.48,
+                    "size": 32,
+                    "color": "#3C7774",
+                    "motion": "rotate",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "gpu02-path",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 42,
+                    "color": "#D2A65A",
+                    "motion": "travel_right",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "gpu02-core",
+                    "kind": "orb",
+                    "x": 0.82,
+                    "y": 0.48,
+                    "size": 46,
+                    "color": "#F1E9D8",
+                    "motion": "pulse",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "THE GPU SHIFT",
+                "detail": "Analysis and graphics move together.",
+                "items": [
+                  "Analysis",
+                  "GPU processing",
+                  "Display"
+                ]
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "HOFA’s Analyzer V3 moves processing and graphics onto the GPU.",
+              "music_cue": "A crisp digital accent as the signal enters the GPU field.",
+              "sound_effects": [
+                "restrained transfer tick"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 7,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "The filter bank reveals finer frequency bands",
+              "setting": "A spectral laboratory grid",
+              "visual_description": "A broad spectrum separates into finer muted-teal bands while one antique-gold resonance peak stays legible; no numeric scale is shown.",
+              "composition": "Medium portrait composition with the graph centred and the presenter pointing from the right safe area.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "straight-on analytical view",
+                "movement": "orbit",
+                "focus": "The finer filter-bank bands"
+              },
+              "animation": {
+                "subject_action": "The broad spectral line resolves into finer moving bands.",
+                "environment_motion": "The laboratory grid shifts subtly in parallax.",
+                "graphic_action": "A two-state comparison label appears beside the bands.",
+                "depth_motion": "The gold peak moves in front of the slower teal grid.",
+                "motion_rationale": "The visual change makes the doubled filter-bank resolution understandable without inventing a measured value."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "gpu03-band-a",
+                    "kind": "ring",
+                    "x": 0.32,
+                    "y": 0.48,
+                    "size": 54,
+                    "color": "#3C7774",
+                    "motion": "pulse",
+                    "period_seconds": 2
+                  },
+                  {
+                    "id": "gpu03-band-b",
+                    "kind": "ring",
+                    "x": 0.55,
+                    "y": 0.48,
+                    "size": 36,
+                    "color": "#D2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 1.4
+                  },
+                  {
+                    "id": "gpu03-peak",
+                    "kind": "spark",
+                    "x": 0.76,
+                    "y": 0.28,
+                    "size": 18,
+                    "color": "#F1E9D8",
+                    "motion": "flicker",
+                    "period_seconds": 1.1
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_left",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "graphic_data": {
+                "type": "comparison",
+                "title": "FILTER-BANK DETAIL",
+                "detail": "A finer curve makes narrow features easier to inspect.",
+                "items": [
+                  "Broader spectrum",
+                  "Finer filter-bank view"
+                ]
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Its filter bank doubles resolution.",
+              "music_cue": "A rising harmonic accent as the finer bands resolve.",
+              "sound_effects": [
+                "short rising chime"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "Lower CPU load leaves more room for the session",
+              "setting": "An abstract studio control room",
+              "visual_description": "A crowded CPU lane thins as the GPU lane carries the moving spectrum; the scene is an explanatory metaphor, not a benchmark.",
+              "composition": "Close-up on the two workload lanes with clear negative space for one concise label.",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "low side angle",
+                "movement": "pan",
+                "focus": "The CPU lane clearing beside the active GPU path"
+              },
+              "animation": {
+                "subject_action": "The spectrum stream remains active while the CPU lane clears.",
+                "environment_motion": "A muted-teal haze moves behind the control-room geometry.",
+                "graphic_action": "A short CPU-load label settles beside the cleared lane.",
+                "depth_motion": "Foreground sparks drift across the frame at a separate speed.",
+                "motion_rationale": "The contrast visualizes the reported workload shift without implying a measured benchmark."
+              },
+              "procedural_scene": {
+                "environment": "city_night",
+                "objects": [
+                  {
+                    "id": "gpu04-cpu",
+                    "kind": "gear",
+                    "x": 0.24,
+                    "y": 0.5,
+                    "size": 34,
+                    "color": "#3C7774",
+                    "motion": "rotate",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "gpu04-load",
+                    "kind": "particle",
+                    "x": 0.46,
+                    "y": 0.62,
+                    "size": 16,
+                    "color": "#F1E9D8",
+                    "motion": "travel_left",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "gpu04-gpu",
+                    "kind": "orb",
+                    "x": 0.78,
+                    "y": 0.42,
+                    "size": 48,
+                    "color": "#D2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 2.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "The GPU shift sharply reduces CPU load during analysis.",
+              "music_cue": "The texture opens as the CPU lane clears.",
+              "sound_effects": [
+                "soft airy release"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19,
+              "purpose": "contrast",
+              "visual_subject": "Multiple frequency curves can be compared",
+              "setting": "A multitrack analysis chamber",
+              "visual_description": "Two original frequency traces overlap in a clean comparison window; gold marks one peak and teal marks the second curve without claiming a specific mix measurement.",
+              "composition": "Overhead composition with two separate curves and the presenter gesturing from the right edge.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "top-down comparison view",
+                "movement": "crane_up",
+                "focus": "The overlapping reference curves"
+              },
+              "animation": {
+                "subject_action": "Two curves move independently, then settle into a readable overlay.",
+                "environment_motion": "The chamber grid drifts beneath the curves.",
+                "graphic_action": "Track A and Track B labels appear at opposite edges.",
+                "depth_motion": "The nearest curve travels slightly faster than the rear reference trace.",
+                "motion_rationale": "The overlay demonstrates why a multitrack analyzer benefits from a fluid display."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "gpu05-track-a",
+                    "kind": "light_streak",
+                    "x": 0.18,
+                    "y": 0.38,
+                    "size": 40,
+                    "color": "#D2A65A",
+                    "motion": "travel_right",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "gpu05-track-b",
+                    "kind": "light_streak",
+                    "x": 0.82,
+                    "y": 0.62,
+                    "size": 34,
+                    "color": "#3C7774",
+                    "motion": "travel_left",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "gpu05-cross",
+                    "kind": "spark",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 18,
+                    "color": "#F1E9D8",
+                    "motion": "pulse",
+                    "period_seconds": 1.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 1.9,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "graphic_data": {
+                "type": "comparison",
+                "title": "CURVE COMPARISON",
+                "detail": "Reference curves help expose meaningful differences.",
+                "items": [
+                  "Track A",
+                  "Track B"
+                ]
+              },
+              "transition_to_next": "foreground_wipe",
+              "narration_cue": "The comparison view gives engineers more detail to inspect.",
+              "music_cue": "Two short tones meet as the curves overlay.",
+              "sound_effects": [
+                "quiet dual tick"
+              ]
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19,
+              "end_seconds": 23,
+              "purpose": "explanation",
+              "visual_subject": "Metering modules share one configurable workspace",
+              "setting": "A modular metering observatory",
+              "visual_description": "Loudness, peak and correlation modules slide into a configurable frame around the spectrum view; labels remain large and uncluttered.",
+              "composition": "Extreme close-up on three large modules, arranged with clear separation and no tiny control labels.",
+              "camera": {
+                "shot_size": "extreme_close_up",
+                "angle": "slightly elevated three-quarter view",
+                "movement": "tilt",
+                "focus": "The modules settling around the spectrum"
+              },
+              "animation": {
+                "subject_action": "The meter modules slide into a balanced layout.",
+                "environment_motion": "A soft navy-to-teal light field shifts behind the modules.",
+                "graphic_action": "Each module title resolves only after its panel stops moving.",
+                "depth_motion": "A foreground light streak passes across the near edge.",
+                "motion_rationale": "The movement explains configurability while keeping every label readable on a phone."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "gpu06-loudness",
+                    "kind": "orb",
+                    "x": 0.24,
+                    "y": 0.52,
+                    "size": 42,
+                    "color": "#D2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "gpu06-peak",
+                    "kind": "ring",
+                    "x": 0.52,
+                    "y": 0.38,
+                    "size": 34,
+                    "color": "#3C7774",
+                    "motion": "rotate",
+                    "period_seconds": 4
+                  },
+                  {
+                    "id": "gpu06-correlation",
+                    "kind": "spark",
+                    "x": 0.78,
+                    "y": 0.62,
+                    "size": 20,
+                    "color": "#F1E9D8",
+                    "motion": "flicker",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "graphic_data": {
+                "type": "signal_path",
+                "title": "ONE CONFIGURABLE VIEW",
+                "detail": "Analysis, loudness and stereo checks share a workspace.",
+                "items": [
+                  "Spectrum",
+                  "Loudness",
+                  "Correlation"
+                ]
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "The metering workspace brings related checks into one view.",
+              "music_cue": "A soft chord opens the space for the musical payoff.",
+              "sound_effects": [
+                "subtle panel slide"
+              ]
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23,
+              "end_seconds": 27,
+              "purpose": "payoff",
+              "visual_subject": "A symbolic violin tone becomes a spectrum",
+              "setting": "A concert-stage-inspired abstract space",
+              "visual_description": "An unbranded violin silhouette appears beside one antique-gold note and a muted-teal spectrum trace; this is symbolic illustration, not a creator performance.",
+              "composition": "Wide portrait frame with the violin silhouette centred and the presenter in the right safe area.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "audience-level view",
+                "movement": "arc",
+                "focus": "The symbolic violin and its spectrum trace"
+              },
+              "animation": {
+                "subject_action": "The gold note travels toward the spectrum and creates a gentle pulse.",
+                "environment_motion": "Stage haze drifts behind the silhouette.",
+                "graphic_action": "A waveform line resolves under the note.",
+                "depth_motion": "Foreground particles cross more quickly than the distant haze.",
+                "motion_rationale": "The violin motif reconnects the technical explanation to the channel's musical identity without claiming live playing."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "gpu07-note",
+                    "kind": "music_note",
+                    "x": 0.5,
+                    "y": 0.42,
+                    "size": 42,
+                    "color": "#D2A65A",
+                    "motion": "bob",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "gpu07-wave",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.58,
+                    "size": 64,
+                    "color": "#3C7774",
+                    "motion": "pulse",
+                    "period_seconds": 2
+                  },
+                  {
+                    "id": "gpu07-spark",
+                    "kind": "spark",
+                    "x": 0.82,
+                    "y": 0.24,
+                    "size": 16,
+                    "color": "#F1E9D8",
+                    "motion": "flicker",
+                    "period_seconds": 1.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 2.1,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "graphic_data": {
+                "type": "waveform",
+                "title": "A NOTE, MADE VISIBLE",
+                "detail": "A symbolic violin tone resolves into a spectrum."
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "A violin tone becomes a visible spectral idea.",
+              "music_cue": "A distinct original violin-inspired motif begins; not a creator-recorded performance.",
+              "sound_effects": [
+                "warm tonal accent"
+              ]
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "The spectrum resolves into one musical line",
+              "setting": "An abstract stage with balanced navy, teal and gold light",
+              "visual_description": "The curves settle into one clean gold line above the symbolic violin silhouette; the upper-body presenter nods as the original musical payoff resolves.",
+              "composition": "Balanced medium portrait frame with a clean title-safe area above the final line.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "eye-level closing angle",
+                "movement": "dolly_out",
+                "focus": "The resolved spectrum line and final title"
+              },
+              "animation": {
+                "subject_action": "The separate curves align into one calm, repeating line.",
+                "environment_motion": "The teal field settles while the gold centre remains luminous.",
+                "graphic_action": "The closing title appears after the line resolves.",
+                "depth_motion": "The outer particles drift more slowly than the centre line.",
+                "motion_rationale": "The final movement resolves the technical story into one memorable musical image."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "gpu08-line",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.48,
+                    "size": 52,
+                    "color": "#D2A65A",
+                    "motion": "pulse",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "gpu08-orbit",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.48,
+                    "size": 82,
+                    "color": "#3C7774",
+                    "motion": "rotate",
+                    "period_seconds": 8
+                  },
+                  {
+                    "id": "gpu08-final",
+                    "kind": "orb",
+                    "x": 0.5,
+                    "y": 0.22,
+                    "size": 18,
+                    "color": "#F1E9D8",
+                    "motion": "flicker",
+                    "period_seconds": 2.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The spectrum resolves into one clear musical idea.",
+              "music_cue": "The original motif resolves on a warm sustained chord.",
+              "sound_effects": [
+                "gentle final chime"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second vertical documentary arc: hook, GPU shift, finer filter-bank reveal, CPU-load explanation and original violin-inspired payoff.",
+          "transition_language": "Use a hard cut for the opening transfer, a match cut for the spectrum reveal, a whip pan into the workload metaphor, then restrained dissolves and shape matches for the musical resolution.",
+          "typography": "Phone-readable editorial titles, one key idea at a time, no subtitle cards and no text over the presenter or primary spectrum trace.",
+          "sound_design": "Use original restrained percussive accents; keep narration clear and duck music beneath speech. Do not use product audio or copyrighted music.",
+          "music_mood": "Curious and precise at first, then warmer and more expressive as the spectrum resolves into the violin motif.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.4,
+              "event": "First spectrum reveal",
+              "reason": "Editorial target only; align the gold trace to a measured onset or beat in the exact rendered audio."
+            },
+            {
+              "time_seconds": 11.2,
+              "event": "Filter-bank resolution reveal",
+              "reason": "Editorial target only; align the finer-band transition to a detected audio event, not to an assumed beat."
+            },
+            {
+              "time_seconds": 26.5,
+              "event": "Original violin-inspired payoff begins",
+              "reason": "Editorial target only; align the final musical idea to a measured event in the exact rendered audio."
+            }
+          ],
+          "final_payoff": "Resolve the spectrum into a clean gold line and a distinct original violin-inspired motif; never imply that the upper-body presenter is playing live."
+        }
+      }
+    },
+    {
+      "production_date": "2026-11-30",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "topic": "Candidate story: Paris Hurley's score for The Chronology of Water and its album release.",
+      "blocked_reason": "Research not cleared: the Film Music Reporter article dated 2026-11-27 was opened and verified, but the second candidate Gekiban article dated 2026-11-29 could not be opened. Its article body and publication date therefore could not be independently verified as an accessible direct publisher page. No narration or Master Director plan was authored."
+    },
+    {
+      "production_date": "2026-11-30",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "topic": "A genuine Violin Prince performance using the creator's own recording and a fully articulated violin/bow/finger rig.",
+      "blocked_reason": "Real Performance is not production-ready: the current renderer requires PR #130's completed full-body rig, independently approved violin/bow props and note-synchronised performance animation; the current daily renderer supports only the upper-body presenter. No creator-recorded PCM WAV is available to the unattended runner. Synthetic or sampled audio will not be presented as the creator's live playing.",
+      "required_creator_assets": [
+        "Creator-recorded PCM violin WAV accessible to the unattended runner",
+        "Completed full-body Violin Prince rig with articulated violin, bow and finger props",
+        "Separate creator production approval hash-pinned to the exact rig assets",
+        "Note-synchronised performance animation and measured audio-sync evidence"
+      ]
+    }
+  ]
+}

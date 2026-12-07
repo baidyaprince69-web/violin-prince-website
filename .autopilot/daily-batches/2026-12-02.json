@@ -1,0 +1,2228 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-02",
+  "plans": [
+    {
+      "production_date": "2026-12-02",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Animation-only production is locked: animation-production-approval.json is missing or invalid. The scheduled presenter gate is also closed: creator production approval (production-approval.json) is missing from the current Violin Prince rig bundle. The presenter approval must be hash-pinned to the current rig and include this slot. Direct public YouTube publishing is authorized; no private preview is required.",
+      "story_type": "music_science",
+      "title": "The Reverb Secret: How Helios Builds Space",
+      "topic": "Why delayed modulation can make a reverb tail feel spacious without losing clarity.",
+      "core_claim": "ValhallaSupermassive 6.0's Helios mode uses high initial echo density, natural exponential decay and modulation that arrives later in the tail; independent coverage describes the resulting warm, open and controlled depth.",
+      "hook": "Why can one reverb tail feel wide without turning into a blur?",
+      "description": "A listening-first explainer of ValhallaSupermassive 6.0's Helios mode: high initial echo density, natural exponential decay and modulation that arrives later in the tail. These are source-reported design details, not measured acoustic data. No copied audio; original illustrative sound only. Sources: Noizefield (26 Nov 2026) and Digital Mixing (26 Nov 2026).",
+      "hashtags": [
+        "#ViolinPrince",
+        "#MusicSecrets",
+        "#Reverb",
+        "#SoundDesign",
+        "#MusicListening"
+      ],
+      "tags": [
+        "Violin Prince",
+        "music secrets",
+        "reverb",
+        "sound design",
+        "ValhallaSupermassive",
+        "Helios",
+        "music listening",
+        "audio perception"
+      ],
+      "narrative_style": "Curiosity-led listening science; explain one audible mechanism, distinguish reported design from measurement, and end with an original sound payoff.",
+      "cover_payoff": "An original, non-creator-recorded violin-inspired note blooms into a smooth reverb tail; the visual waves illustrate reported design, not a measured room.",
+      "narration_script": "A reverb tail can feel spacious without turning into mush. Helios introduces modulation later in the reverb tail. Noizefield describes its decay as natural and exponential. Digital Mixing reports twenty new presets for exploring Helios.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "The modulation in Helios occurs later in the reverb tail."
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S001",
+          "quote": "The decay is natural and exponential"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S002",
+          "quote": "The update adds twenty presets in a folder named LATE 2026"
+        }
+      ],
+      "narration_asr_hotwords": [
+        "ValhallaSupermassive",
+        "Helios",
+        "Noizefield",
+        "Digital Mixing"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "ValhallaSupermassive 6.0 Adds Helios Reverb Mode",
+          "url": "https://www.noizefield.com/news/valhallasupermassive-6-0-adds-helios-reverb-mode",
+          "publisher_domain": "www.noizefield.com",
+          "publisher_name": "Noizefield",
+          "date": "2026-11-26"
+        },
+        {
+          "source_id": "S002",
+          "title": "Valhalla Supermassive 6.0: Helios, the new free reverb mode",
+          "url": "https://digital-mixing.com/en/studio-en/21236-valhalla-supermassive-6-0-helios-the-new-free-reverb-mode-26-11-2026/",
+          "publisher_domain": "digital-mixing.com",
+          "publisher_name": "Digital Mixing",
+          "date": "2026-11-26"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "reverb-hook",
+          "caption": "One tail opens into a listening space",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Procedural-only scene brief: animate one antique-gold pulse expanding into a muted-teal reverb halo. Do not generate a still image or use a slideshow.",
+          "graphic_label": "THE REVERB SECRET",
+          "graphic_detail": "Space comes from how the tail is shaped."
+        },
+        {
+          "id": "helios-mechanism",
+          "caption": "Early density, natural decay, later modulation",
+          "visual_mode": "comparison",
+          "narration_sentence_indexes": [
+            1,
+            2
+          ],
+          "image_prompt": "Procedural-only scene brief: use moving SVG rings and delayed teal ripples to explain the reported Helios design. Do not generate a still image or use a slideshow.",
+          "graphic_label": "HELIOS",
+          "graphic_detail": "Early echo density; modulation arrives later."
+        },
+        {
+          "id": "reverb-payoff",
+          "caption": "A single original note resolves into a smooth tail",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Procedural-only scene brief: animate an original note icon and a clean fading halo; never depict the creator playing. Do not generate a still image or use a slideshow.",
+          "graphic_label": "LISTEN TO THE TAIL",
+          "graphic_detail": "Original illustrative sound, not a measured room."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Public channel snapshot and Metricool YouTube evolution, 2026-11-20 to 2026-12-01 (brand timezone Asia/Calcutta).",
+        "sample_count": 2,
+        "confidence": "Low for topic or format ranking: two recent public production-tech Shorts were retrievable; per-video retention, impressions, CTR and audience geography were unavailable. Metricool daily rows were available only through 2026-11-28.",
+        "channel_observation": "TubeAlfred's public channel snapshot returned 517 subscribers, 144 public videos and 119,358 lifetime views. The 2026-11-22 upload 'Sonible pure:smooth: AI De-Harshing Explained' showed 252 views, 4 likes and 0 comments; the 2026-11-20 upload 'SplitEQ 2: Shape a Violin's Attack and Tone Separately' showed 149 views, 3 likes and 0 comments. Metricool daily channel views were 109 on 2026-11-24, 69 on 2026-11-25, 80 on 2026-11-26, 75 on 2026-11-27 and 78 on 2026-11-28; no daily rows were returned for 2026-11-29 through 2026-12-01.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and a distinct original musical payoff.",
+          "Keep the audience worldwide; Bengali and Indian repertoire are part of the channel, not a geographic limit.",
+          "Use one source-backed visual explanation rather than a crowded list of features."
+        ],
+        "one_change_to_test": "Open with a clear first-second curiosity hook, show one source-backed cause-and-effect immediately, and finish with a short original violin-inspired motif.",
+        "measurement_for_next_upload": "When analytics access is available, compare per-video views, engaged views, average view duration, average percentage viewed, likes, comments and shares. Do not infer retention, CTR or viewer geography from public view counts."
+      },
+      "publish_metadata": {
+        "title": "The Reverb Secret: How Helios Builds Space",
+        "description": "A listening-first explanation of the Helios mode in ValhallaSupermassive 6.0, based on two independent articles. The diagrams are illustrative, not measurements; the musical payoff is original and not a creator live recording.",
+        "tags": [
+          "Violin Prince",
+          "music secrets",
+          "reverb",
+          "sound design",
+          "ValhallaSupermassive",
+          "Helios"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "Helios is described as using high initial echo density, natural exponential decay and modulation that arrives later in the tail, shaping a spacious but controlled reverb character.",
+          "viewer_question": "How can a reverb tail feel wide and deep without becoming a blur?",
+          "emotional_arc": [
+            "Curiosity about the sound of space",
+            "Understanding the timing of density, decay and modulation",
+            "A satisfying original note that resolves cleanly"
+          ],
+          "key_revelations": [
+            "Digital Mixing describes high initial echo density and modulation that arrives later in the tail.",
+            "Noizefield describes the decay as natural and exponential; Digital Mixing reports twenty new presets."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Room Inside a Tail",
+          "visual_metaphor": "A single gold pulse opens a midnight room; tightly grouped reflections form first, then muted-teal movement arrives later around the fading tail.",
+          "creative_rationale": "The visual metaphor makes the source-reported timing relationship legible without inventing acoustic measurements or presenting a simulated room as evidence.",
+          "art_direction": "Midnight-navy negative space, muted-teal depth haze and antique-gold signal rings; elegant, precise and restrained, with no generic equalizer wallpaper.",
+          "palette": {
+            "dominant": "#0E1A2B",
+            "secondary": "#4A7C78",
+            "accent": "#D7B66C",
+            "harmony": "temperature_contrast",
+            "reasoning": "The cool midnight and teal field suggests quiet listening space, while antique gold marks the audible event and keeps the mechanism legible.",
+            "contrast_strategy": "Keep labels warm ivory, use gold only for the active signal, and preserve clear separation between teal haze and navy background."
+          },
+          "lighting_plan": "Soft antique-gold rim light on the pulse, muted-teal haze in the background and warm ivory text with strong phone contrast.",
+          "composition_language": "Vertical 9:16; presenter stays in a safe right-side area when visible; diagrams occupy the left; no overlap with labels."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "Upper-body Violin Prince presenter beside one expanding reverb pulse",
+              "setting": "Midnight abstract hall with muted-teal haze",
+              "visual_description": "The presenter opens both palms as one antique-gold pulse expands into a clean circular halo, leaving visible space between reflections.",
+              "composition": "Presenter right-of-centre; pulse and negative space on the left; generous vertical safe margins.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "dolly_in",
+                "angle": "eye_level",
+                "focus": "Presenter and first gold halo"
+              },
+              "animation": {
+                "subject_action": "The presenter opens both palms in a small looping gesture.",
+                "environment_motion": "A thin teal haze drifts behind the gold pulse.",
+                "graphic_action": "The central ring expands once, then settles into a breathing loop.",
+                "depth_motion": "Foreground sparks drift at a slower rate than the background haze.",
+                "motion_rationale": "The expanding ring makes the idea of a tail visible before any technical detail appears."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "ms01-ring",
+                    "kind": "ring",
+                    "x": 0.34,
+                    "y": 0.48,
+                    "size": 78,
+                    "color": "#D7B66C",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "ms01-spark",
+                    "kind": "spark",
+                    "x": 0.22,
+                    "y": 0.35,
+                    "size": 24,
+                    "color": "#7FAEAA",
+                    "motion": "flicker",
+                    "period_seconds": 1.4
+                  },
+                  {
+                    "id": "ms01-streak",
+                    "kind": "light_streak",
+                    "x": 0.72,
+                    "y": 0.62,
+                    "size": 54,
+                    "color": "#E8D9B7",
+                    "motion": "travel_right",
+                    "period_seconds": 3.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Sentence 1: a reverb tail can feel spacious without becoming cluttered.",
+              "music_cue": "A single soft pluck introduces the original motif."
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 6.5,
+              "purpose": "context",
+              "visual_subject": "Closely spaced echo rings around a single source pulse",
+              "setting": "Abstract signal laboratory",
+              "visual_description": "Three gold rings emerge in tight succession around one centre pulse, showing early density without numerical labels or invented measurements.",
+              "composition": "Macro crop on the first ring; layered rings recede diagonally into the upper background.",
+              "camera": {
+                "shot_size": "macro",
+                "movement": "tracking",
+                "angle": "low_angle",
+                "focus": "First ring and nearest particle"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "A dim teal grid drifts slowly behind the rings.",
+                "graphic_action": "Gold rings pulse in a close sequence without labels or numeric axes.",
+                "depth_motion": "A foreground particle crosses the nearest ring.",
+                "motion_rationale": "The close framing makes early echo density legible as a visual pattern rather than a fabricated measurement."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "ms02-ring",
+                    "kind": "ring",
+                    "x": 0.42,
+                    "y": 0.52,
+                    "size": 68,
+                    "color": "#D7B66C",
+                    "motion": "pulse",
+                    "period_seconds": 1.8
+                  },
+                  {
+                    "id": "ms02-particle",
+                    "kind": "particle",
+                    "x": 0.58,
+                    "y": 0.39,
+                    "size": 18,
+                    "color": "#6F9B99",
+                    "motion": "orbit",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "ms02-spark",
+                    "kind": "spark",
+                    "x": 0.25,
+                    "y": 0.66,
+                    "size": 20,
+                    "color": "#E8D9B7",
+                    "motion": "flicker",
+                    "period_seconds": 1.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Sentence 2: Helios adds early echo density.",
+              "music_cue": "Short, evenly spaced taps suggest closely grouped reflections."
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 6.5,
+              "end_seconds": 11,
+              "purpose": "explanation",
+              "visual_subject": "Presenter and smooth exponential-decay trace",
+              "setting": "Minimal laboratory with one warm gold line",
+              "visual_description": "The presenter points right as a single gold trace narrows smoothly into darkness, illustrating the reported decay shape without axes or values.",
+              "composition": "Presenter occupies the right third; the trace travels across the left half with open label space.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "pan",
+                "angle": "eye_level",
+                "focus": "Presenter gesture and tapering trace"
+              },
+              "animation": {
+                "subject_action": "The presenter points toward the tapering line and returns to a neutral pose.",
+                "environment_motion": "A soft teal glow recedes behind the trace.",
+                "graphic_action": "The line narrows smoothly from left to right.",
+                "depth_motion": "Two small particles drift at different depths.",
+                "motion_rationale": "The presenter links the factual description to a clear visual metaphor without presenting invented numerical data."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "ms03-streak",
+                    "kind": "light_streak",
+                    "x": 0.32,
+                    "y": 0.54,
+                    "size": 82,
+                    "color": "#D7B66C",
+                    "motion": "travel_right",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "ms03-orb",
+                    "kind": "orb",
+                    "x": 0.66,
+                    "y": 0.33,
+                    "size": 26,
+                    "color": "#6F9B99",
+                    "motion": "float",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "ms03-particle",
+                    "kind": "particle",
+                    "x": 0.74,
+                    "y": 0.68,
+                    "size": 16,
+                    "color": "#E8D9B7",
+                    "motion": "drift",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_right",
+                "expression": "neutral",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Sentence 3: Noizefield describes the decay as natural and exponential.",
+              "music_cue": "The sustained tone gently loses brightness as the trace narrows."
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "reveal",
+              "visual_subject": "Late modulation ripples behind an already formed reverb tail",
+              "setting": "Deep space chamber",
+              "visual_description": "Muted-teal ripples arrive after the antique-gold tail has formed, moving in delayed arcs instead of crowding the initial pulse.",
+              "composition": "Close-up on the tail edge; teal arcs enter from the far background and never obscure the gold centre.",
+              "camera": {
+                "shot_size": "close_up",
+                "movement": "orbit",
+                "angle": "three_quarter",
+                "focus": "Gold tail edge and first teal ripple"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Teal arcs drift into frame after the central gold ring.",
+                "graphic_action": "A second ripple begins later than the first ring.",
+                "depth_motion": "The foreground tail remains sharp while distant arcs soften.",
+                "motion_rationale": "The delayed entrance makes the reported timing relationship visible without claiming to measure it."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "ms04-ring",
+                    "kind": "ring",
+                    "x": 0.45,
+                    "y": 0.52,
+                    "size": 92,
+                    "color": "#D7B66C",
+                    "motion": "sway",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "ms04-comet",
+                    "kind": "comet",
+                    "x": 0.72,
+                    "y": 0.38,
+                    "size": 28,
+                    "color": "#6F9B99",
+                    "motion": "orbit",
+                    "period_seconds": 4.2
+                  },
+                  {
+                    "id": "ms04-spark",
+                    "kind": "spark",
+                    "x": 0.24,
+                    "y": 0.68,
+                    "size": 18,
+                    "color": "#E8D9B7",
+                    "motion": "flicker",
+                    "period_seconds": 1.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "Sentence 2: modulation arrives later in the tail.",
+              "music_cue": "A soft delayed shimmer follows the sustained note."
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19.5,
+              "purpose": "contrast",
+              "visual_subject": "Two illustrative reverb tails side by side",
+              "setting": "Abstract split comparison",
+              "visual_description": "One side shows a tight cluster of early reflections; the other holds a smooth gold decay while teal movement appears later.",
+              "composition": "Overhead split composition with a clear centre divider and no numeric scale.",
+              "camera": {
+                "shot_size": "overhead",
+                "movement": "crane_up",
+                "angle": "top_down",
+                "focus": "Both tails and the centre comparison line"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "A faint teal mist drifts behind both comparison zones.",
+                "graphic_action": "The two abstract tails animate at different times.",
+                "depth_motion": "The centre divider moves forward slightly to create separation.",
+                "motion_rationale": "A side-by-side visual clarifies the difference between early density and later movement without inventing performance measurements."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "ms05-ring",
+                    "kind": "ring",
+                    "x": 0.28,
+                    "y": 0.52,
+                    "size": 62,
+                    "color": "#D7B66C",
+                    "motion": "pulse",
+                    "period_seconds": 2
+                  },
+                  {
+                    "id": "ms05-streak",
+                    "kind": "light_streak",
+                    "x": 0.68,
+                    "y": 0.48,
+                    "size": 88,
+                    "color": "#6F9B99",
+                    "motion": "travel_right",
+                    "period_seconds": 4
+                  },
+                  {
+                    "id": "ms05-orb",
+                    "kind": "orb",
+                    "x": 0.82,
+                    "y": 0.28,
+                    "size": 22,
+                    "color": "#E8D9B7",
+                    "motion": "float",
+                    "period_seconds": 2.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "The contrast is illustrative, not a measured acoustic comparison.",
+              "music_cue": "A short original two-note phrase contrasts tight and spacious tails."
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19.5,
+              "end_seconds": 23.5,
+              "purpose": "explanation",
+              "visual_subject": "Presenter explaining a spacious but controlled hall",
+              "setting": "Concert stage made from soft light",
+              "visual_description": "The presenter opens one hand toward a broad halo that stays legible and controlled, connecting the reported mechanism to the listening result.",
+              "composition": "Wide frame; presenter on the right, halo on the left, strong negative space around both.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "truck_right",
+                "angle": "eye_level",
+                "focus": "Presenter and broad gold halo"
+              },
+              "animation": {
+                "subject_action": "The presenter makes a restrained explanatory gesture and returns to neutral.",
+                "environment_motion": "A soft stage haze travels slowly from left to right.",
+                "graphic_action": "The halo expands and holds without filling the whole frame.",
+                "depth_motion": "A small note icon drifts behind the presenter.",
+                "motion_rationale": "The gesture turns the technical explanation into a simple listening takeaway while keeping the presenter clear of labels."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "ms06-note",
+                    "kind": "music_note",
+                    "x": 0.66,
+                    "y": 0.36,
+                    "size": 38,
+                    "color": "#D7B66C",
+                    "motion": "float",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "ms06-ring",
+                    "kind": "ring",
+                    "x": 0.34,
+                    "y": 0.56,
+                    "size": 86,
+                    "color": "#6F9B99",
+                    "motion": "pulse",
+                    "period_seconds": 4.4
+                  },
+                  {
+                    "id": "ms06-particle",
+                    "kind": "particle",
+                    "x": 0.78,
+                    "y": 0.72,
+                    "size": 18,
+                    "color": "#E8D9B7",
+                    "motion": "drift",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "Sentence 4: the update includes twenty new presets.",
+              "music_cue": "The original motif opens into a wider chord, then settles."
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23.5,
+              "end_seconds": 27.5,
+              "purpose": "payoff",
+              "visual_subject": "One original note dissolving into a controlled reverb tail",
+              "setting": "Dark space with an antique-gold centre",
+              "visual_description": "An original note icon floats forward while its tail expands gently and then thins, creating a clear musical landing.",
+              "composition": "Close-up with the note in the lower centre and the tail tapering toward the upper edge.",
+              "camera": {
+                "shot_size": "close_up",
+                "movement": "dolly_out",
+                "angle": "slight_low_angle",
+                "focus": "Note icon and tapering halo"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The background mist moves outward and fades.",
+                "graphic_action": "The note's halo expands, then narrows into a clean ending.",
+                "depth_motion": "A single comet crosses behind the note.",
+                "motion_rationale": "The musical payoff lets the viewer hear the mechanism rather than ending on a static technical label."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "ms07-note",
+                    "kind": "music_note",
+                    "x": 0.48,
+                    "y": 0.54,
+                    "size": 42,
+                    "color": "#D7B66C",
+                    "motion": "float",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "ms07-comet",
+                    "kind": "comet",
+                    "x": 0.72,
+                    "y": 0.33,
+                    "size": 30,
+                    "color": "#6F9B99",
+                    "motion": "travel_right",
+                    "period_seconds": 4.6
+                  },
+                  {
+                    "id": "ms07-spark",
+                    "kind": "spark",
+                    "x": 0.24,
+                    "y": 0.72,
+                    "size": 16,
+                    "color": "#E8D9B7",
+                    "motion": "flicker",
+                    "period_seconds": 1.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "The reverb tail becomes a short original musical payoff.",
+              "music_cue": "A clean original violin-inspired note resolves; it is not a creator live take."
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27.5,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "Presenter beside the final reverb halo",
+              "setting": "Midnight forest edge",
+              "visual_description": "The presenter gives a small nod as the last gold ring fades into muted-teal haze and the original motif resolves.",
+              "composition": "Medium portrait; presenter centred with the final halo safely behind the shoulder line.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "locked_off",
+                "angle": "eye_level",
+                "focus": "Presenter expression and fading ring"
+              },
+              "animation": {
+                "subject_action": "The presenter nods once in a supported looping upper-body gesture.",
+                "environment_motion": "The teal haze slowly recedes into the dark.",
+                "graphic_action": "The final ring contracts to a soft point of light.",
+                "depth_motion": "One foreground particle drifts out of focus.",
+                "motion_rationale": "A still camera lets the final musical resolution feel deliberate rather than mechanically busy."
+              },
+              "procedural_scene": {
+                "environment": "forest_dusk",
+                "objects": [
+                  {
+                    "id": "ms08-ring",
+                    "kind": "ring",
+                    "x": 0.52,
+                    "y": 0.48,
+                    "size": 72,
+                    "color": "#D7B66C",
+                    "motion": "pulse",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "ms08-particle",
+                    "kind": "particle",
+                    "x": 0.31,
+                    "y": 0.34,
+                    "size": 20,
+                    "color": "#6F9B99",
+                    "motion": "drift",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "ms08-light",
+                    "kind": "light_streak",
+                    "x": 0.74,
+                    "y": 0.68,
+                    "size": 44,
+                    "color": "#E8D9B7",
+                    "motion": "sway",
+                    "period_seconds": 3.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The final cadence resolves the listening secret.",
+              "music_cue": "A short original cadence lands and leaves a quiet tail."
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second, eight-beat arc with varied shot lengths: question, mechanism, proof, comparison, then a distinct musical landing.",
+          "transition_language": "Use match cuts for related shapes, short cuts for factual reveals, and dissolves only when the sound-space or story-world genuinely opens.",
+          "typography": "Large phone-readable sans-serif labels, short phrases only, warm ivory on midnight navy; no card-style subtitle boxes and no overlap with the presenter.",
+          "sound_design": "Original voiceover and original illustrative sound only; no sampled performance and no claim that the creator is playing.",
+          "music_mood": "An original restrained instrumental bed with a clear violin-inspired motif; never imitate or reproduce the referenced recording or score.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.2,
+              "event": "Opening visual pulse",
+              "reason": "Editorial target only; align the first expansion to a detected accent in the exact original audio during editing."
+            },
+            {
+              "time_seconds": 14,
+              "event": "Main mechanism reveal",
+              "reason": "Editorial target only; align the visual explanation to the measured mid-piece musical event, not to an assumed beat."
+            },
+            {
+              "time_seconds": 28,
+              "event": "Final original motif",
+              "reason": "Editorial target only; align the closing note to the measured cadence in the exact audio."
+            }
+          ],
+          "final_payoff": "Resolve the visual mechanism into a short original violin-inspired cadence; this is an illustrative musical payoff, not a creator-recorded live performance."
+        },
+        "production_binding": {
+          "production_date": "2026-12-02",
+          "slot_id": "music-secrets",
+          "title": "The Reverb Secret: How Helios Builds Space",
+          "topic": "Why delayed modulation can make a reverb tail feel spacious without losing clarity.",
+          "narration_script": "A reverb tail can feel spacious without turning into mush. Helios introduces modulation later in the reverb tail. Noizefield describes its decay as natural and exponential. Digital Mixing reports twenty new presets for exploring Helios."
+        }
+      }
+    },
+    {
+      "production_date": "2026-12-02",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Animation-only production is locked: animation-production-approval.json is missing or invalid. The scheduled presenter gate is also closed: creator production approval (production-approval.json) is missing from the current Violin Prince rig bundle. The presenter approval must be hash-pinned to the current rig and include this slot. Direct public YouTube publishing is authorized; no private preview is required.",
+      "story_type": "music_technology",
+      "title": "Nectar 5: Effects That Follow the Words",
+      "topic": "Nectar 5 Moments: word-level vocal effects in ARA-compatible DAWs.",
+      "core_claim": "Nectar 5's Moments is an ARA-based processor that transcribes a vocal into selectable words or phrases, allowing effects to be attached to text rather than drawn across automation lanes; Musicoff describes the word-selection workflow and The Audio Magazine reports the same feature.",
+      "hook": "What if a vocal effect could follow one word, not an entire automation lane?",
+      "description": "A source-checked workflow explainer of Nectar 5 Moments. The Audio Magazine reports that Moments is an ARA-based processor for selecting words or phrases; Musicoff's page describes the transcript appearing on the DAW timeline and effects being assigned to selected text. It is not a hands-on test, and ARA-compatible DAWs are required. Sources: The Audio Magazine (30 Nov 2026) and Musicoff (page displayed '20 ore fa' at retrieval on 1 Dec 2026, corresponding to approximately 30 Nov).",
+      "hashtags": [
+        "#ViolinPrince",
+        "#ProductionTech",
+        "#MusicProduction",
+        "#VocalProcessing",
+        "#AudioTech"
+      ],
+      "tags": [
+        "Violin Prince",
+        "production tech",
+        "Nectar 5",
+        "Moments",
+        "ARA",
+        "vocal processing",
+        "DAW workflow",
+        "audio production"
+      ],
+      "narrative_style": "Fast workflow explainer; show one text-to-effect signal path, avoid hands-on claims and prices, and finish with an original musical payoff.",
+      "cover_payoff": "One generic word tile lights up, its effect tail blooms, then the phrase resolves into a short original violin-inspired note; no creator live performance is implied.",
+      "narration_script": "Vocal effects often need precise, time-consuming, repetitive manual automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes vocals into selectable words and phrases on-screen. The magazine contrasts word selection with drawn automation lanes.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "adds Moments, an ARA-based processor"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S002",
+          "quote": "Moments trascrive la voce direttamente sulla timeline della DAW e mostra il risultato come testo: a quel punto basta selezionare una parola o una frase"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S001",
+          "quote": "rather than drawn across automation lanes"
+        }
+      ],
+      "narration_asr_hotwords": [
+        "Nectar 5",
+        "Moments",
+        "ARA",
+        "Musicoff"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "iZotope Releases Nectar 5 Vocal Production Suite",
+          "url": "https://www.theaudiomagazine.com/izotope-releases-nectar-5-vocal-production-suite/",
+          "publisher_domain": "www.theaudiomagazine.com",
+          "publisher_name": "The Audio Magazine",
+          "date": "2026-11-30"
+        },
+        {
+          "source_id": "S002",
+          "title": "iZotope Nectar 5, Moments e novità: cosa cambia per la voce",
+          "url": "https://www.musicoff.com/recording-studio/news/izotope-nectar-5-il-processing-della-voce-ora-lavora-parola-per-parola/",
+          "publisher_domain": "www.musicoff.com",
+          "publisher_name": "Musicoff",
+          "date": "2026-11-30"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "word-hook",
+          "caption": "One word becomes the selected effect target",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Procedural-only scene brief: animate a neutral waveform resolving into one highlighted generic word tile. Do not show lyrics, generate a still image or use a slideshow.",
+          "graphic_label": "ONE WORD",
+          "graphic_detail": "A vocal effect can follow selected text."
+        },
+        {
+          "id": "moments-workflow",
+          "caption": "Transcript selection connects to an effect",
+          "visual_mode": "comparison",
+          "narration_sentence_indexes": [
+            1,
+            2
+          ],
+          "image_prompt": "Procedural-only scene brief: show a moving text-to-effect signal path with a clear ARA label and no copied DAW interface. Do not generate a still image or use a slideshow.",
+          "graphic_label": "MOMENTS",
+          "graphic_detail": "Select a word or phrase, then assign an effect."
+        },
+        {
+          "id": "workflow-payoff",
+          "caption": "The selected phrase resolves into an original note",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Procedural-only scene brief: a generic word tile resolves into an original note icon; never depict the creator playing. Do not generate a still image or use a slideshow.",
+          "graphic_label": "TEXT TO EFFECT",
+          "graphic_detail": "An original musical payoff, not a live creator take."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Public channel snapshot and Metricool YouTube evolution, 2026-11-20 to 2026-12-01 (brand timezone Asia/Calcutta).",
+        "sample_count": 2,
+        "confidence": "Low for topic or format ranking: two recent public production-tech Shorts were retrievable; per-video retention, impressions, CTR and audience geography were unavailable. Metricool daily rows were available only through 2026-11-28.",
+        "channel_observation": "TubeAlfred's public channel snapshot returned 517 subscribers, 144 public videos and 119,358 lifetime views. The 2026-11-22 upload 'Sonible pure:smooth: AI De-Harshing Explained' showed 252 views, 4 likes and 0 comments; the 2026-11-20 upload 'SplitEQ 2: Shape a Violin's Attack and Tone Separately' showed 149 views, 3 likes and 0 comments. Metricool daily channel views were 109 on 2026-11-24, 69 on 2026-11-25, 80 on 2026-11-26, 75 on 2026-11-27 and 78 on 2026-11-28; no daily rows were returned for 2026-11-29 through 2026-12-01.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and a distinct original musical payoff.",
+          "Keep the audience worldwide; Bengali and Indian repertoire are part of the channel, not a geographic limit.",
+          "Use one source-backed visual explanation rather than a crowded list of features."
+        ],
+        "one_change_to_test": "Open with a clear first-second curiosity hook, show one source-backed cause-and-effect immediately, and finish with a short original violin-inspired motif.",
+        "measurement_for_next_upload": "When analytics access is available, compare per-video views, engaged views, average view duration, average percentage viewed, likes, comments and shares. Do not infer retention, CTR or viewer geography from public view counts."
+      },
+      "publish_metadata": {
+        "title": "Nectar 5: Effects That Follow the Words",
+        "description": "A source-backed explanation of Nectar 5 Moments and its word-level vocal-effect workflow. Not a hands-on test; ARA-compatible DAWs are required. The final musical motif is original and not a creator live recording.",
+        "tags": [
+          "Violin Prince",
+          "production tech",
+          "Nectar 5",
+          "Moments",
+          "ARA",
+          "vocal processing",
+          "DAW workflow"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "Nectar 5 Moments transcribes a vocal onto the DAW timeline so a producer can select a word or phrase and attach an effect to that text.",
+          "viewer_question": "Can a producer target one word without drawing an automation lane across the phrase?",
+          "emotional_arc": [
+            "Recognition of repetitive automation work",
+            "A clear reveal of text-based selection",
+            "A concise workflow and original musical landing"
+          ],
+          "key_revelations": [
+            "The Audio Magazine describes Moments as an ARA-based processor that transcribes vocals for word or phrase effects.",
+            "Musicoff describes the transcript appearing on the DAW timeline and effects being assigned to selected text."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Word Becomes the Effect",
+          "visual_metaphor": "A moving vocal waveform resolves into neutral word tiles; one tile becomes selected and a light path attaches an effect directly to that text.",
+          "creative_rationale": "The story is about a workflow change, so the animation moves from waveform to text to effect instead of showing a generic plugin screen or copied DAW interface.",
+          "art_direction": "Midnight-navy workspace, muted-teal signal lines and antique-gold selection highlights; clean, technical and uncluttered.",
+          "palette": {
+            "dominant": "#111B2D",
+            "secondary": "#477D86",
+            "accent": "#D9A65B",
+            "harmony": "complementary",
+            "reasoning": "The cool teal-blue field communicates a technical workspace, while warm antique gold marks the selected word and effect connection.",
+            "contrast_strategy": "Use warm ivory for labels, reserve gold for the active word, and maintain high contrast between the signal path and navy background."
+          },
+          "lighting_plan": "Cool teal edge light on the waveform, antique-gold selection glow and warm ivory labels on a dark navy field.",
+          "composition_language": "Vertical 9:16; the presenter stays in a right-side safe zone, while the transcript and signal path use the left; never show real lyrics or copyrighted interface artwork."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "Upper-body Violin Prince presenter beside a waveform and one highlighted word tile",
+              "setting": "Midnight laboratory with a single gold word marker",
+              "visual_description": "The presenter opens both palms beside a moving waveform; one neutral word tile lights up while the rest stay dim.",
+              "composition": "Presenter right-of-centre; waveform and word tile left; no lyric text or crowded UI.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "dolly_in",
+                "angle": "eye_level",
+                "focus": "Presenter and highlighted word tile"
+              },
+              "animation": {
+                "subject_action": "The presenter opens both palms in a small looping gesture.",
+                "environment_motion": "A thin teal signal line travels behind the presenter.",
+                "graphic_action": "One neutral word tile lights up as the waveform moves.",
+                "depth_motion": "A foreground spark drifts more slowly than the signal line.",
+                "motion_rationale": "The opening question makes the workflow problem visible before naming the tool."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pt01-wave",
+                    "kind": "light_streak",
+                    "x": 0.3,
+                    "y": 0.55,
+                    "size": 84,
+                    "color": "#D9A65B",
+                    "motion": "travel_right",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "pt01-word",
+                    "kind": "ring",
+                    "x": 0.66,
+                    "y": 0.42,
+                    "size": 46,
+                    "color": "#6F9CA1",
+                    "motion": "pulse",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "pt01-spark",
+                    "kind": "spark",
+                    "x": 0.22,
+                    "y": 0.28,
+                    "size": 18,
+                    "color": "#E9DCC3",
+                    "motion": "flicker",
+                    "period_seconds": 1.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Sentence 1: vocal effects can demand precise automation.",
+              "music_cue": "An original vocal-like pulse starts the explanatory bed."
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 6.5,
+              "purpose": "context",
+              "visual_subject": "Waveform turning into neutral word chips",
+              "setting": "Abstract transcription workspace",
+              "visual_description": "A smooth waveform travels across the frame and resolves into generic word chips, with no lyrics or copied text.",
+              "composition": "Macro crop; waveform moves left to right while the word chips form a clean row.",
+              "camera": {
+                "shot_size": "macro",
+                "movement": "tracking",
+                "angle": "side_angle",
+                "focus": "Waveform edge and first word chip"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The background grid drifts gently.",
+                "graphic_action": "The waveform resolves into generic text blocks labelled only as word and phrase.",
+                "depth_motion": "A small particle passes behind the word row.",
+                "motion_rationale": "The transformation explains transcription visually without displaying lyrics or copying a song."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pt02-word",
+                    "kind": "orb",
+                    "x": 0.56,
+                    "y": 0.46,
+                    "size": 30,
+                    "color": "#D9A65B",
+                    "motion": "pulse",
+                    "period_seconds": 2
+                  },
+                  {
+                    "id": "pt02-light",
+                    "kind": "light_streak",
+                    "x": 0.28,
+                    "y": 0.62,
+                    "size": 78,
+                    "color": "#6F9CA1",
+                    "motion": "travel_right",
+                    "period_seconds": 3.8
+                  },
+                  {
+                    "id": "pt02-particle",
+                    "kind": "particle",
+                    "x": 0.78,
+                    "y": 0.28,
+                    "size": 16,
+                    "color": "#E9DCC3",
+                    "motion": "drift",
+                    "period_seconds": 2.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Sentence 2: Nectar 5 adds Moments.",
+              "music_cue": "A short pulse follows the waveform as text appears."
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 6.5,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "Presenter pointing to an ARA bridge between transcript and effect",
+              "setting": "Minimal studio signal path",
+              "visual_description": "The presenter points toward a clear bridge connecting the transcript row to an effect node, with ARA shown as a small factual label.",
+              "composition": "Presenter right third; transcript and effect path occupy the left; label remains phone-readable.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "pan",
+                "angle": "three_quarter",
+                "focus": "Presenter gesture and ARA bridge"
+              },
+              "animation": {
+                "subject_action": "The presenter points toward the bridge and returns to neutral.",
+                "environment_motion": "A soft teal studio glow moves behind the signal path.",
+                "graphic_action": "A line connects the word tile to the effect node.",
+                "depth_motion": "A small gear rotates in the midground.",
+                "motion_rationale": "The presenter gives the viewer a clear visual anchor for the ARA workflow."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pt03-gear",
+                    "kind": "gear",
+                    "x": 0.36,
+                    "y": 0.5,
+                    "size": 52,
+                    "color": "#6F9CA1",
+                    "motion": "rotate",
+                    "period_seconds": 3.4
+                  },
+                  {
+                    "id": "pt03-word",
+                    "kind": "ring",
+                    "x": 0.66,
+                    "y": 0.36,
+                    "size": 40,
+                    "color": "#D9A65B",
+                    "motion": "pulse",
+                    "period_seconds": 2
+                  },
+                  {
+                    "id": "pt03-light",
+                    "kind": "light_streak",
+                    "x": 0.48,
+                    "y": 0.68,
+                    "size": 70,
+                    "color": "#E9DCC3",
+                    "motion": "travel_right",
+                    "period_seconds": 3.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_right",
+                "expression": "neutral",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Sentence 2: Moments is an ARA-based processor.",
+              "music_cue": "A short mechanical click marks the text-to-effect link."
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "One generic word tile selected for an effect",
+              "setting": "Close abstract DAW timeline",
+              "visual_description": "A single word tile gains an antique-gold outline while the surrounding phrase remains dim, showing a selectable word without any copied lyrics.",
+              "composition": "Close-up on one selected tile; effect icon sits below it with clear spacing.",
+              "camera": {
+                "shot_size": "close_up",
+                "movement": "orbit",
+                "angle": "top_down",
+                "focus": "Selected word tile and attached effect icon"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "A soft depth haze drifts behind the selected word.",
+                "graphic_action": "The selected tile gains a gold outline and remains linked to the effect icon.",
+                "depth_motion": "The background word chips recede slightly.",
+                "motion_rationale": "The close-up turns the key feature into one readable action."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "pt04-word",
+                    "kind": "ring",
+                    "x": 0.48,
+                    "y": 0.48,
+                    "size": 58,
+                    "color": "#D9A65B",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pt04-ring",
+                    "kind": "orb",
+                    "x": 0.68,
+                    "y": 0.58,
+                    "size": 26,
+                    "color": "#6F9CA1",
+                    "motion": "orbit",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "pt04-spark",
+                    "kind": "spark",
+                    "x": 0.27,
+                    "y": 0.32,
+                    "size": 18,
+                    "color": "#E9DCC3",
+                    "motion": "flicker",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "Sentence 3: the vocal is transcribed for word or phrase selection.",
+              "music_cue": "A single effect accent follows the highlighted tile."
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19.5,
+              "purpose": "contrast",
+              "visual_subject": "Word selection compared with a traditional automation lane",
+              "setting": "Abstract split editing surface",
+              "visual_description": "A neutral word chip remains attached to its effect while a separate automation lane fades into the background, showing the workflow contrast without claiming automation never exists.",
+              "composition": "Overhead split; selected word at top, automation line below, no crowded controls.",
+              "camera": {
+                "shot_size": "overhead",
+                "movement": "crane_up",
+                "angle": "top_down",
+                "focus": "Word chip and fading automation line"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The background grid moves slowly upward.",
+                "graphic_action": "The automation line fades while the word-to-effect link stays bright.",
+                "depth_motion": "The selected tile holds in the foreground.",
+                "motion_rationale": "The comparison explains the stated workflow difference without overclaiming that automation disappears from all mixing."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pt05-word",
+                    "kind": "orb",
+                    "x": 0.34,
+                    "y": 0.38,
+                    "size": 34,
+                    "color": "#D9A65B",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pt05-orb",
+                    "kind": "orb",
+                    "x": 0.68,
+                    "y": 0.58,
+                    "size": 24,
+                    "color": "#6F9CA1",
+                    "motion": "float",
+                    "period_seconds": 3.4
+                  },
+                  {
+                    "id": "pt05-streak",
+                    "kind": "light_streak",
+                    "x": 0.48,
+                    "y": 0.74,
+                    "size": 84,
+                    "color": "#E9DCC3",
+                    "motion": "travel_left",
+                    "period_seconds": 4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "Sentence 4: the article contrasts text selection with drawn automation lanes.",
+              "music_cue": "The automation line softens while the word tile remains clear."
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19.5,
+              "end_seconds": 23.5,
+              "purpose": "explanation",
+              "visual_subject": "Presenter explaining phrase-level selection",
+              "setting": "Midnight studio with one phrase tile",
+              "visual_description": "The presenter gestures toward a wider phrase tile as two smaller word tiles remain visible underneath, showing that a phrase can also be selected.",
+              "composition": "Medium portrait; presenter on the right, phrase tile on the left, labels kept clear.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "truck_right",
+                "angle": "eye_level",
+                "focus": "Presenter and phrase selection"
+              },
+              "animation": {
+                "subject_action": "The presenter explains with a restrained looping hand gesture.",
+                "environment_motion": "A muted-teal haze moves slowly across the studio.",
+                "graphic_action": "The phrase tile expands while the smaller word tiles remain legible.",
+                "depth_motion": "A foreground particle drifts past the presenter.",
+                "motion_rationale": "The phrase view adds a new level of information while keeping the presenter and text separate."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "pt06-gear",
+                    "kind": "gear",
+                    "x": 0.28,
+                    "y": 0.5,
+                    "size": 46,
+                    "color": "#6F9CA1",
+                    "motion": "rotate",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "pt06-wave",
+                    "kind": "light_streak",
+                    "x": 0.62,
+                    "y": 0.42,
+                    "size": 78,
+                    "color": "#D9A65B",
+                    "motion": "travel_right",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "pt06-particle",
+                    "kind": "particle",
+                    "x": 0.76,
+                    "y": 0.72,
+                    "size": 18,
+                    "color": "#E9DCC3",
+                    "motion": "drift",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "Sentence 3: effects can target selected words or phrases.",
+              "music_cue": "A soft phrase-length swell marks the selection."
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23.5,
+              "end_seconds": 27.5,
+              "purpose": "payoff",
+              "visual_subject": "Signal path from voice to transcript to effect to original note",
+              "setting": "Concert-stage signal path made from light",
+              "visual_description": "A single line travels from a voice icon to neutral text, then to an effect halo and finally to an original violin-inspired note symbol.",
+              "composition": "Wide diagonal flow with generous spacing and a clear left-to-right reading path.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "dolly_out",
+                "angle": "three_quarter",
+                "focus": "Signal path and final note icon"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Stage haze drifts slowly behind the signal path.",
+                "graphic_action": "The signal line advances through three distinct nodes.",
+                "depth_motion": "A small orb floats behind the final note.",
+                "motion_rationale": "The signal path consolidates the workflow into one visual sequence before the musical ending."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "pt07-light",
+                    "kind": "light_streak",
+                    "x": 0.24,
+                    "y": 0.52,
+                    "size": 86,
+                    "color": "#D9A65B",
+                    "motion": "travel_right",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "pt07-gear",
+                    "kind": "gear",
+                    "x": 0.5,
+                    "y": 0.4,
+                    "size": 38,
+                    "color": "#6F9CA1",
+                    "motion": "rotate",
+                    "period_seconds": 4
+                  },
+                  {
+                    "id": "pt07-orb",
+                    "kind": "orb",
+                    "x": 0.78,
+                    "y": 0.66,
+                    "size": 30,
+                    "color": "#E9DCC3",
+                    "motion": "float",
+                    "period_seconds": 2.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "The workflow resolves into a musical payoff, not a product claim.",
+              "music_cue": "A short original violin-inspired note lands after the effect pulse."
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27.5,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "Presenter beside one final glowing word tile and note symbol",
+              "setting": "Midnight abstract studio",
+              "visual_description": "The presenter gives a small nod as the selected word tile resolves into a gold note icon and the original motif ends cleanly.",
+              "composition": "Medium close portrait; presenter remains unobstructed; one final symbol holds beside the shoulder line.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "locked_off",
+                "angle": "eye_level",
+                "focus": "Presenter expression and final note"
+              },
+              "animation": {
+                "subject_action": "The presenter nods once in a supported looping upper-body gesture.",
+                "environment_motion": "The studio haze recedes into midnight navy.",
+                "graphic_action": "The selected word tile contracts into a single note symbol.",
+                "depth_motion": "A small spark drifts behind the presenter.",
+                "motion_rationale": "A stable final portrait lets the original musical payoff land clearly."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pt08-note",
+                    "kind": "music_note",
+                    "x": 0.62,
+                    "y": 0.5,
+                    "size": 42,
+                    "color": "#D9A65B",
+                    "motion": "float",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "pt08-word",
+                    "kind": "ring",
+                    "x": 0.34,
+                    "y": 0.42,
+                    "size": 54,
+                    "color": "#6F9CA1",
+                    "motion": "pulse",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "pt08-spark",
+                    "kind": "spark",
+                    "x": 0.78,
+                    "y": 0.3,
+                    "size": 16,
+                    "color": "#E9DCC3",
+                    "motion": "flicker",
+                    "period_seconds": 1.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The final note resolves; no live creator performance is implied.",
+              "music_cue": "A short original cadence closes the explainer."
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second, eight-beat arc with varied shot lengths: question, mechanism, proof, comparison, then a distinct musical landing.",
+          "transition_language": "Use match cuts for related shapes, short cuts for factual reveals, and dissolves only when the sound-space or story-world genuinely opens.",
+          "typography": "Large phone-readable sans-serif labels, short phrases only, warm ivory on midnight navy; no card-style subtitle boxes and no overlap with the presenter.",
+          "sound_design": "Original voiceover and original illustrative sound only; no sampled performance and no claim that the creator is playing.",
+          "music_mood": "An original restrained instrumental bed with a clear violin-inspired motif; never imitate or reproduce the referenced recording or score.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 1.8,
+              "event": "Waveform resolves into text",
+              "reason": "Editorial target only; align the text reveal to a measured onset in the exact original audio."
+            },
+            {
+              "time_seconds": 13.4,
+              "event": "Word-to-effect connection appears",
+              "reason": "Editorial target only; align the signal-path reveal to the measured narration or musical accent."
+            },
+            {
+              "time_seconds": 28.4,
+              "event": "Original violin-inspired note lands",
+              "reason": "Editorial target only; align the final symbol to the measured cadence, not an assumed beat."
+            }
+          ],
+          "final_payoff": "Resolve the visual mechanism into a short original violin-inspired cadence; this is an illustrative musical payoff, not a creator-recorded live performance."
+        },
+        "production_binding": {
+          "production_date": "2026-12-02",
+          "slot_id": "production-tech",
+          "title": "Nectar 5: Effects That Follow the Words",
+          "topic": "Nectar 5 Moments: word-level vocal effects in ARA-compatible DAWs.",
+          "narration_script": "Vocal effects often need precise, time-consuming, repetitive manual automation. Nectar 5 adds Moments, an ARA-based vocal processor. It transcribes vocals into selectable words and phrases on-screen. The magazine contrasts word selection with drawn automation lanes."
+        }
+      }
+    },
+    {
+      "production_date": "2026-12-02",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "editorial_plan_status": "complete",
+      "production_status": "blocked_pending_genuine_animation_and_presenter_approval",
+      "blocked_reason": "Animation-only production is locked: animation-production-approval.json is missing or invalid. The scheduled presenter gate is also closed: creator production approval (production-approval.json) is missing from the current Violin Prince rig bundle. The presenter approval must be hash-pinned to the current rig and include this slot. Direct public YouTube publishing is authorized; no private preview is required.",
+      "story_type": "melody_story",
+      "title": "How Mendelssohn's Fairy Music Feels New Again",
+      "topic": "A new Scottish Chamber Orchestra recording revisits Mendelssohn's A Midsummer Night's Dream and two sea-swept overtures.",
+      "core_claim": "A new Scottish Chamber Orchestra recording pairs Mendelssohn's A Midsummer Night's Dream with two sea-swept overtures; Edinburgh Music Review and The Guardian independently describe the album and the character of its interpretation.",
+      "hook": "How can a familiar orchestral idea still feel alive again?",
+      "description": "A source-led story on the Scottish Chamber Orchestra and Maxim Emelyanychev's new recording of Mendelssohn's A Midsummer Night's Dream and two sea-swept overtures. Edinburgh Music Review (28 Nov 2026) confirms the new CD and its programme; The Guardian (30 Nov 2026) describes the fairy music and the ensemble's character. No copied score, recording or album artwork is used.",
+      "hashtags": [
+        "#ViolinPrince",
+        "#MelodyStories",
+        "#Mendelssohn",
+        "#ClassicalMusic",
+        "#Violin"
+      ],
+      "tags": [
+        "Violin Prince",
+        "melody stories",
+        "Mendelssohn",
+        "A Midsummer Night's Dream",
+        "Scottish Chamber Orchestra",
+        "Maxim Emelyanychev",
+        "classical music",
+        "orchestral music"
+      ],
+      "narrative_style": "Cinematic music-history storytelling, melody-first and source-grounded; no copied score, recording or album artwork.",
+      "cover_payoff": "An original violin-inspired motif flickers through a midnight forest and resolves into a warm ensemble-like cadence; no Mendelssohn recording or score is copied.",
+      "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released a new Mendelssohn recording. Edinburgh Music Review says it pairs overture with sea-swept works. The Guardian still finds plenty of character throughout.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "S001",
+          "quote": "The SCO released their new CD today"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "S001",
+          "quote": "Mendelssohn's 'A Midsummer Night's Dream' and two sea- swept overtures"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "S002",
+          "quote": "there’s plenty of character from the whole ensemble throughout"
+        }
+      ],
+      "narration_asr_hotwords": [
+        "Mendelssohn",
+        "Scottish Chamber Orchestra",
+        "Maxim Emelyanychev",
+        "A Midsummer Night's Dream",
+        "Edinburgh Music Review"
+      ],
+      "timeline": [],
+      "timeline_evidence": [],
+      "sources": [
+        {
+          "source_id": "S001",
+          "title": "SCO: The Magic of Mendelssohn",
+          "url": "https://www.edinburghmusicreview.com/reviews/fz25p0ihcmhprjxy16xjq820hiy8pu",
+          "publisher_domain": "www.edinburghmusicreview.com",
+          "publisher_name": "Edinburgh Music Review",
+          "date": "2026-11-28"
+        },
+        {
+          "source_id": "S002",
+          "title": "Felix Mendelssohn: A Midsummer Night’s Dream etc album review – conjuring magic from the familiar",
+          "url": "https://www.theguardian.com/music/2026/nov/30/felix-mendelssohn-a-midsummer-nights-dream-etc-album-review-maxim-emelyanychev",
+          "publisher_domain": "www.theguardian.com",
+          "publisher_name": "The Guardian",
+          "date": "2026-11-30"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "midsummer-hook",
+          "caption": "A familiar melody returns with new colour",
+          "visual_mode": "melody_map",
+          "narration_sentence_indexes": [
+            0
+          ],
+          "image_prompt": "Procedural-only scene brief: animate original gold note symbols between midnight forest silhouettes. Do not use copied score, generate a still image or use a slideshow.",
+          "graphic_label": "A FAMILIAR MELODY",
+          "graphic_detail": "New colours can change how we hear it."
+        },
+        {
+          "id": "sco-recording",
+          "caption": "The new recording and its sea-swept pairings",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            1,
+            2
+          ],
+          "image_prompt": "Procedural-only scene brief: animate a clean title treatment and two muted-teal wave arcs; do not use album artwork or copied notation.",
+          "graphic_label": "MENDELSSOHN / SCO",
+          "graphic_detail": "A Midsummer Night's Dream and two sea-swept overtures."
+        },
+        {
+          "id": "fairy-payoff",
+          "caption": "The fairy music resolves into an original motif",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "image_prompt": "Procedural-only scene brief: animate original string-like light paths and a warm final note; do not reproduce Mendelssohn's score or recording.",
+          "graphic_label": "FRESH MAGIC",
+          "graphic_detail": "Original musical response, not a copied performance."
+        }
+      ],
+      "performance_feedback": {
+        "sample_window": "Public channel snapshot and Metricool YouTube evolution, 2026-11-20 to 2026-12-01 (brand timezone Asia/Calcutta).",
+        "sample_count": 2,
+        "confidence": "Low for topic or format ranking: two recent public production-tech Shorts were retrievable; per-video retention, impressions, CTR and audience geography were unavailable. Metricool daily rows were available only through 2026-11-28.",
+        "channel_observation": "TubeAlfred's public channel snapshot returned 517 subscribers, 144 public videos and 119,358 lifetime views. The 2026-11-22 upload 'Sonible pure:smooth: AI De-Harshing Explained' showed 252 views, 4 likes and 0 comments; the 2026-11-20 upload 'SplitEQ 2: Shape a Violin's Attack and Tone Separately' showed 149 views, 3 likes and 0 comments. Metricool daily channel views were 109 on 2026-11-24, 69 on 2026-11-25, 80 on 2026-11-26, 75 on 2026-11-27 and 78 on 2026-11-28; no daily rows were returned for 2026-11-29 through 2026-12-01.",
+        "strengths_to_preserve": [
+          "Keep the violin-first channel identity and a distinct original musical payoff.",
+          "Keep the audience worldwide; Bengali and Indian repertoire are part of the channel, not a geographic limit.",
+          "Use one source-backed visual explanation rather than a crowded list of features."
+        ],
+        "one_change_to_test": "Open with a clear first-second curiosity hook, show one source-backed cause-and-effect immediately, and finish with a short original violin-inspired motif.",
+        "measurement_for_next_upload": "When analytics access is available, compare per-video views, engaged views, average view duration, average percentage viewed, likes, comments and shares. Do not infer retention, CTR or viewer geography from public view counts."
+      },
+      "publish_metadata": {
+        "title": "How Mendelssohn's Fairy Music Feels New Again",
+        "description": "A source-backed story about the Scottish Chamber Orchestra's new Mendelssohn recording and the character of its fairy music. Original visual metaphors and an original violin-inspired motif only; no copied score, recording or album art.",
+        "tags": [
+          "Violin Prince",
+          "melody stories",
+          "Mendelssohn",
+          "A Midsummer Night's Dream",
+          "Scottish Chamber Orchestra",
+          "classical music"
+        ],
+        "privacy_status": "public"
+      },
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "A new Scottish Chamber Orchestra recording revisits Mendelssohn's A Midsummer Night's Dream alongside two sea-swept overtures, and recent reviews describe the character of the fairy music and ensemble.",
+          "viewer_question": "How can familiar orchestral music feel fresh when the notes are already well known?",
+          "emotional_arc": [
+            "Recognition of a familiar musical world",
+            "A fresh view of the recording and its pairings",
+            "Renewed wonder through an original, non-copied musical payoff"
+          ],
+          "key_revelations": [
+            "Edinburgh Music Review reports the SCO's new CD pairs A Midsummer Night's Dream with two sea-swept overtures.",
+            "The Guardian notes character across the ensemble in the incidental music and its fairy music."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Forest in the Orchestra",
+          "visual_metaphor": "A midnight forest is built from original moving string-lines, soft teal wave arcs and antique-gold note lights; each layer reveals a different colour of the recording.",
+          "creative_rationale": "The visual metaphor connects the fairy-world atmosphere to the two sea-swept overtures without reproducing Mendelssohn's score, album artwork or the reviewed recording.",
+          "art_direction": "Midnight-navy forest silhouettes, muted-teal atmospheric waves and antique-gold melodic lights; elegant, airy and precise rather than a generic fantasy slideshow.",
+          "palette": {
+            "dominant": "#111B2B",
+            "secondary": "#4A8178",
+            "accent": "#D8B36B",
+            "harmony": "analogous",
+            "reasoning": "The cool navy and teal establish a night forest while antique gold gives the musical line warmth and makes the note symbols legible.",
+            "contrast_strategy": "Keep the gold line isolated against navy, use teal only for atmosphere and preserve warm ivory text at phone-readable size."
+          },
+          "lighting_plan": "Soft gold rim light on moving note symbols, teal haze behind the forest and warm ivory typography with strong contrast.",
+          "composition_language": "Vertical 9:16; presenter stays in a clear right-side safe area when visible; moving musical metaphors occupy the left and centre; no copied score or album art."
+        },
+        "storyboard": {
+          "duration_seconds": 32,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 3,
+              "purpose": "hook",
+              "visual_subject": "Upper-body Violin Prince presenter in a midnight forest of floating note fragments",
+              "setting": "Forest at dusk with muted-teal mist",
+              "visual_description": "The presenter opens both palms as small antique-gold note symbols flicker between dark tree silhouettes, suggesting a familiar melody returning with fresh colour.",
+              "composition": "Presenter on the right; moving note fragments on the left; clear vertical negative space.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "dolly_in",
+                "angle": "eye_level",
+                "focus": "Presenter and nearest floating note"
+              },
+              "animation": {
+                "subject_action": "The presenter opens both palms in a small looping gesture.",
+                "environment_motion": "Teal mist drifts between the tree silhouettes.",
+                "graphic_action": "Gold note symbols flicker into view one by one.",
+                "depth_motion": "Foreground particles move more slowly than the distant lights.",
+                "motion_rationale": "The opening makes the idea of musical renewal visible before introducing the recording."
+              },
+              "procedural_scene": {
+                "environment": "forest_dusk",
+                "objects": [
+                  {
+                    "id": "me01-leaf",
+                    "kind": "leaf",
+                    "x": 0.22,
+                    "y": 0.42,
+                    "size": 28,
+                    "color": "#6F9B8D",
+                    "motion": "sway",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "me01-light",
+                    "kind": "light_streak",
+                    "x": 0.62,
+                    "y": 0.34,
+                    "size": 74,
+                    "color": "#D8B36B",
+                    "motion": "travel_right",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "me01-particle",
+                    "kind": "particle",
+                    "x": 0.78,
+                    "y": 0.72,
+                    "size": 16,
+                    "color": "#E7DCC4",
+                    "motion": "drift",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "open_palms",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Sentence 1: familiar melodies can feel new through changing colours.",
+              "music_cue": "An original light-string motif opens the story."
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 3,
+              "end_seconds": 6.5,
+              "purpose": "context",
+              "visual_subject": "A familiar orchestral theme represented by original moving string-lines",
+              "setting": "Abstract musical space",
+              "visual_description": "A single gold string-line bends into a gentle arc while teal light moves behind it; no copied notation or recognizable recording imagery appears.",
+              "composition": "Macro view of one moving line with a deep background and clean negative space.",
+              "camera": {
+                "shot_size": "macro",
+                "movement": "tracking",
+                "angle": "side_angle",
+                "focus": "Gold line and nearest particle"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The teal background slowly shifts from dark to slightly brighter.",
+                "graphic_action": "The gold line bends into a new arc.",
+                "depth_motion": "A ring moves behind the line to create depth.",
+                "motion_rationale": "The abstract line suggests melodic shape without reproducing a copyrighted score."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "me02-note",
+                    "kind": "music_note",
+                    "x": 0.4,
+                    "y": 0.52,
+                    "size": 34,
+                    "color": "#D8B36B",
+                    "motion": "float",
+                    "period_seconds": 3
+                  },
+                  {
+                    "id": "me02-leaf",
+                    "kind": "leaf",
+                    "x": 0.68,
+                    "y": 0.32,
+                    "size": 24,
+                    "color": "#6F9B8D",
+                    "motion": "drift",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "me02-ring",
+                    "kind": "ring",
+                    "x": 0.78,
+                    "y": 0.7,
+                    "size": 46,
+                    "color": "#E7DCC4",
+                    "motion": "pulse",
+                    "period_seconds": 3.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Sentence 1: a familiar melody can be heard with fresh colour.",
+              "music_cue": "A light original string figure moves without quoting Mendelssohn."
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 6.5,
+              "end_seconds": 11,
+              "purpose": "reveal",
+              "visual_subject": "Presenter pointing toward a clean recording title treatment",
+              "setting": "Minimal concert-stage environment",
+              "visual_description": "The presenter points toward a simple text treatment naming Mendelssohn and the Scottish Chamber Orchestra, with no album cover or artist likeness.",
+              "composition": "Presenter right third; text left, large enough for phone reading; no overlap.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "pan",
+                "angle": "eye_level",
+                "focus": "Presenter gesture and title text"
+              },
+              "animation": {
+                "subject_action": "The presenter points toward the title and returns to neutral.",
+                "environment_motion": "A warm stage glow moves gently behind the text.",
+                "graphic_action": "The composer and ensemble names appear in two clean lines.",
+                "depth_motion": "A note symbol drifts behind the title without obscuring it.",
+                "motion_rationale": "The presenter makes the source-backed recording detail clear while avoiding copied album artwork."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "me03-light",
+                    "kind": "light_streak",
+                    "x": 0.3,
+                    "y": 0.46,
+                    "size": 78,
+                    "color": "#D8B36B",
+                    "motion": "travel_right",
+                    "period_seconds": 3.4
+                  },
+                  {
+                    "id": "me03-note",
+                    "kind": "music_note",
+                    "x": 0.7,
+                    "y": 0.38,
+                    "size": 32,
+                    "color": "#6F9B8D",
+                    "motion": "float",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "me03-spark",
+                    "kind": "spark",
+                    "x": 0.78,
+                    "y": 0.72,
+                    "size": 18,
+                    "color": "#E7DCC4",
+                    "motion": "flicker",
+                    "period_seconds": 1.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "point_left",
+                "expression": "neutral",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Sentence 2: the Scottish Chamber Orchestra released a new Mendelssohn recording.",
+              "music_cue": "A soft ensemble swell introduces the recording."
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 11,
+              "end_seconds": 15,
+              "purpose": "explanation",
+              "visual_subject": "Two sea-like orchestral arcs surrounding a gold melodic line",
+              "setting": "Forest-to-sea transition space",
+              "visual_description": "Two muted-teal wave arcs move around a gold string-line, visualising the two sea-swept overtures named by the review.",
+              "composition": "Wide diagonal composition with open space between the waves and the central line.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "orbit",
+                "angle": "three_quarter",
+                "focus": "Wave arcs and central gold line"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Two teal arcs travel in opposite directions.",
+                "graphic_action": "The gold line remains steady while the waves move around it.",
+                "depth_motion": "A small comet passes behind the central line.",
+                "motion_rationale": "The wave metaphor visualises the album pairing without implying a literal scene or copied score."
+              },
+              "procedural_scene": {
+                "environment": "space",
+                "objects": [
+                  {
+                    "id": "me04-leaf",
+                    "kind": "leaf",
+                    "x": 0.24,
+                    "y": 0.6,
+                    "size": 26,
+                    "color": "#6F9B8D",
+                    "motion": "sway",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "me04-comet",
+                    "kind": "comet",
+                    "x": 0.62,
+                    "y": 0.4,
+                    "size": 36,
+                    "color": "#D8B36B",
+                    "motion": "travel_right",
+                    "period_seconds": 4
+                  },
+                  {
+                    "id": "me04-particle",
+                    "kind": "particle",
+                    "x": 0.78,
+                    "y": 0.72,
+                    "size": 18,
+                    "color": "#E7DCC4",
+                    "motion": "drift",
+                    "period_seconds": 2.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "Sentence 3: the album pairs the overture with two sea-swept works.",
+              "music_cue": "A soft wave-like swell moves under the original motif."
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 15,
+              "end_seconds": 19.5,
+              "purpose": "reveal",
+              "visual_subject": "Fairy-like string lights moving with distinct character",
+              "setting": "Midnight forest clearing",
+              "visual_description": "Small gold lights dart in precise, separated paths among the trees, while muted teal haze gives the scene depth without turning it into a generic fantasy slideshow.",
+              "composition": "Close-up on three distinct light paths with clear foreground and background separation.",
+              "camera": {
+                "shot_size": "close_up",
+                "movement": "crane_up",
+                "angle": "low_angle",
+                "focus": "Nearest gold light and distant tree edge"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The forest haze shifts gently behind the lights.",
+                "graphic_action": "Three separate light paths dart, pause and resume.",
+                "depth_motion": "The nearest light passes in front of the distant tree silhouettes.",
+                "motion_rationale": "Distinct paths convey character and precision without imitating the referenced performance."
+              },
+              "procedural_scene": {
+                "environment": "forest_dusk",
+                "objects": [
+                  {
+                    "id": "me05-note",
+                    "kind": "music_note",
+                    "x": 0.36,
+                    "y": 0.46,
+                    "size": 30,
+                    "color": "#D8B36B",
+                    "motion": "travel_left",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "me05-ring",
+                    "kind": "ring",
+                    "x": 0.66,
+                    "y": 0.54,
+                    "size": 48,
+                    "color": "#6F9B8D",
+                    "motion": "pulse",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "me05-light",
+                    "kind": "light_streak",
+                    "x": 0.78,
+                    "y": 0.3,
+                    "size": 62,
+                    "color": "#E7DCC4",
+                    "motion": "travel_right",
+                    "period_seconds": 4.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "shape_match",
+              "narration_cue": "Sentence 4: the Guardian notes character across the ensemble.",
+              "music_cue": "The original string motif becomes lighter and more playful."
+            },
+            {
+              "id": "shot-06",
+              "start_seconds": 19.5,
+              "end_seconds": 23.5,
+              "purpose": "explanation",
+              "visual_subject": "Presenter explaining the layers of the ensemble",
+              "setting": "Concert stage with abstract string and horn-like light bands",
+              "visual_description": "The presenter gestures toward separate gold and teal bands that move together, representing ensemble colour without showing real performers or copied footage.",
+              "composition": "Presenter right-of-centre; layered bands left; clean phone-readable labels only if needed.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "truck_right",
+                "angle": "eye_level",
+                "focus": "Presenter and layered light bands"
+              },
+              "animation": {
+                "subject_action": "The presenter makes a small explanatory gesture and returns to neutral.",
+                "environment_motion": "Two light bands travel at slightly different depths.",
+                "graphic_action": "The bands briefly align, then separate again.",
+                "depth_motion": "A foreground orb passes behind the presenter.",
+                "motion_rationale": "The presenter connects the review's description of ensemble character to a readable visual metaphor."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "me06-gear",
+                    "kind": "gear",
+                    "x": 0.28,
+                    "y": 0.48,
+                    "size": 40,
+                    "color": "#6F9B8D",
+                    "motion": "rotate",
+                    "period_seconds": 3.8
+                  },
+                  {
+                    "id": "me06-leaf",
+                    "kind": "leaf",
+                    "x": 0.54,
+                    "y": 0.32,
+                    "size": 24,
+                    "color": "#D8B36B",
+                    "motion": "drift",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "me06-orb",
+                    "kind": "orb",
+                    "x": 0.78,
+                    "y": 0.68,
+                    "size": 28,
+                    "color": "#E7DCC4",
+                    "motion": "float",
+                    "period_seconds": 3.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "explain",
+                "expression": "speaking",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "luma_wipe",
+              "narration_cue": "The review describes character in the ensemble and fairy music.",
+              "music_cue": "A soft chord adds warmth beneath the presenter."
+            },
+            {
+              "id": "shot-07",
+              "start_seconds": 23.5,
+              "end_seconds": 27.5,
+              "purpose": "payoff",
+              "visual_subject": "Original violin-inspired motif travelling through the forest",
+              "setting": "Forest clearing opening into a concert-stage glow",
+              "visual_description": "A bright original melodic line travels between the trees and resolves into a warm gold note, creating a fresh musical response without quoting Mendelssohn.",
+              "composition": "Wide diagonal path from lower left to upper right; the final note remains unobstructed.",
+              "camera": {
+                "shot_size": "wide",
+                "movement": "dolly_out",
+                "angle": "slight_low_angle",
+                "focus": "Moving melodic line and final note"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "The forest glow brightens and then settles.",
+                "graphic_action": "The gold line travels toward one final note symbol.",
+                "depth_motion": "A comet crosses behind the line to create a sense of depth.",
+                "motion_rationale": "The payoff lets the story finish with original music rather than reproducing the album's score."
+              },
+              "procedural_scene": {
+                "environment": "forest_dusk",
+                "objects": [
+                  {
+                    "id": "me07-note",
+                    "kind": "music_note",
+                    "x": 0.48,
+                    "y": 0.54,
+                    "size": 42,
+                    "color": "#D8B36B",
+                    "motion": "travel_right",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "me07-comet",
+                    "kind": "comet",
+                    "x": 0.72,
+                    "y": 0.34,
+                    "size": 34,
+                    "color": "#6F9B8D",
+                    "motion": "orbit",
+                    "period_seconds": 4
+                  },
+                  {
+                    "id": "me07-spark",
+                    "kind": "spark",
+                    "x": 0.26,
+                    "y": 0.72,
+                    "size": 18,
+                    "color": "#E7DCC4",
+                    "motion": "flicker",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "The original motif becomes the distinct musical payoff.",
+              "music_cue": "A short original violin-inspired phrase resolves warmly."
+            },
+            {
+              "id": "shot-08",
+              "start_seconds": 27.5,
+              "end_seconds": 32,
+              "purpose": "ending",
+              "visual_subject": "Presenter beside the resolved gold note",
+              "setting": "Midnight forest edge with a warm stage glow",
+              "visual_description": "The presenter nods as the last note settles into a gold point of light and the forest returns to quiet teal haze.",
+              "composition": "Medium portrait with the note to one side and clear negative space around the presenter.",
+              "camera": {
+                "shot_size": "medium",
+                "movement": "locked_off",
+                "angle": "eye_level",
+                "focus": "Presenter expression and final note"
+              },
+              "animation": {
+                "subject_action": "The presenter nods in a supported looping upper-body gesture.",
+                "environment_motion": "The teal forest haze recedes gently.",
+                "graphic_action": "The final note contracts to a warm point.",
+                "depth_motion": "A single particle drifts out of focus.",
+                "motion_rationale": "A locked-off ending lets the original musical cadence feel deliberate and complete."
+              },
+              "procedural_scene": {
+                "environment": "forest_dusk",
+                "objects": [
+                  {
+                    "id": "me08-light",
+                    "kind": "light_streak",
+                    "x": 0.36,
+                    "y": 0.46,
+                    "size": 64,
+                    "color": "#D8B36B",
+                    "motion": "sway",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "me08-note",
+                    "kind": "music_note",
+                    "x": 0.64,
+                    "y": 0.54,
+                    "size": 40,
+                    "color": "#6F9B8D",
+                    "motion": "pulse",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "me08-particle",
+                    "kind": "particle",
+                    "x": 0.78,
+                    "y": 0.28,
+                    "size": 18,
+                    "color": "#E7DCC4",
+                    "motion": "drift",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "nod",
+                "expression": "smile",
+                "loop": true,
+                "cycle_duration_seconds": 2.6
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The story closes on renewed wonder, not a copied performance.",
+              "music_cue": "A final original cadence lands and fades naturally."
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "A 32-second, eight-beat arc with varied shot lengths: question, mechanism, proof, comparison, then a distinct musical landing.",
+          "transition_language": "Use match cuts for related shapes, short cuts for factual reveals, and dissolves only when the sound-space or story-world genuinely opens.",
+          "typography": "Large phone-readable sans-serif labels, short phrases only, warm ivory on midnight navy; no card-style subtitle boxes and no overlap with the presenter.",
+          "sound_design": "Original voiceover and original illustrative sound only; no sampled performance and no claim that the creator is playing.",
+          "music_mood": "An original restrained instrumental bed with a clear violin-inspired motif; never imitate or reproduce the referenced recording or score.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 2.4,
+              "event": "First gold note appears",
+              "reason": "Editorial target only; align the first note to a detected opening accent in the original bed."
+            },
+            {
+              "time_seconds": 14.8,
+              "event": "Sea-swept wave arcs open",
+              "reason": "Editorial target only; align the visual expansion to the measured mid-story musical event."
+            },
+            {
+              "time_seconds": 28,
+              "event": "Original motif resolves in the forest",
+              "reason": "Editorial target only; align the closing note to the measured cadence in the exact original audio."
+            }
+          ],
+          "final_payoff": "Resolve the visual mechanism into a short original violin-inspired cadence; this is an illustrative musical payoff, not a creator-recorded live performance."
+        },
+        "production_binding": {
+          "production_date": "2026-12-02",
+          "slot_id": "melody-stories",
+          "title": "How Mendelssohn's Fairy Music Feels New Again",
+          "topic": "A new Scottish Chamber Orchestra recording revisits Mendelssohn's A Midsummer Night's Dream and two sea-swept overtures.",
+          "narration_script": "Familiar melodies can feel new through changing colours. The Scottish Chamber Orchestra released a new Mendelssohn recording. Edinburgh Music Review says it pairs overture with sea-swept works. The Guardian still finds plenty of character throughout."
+        }
+      }
+    },
+    {
+      "production_date": "2026-12-02",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "editorial_plan_status": "not_prepared",
+      "production_status": "blocked_full_body_rig_and_creator_recording",
+      "topic": "Creator-recorded violin performance with a completed full-body violin/bow/finger rig and note-synchronised animation.",
+      "blocked_reason": "Real Performance is not production-ready: the current renderer requires PR #130's completed full-body rig, independently approved violin/bow props and note-synchronised performance animation; the current daily renderer supports only the upper-body presenter. No creator-recorded PCM WAV is available to the unattended runner. Synthetic or sampled audio will not be presented as the creator's live playing."
+    }
+  ]
+}
