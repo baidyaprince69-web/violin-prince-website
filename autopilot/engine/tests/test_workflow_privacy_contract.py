@@ -1,10 +1,18 @@
 """Privacy and direct-publication regression checks for the Autopilot workflow."""
 from __future__ import annotations
 
+import copy
+import tempfile
 import unittest
 from pathlib import Path
 
-from full_body_performance_rig import _build_premium_character_quality_gate
+import numpy as np
+from PIL import Image, ImageDraw
+
+from full_body_performance_rig import (
+    _build_instrument_occlusion_report,
+    _build_premium_character_quality_gate,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "violin-prince-autopilot.yml"
@@ -50,6 +58,104 @@ class WorkflowPublicationContractTests(unittest.TestCase):
                             for item in report["release_blockers"]))
         self.assertTrue(all("mesh deformation" not in item
                             for item in report["release_blockers"]))
+
+    def test_instrument_occlusion_report_checks_grip_order_and_duplicate_static_bow(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            canvas_width, canvas_height = 80, 60
+
+            violin = Image.new("RGBA", (30, 12), (128, 58, 35, 0))
+            ImageDraw.Draw(violin).rounded_rectangle(
+                (1, 1, 28, 10), radius=3, fill=(128, 58, 35, 255)
+            )
+            violin.save(root / "violin.png")
+
+            bow = Image.new("RGBA", (45, 40), (0, 0, 0, 0))
+            ImageDraw.Draw(bow).line(
+                (8, 35, 40, 2), fill=(70, 45, 27, 255), width=3
+            )
+            bow.save(root / "bow.png")
+
+            hand = Image.new("RGBA", (15, 15), (184, 125, 90, 255))
+            hand.save(root / "left-hand.png")
+
+            bow_mask = np.zeros((canvas_height, canvas_width), dtype=np.uint8)
+            bow_alpha = np.asarray(bow.getchannel("A"), dtype=np.uint8)
+            bow_mask[10:50, 10:55] = bow_alpha
+            violin_mask = np.zeros_like(bow_mask)
+            violin_alpha = np.asarray(violin.getchannel("A"), dtype=np.uint8)
+            violin_mask[20:32, 25:55] = violin_alpha
+
+            source_alpha = np.full((canvas_height, canvas_width), 255, dtype=np.uint8)
+            source_alpha[bow_mask > 12] = 0
+
+            def save_canvas(name, alpha):
+                rgba = np.zeros((canvas_height, canvas_width, 4), dtype=np.uint8)
+                rgba[:, :, :3] = (35, 40, 48)
+                rgba[:, :, 3] = alpha
+                Image.fromarray(rgba, mode="RGBA").save(root / name)
+
+            save_canvas("torso.png", source_alpha)
+            save_canvas("base.png", source_alpha)
+            save_canvas("head.png", np.zeros_like(source_alpha))
+            save_canvas("face.png", np.zeros_like(source_alpha))
+
+            character = {
+                "canvas": {"width": canvas_width, "height": canvas_height},
+                "props": {
+                    "violin": {
+                        "src": "violin.png", "x": 25, "y": 20,
+                        "width": 30, "height": 12, "z_index": 25,
+                        "attach_to": "torso",
+                    },
+                    "bow": {
+                        "src": "bow.png", "x": 10, "y": 10,
+                        "width": 45, "height": 40, "z_index": 35,
+                        "attach_to": "left_hand",
+                    },
+                },
+                "layers": [
+                    {"role": "torso", "src": "torso.png", "x": 0, "y": 0, "z_index": 10},
+                    {"role": "head", "src": "head.png", "x": 0, "y": 0, "z_index": 50},
+                    {"role": "face", "src": "face.png", "x": 0, "y": 0, "z_index": 60},
+                    {"role": "left_hand", "src": "left-hand.png", "x": 15, "y": 32, "z_index": 40},
+                ],
+                "base_art": {"src": "base.png", "x": 0, "y": 0},
+            }
+            prop_masks = {"bow": bow_mask, "violin": violin_mask}
+
+            report = _build_instrument_occlusion_report(root, character, prop_masks)
+            self.assertEqual(report["status"], "passed")
+            self.assertTrue(all(report["checks"].values()))
+            self.assertGreater(
+                report["source_pixel_metrics"]["bowing_hand_bow_contact_pixels"], 0
+            )
+            self.assertGreater(
+                report["source_pixel_metrics"]["bow_violin_intersection_pixels"], 0
+            )
+            self.assertEqual(report["source_pixel_metrics"]["static_bow_residual_pixels"], 0)
+            self.assertTrue(report["visual_review_still_required"])
+
+            duplicate_character = copy.deepcopy(character)
+            duplicate_alpha = source_alpha.copy()
+            bow_y, bow_x = np.argwhere(bow_mask > 12)[0]
+            duplicate_alpha[bow_y, bow_x] = 255
+            save_canvas("torso-with-duplicate-bow.png", duplicate_alpha)
+            duplicate_character["layers"][0]["src"] = "torso-with-duplicate-bow.png"
+            duplicate_report = _build_instrument_occlusion_report(
+                root, duplicate_character, prop_masks
+            )
+            self.assertEqual(duplicate_report["status"], "blocked")
+            self.assertFalse(duplicate_report["checks"]["mobile_bow_absent_from_static_art"])
+            self.assertGreater(
+                duplicate_report["source_pixel_metrics"]["static_bow_residual_pixels"], 0
+            )
+
+            wrong_order = copy.deepcopy(character)
+            wrong_order["props"]["bow"]["z_index"] = 20
+            order_report = _build_instrument_occlusion_report(root, wrong_order, prop_masks)
+            self.assertEqual(order_report["status"], "blocked")
+            self.assertFalse(order_report["checks"]["violin_bow_hand_z_order"])
 
     def test_four_ist_cron_slots_are_declared_once(self):
         expected = [
