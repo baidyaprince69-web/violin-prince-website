@@ -318,11 +318,10 @@ def build_global_director_batch(
     all_topics = engine.all_researched_topics()
     recent_topics = list(all_topics[-100:])
     if previous_run_record:
-        for research_item in previous_run_record.get("research_items", []):
-            if isinstance(research_item, dict):
-                prior_title = str(research_item.get("title") or "").strip()
-                if prior_title:
-                    recent_topics.append(prior_title)
+        # The previous research_items list is an audit trail of every discovered
+        # lead, not a record of topics that were actually selected or published.
+        # Excluding all of those candidates on retry can erase the entire fresh
+        # research pool. Only verified story groups count as consumed topics.
         for group in previous_run_record.get("story_groups", []):
             if isinstance(group, dict):
                 prior_hint = str(group.get("topic_hint") or "").strip()

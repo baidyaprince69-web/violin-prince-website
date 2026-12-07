@@ -93,6 +93,63 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertIn("no run ledger", record["recovery_reason"])
 
 
+    def test_retry_keeps_unselected_research_leads_but_excludes_verified_story_groups(self):
+        batch_path = self._batch_path()
+        batch_path.parent.mkdir(parents=True)
+        batch_path.write_text(json.dumps({
+            "schema_version": 1,
+            "production_date": "2026-12-04",
+            "plans": [
+                {
+                    "production_date": "2026-12-04",
+                    "slot_id": slot,
+                    "slot_status": "blocked",
+                    "blocked_reason": "Previous research did not produce a verified group.",
+                }
+                for slot in SLOT_CATALOG
+            ],
+        }), encoding="utf-8")
+
+        ledger_path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
+        ledger_path.parent.mkdir(parents=True)
+        ledger_path.write_text(json.dumps({
+            "status": "completed_with_blocked_slots",
+            "attempt_number": 2,
+            "research_items": [
+                {"title": "Unselected candidate from previous research scan"},
+                {"title": "Previously verified violin resonance story"},
+            ],
+            "story_groups": [
+                {"topic_hint": "Previously verified violin resonance story"},
+            ],
+        }), encoding="utf-8")
+
+        candidates = [
+            {
+                "title": "Unselected candidate from previous research scan",
+                "url": "https://publisher.example/unselected-candidate",
+            },
+            {
+                "title": "Previously verified violin resonance story",
+                "url": "https://publisher.example/previously-used-story",
+            },
+        ]
+
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=candidates),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]) as discover,
+        ):
+            result = generator.build_global_director_batch(
+                self.root, production_date="2026-12-04", now=self.now, dry_run=True
+            )
+
+        self.assertEqual(result["status"], "completed_with_blocked_slots")
+        passed_to_discovery = discover.call_args.args[0]
+        passed_titles = {item["title"] for item in passed_to_discovery}
+        self.assertIn("Unselected candidate from previous research scan", passed_titles)
+        self.assertNotIn("Previously verified violin resonance story", passed_titles)
+
     def test_existing_run_claim_requires_reconciliation_not_repeat_research(self):
         path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
         path.parent.mkdir(parents=True)
