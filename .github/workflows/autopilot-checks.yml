@@ -16,6 +16,7 @@ on:
       - ".github/workflows/youtube-connection-check.yml"
       - ".github/workflows/autopilot-checks.yml"
       - ".github/workflows/global-director-daily-batch.yml"
+      - ".github/workflows/master-creative-director-freellmapi.yml"
   pull_request:
     paths:
       - "autopilot/**"
@@ -105,6 +106,11 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_director_provider.py" -v
 
+      - name: Run FreeLLMAPI manual preview workflow safety contract tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: python -m unittest discover -s autopilot/engine/tests -p "test_freellmapi_director_workflow_contract.py" -v
+
       - name: Run FreeLLMAPI text-provider safety and routing tests
         env:
           PYTHONPATH: autopilot/engine
@@ -192,6 +198,7 @@ jobs:
           files = [
               ".github/workflows/autopilot-checks.yml",
               ".github/workflows/master-creative-director.yml",
+              ".github/workflows/master-creative-director-freellmapi.yml",
               ".github/workflows/violin-prince-autopilot.yml",
               ".github/workflows/violin-prince-run-now.yml",
               ".github/workflows/publisher-fallback.yml",
@@ -219,6 +226,7 @@ jobs:
           test -s autopilot/engine/character_rig.py
           test -s autopilot/engine/character_autorig.py
           test -s autopilot/engine/character_rig_test.py
+          test -s .github/workflows/master-creative-director-freellmapi.yml
 
 
       - name: Confirm the production runners contain no Cloudflare or Worker credentials

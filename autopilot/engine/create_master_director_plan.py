@@ -1,8 +1,8 @@
 """Source-verified Master Creative Director job for GitHub Actions.
 
 This command validates one ready queue story with the same publisher and
-narration gates used by scheduled production, then asks GitHub Copilot CLI for
-the v2 director plan. It writes a director plan and a per-shot layer-generation
+narration gates used by scheduled production, then asks the selected AI provider for
+the v3 director plan. It writes a director plan and a per-shot procedural
 brief only; it never renders or publishes.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -111,6 +112,7 @@ def create_master_director_plan(
     output_dir: str | Path,
     *,
     preferences: dict[str, Any] | None = None,
+    provider: str = "copilot",
 ) -> dict[str, Any]:
     """Verify one rolling queue story, generate its director plan, and save artifacts."""
     selected, _plans, batch_date, batch_sha256 = _read_ready_story(
@@ -134,24 +136,40 @@ def create_master_director_plan(
         "verified_sources": verified_sources,
         "target_duration_seconds": verified_plan.get("target_duration_seconds"),
     }
+    selected_provider = str(provider or "copilot").strip().casefold()
+    if selected_provider == "copilot":
+        generate_provider = generate_director_plan
+        provider_error = CopilotDirectorError
+        provider_label = "GitHub Copilot"
+    elif selected_provider == "freellmapi":
+        from freellmapi_director_provider import (  # noqa: E402
+            FreeLLMAPIError,
+            generate_director_plan as generate_freellmapi_director_plan,
+        )
+        generate_provider = generate_freellmapi_director_plan
+        provider_error = FreeLLMAPIError
+        provider_label = "FreeLLMAPI"
+    else:
+        raise DirectorJobError("Unsupported Master Director provider: " + selected_provider)
+
     try:
-        director_plan = generate_director_plan(
+        director_plan = generate_provider(
             source_context,
             creator_preferences=preferences,
         )
-    except CopilotDirectorError as exc:
-        raise DirectorJobError("GitHub Copilot Master Director failed: " + str(exc)) from exc
+    except provider_error as exc:
+        raise DirectorJobError(provider_label + " Master Director failed: " + str(exc)) from exc
 
     provider_metadata = director_plan.get("_director_provider")
     contract_version = str((provider_metadata or {}).get("contract_version") or "")
     if contract_version != "violin-prince-master-director-v3":
         raise DirectorJobError(
-            "Copilot returned a director plan from an unexpected contract version; expected v3."
+            provider_label + " returned a director plan from an unexpected contract version; expected v3."
         )
 
     if director_plan.get("render_mode") != "procedural_2d":
         raise DirectorJobError(
-            "Master Director v3 must return render_mode='procedural_2d'; "
+            provider_label + " Master Director v3 must return render_mode='procedural_2d'; "
             "image-layer plans are not accepted by this renderer."
         )
 
@@ -201,6 +219,8 @@ def create_master_director_plan(
         "storyboard_duration_seconds": director_plan["storyboard"]["duration_seconds"],
         "shot_count": len(director_plan["storyboard"]["shots"]),
         "visual_concept": director_plan["visual_concept"]["concept_name"],
+        "director_provider": (director_plan.get("_director_provider") or {}).get("provider", selected_provider),
+        "director_model": (director_plan.get("_director_provider") or {}).get("model"),
         "palette": director_plan["visual_concept"]["palette"],
         "source_count": len(verified_sources),
         "master_director_plan": str(plan_path),
@@ -215,17 +235,24 @@ def create_master_director_plan(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate a source-verified procedural Master Creative Director v3 plan with GitHub Copilot."
+        description="Generate a source-verified procedural Master Creative Director v3 plan with a selected AI provider."
     )
     parser.add_argument("--batch", required=True, help="Path to the immutable four-slot daily batch JSON.")
     parser.add_argument("--slot-id", required=True, choices=tuple(SLOT_CATALOG))
     parser.add_argument("--output-dir", default="work/master-director")
+    parser.add_argument(
+        "--provider",
+        choices=("copilot", "freellmapi"),
+        default=os.environ.get("MASTER_DIRECTOR_PROVIDER", "copilot").strip().casefold(),
+        help="AI provider for the Director plan; defaults to the existing Copilot route.",
+    )
     args = parser.parse_args()
     try:
         create_master_director_plan(
             args.batch,
             args.slot_id,
             args.output_dir,
+            provider=args.provider,
         )
         return 0
     except Exception as exc:

@@ -1517,6 +1517,29 @@ export function compileMotionTracks(project, { fps = 25 } = {}) {
       const cameraDuration = Math.max(0.08, Number(scene.camera_motion_duration) || sceneDuration);
       addKeyframes(scene.id + "-camera-world", { transform: cameraKeyframes },
         cameraStart, cameraDuration, scene.camera_easing || "ease-in-out");
+
+      // A moving camera must carry the three environment depth planes even
+      // for non-Director scene modes such as the daily cover-performance path.
+      // The build validator uses the same contract for every stagecraft scene.
+      if (scene.stagecraft && hasDirectedCamera &&
+          String(scene.director_camera.movement).toLowerCase() !== "locked_off") {
+        for (const depthPlane of ["background", "midground", "foreground"]) {
+          const values = directorDepthPlaneParallaxKeyframes(
+            scene.director_camera, Number(scene.editorial_index) || 0, depthPlane
+          );
+          if (new Set(values).size < 2) continue;
+          const target = scene.id + "-stagecraft-plane-" + depthPlane;
+          addKeyframes(
+            target,
+            { transform: values },
+            cameraStart,
+            cameraDuration,
+            scene.camera_easing || "ease-in-out"
+          );
+          tracks.at(-1).camera_parallax_depth_plane = depthPlane;
+          tracks.at(-1).camera_parallax_source = "scene_camera";
+        }
+      }
     }
 
     const brandId = scene.id + "-brand";
