@@ -2,9 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-08",
+  "request_id": "daily-batch-2026-12-08-attempt-2",
   "production_date": "2026-12-08",
-  "requested_at_ist": "2026-12-07T23:43:17+05:30",
+  "requested_at_ist": "2026-12-07T23:45:00+05:30",
   "requested_by": "creator",
-  "source": "explicit creator request to restore the daily content pipeline"
+  "source": "explicit creator request to restore the daily content pipeline",
+  "attempt": 2,
+  "retry_reason": "First push run stopped before research because workflow date resolver import path was missing; corrected in PR #166."
 }
