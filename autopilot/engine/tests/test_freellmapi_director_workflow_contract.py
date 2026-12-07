@@ -25,7 +25,7 @@ class FreeLLMApiDirectorWorkflowContractTests(unittest.TestCase):
         self.assertIn('root / ".autopilot" / "daily-batches"', self.source)
         self.assertIn("requested.is_absolute()", self.source)
         self.assertIn('".." in requested.parts', self.source)
-        self.assertIn("candidate.resolve(strict=True)", self.source)
+        self.assertIn("(root / requested).resolve(strict=True)", self.source)
 
     def test_no_publishing_credentials_or_uploader_are_configured(self):
         for forbidden in (
@@ -40,7 +40,8 @@ class FreeLLMApiDirectorWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("${{ secrets.", self.source)
 
     def test_ephemeral_gateway_and_credentials_are_removed_and_only_preview_artifacts_are_uploaded(self):
-        self.assertIn("keyless-only", self.source)
+        self.assertIn("freellmapi/bootstrap.mjs", self.source)
+        self.assertIn("freellmapi/get-gateway-key.mjs", self.source)
         self.assertIn("freellmapi-config.json", self.source)
         self.assertIn("freellmapi-runtime.json", self.source)
         self.assertIn("freellmapi-api-key.txt", self.source)
