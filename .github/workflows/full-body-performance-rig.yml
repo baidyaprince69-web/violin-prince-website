@@ -14,6 +14,16 @@ on:
       - "autopilot/engine/**"
       - ".github/workflows/full-body-performance-rig.yml"
   workflow_dispatch:
+    inputs:
+      visual_review_approved:
+        description: >-
+          Set true only after watching a previous full-body-character-only-review
+          artifact and approving continuation to the non-publishing 24-second
+          Master Director and cinematic integration preview. This does not
+          approve production or publishing.
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +39,7 @@ jobs:
     env:
       PUBLISH_ENABLED: "false"
       AUTOPILOT_ENABLED: "false"
-      MASTER_DIRECTOR_VISUAL_REVIEW_APPROVED: "false"
+      MASTER_DIRECTOR_VISUAL_REVIEW_APPROVED: ${{ github.event_name == 'workflow_dispatch' && inputs.visual_review_approved && 'true' || 'false' }}
       HYPERFRAMES_NO_UPDATE_CHECK: "1"
       CI: "true"
     steps:
