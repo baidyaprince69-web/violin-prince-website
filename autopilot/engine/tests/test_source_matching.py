@@ -15,12 +15,14 @@ import run as pipeline
 
 
 def _select_verified_test_sources(plan, sources, **kwargs):
-    """Mark synthetic unit-test records as verified article pages with known dates."""
+    """Mark synthetic articles as verified and evaluate them against a fixed test date."""
     for item in sources:
         if isinstance(item, dict):
             item.setdefault("article_page_verified", True)
             item.setdefault("article_page_kind", "article_metadata")
             item.setdefault("published_at_utc", "2026-11-14T12:00:00Z")
+    # Source freshness tests must not change outcome as the real calendar advances.
+    kwargs.setdefault("as_of", pipeline.datetime(2026, 11, 14, 12, tzinfo=pipeline.timezone.utc))
     return pipeline.select_verified_story_sources(plan, sources, **kwargs)
 
 
