@@ -119,19 +119,23 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 42,
-  "progress_updated_at": "2026-12-08T19:14:09.714624+00:00",
+  "progress_updated_at": "2026-12-08T19:36:10.746932+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
   "current_news_discovery_note": "",
   "verified_story_group_count": 2,
-  "selected_story_group_ids": [],
+  "selected_story_group_ids": [
+    "STORY_DDE2D8D3EC39"
+  ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -532,9 +536,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: No reference candidates were supplied. | Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. violin soundpost coupling front and back plates: Story quality gate blocked: timeline event '0-8s: Scene 1' cannot be linked to any verified direct publisher article with matching evidence."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: response remained truncated after the same-model expanded-token retry; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; reflection/beam-contributor: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; particle-ai/particle-1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys. This request pinned model 'particle-ai/particle-"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4762d6fdedce7c17905fb096510b4f4126ba9cf4b31101bbc2c3eba8b67a25a5"
+  "batch_sha256": "985b4d635e775686471c55d4854da3ce5bf93a065dd719b14cf5c6adff20e85d"
 }
