@@ -712,6 +712,37 @@ def _story_article_eligibility(item, as_of=None):
         return False, "published_more_than_seven_days_ago", freshness
     return True, "", freshness
 
+def _evergreen_reference_eligibility(item, as_of=None):
+    """Validate a stable educational reference without treating it as breaking news."""
+    freshness = article_freshness(item, as_of=as_of)
+    if not is_direct_publisher_article(item):
+        return False, "not_an_article_specific_publisher_page", freshness
+    if item.get("article_page_verified") is not True:
+        return False, "article_page_not_verified", freshness
+    if len(str(item.get("evidence_text") or "").strip()) < 120:
+        return False, "readable_reference_evidence_too_short", freshness
+    if freshness.get("freshness_status") == "invalid_future_date":
+        return False, "reference_publication_date_is_in_the_future", freshness
+    return True, "", freshness
+
+
+EVERGREEN_REFERENCE_HOSTS = frozenset({
+    "nature.com", "frontiersin.org", "sciencedirect.com", "springer.com",
+    "wiley.com", "aip.org", "physicsworld.com", "soundonsound.com",
+    "thestrad.com", "theviolinchannel.com", "violinist.com",
+    "openmusictheory.com", "musictheory.net", "khanacademy.org",
+    "britannica.com", "libretexts.org", "pressbooks.pub",
+})
+
+
+def _is_authoritative_evergreen_reference(value):
+    host = _normalized_publisher_domain(value)
+    if not host:
+        return False
+    if host.endswith((".edu", ".gov", ".ac.uk", ".edu.au", ".gov.uk")):
+        return True
+    return any(host == domain or host.endswith("." + domain) for domain in EVERGREEN_REFERENCE_HOSTS)
+
 
 
 def is_direct_publisher_article(item):
@@ -1128,6 +1159,21 @@ def source_supports_story(plan, item, minimum_score=0.20):
         str(item.get(key, "")) for key in ("title", "evidence_text")
     ))
     return any(group.issubset(article) for group in anchors)
+
+def source_supports_evergreen_reference(plan, item, minimum_score=0.18):
+    """Require several topic-specific terms without treating a sentence-case first word as a person."""
+    core = source_tokens(" ".join(
+        str(plan.get(key, "")) for key in ("topic", "title", "description", "core_claim")
+    ))
+    article = source_tokens(" ".join(
+        str(item.get(key, "")) for key in ("title", "evidence_text")
+    ))
+    distinctive = core - _GENERIC_ENTITY_WORDS
+    shared = distinctive.intersection(article)
+    return (
+        source_relevance_score(plan, item) >= minimum_score
+        and len(shared) >= min(3, len(distinctive))
+    )
 
 
 def _normalized_publisher_domain(value):
@@ -2317,11 +2363,18 @@ def discover_source_first_story_groups(research_items, max_seed_queries=2, max_p
             continue
         topical = len(_music_relevance_tokens(title).intersection(music_terms))
         direct = 1 if is_direct_publisher_article(item) else 0
-        seed_candidates.append((topical * 3 + direct, len(title), item))
+        # Spend the bounded expansion budget on current reporting first. Older
+        # evergreen leads remain a fallback, but must not outrank fresh candidates
+        # merely because their headlines contain more music keywords.
+        recency = _article_recency_priority(item, as_of=as_of)
+        seed_candidates.append((recency, topical * 3 + direct, len(title), item))
 
-    seed_candidates.sort(key=lambda entry: (entry[0], entry[1]), reverse=True)
+    seed_candidates.sort(
+        key=lambda entry: (entry[0][0], entry[0][1], entry[1], entry[2]),
+        reverse=True,
+    )
     queried = 0
-    for _score, _length, seed in seed_candidates:
+    for _recency, _score, _length, seed in seed_candidates:
         seed_url = source_key(seed.get("url"))
         if seed_url in represented_urls:
             continue
@@ -2585,8 +2638,143 @@ def validate_narration_against_sources(plan, verified_sources):
     return evidence_records
 
 
+def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
+    """Build one original-explainer evidence group from older or current reference articles."""
+    search_topic = re.sub(r"\s+", " ", str(topic or "")).strip()
+    if len(search_topic) < 12:
+        raise PipelineError("AI-generated evergreen topic is too short to research safely.")
+
+    topic_plan = {
+        "topic": search_topic.casefold(),
+        "title": search_topic.casefold(),
+        "description": search_topic.casefold(),
+    }
+    candidates = []
+    for item in planner_research_items(research_items):
+        eligible, _reason, freshness = _evergreen_reference_eligibility(item, as_of=as_of)
+        if not eligible:
+            continue
+        domain = _normalized_publisher_domain(
+            item.get("publisher_domain") or urlparse(item.get("url", "")).netloc
+        )
+        family = publisher_family_domain(domain)
+        key = source_key(item.get("url"))
+        if not domain or not family or not key or not _is_authoritative_evergreen_reference(domain):
+            continue
+        if not source_supports_evergreen_reference(topic_plan, item, minimum_score=0.14):
+            continue
+        candidate = dict(item)
+        candidate["publisher_domain"] = domain
+        candidate["publisher_family"] = family
+        candidate["evergreen_reference_eligible"] = True
+        candidate["evidence_mode"] = "evergreen_reference"
+        candidate["reference_age_hours"] = freshness.get("age_hours")
+        candidate["reference_publication_date"] = freshness.get("published_at_utc") or ""
+        candidates.append(candidate)
+
+    candidates.sort(
+        key=lambda item: (
+            source_relevance_score(topic_plan, item),
+            len(str(item.get("evidence_text") or "")),
+        ),
+        reverse=True,
+    )
+    selected = []
+    families = set()
+    for item in candidates:
+        family = item["publisher_family"]
+        if family in families:
+            continue
+        if any(source_content_similarity(item, chosen) >= 0.82 for chosen in selected):
+            continue
+        selected.append(item)
+        families.add(family)
+        if len(selected) >= 4:
+            break
+
+    if len(selected) < 2:
+        raise PipelineError(
+            "AI original-explainer fallback could not verify two independent authoritative reference pages "
+            "for this topic. No factual story was generated."
+        )
+
+    source_ids = [str(item.get("source_id") or "") for item in selected]
+    identity = "|".join(sorted(source_key(item.get("url")) for item in selected))
+    group_id = "EVERGREEN_" + hashlib.sha256(
+        (search_topic.casefold() + "|" + identity).encode("utf-8")
+    ).hexdigest()[:12].upper()
+    return {
+        "group_id": group_id,
+        "topic_hint": search_topic[:220],
+        "evidence_mode": "evergreen_reference",
+        "source_ids": source_ids,
+        "publisher_families": sorted(families),
+        "independent_publisher_count": len(families),
+        "sources": selected,
+        "evidence_characters": sum(len(str(item.get("evidence_text") or "")) for item in selected),
+    }
+
+
+def generate_evergreen_story_seed(slot_id, allowed_story_types, recent_topics=None):
+    """Ask the model for an original educational angle, not a purported news event."""
+    allowed = [str(value).strip() for value in (allowed_story_types or []) if str(value).strip()]
+    if not allowed:
+        raise PipelineError("No evergreen story types are configured for this production slot.")
+    result = ai("text-generation", {
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are the original-story concept editor for Violin Prince. Generate one evergreen "
+                    "music explainer concept that an AI writer can turn into an original 20-24 second story. "
+                    "This is not news reporting. Do not invent a recent event, named person, quote, statistic, "
+                    "measurement, study result or product launch. Choose a stable, teachable question about violin "
+                    "physics, instrument construction, acoustics, music production, audio technology, melody, "
+                    "harmony, rhythm, composition or song structure. The topic must be fact-checkable using "
+                    "independent university, scientific, professional or established educational references. "
+                    "Return JSON only with story_type, topic, title and search_query. story_type must be exactly "
+                    "one of: " + ", ".join(allowed) + "."
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    "Create one distinct original explainer angle for slot " + str(slot_id) + ". Avoid previously "
+                    "used topics: " + json.dumps(recent_topics or [], ensure_ascii=False) +
+                    ". Return one concise search query for authoritative reference articles. Do not write the script yet."
+                ),
+            },
+        ],
+        "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
+        "max_completion_tokens": 650,
+        "temperature": 0.55,
+    })
+    seed = parse_planner_result(result)
+    if seed.get("skip"):
+        raise PipelineError("Editorial agent skipped the evergreen concept request.")
+    story_type = str(seed.get("story_type") or "").strip()
+    topic = re.sub(r"\s+", " ", str(seed.get("topic") or "")).strip()
+    title = re.sub(r"\s+", " ", str(seed.get("title") or "")).strip()
+    search_query = re.sub(r"\s+", " ", str(seed.get("search_query") or "")).strip()
+    if story_type not in set(allowed):
+        raise PipelineError("AI evergreen concept selected a story_type outside this slot's contract.")
+    if not topic or not title or len(topic) < 12 or len(topic) > 180 or len(search_query) < 8:
+        raise PipelineError("AI evergreen concept is missing a specific topic, title or research query.")
+    prohibited = re.compile(r"\b(?:today|yesterday|tomorrow|this week|breaking|latest|announced|launches|awarded|winner)\b", re.I)
+    if prohibited.search(" ".join((topic, title, search_query))):
+        raise PipelineError("AI evergreen concept drifted into time-sensitive news wording.")
+    return {
+        "story_type": story_type,
+        "topic": topic,
+        "title": title,
+        "description": search_query,
+        "evidence_mode": "evergreen_reference",
+    }
+
+
 def select_verified_story_sources(
-    plan, research_items, minimum_sources=2, allowed_source_ids=None, as_of=None
+    plan, research_items, minimum_sources=2, allowed_source_ids=None, as_of=None,
+    evidence_mode="news",
 ):
     """Select only eligible articles from the planner's immutable source group."""
     compact = planner_research_items(research_items)
@@ -2599,8 +2787,18 @@ def select_verified_story_sources(
         source_id = str(item.get("source_id") or "").strip()
         if allowed_ids is not None and source_id not in allowed_ids:
             continue
-        eligible, _reason, freshness = _story_article_eligibility(item, as_of=as_of)
-        if not eligible or not source_supports_story(plan, item):
+        eligibility = (
+            _evergreen_reference_eligibility(item, as_of=as_of)
+            if evidence_mode == "evergreen_reference"
+            else _story_article_eligibility(item, as_of=as_of)
+        )
+        eligible, _reason, freshness = eligibility
+        supports = (
+            source_supports_evergreen_reference(plan, item)
+            if evidence_mode == "evergreen_reference"
+            else source_supports_story(plan, item)
+        )
+        if not eligible or not supports:
             continue
         score = source_relevance_score(plan, item)
         ranked.append((
@@ -2646,9 +2844,14 @@ def select_verified_story_sources(
     if len(selected) < minimum_sources:
         available = ", ".join(sorted(publisher_families)) or "none"
         scope_note = " inside the selected story group" if allowed_ids is not None else ""
+        window_note = (
+            "from independently verified evergreen reference pages"
+            if evidence_mode == "evergreen_reference"
+            else "inside the seven-day publication window"
+        )
         raise PipelineError(
             f"Story quality gate blocked: only {len(selected)} relevant direct publisher source(s){scope_note} "
-            f"inside the seven-day publication window were found; at least {minimum_sources} independent publishers are required. "
+            f"{window_note}; at least {minimum_sources} independent publishers are required. "
             f"Verified domains: {available}. No visuals were generated."
         )
     if allowed_ids is not None and not {
@@ -2658,7 +2861,10 @@ def select_verified_story_sources(
     return selected
 
 
-def prepare_story_with_source_recovery(items, recent=None, seo_context=None, max_candidates=2, as_of=None, allowed_story_types=None, story_groups=None):
+def prepare_story_with_source_recovery(
+    items, recent=None, seo_context=None, max_candidates=2, as_of=None,
+    allowed_story_types=None, story_groups=None, evidence_mode="news",
+):
     """Select only from fresh article groups not already covered in prior research history."""
     story_groups = list(story_groups) if story_groups is not None else discover_source_first_story_groups(items, as_of=as_of)
     if recent:
@@ -2691,6 +2897,7 @@ def prepare_story_with_source_recovery(items, recent=None, seo_context=None, max
                 story_groups=story_groups,
                 excluded_group_ids=excluded_group_ids,
                 allowed_story_types=allowed_story_types,
+                evidence_mode=evidence_mode,
             )
             selected_group_id = str((plan.get("source_group") or {}).get("group_id") or "")
             selected_group = next(
@@ -2719,6 +2926,12 @@ def prepare_story_with_source_recovery(items, recent=None, seo_context=None, max
                     "Story quality gate blocked: approved Violin Prince format check failed: "
                     + " ".join(creative_issues)
                 )
+            plan["evidence_mode"] = evidence_mode
+            plan["content_origin"] = (
+                "ai_original_evergreen_explainer"
+                if evidence_mode == "evergreen_reference"
+                else "source_verified_current_story"
+            )
             plan["creative_direction_version"] = CREATIVE_DIRECTION_VERSION
             plan["channel_fit"] = channel_fit_report(plan)
 
@@ -2735,6 +2948,7 @@ def prepare_story_with_source_recovery(items, recent=None, seo_context=None, max
                 minimum_sources=2,
                 allowed_source_ids=selected_group.get("source_ids", []),
                 as_of=as_of,
+                evidence_mode=evidence_mode,
             )
             try:
                 validate_narration_against_sources(plan, verified_sources)
@@ -3027,30 +3241,43 @@ def build_story_quality_report(plan, selected_sources, date_check, as_of=None):
         }
         for item in selected_sources
     ]
+    evergreen_reference_mode = plan.get("evidence_mode") == "evergreen_reference"
     freshness_passed = (
         len(freshness_records) >= 2
-        and all(
-            item.get("freshness_status") in ("preferred", "acceptable")
-            and item.get("age_hours") is not None
-            and item.get("age_hours") <= FRESHNESS_MAX_AGE_HOURS
-            for item in freshness_records
+        and (
+            evergreen_reference_mode
+            or all(
+                item.get("freshness_status") in ("preferred", "acceptable")
+                and item.get("age_hours") is not None
+                and item.get("age_hours") <= FRESHNESS_MAX_AGE_HOURS
+                for item in freshness_records
+            )
         )
     )
     freshness_report = {
-        "status": "passed" if freshness_passed else "blocked",
+        "status": (
+            "not_required_for_evergreen_reference"
+            if evergreen_reference_mode and freshness_passed
+            else "passed" if freshness_passed else "blocked"
+        ),
         "as_of_utc": (
             parse_publication_timestamp(as_of)[0].isoformat().replace("+00:00", "Z")
             if parse_publication_timestamp(as_of)[0] else datetime.now(timezone.utc).isoformat()
         ),
-        "preferred_hours": FRESHNESS_PREFERRED_HOURS,
-        "maximum_age_hours": FRESHNESS_MAX_AGE_HOURS,
+        "preferred_hours": None if evergreen_reference_mode else FRESHNESS_PREFERRED_HOURS,
+        "maximum_age_hours": None if evergreen_reference_mode else FRESHNESS_MAX_AGE_HOURS,
         "preferred_source_count": sum(1 for item in freshness_records if item.get("freshness_status") == "preferred"),
         "acceptable_older_source_count": sum(1 for item in freshness_records if item.get("freshness_status") == "acceptable"),
         "oldest_verified_source_age_hours": max(
             [float(item.get("age_hours") or 0) for item in freshness_records] or [0]
         ),
         "verified_sources": freshness_records,
-        "rule": "Prefer articles published within 50 hours; accept verified article pages up to 168 hours old.",
+        "rule": (
+            "Publication age is not a gate for evergreen reference material; direct page verification, "
+            "independent publishers and exact narration evidence remain mandatory."
+            if evergreen_reference_mode
+            else "Prefer articles published within 50 hours; accept verified article pages up to 168 hours old."
+        ),
     }
     passed = (
         len(selected_sources) >= 2
@@ -4034,7 +4261,10 @@ def _resolve_selected_story_group_id(plan, groups_by_id):
     return matching_groups[0] if len(matching_groups) == 1 else ""
 
 
-def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_group_ids=None, allowed_story_types=None):
+def make_plan(
+    items, recent=None, seo_context=None, story_groups=None, excluded_group_ids=None,
+    allowed_story_types=None, evidence_mode="news",
+):
     groups_by_id = {}
     eligible_story_groups = []
     if story_groups is not None:
@@ -4048,7 +4278,11 @@ def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_
                 if isinstance(item, dict)
                 and is_direct_publisher_article(item)
                 and item.get("article_page_verified") is True
-                and item.get("freshness_eligible") is True
+                and (
+                    item.get("evergreen_reference_eligible") is True
+                    if evidence_mode == "evergreen_reference"
+                    else item.get("freshness_eligible") is True
+                )
             ]
             families = {
                 publisher_family_domain(
@@ -4161,6 +4395,14 @@ def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_
         "tell one connected story. The graphic_detail may use only sourced facts or the narration; never invent a "
         "number, date, measurement, comparison or statistic. If no suitable music-fact story exists, return skip."
     )
+    if evidence_mode == "evergreen_reference":
+        system += (
+            " This is an AI-generated original evergreen explainer, not a news recap. The concept, title, "
+            "narrative framing and script must be original; the factual mechanism must be grounded only in the "
+            "supplied readable reference articles. Reference pages may be older than seven days because the "
+            "subject is stable, but they must still be direct, readable, independently published pages. "
+            "Avoid current-event claims and never imply this is newly discovered or newly announced."
+        )
     if allowed_story_types:
         allowed_types = [str(value).strip() for value in allowed_story_types if str(value).strip()]
         if not allowed_types:
@@ -4199,6 +4441,9 @@ def make_plan(items, recent=None, seo_context=None, story_groups=None, excluded_
     })
 
     plan = parse_planner_result(result)
+    if evidence_mode == "evergreen_reference":
+        plan["evidence_mode"] = "evergreen_reference"
+        plan["content_origin"] = "ai_original_evergreen_explainer"
     if plan.get("skip"):
         raise PipelineError("Editorial agent skipped: " + str(plan.get("reason", ""))[:200])
 

@@ -1,5 +1,6 @@
 # CI retrigger: validate the latest music-relevance regression tests.
 """Tests for evidence-first article discovery and story grouping."""
+import json
 import os
 import sys
 import tempfile
@@ -588,6 +589,210 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
                 self.assertTrue(diagnostics.is_file())
             finally:
                 pipeline.WORK = original_work
+
+    def test_source_first_expansion_prioritizes_fresh_music_seed_before_older_headlines(self):
+        as_of = datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc)
+        older_but_topical = {
+            "title": "Music composition, harmony, orchestra, violin and symphony developments",
+            "url": "https://archive.example.com/music/old-review",
+            "publisher_domain": "archive.example.com",
+            "published_at_utc": "2026-06-01T08:00:00Z",
+        }
+        recent = {
+            "title": "New violin bow material study reveals acoustic changes",
+            "url": "https://strings.example.com/research/violin-bow-material",
+            "publisher_domain": "strings.example.com",
+            "published_at_utc": "2026-12-07T08:00:00Z",
+        }
+
+        with tempfile.TemporaryDirectory() as folder:
+            original_work = pipeline.WORK
+            try:
+                pipeline.WORK = Path(folder)
+                with patch.object(
+                    pipeline,
+                    "research_story_sources",
+                    return_value=[],
+                ) as targeted_search:
+                    pipeline.discover_source_first_story_groups(
+                        [older_but_topical, recent],
+                        max_seed_queries=1,
+                        as_of=as_of,
+                    )
+                self.assertEqual(targeted_search.call_count, 1)
+                self.assertEqual(
+                    targeted_search.call_args.args[0]["topic"],
+                    recent["title"],
+                )
+            finally:
+                pipeline.WORK = original_work
+
+    def test_evergreen_reference_group_accepts_old_verified_pages_but_requires_independent_publishers(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge is a mechanical coupling that helps move string energy into the "
+                "wooden body of the instrument. Its shape and position affect how the violin "
+                "radiates sound into the surrounding air."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "This coupling allows the wooden body to vibrate and radiate acoustic energy. "
+                "The bridge is fitted between the strings and the body of the instrument."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+
+        group = pipeline.build_evergreen_reference_story_group(
+            topic,
+            [first, second],
+            as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
+        )
+
+        self.assertEqual(group["evidence_mode"], "evergreen_reference")
+        self.assertEqual(group["independent_publisher_count"], 2)
+        self.assertEqual(len(group["sources"]), 2)
+        self.assertTrue(all(item["evergreen_reference_eligible"] for item in group["sources"]))
+        self.assertTrue(all(item["article_page_verified"] for item in group["sources"]))
+
+    def test_evergreen_quality_report_does_not_apply_the_seven_day_news_window(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge couples the strings to the wooden body, which then radiates sound."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "The wooden body vibrates and radiates acoustic energy into the room."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+        plan = {
+            "evidence_mode": "evergreen_reference",
+            "narration_script": (
+                "Why does this bridge matter? It transfers string vibration into the soundboard. "
+                "The wooden body then radiates acoustic energy. That is how the violin projects sound."
+            ),
+            "narration_evidence": [
+                {"sentence_number": 2, "sentence": "It transfers string vibration into the soundboard."},
+                {"sentence_number": 3, "sentence": "The wooden body then radiates acoustic energy."},
+                {"sentence_number": 4, "sentence": "That is how the violin projects sound."},
+            ],
+        }
+        report = pipeline.build_story_quality_report(
+            plan,
+            [first, second],
+            {"status": "passed"},
+            as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
+        )
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["freshness"]["status"], "not_required_for_evergreen_reference")
+        self.assertEqual(report["minimum_independent_publishers"], 2)
+
+    def test_evergreen_source_selection_accepts_old_direct_articles_but_not_unverified_leads(self):
+        topic = "violin bridge transfers string vibration to the soundboard"
+        first = article(
+            "How a violin bridge transfers string vibration",
+            "news.mit.edu",
+            "music/violin-bridge-vibration",
+            (
+                "A violin bridge transfers vibration from the strings to the soundboard. "
+                "The bridge couples the strings to the wooden body, which then radiates sound."
+            ),
+        )
+        second = article(
+            "The violin bridge and soundboard",
+            "physicsworld.com",
+            "acoustics/violin-bridge-soundboard",
+            (
+                "The violin bridge passes string vibration into the soundboard. "
+                "The wooden body vibrates and radiates acoustic energy into the room."
+            ),
+        )
+        first["published_at_utc"] = "2014-05-01T08:00:00Z"
+        second["published_at_utc"] = "2019-09-12T08:00:00Z"
+        unverified = {
+            "title": "A new violin bridge fact",
+            "publisher_domain": "mit.edu",
+            "url": "https://news.mit.edu/unverified/bridge",
+            "article_page_verified": False,
+            "evidence_text": "The violin bridge transfers string vibration to the soundboard.",
+        }
+        plan = {
+            "topic": topic,
+            "title": topic,
+            "description": topic,
+        }
+        selected = pipeline.select_verified_story_sources(
+            plan,
+            [first, second, unverified],
+            minimum_sources=2,
+            evidence_mode="evergreen_reference",
+        )
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(
+            {pipeline.publisher_family_domain(item["publisher_domain"]) for item in selected},
+            {"mit.edu", "physicsworld.com"},
+        )
+
+    def test_evergreen_seed_generator_returns_a_slot_bounded_original_concept(self):
+        response = {
+            "response": json.dumps({
+                "story_type": "violin_physics",
+                "topic": "Why a violin bridge transfers string vibration",
+                "title": "The Violin Bridge's Hidden Job",
+                "search_query": "violin bridge string vibration soundboard physics university research",
+            })
+        }
+        with patch.object(pipeline, "ai", return_value=response) as model:
+            seed = pipeline.generate_evergreen_story_seed(
+                "music-secrets",
+                ("violin_physics", "instrument_design"),
+                recent_topics=["Violin string harmonics"],
+            )
+        self.assertEqual(seed["story_type"], "violin_physics")
+        self.assertEqual(seed["evidence_mode"], "evergreen_reference")
+        self.assertIn("violin bridge", seed["topic"].casefold())
+        model.assert_called_once()
+
+    def test_evergreen_seed_generator_rejects_news_like_generated_topics(self):
+        response = {
+            "response": json.dumps({
+                "story_type": "music_technology",
+                "topic": "The latest audio plugin launch",
+                "title": "A new production tool",
+                "search_query": "latest audio plugin launch today",
+            })
+        }
+        with patch.object(pipeline, "ai", return_value=response):
+            with self.assertRaisesRegex(
+                pipeline.PipelineError,
+                "time-sensitive news wording",
+            ):
+                pipeline.generate_evergreen_story_seed(
+                    "production-tech",
+                    ("music_production", "music_technology"),
+                )
 
     def test_planner_cannot_select_a_story_group_that_was_not_supplied(self):
         groups = pipeline.build_verified_story_groups([MIT_ARTICLE, SECOND_ARTICLE])
