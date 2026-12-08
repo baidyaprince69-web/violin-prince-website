@@ -7,7 +7,7 @@
       "production_date": "2026-12-09",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Editorial agent skipped:"
+      "blocked_reason": "Current-news planning failed: Editorial agent skipped:. Evergreen fallback failed: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
     },
     {
       "production_date": "2026-12-09",
