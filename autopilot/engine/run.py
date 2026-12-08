@@ -2865,8 +2865,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
                 {
-                    "title": "4.3: Melody",
-                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%253A_Defintions/4.03%253A_Melody",
+                    "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
+                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
                 },
             ],
         },
