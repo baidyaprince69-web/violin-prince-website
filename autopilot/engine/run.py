@@ -1005,16 +1005,19 @@ def enrich_source_evidence(items):
                             )
                             if promoted:
                                 return promoted
-                            item["publisher_resolution_error"] = (
-                                "Decoded publisher page failed article-title or readable-body verification."
-                            )
+                            if not item.get("publisher_resolution_error"):
+                                item["publisher_resolution_error"] = (
+                                    "Decoded publisher page failed article-title or readable-body verification."
+                                )
                         except Exception as exc:
                             item["publisher_resolution_error"] = str(exc)[:220]
                     else:
                         item["publisher_resolution_error"] = (
                             "Google News decode budget reached for this research pass."
                         )
-                    item["publisher_resolution_status"] = "unresolved_google_news"
+                    # Keep the more specific status and page-identity diagnostic
+                    # set by promote_publisher_response when a publisher page was fetched.
+                    item.setdefault("publisher_resolution_status", "unresolved_google_news")
                 else:
                     # Bing and other discovery pages may expose a direct publisher link
                     # in their HTML; resolve it only when the publisher identity matches.
@@ -1028,9 +1031,12 @@ def enrich_source_evidence(items):
                         )
                         if promoted:
                             return promoted
-                        item["publisher_resolution_error"] = (
-                            "Extracted publisher page failed article-title or readable-body verification."
-                        )
+                        # Preserve the precise status and page identity details from the
+                        # attempted publisher fetch instead of replacing them with a generic message.
+                        if not item.get("publisher_resolution_error"):
+                            item["publisher_resolution_error"] = (
+                                "Extracted publisher page failed article-title or readable-body verification."
+                            )
 
             item.pop("publisher_url", None)
             item.pop("evidence_text", None)

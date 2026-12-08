@@ -247,6 +247,49 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(record["link_type"], "discovery_lead")
         self.assertFalse(pipeline.is_direct_publisher_article(record))
 
+    def test_google_news_decode_preserves_publisher_page_identity_diagnostics(self):
+        google_url = "https://news.google.com/rss/articles/TEST_ARTICLE_ID"
+        publisher_url = "https://news.example.org/music/article"
+        wrapper = type("WrapperResponse", (), {
+            "url": google_url,
+            "status_code": 200,
+            "headers": {"Content-Type": "text/html; charset=utf-8"},
+            "text": "<html><body>Google News article wrapper</body></html>",
+        })()
+        publisher = type("PublisherResponse", (), {
+            "url": publisher_url,
+            "status_code": 200,
+            "headers": {"Content-Type": "text/html; charset=utf-8"},
+            "text": (
+                "<html><head><title>Music home</title></head><body>"
+                "<h1>Music home</h1>"
+                "<p>This readable page is a general music landing page and does not contain "
+                "the requested article about the sampling theorem or its expected subject.</p>"
+                "</body></html>"
+            ),
+        })()
+
+        with patch.object(pipeline, "_google_news_article_id", return_value=True), \
+             patch.object(pipeline, "google_news_decode_allowlist", return_value={google_url}), \
+             patch.object(pipeline, "resolve_google_news_article_url", return_value=publisher_url), \
+             patch.object(
+                 pipeline.requests,
+                 "get",
+                 side_effect=lambda url, **kwargs: wrapper if url == google_url else publisher,
+             ):
+            result = pipeline.enrich_source_evidence([{
+                "title": "Section 2.3: Sampling Theory",
+                "url": google_url,
+                "publisher_domain": "news.example.org",
+                "source_feed": "Google News story search",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertEqual(result[0]["publisher_resolution_status"], "article_page_identity_mismatch")
+        self.assertIn("Section 2.3: Sampling Theory", result[0]["publisher_resolution_error"])
+        self.assertIn("Music home", result[0]["publisher_resolution_error"])
+        self.assertFalse(result[0]["article_page_verified"])
+
     def test_bing_interstitial_is_replaced_only_after_publisher_article_fetch(self):
         article_url = "https://news.mit.edu/2026/virtual-violin"
         aggregator_html = (
