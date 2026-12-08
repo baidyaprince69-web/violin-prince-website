@@ -2731,7 +2731,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 },
                 {
                     "title": "The mechanics of the soundpost in the violin",
-                    "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86/full",
+                    "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
                 },
             ],
         },
