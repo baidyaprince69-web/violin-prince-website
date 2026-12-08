@@ -19,7 +19,7 @@
       "production_date": "2026-12-09",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "This slot had not completed before the previous generation attempt ended; it is eligible for the next recovery attempt."
+      "blocked_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[0].transition_to_next must name a su; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; reflection/beam-contributor: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; particle-ai/particle-1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; auto: Director response failed the shared v3 schema: Mas"
     },
     {
       "production_date": "2026-12-09",

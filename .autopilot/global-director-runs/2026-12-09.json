@@ -132,23 +132,26 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T20:39:26.048977+00:00",
+  "progress_updated_at": "2026-12-08T20:51:15.579138+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 57,
+  "eligible_research_item_count": 62,
   "evergreen_ai_story_count": 0,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 3,
+  "verified_story_group_count": 4,
   "selected_story_group_ids": [
-    "EVERGREEN_208E4C43DA13"
+    "EVERGREEN_208E4C43DA13",
+    "EVERGREEN_CD2389E85150"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -492,6 +495,36 @@
       "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
       "publisher_domain": "",
       "published_at": ""
+    },
+    {
+      "title": "Melodic Motion",
+      "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+      "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+      "published_at": ""
+    },
+    {
+      "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
+      "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
+      "publisher_domain": "urresearch.rochester.edu",
+      "published_at": ""
+    },
+    {
+      "title": "Vibrotactile Stimulation Based on the Fundamental Frequency Can Improve Melodic Contour Identification of Normal-Hearing Listeners With a 4-Channel Cochlear Implant Simulation",
+      "url": "https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2019.01145/full",
+      "publisher_domain": "frontiersin.org",
+      "published_at": "Mon, 28 Oct 2019 07:00:00 GMT"
+    },
+    {
+      "title": "Highpoints: A Study of Melodic Peaks",
+      "url": "http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b186b71d6d94146a2c3e96ab4c9de7e&url=https%3a%2f%2fwww.jstor.org%2fstable%2fj.ctv4v33mc&c=651246819329277133&mkt=en-us",
+      "publisher_domain": "",
+      "published_at": "Tue, 05 Feb 2019 08:25:00 GMT"
+    },
+    {
+      "title": "The Pastoral Origin of Semiotically Functional Tonal Organization of Music",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2020.01358/full",
+      "publisher_domain": "frontiersin.org",
+      "published_at": "Fri, 09 Feb 2024 17:37:18 GMT"
     }
   ],
   "story_groups": [
@@ -575,6 +608,33 @@
           "published_at": ""
         }
       ]
+    },
+    {
+      "group_id": "EVERGREEN_CD2389E85150",
+      "topic_hint": "How melodic contour shows the rise, fall and direction changes in a melody",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_6E1093ED907ACF59",
+        "SRC_3D17F74E0697D037"
+      ],
+      "publisher_families": [
+        "frontiersin.org",
+        "umasscreate.net"
+      ],
+      "sources": [
+        {
+          "title": "Melodic Motion",
+          "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "published_at": ""
+        },
+        {
+          "title": "The Pastoral Origin of Semiotically Functional Tonal Organization of Music",
+          "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2020.01358/full",
+          "publisher_domain": "frontiersin.org",
+          "published_at": "Fri, 09 Feb 2024 17:37:18 GMT"
+        }
+      ]
     }
   ],
   "slots": [
@@ -587,9 +647,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[1].camera.movement is unsupported. s; meta/muse-ember-1.1:free: response remained truncated after the same-model expanded-token retry; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute."
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[0].transition_to_next must name a su; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; reflection/beam-contributor: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; particle-ai/particle"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "af1601c7901da5d5c7422ee21d2749094db7568550fd30f8826065b05b5f9823"
+  "batch_sha256": "49f4a8d93e6f664937a84b20dae51fb4a72f63acff65f4ba6e9816c07481cc8c"
 }
