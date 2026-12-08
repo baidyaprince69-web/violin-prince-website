@@ -331,6 +331,39 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
         self.assertIn("Nyquist sampling theorem", result[0]["evidence_text"])
 
+    def test_curated_melody_course_page_matches_its_visible_section_heading(self):
+        article_url = "https://fundamentalsofmusictheory.umasscreate.net/unit-14/"
+        article_text = (
+            "Melody is a succession of pitches. Each pitch can repeat, move by step, or skip to another pitch. "
+            "Melodic contour describes the rise, fall, and changes of direction across a musical phrase. "
+            "These patterns help describe and recognize musical ideas."
+        )
+        article_html = (
+            "<html><head><title>Fundamentals of Theory (An Introduction)</title></head><body>"
+            "<h1>Fundamentals of Theory (An Introduction)</h1>"
+            "<h2>Melody</h2><h3>Melodic Motion</h3>"
+            "<p>" + article_text + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = article_html
+
+        with patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            result = pipeline.enrich_source_evidence([{
+                "title": "Melodic Motion",
+                "url": article_url,
+                "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertTrue(result[0]["article_page_verified"])
+        self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
+        self.assertIn("Melodic contour", result[0]["evidence_text"])
+
     def test_unrelated_visible_heading_does_not_verify_a_curated_page(self):
         article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
         html = (
