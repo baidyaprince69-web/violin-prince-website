@@ -755,6 +755,22 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             {"mit.edu", "physicsworld.com"},
         )
 
+    def test_curated_evergreen_seeds_have_two_independent_direct_reference_urls(self):
+        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+            seeds = pipeline.curated_evergreen_story_seeds(slot_id)
+            self.assertTrue(seeds, slot_id)
+            seed = seeds[0]
+            self.assertEqual(seed["evidence_mode"] if "evidence_mode" in seed else "evergreen_reference",
+                             "evergreen_reference")
+            self.assertEqual(len(seed["reference_urls"]), 2)
+            families = {
+                pipeline.publisher_family_domain(pipeline.urlparse(reference["url"]).netloc)
+                for reference in seed["reference_urls"]
+            }
+            self.assertEqual(len(families), 2, slot_id)
+            self.assertTrue(all(reference["url"].startswith("https://") for reference in seed["reference_urls"]))
+            self.assertEqual(pipeline.curated_evergreen_story_seeds(slot_id, [seed["topic"]]), [])
+
     def test_evergreen_seed_generator_returns_a_slot_bounded_original_concept(self):
         response = {
             "response": json.dumps({
