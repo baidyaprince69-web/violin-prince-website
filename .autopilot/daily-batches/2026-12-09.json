@@ -7,7 +7,7 @@
       "production_date": "2026-12-09",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Restoring My Violin: Arching Correction, Wood Patch and Bass Bar [violinist.com]: topic_relevance_or_claim_overlap_below_threshold (score=0.273); readable_body_chars=2200 | California Mayor Cody Bass gets jail time over Nevada bar fight [the-independent.com] | FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: No reference candidates were supplied. | Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. violin soundpost coupling front and back plates: Story quality gate blocked: timeline event '0-8s: Scene 1' cannot be linked to any verified direct publisher article with matching evidence."
     },
     {
       "production_date": "2026-12-09",
