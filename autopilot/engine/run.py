@@ -969,6 +969,13 @@ def enrich_source_evidence(items):
             final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.")
             content_type = response.headers.get("Content-Type", "").lower()
 
+            if response.status_code != 200 or "html" not in content_type:
+                item["publisher_resolution_status"] = "publisher_response_not_html"
+                item["publisher_resolution_error"] = (
+                    f"HTTP {response.status_code}; content-type {content_type or 'missing'}; "
+                    f"final URL {final_url[:100]}."
+                )[:220]
+
             if response.status_code == 200 and "html" in content_type:
                 # Direct publisher URLs need only one fetch. Article title matching is
                 # still mandatory; Article/OG metadata alone cannot qualify a section page.
@@ -2837,6 +2844,7 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
             detail = (
                 f"{str(item.get('title') or 'untitled')[:70]} [{domain or 'unknown publisher'}]: "
                 + ", ".join(reasons)
+                + f"; readable_body_chars={len(str(item.get('evidence_text') or ''))}"
             )
             if resolution_error:
                 detail += "; page check: " + resolution_error
