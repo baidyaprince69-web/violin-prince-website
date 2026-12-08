@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-4-after-pr175",
+  "request_id": "daily-batch-2026-12-09-attempt-5-after-pr176",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-08T21:41:03+05:30",
+  "requested_at_ist": "2026-12-08T22:24:10+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #175 squash merge",
-  "attempt": 4,
-  "retry_reason": "Retry only the four blocked slots from the completed December 9 Global Director attempt 3, using the PR #175 improvements now merged on main. Prefer Kilo Auto Free before pinned free-model routes. Discover and evaluate current music news first; if a current-news plan is declined or cannot meet the slot requirements, use the slot-specific curated evergreen concept and fetch/article-verify its direct references before planning. Require at least two independent readable authoritative sources, source-grounded claims, duplicate-topic checks, correct slot story types and Master Creative Director validation. Checkpoint each slot immediately and preserve any ready slot. Real Performance must remain blocked unless the actual creator-recorded PCM violin recording is present; do not substitute generated or stock audio. Preparation only: do not render, upload, or publish."
+  "source": "Explicit creator NEXT request after PR #176 merged and main-branch checks passed",
+  "attempt": 5,
+  "retry_reason": "Retry only the four blocked slots from the completed December 9 Global Director Attempt 4, using PR #176 fixes now merged on main. Preserve any already-ready slots. Re-fetch current music and production news and match every story strictly to its intended slot; do not assign DJ-software news to Melody Stories. If no current-news story passes, use the slot-specific curated evergreen references and verify the direct pages before planning. Require at least two independent readable authoritative publisher sources, selected-source IDs that match the cited evidence, factual narration sentences supported by verified publisher quotes, and structured dated timeline events bound to verified source records. Reject malformed timeline candidates and unsupported claims. Real Performance must remain blocked unless the actual creator-recorded PCM violin take is present; do not substitute generated or stock audio. Preparation only: do not render, upload, or publish."
 }
