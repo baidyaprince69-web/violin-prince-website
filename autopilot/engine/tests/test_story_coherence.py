@@ -51,6 +51,7 @@ class StoryCoherenceTests(unittest.TestCase):
     def test_unrelated_second_study_is_rejected(self):
         unrelated = {
             "source_id": "S002",
+            "publisher_domain": "neuroscience.example.net",
             "title": "Neural integration of acoustic statistics enables mice to detect targets in noise",
             "evidence_text": (
                 "Mice can detect vocalizations better after sampling background "
