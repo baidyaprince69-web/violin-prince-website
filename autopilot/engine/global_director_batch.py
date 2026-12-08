@@ -582,6 +582,54 @@ def build_global_director_batch(
         evidence_mode = "news"
         slot_research_items = research_items
         allowed_story_types = SLOT_STORY_TYPES[slot_id]
+        news_plan_error = ""
+
+        def build_evergreen_fallback_plan() -> dict[str, Any]:
+            nonlocal slot_research_items, evidence_mode, allowed_story_types, available_groups
+
+            seed = engine.generate_evergreen_story_seed(
+                slot_id,
+                allowed_story_types,
+                recent_topics=recent_topics,
+            )
+            expanded_references = engine.research_story_sources(
+                seed,
+                [],
+                max_phrases=4,
+            )
+            evergreen_group = engine.build_evergreen_reference_story_group(
+                seed["topic"],
+                expanded_references,
+                as_of=now,
+            )
+            available_groups = [evergreen_group]
+            story_groups.append(evergreen_group)
+            history_groups.append(history_group_record(evergreen_group))
+            slot_research_items = expanded_references
+            evidence_mode = "evergreen_reference"
+            allowed_story_types = (str(seed["story_type"]),)
+            research_items.extend(
+                item for item in expanded_references
+                if isinstance(item, dict)
+                and not any(
+                    str(existing.get("url") or "") == str(item.get("url") or "")
+                    for existing in research_items
+                )
+            )
+            engine.log(
+                f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
+            )
+            return _build_ready_plan(
+                slot_id,
+                production_date,
+                slot_research_items,
+                available_groups,
+                recent_topics,
+                now,
+                evidence_mode="evergreen_reference",
+                allowed_story_types_override=allowed_story_types,
+            )
+
         try:
             if slot_id == "real-performance":
                 recording = _performance_recording_path()
@@ -593,59 +641,27 @@ def build_global_director_batch(
                 engine._validate_creator_violin_recording(recording)
 
             if not available_groups:
-                seed = engine.generate_evergreen_story_seed(
-                    slot_id,
-                    allowed_story_types,
-                    recent_topics=recent_topics,
-                )
-                expanded_references = engine.research_story_sources(
-                    seed,
-                    [],
-                    max_phrases=4,
-                )
-                evergreen_group = engine.build_evergreen_reference_story_group(
-                    seed["topic"],
-                    expanded_references,
-                    as_of=now,
-                )
-                available_groups = [evergreen_group]
-                story_groups.append(evergreen_group)
-                history_groups.append(history_group_record(evergreen_group))
-                slot_research_items = expanded_references
-                evidence_mode = "evergreen_reference"
-                allowed_story_types = (str(seed["story_type"]),)
-                research_items.extend(
-                    item for item in expanded_references
-                    if isinstance(item, dict)
-                    and not any(
-                        str(existing.get("url") or "") == str(item.get("url") or "")
-                        for existing in research_items
-                    )
-                )
-                engine.log(
-                    f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
-                )
-
-            if evidence_mode == "evergreen_reference":
-                plan = _build_ready_plan(
-                    slot_id,
-                    production_date,
-                    slot_research_items,
-                    available_groups,
-                    recent_topics,
-                    now,
-                    evidence_mode=evidence_mode,
-                    allowed_story_types_override=allowed_story_types,
-                )
+                plan = build_evergreen_fallback_plan()
             else:
-                plan = _build_ready_plan(
-                    slot_id,
-                    production_date,
-                    slot_research_items,
-                    available_groups,
-                    recent_topics,
-                    now,
-                )
+                try:
+                    plan = _build_ready_plan(
+                        slot_id,
+                        production_date,
+                        slot_research_items,
+                        available_groups,
+                        recent_topics,
+                        now,
+                    )
+                except Exception as current_news_exc:
+                    news_plan_error = (
+                        str(current_news_exc).strip()
+                        or current_news_exc.__class__.__name__
+                    )
+                    engine.log(
+                        f"Current-news plan was not accepted for {slot_id}; "
+                        "trying an AI-original evergreen explainer: " + news_plan_error[:220]
+                    )
+                    plan = build_evergreen_fallback_plan()
             group_id = str((plan.get("source_group") or {}).get("group_id") or "")
             if not group_id or group_id not in {str(item.get("group_id") or "") for item in available_groups}:
                 raise GlobalDirectorBatchError("Story planner did not bind the story to a remaining verified source group.")
@@ -687,6 +703,11 @@ def build_global_director_batch(
             })
         except Exception as exc:
             reason = str(exc).strip() or exc.__class__.__name__
+            if news_plan_error:
+                reason = (
+                    "Current-news planning failed: " + news_plan_error[:420]
+                    + ". Evergreen fallback failed: " + reason[:540]
+                )
             batch["plans"] = [
                 _blocked_plan(production_date, slot_id, reason)
                 if item["slot_id"] == slot_id else item
