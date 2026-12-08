@@ -54,21 +54,25 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 43,
-  "progress_updated_at": "2026-12-08T16:22:04.717367+00:00",
+  "progress_updated_at": "2026-12-08T16:23:25.148093+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
   "current_news_discovery_note": "",
   "verified_story_group_count": 2,
-  "selected_story_group_ids": [],
+  "selected_story_group_ids": [
+    "STORY_B250264C479C"
+  ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -478,9 +482,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first selection checked 2 eligible story group(s), but none passed final story verification. TrackSense in djay Pro 6: Story quality gate blocked: timeline contains a malformed event without a source record. | TrackSense in djay Pro 6 maps a track's structure on-device, beyond tempo and key: Story quality gate blocked: timeline contains a malformed event without a source record.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Story-coherence gate requires the evidence source IDs to exactly match the selected sources (uncited selected sources: SRC_9D375CBF5492D4AD, SRC_E67B2830FD08DD06, SRC_FD9360C03DB2D14B)."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "123abcbd4d9478d3e6c97e6f62b2a3fcb7b941a82708a0335da0270cc3def00b"
+  "batch_sha256": "991a8032e2f472397f1fb9d0ff2c1aea70149ff9efd911b9d0a1488e26b0c23b"
 }
