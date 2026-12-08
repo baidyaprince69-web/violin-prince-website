@@ -213,6 +213,12 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("depth_plane to background, midground or foreground", request["system"])
         self.assertIn("graduated parallax rates", request["system"])
         self.assertIn("character_action.visible is a per-shot editorial decision", request["system"])
+        self.assertIn("split_complementary", request["system"])
+        self.assertIn("temperature_contrast", request["system"])
+        self.assertIn("camera.movement: dolly_in, dolly_out, truck_left", request["system"])
+        self.assertIn("camera.shot_size: extreme_wide, wide, medium", request["system"])
+        self.assertIn("transition_to_next: cut, match_cut, whip_pan", request["system"])
+        self.assertIn('shot must use the literal string "none".', request["system"])
         self.assertIn('"creator_preferences":{}', request["user"])
 
     def test_music_video_request_uses_measured_audio_without_requiring_narration_or_sources(self):
