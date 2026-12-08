@@ -1700,6 +1700,11 @@ def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknow
     normalized_event = re.sub(r"\s+", " ", normalized_event).strip()
     if normalized_event in _EDITORIAL_TIMELINE_LABELS:
         return True
+    # A numbered scene/shot/segment/part label is a production instruction,
+    # not a factual assertion. Keep the match exact so appended claims are
+    # still sent through source verification.
+    if re.fullmatch(r"(?:scene|shot|segment|part)\s+\d{1,2}", normalized_event):
+        return True
 
     match = _TIMECODED_EDITORIAL_SEGMENT.match(raw_event)
     if not match:
@@ -1710,7 +1715,10 @@ def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknow
     label = re.sub(r"\s+", " ", raw_label).strip(" .:;—–-").casefold()
     label = re.sub(r"[^a-z0-9 ]+", " ", label)
     label = re.sub(r"\s+", " ", label).strip()
-    return label in _EDITORIAL_TIMELINE_LABELS
+    return (
+        label in _EDITORIAL_TIMELINE_LABELS
+        or re.fullmatch(r"(?:scene|shot|segment|part)\s+\d{1,2}", label) is not None
+    )
 
 
 def validate_and_bind_timeline_sources(plan, verified_sources):

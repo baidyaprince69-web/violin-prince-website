@@ -1055,6 +1055,57 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(evidence, [])
         self.assertEqual(plan["timeline"][0]["event"], "0-8s")
 
+    def test_numbered_scene_marker_is_editorial_but_factual_extension_is_not(self):
+        self.assertTrue(
+            pipeline.is_nonfactual_editorial_timeline_marker("0-8s: Scene 1")
+        )
+        self.assertTrue(
+            pipeline.is_nonfactual_editorial_timeline_marker("Shot 2")
+        )
+        self.assertFalse(
+            pipeline.is_nonfactual_editorial_timeline_marker(
+                "0-8s: Scene 1 — the soundpost couples both violin plates"
+            )
+        )
+        self.assertFalse(
+            pipeline.is_nonfactual_editorial_timeline_marker(
+                "0-8s: Scene 1", event_date="2026-12-09"
+            )
+        )
+        self.assertFalse(
+            pipeline.is_nonfactual_editorial_timeline_marker(
+                "0-8s: Scene 1", status="completed"
+            )
+        )
+
+    def test_numbered_scene_marker_does_not_require_evidence_but_claim_does(self):
+        marker_plan = {
+            "topic": "Violin soundpost coupling",
+            "title": "The Violin's Hidden Soundpost",
+            "description": "How the soundpost couples vibrations between violin plates.",
+            "timeline": [{
+                "event": "0-8s: Scene 1",
+                "date": "",
+                "status": "unknown",
+                "source_ids": [],
+            }],
+        }
+        self.assertEqual(
+            pipeline.validate_and_bind_timeline_sources(marker_plan, []),
+            [],
+        )
+        claim_plan = {
+            **marker_plan,
+            "timeline": [{
+                "event": "0-8s: Scene 1 — the soundpost couples both plates",
+                "date": "",
+                "status": "unknown",
+                "source_ids": [],
+            }],
+        }
+        with self.assertRaisesRegex(pipeline.PipelineError, "timeline event .* cannot be linked"):
+            pipeline.validate_and_bind_timeline_sources(claim_plan, [])
+
     def test_dated_editorial_word_is_not_exempt_from_timeline_evidence(self):
         plan = {
             "topic": "Violin soundpost coupling",
