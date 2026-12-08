@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-3-after-pr174",
+  "request_id": "daily-batch-2026-12-09-attempt-4-after-pr175",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-08T20:02:58+05:30",
+  "requested_at_ist": "2026-12-08T21:41:03+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #174 squash merge",
-  "attempt": 3,
-  "retry_reason": "Retry only blocked slots from the completed December 9 Global Director attempt after PR #174 merged. Preserve every ready slot and checkpoint each slot immediately. Discover current music news first; if a current-news plan is declined or cannot satisfy the slot, attempt an original AI-generated evergreen music explainer supported by at least two independent, readable, direct authoritative reference pages. Keep slot-specific story types, duplicate-topic checks, claim-to-source evidence and Master Director quality gates. Real Performance must continue to require the actual creator-recorded PCM violin recording. Preparation only: do not render, upload, or publish."
+  "source": "Explicit creator NEXT request after PR #175 squash merge",
+  "attempt": 4,
+  "retry_reason": "Retry only the four blocked slots from the completed December 9 Global Director attempt 3, using the PR #175 improvements now merged on main. Prefer Kilo Auto Free before pinned free-model routes. Discover and evaluate current music news first; if a current-news plan is declined or cannot meet the slot requirements, use the slot-specific curated evergreen concept and fetch/article-verify its direct references before planning. Require at least two independent readable authoritative sources, source-grounded claims, duplicate-topic checks, correct slot story types and Master Creative Director validation. Checkpoint each slot immediately and preserve any ready slot. Real Performance must remain blocked unless the actual creator-recorded PCM violin recording is present; do not substitute generated or stock audio. Preparation only: do not render, upload, or publish."
 }
