@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-8-after-pr180-pr181",
+  "request_id": "daily-batch-2026-12-09-attempt-9-after-pr182",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-08T23:54:19+05:30",
+  "requested_at_ist": "2026-12-09T00:04:00+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #180 and PR #181 merged",
-  "attempt": 8,
-  "retry_reason": "Run only after active Attempt 7 exits and marks its durable ledger completed or interrupted. Preserve every existing ready plan and retry only blocked or unfinished slots. Use merged PR #178 exact-heading and source eligibility diagnostics; PR #179 bounded retries for transient FreeLLMAPI failures; PR #180 narrow exemption for pure time-coded editorial beat labels such as '0-5s: curiosity hook' while retaining evidence requirements for all factual timeline claims; and PR #181 preservation of detailed publisher page identity diagnostics after Google News/Bing URL decoding. Re-fetch current music and production news. For evergreen fallbacks, fetch slot-specific authoritative direct references and require exact page identity, readable body, relevance, and two independent publisher families. Require factual narration and timeline claims to bind to verified source records. Real Performance remains creator-recording-only and blocked unless the actual creator-recorded PCM violin take is present. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #182 merged",
+  "attempt": 9,
+  "retry_reason": "Run only after active Attempt 8 exits and records a completed or interrupted ledger status. Preserve all ready plans and retry only remaining blocked or unfinished slots. Use PRs #178 through #181, now merged, for exact curated-heading matching, per-source eligibility diagnostics, bounded transient FreeLLMAPI retries, and preservation of publisher-page identity diagnostics. Also use merged PR #182 to treat only exact undated/unknown editorial markers ('hook', other allowlisted segment labels, or a bare time range such as '0-8s') as non-factual production labels. Any dated item, explicit non-unknown status, or timeline item containing factual wording must continue to pass source binding. Re-fetch current music and production news. For evergreen fallback, retain exact direct-page identity, readable evidence, relevance, authority, and two independent publisher families. Preserve source-bound narration and dated timeline claims. Real Performance remains blocked unless the actual creator-recorded PCM violin take is available. Preparation only: no rendering, uploading, or publishing."
 }
