@@ -1703,7 +1703,7 @@ def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknow
     # A numbered scene/shot/segment/part label is a production instruction,
     # not a factual assertion. Keep the match exact so appended claims are
     # still sent through source verification.
-    if re.fullmatch(r"(?:scene|shot|segment|part)\\s+\\d{1,2}", normalized_event):
+    if re.fullmatch(r"(?:scene|shot|segment|part)\s+\d{1,2}", normalized_event):
         return True
 
     match = _TIMECODED_EDITORIAL_SEGMENT.match(raw_event)
