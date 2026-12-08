@@ -115,7 +115,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             "kilo-auto/free", "kilo-auto/free",
         ])
         self.assertEqual([call["max_tokens"] for call in calls], [7000, 12000])
-        self.assertEqual(result["_director_provider"]["model"], "example/model-a:free")
+        self.assertEqual(result["_director_provider"]["model"], "kilo-auto/free")
 
     def test_refuses_unapproved_provider_response_route(self):
         response = (200, {"choices": [{
