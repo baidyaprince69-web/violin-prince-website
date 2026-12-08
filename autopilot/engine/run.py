@@ -2905,7 +2905,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             "description": "melodic contour melody shape ascending descending music theory",
             "reference_urls": [
                 {
-                    "title": "Fundamentals of Theory (An Introduction)",
+                    "title": "Melodic Motion",
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
                 {
