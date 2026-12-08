@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 43,
-  "progress_updated_at": "2026-12-08T16:16:52.676933+00:00",
+  "progress_updated_at": "2026-12-08T16:22:04.717367+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -62,11 +62,13 @@
   "verified_story_group_count": 2,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -471,9 +473,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: editorial planner did not select an eligible source-first story_group_id.. Evergreen fallback failed: No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Evidence-first selection checked 2 eligible story group(s), but none passed final story verification. TrackSense in djay Pro 6: Story quality gate blocked: timeline contains a malformed event without a source record. | TrackSense in djay Pro 6 maps a track's structure on-device, beyond tempo and key: Story quality gate blocked: timeline contains a malformed event without a source record.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "dec3257dc837406e4e8672bdb18d39004338e59fd37ab78db9d6b8a5dd194e3e"
+  "batch_sha256": "123abcbd4d9478d3e6c97e6f62b2a3fcb7b941a82708a0335da0270cc3def00b"
 }
