@@ -1638,6 +1638,46 @@ def source_supports_story(plan, item, minimum_score=0.20):
     return True
 
 
+_EDITORIAL_TIMELINE_LABELS = frozenset({
+    "hook",
+    "curiosity hook",
+    "opening hook",
+    "opening",
+    "setup",
+    "context",
+    "explanation",
+    "mechanism explanation",
+    "mechanism reveal",
+    "reveal",
+    "visual explanation",
+    "musical payoff",
+    "performance payoff",
+    "cover payoff",
+    "closing payoff",
+    "payoff",
+    "outro",
+    "conclusion",
+})
+_TIMECODED_EDITORIAL_SEGMENT = re.compile(
+    r"^\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?"
+    r"\s*(?:s|secs?|seconds?)\s*:\s*(.*?)\s*$",
+    flags=re.IGNORECASE,
+)
+
+
+def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknown"):
+    """Recognize only explicit time-coded production labels, never factual claims."""
+    if str(event_date or "").strip() or str(status or "unknown").strip().casefold() != "unknown":
+        return False
+    match = _TIMECODED_EDITORIAL_SEGMENT.match(str(event or "").strip())
+    if not match:
+        return False
+    label = re.sub(r"\s+", " ", match.group(1)).strip(" .:;—–-").casefold()
+    label = re.sub(r"[^a-z0-9 ]+", " ", label)
+    label = re.sub(r"\s+", " ", label).strip()
+    return label in _EDITORIAL_TIMELINE_LABELS
+
+
 def validate_and_bind_timeline_sources(plan, verified_sources):
     """Bind each dated/factual timeline event to a verified article supporting it."""
     timeline = plan.get("timeline", [])
@@ -1670,6 +1710,11 @@ def validate_and_bind_timeline_sources(plan, verified_sources):
         event = str(entry.get("event") or entry.get("description") or "").strip()
         event_date = str(entry.get("date") or entry.get("event_date") or "").strip()
         status = str(entry.get("status") or "unknown").strip().casefold()
+        if is_nonfactual_editorial_timeline_marker(event, event_date, status):
+            # A pure segment label (for example, "0-5s: curiosity hook") is an
+            # editorial instruction, not a factual claim requiring publisher evidence.
+            # Labels containing any factual wording still pass through source binding.
+            continue
         source_ids = entry.get("source_ids", [])
         if isinstance(source_ids, str):
             source_ids = [source_ids]
