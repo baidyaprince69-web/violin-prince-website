@@ -75,6 +75,72 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertIn("submit_corrections", posted["messages"][0]["content"])
         self.assertIn("additionalProperties", posted["messages"][0]["content"])
 
+    def test_retries_transient_502_once_before_accepting_same_free_route(self):
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append(payload["model"])
+            if len(calls) == 1:
+                return (
+                    502,
+                    {"error": {"message": "upstream provider timeout"}},
+                    {},
+                )
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"ok":true}'},
+                }]},
+                {"x-routed-via": "kilo/sample/free-model"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["kilo-auto/free", "sample/free-model"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response), \
+             patch.object(provider.time, "sleep") as sleep:
+            result = provider.generate_text_completion({
+                "messages": [{"role": "user", "content": "Return a tiny JSON object."}],
+                "max_completion_tokens": 64,
+            })
+
+        self.assertEqual(json.loads(result), {"ok": True})
+        self.assertEqual(calls, ["kilo-auto/free", "kilo-auto/free"])
+        sleep.assert_called_once_with(provider.TRANSIENT_RETRY_DELAY_SECONDS)
+
+    def test_rate_limit_skips_to_next_model_without_repeating_same_route(self):
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append(payload["model"])
+            if payload["model"] == "kilo-auto/free":
+                return (
+                    429,
+                    {"error": {"message": "rate limited"}},
+                    {},
+                )
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"ok":true}'},
+                }]},
+                {"x-routed-via": "kilo/sample/free-model"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["kilo-auto/free", "sample/free-model"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response), \
+             patch.object(provider.time, "sleep") as sleep:
+            result = provider.generate_text_completion({
+                "messages": [{"role": "user", "content": "Return a tiny JSON object."}],
+                "max_completion_tokens": 64,
+            })
+
+        self.assertEqual(json.loads(result), {"ok": True})
+        self.assertEqual(calls, ["kilo-auto/free", "sample/free-model"])
+        sleep.assert_not_called()
+
     def test_rejects_provider_route_outside_keyless_allowlist(self):
         def response(base, key, payload, timeout):
             return (
