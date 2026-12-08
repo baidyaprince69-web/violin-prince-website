@@ -1659,8 +1659,8 @@ _EDITORIAL_TIMELINE_LABELS = frozenset({
     "conclusion",
 })
 _TIMECODED_EDITORIAL_SEGMENT = re.compile(
-    r"^\\s*\\d+(?:\\.\\d+)?\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?"
-    r"\\s*(?:s|secs?|seconds?)\\s*:\\s*(.*?)\\s*$",
+    r"^\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?"
+    r"\s*(?:s|secs?|seconds?)\s*:\s*(.*?)\s*$",
     flags=re.IGNORECASE,
 )
 
@@ -1672,9 +1672,9 @@ def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknow
     match = _TIMECODED_EDITORIAL_SEGMENT.match(str(event or "").strip())
     if not match:
         return False
-    label = re.sub(r"\\s+", " ", match.group(1)).strip(" .:;—–-").casefold()
+    label = re.sub(r"\s+", " ", match.group(1)).strip(" .:;—–-").casefold()
     label = re.sub(r"[^a-z0-9 ]+", " ", label)
-    label = re.sub(r"\\s+", " ", label).strip()
+    label = re.sub(r"\s+", " ", label).strip()
     return label in _EDITORIAL_TIMELINE_LABELS
 
 
