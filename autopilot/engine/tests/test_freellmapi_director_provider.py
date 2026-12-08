@@ -112,7 +112,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
              patch.object(provider, "require_valid_director_plan", side_effect=lambda value: value):
             result = generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
         self.assertEqual([call["model"] for call in calls], [
-            "example/model-a:free", "example/model-a:free",
+            "kilo-auto/free", "kilo-auto/free",
         ])
         self.assertEqual([call["max_tokens"] for call in calls], [7000, 12000])
         self.assertEqual(result["_director_provider"]["model"], "example/model-a:free")
