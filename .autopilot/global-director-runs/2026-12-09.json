@@ -41,7 +41,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T15:00:09.415384+00:00",
+  "progress_updated_at": "2026-12-08T15:00:11.427072+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -51,13 +51,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -443,6 +445,11 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; recursive/flint-v1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). Th. Evergreen fallback failed: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
