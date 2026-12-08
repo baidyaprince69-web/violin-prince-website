@@ -390,7 +390,7 @@ class PlannerSourceMatchingTests(unittest.TestCase):
             )
 
         self.assertIn("Section 2.3: Sampling Theory", str(raised.exception))
-        self.assertIn("article_page_not_verified", str(raised.exception))
+        self.assertIn("not_an_article_specific_publisher_page", str(raised.exception))
         self.assertIn("Course Overview", str(raised.exception))
 
     def test_unrelated_visible_heading_does_not_verify_a_curated_page(self):
