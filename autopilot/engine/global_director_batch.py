@@ -31,6 +31,38 @@ from slot_registry import SLOT_CATALOG, SlotContractError, load_daily_batch  # n
 
 TIMEZONE = "Asia/Kolkata"
 
+SLOT_GROUP_ANCHORS = {
+    "music-secrets": (
+        "violin", "viola", "cello", "fiddle", "soundpost", "acoustic",
+        "acoustics", "instrument", "resonance", "vibration", "string",
+        "timbre", "luthier", "bridge", "bow",
+    ),
+    "production-tech": (
+        "audio", "djay", "tracksense", "sampling", "sample rate",
+        "digital audio", "plugin", "daw", "recording", "production",
+        "mixing", "mastering", "sound design", "music technology",
+    ),
+    "melody-stories": (
+        "melody", "melodic", "contour", "composition", "composer",
+        "harmony", "harmonic", "chord", "phrase", "motif", "songwriting",
+        "arrangement", "pitch", "interval", "cadence", "counterpoint",
+        "music theory", "musical theme",
+    ),
+}
+
+
+def story_group_matches_slot(slot_id: str, group: dict[str, Any]) -> bool:
+    """Keep verified story groups aligned with the editorial purpose of each slot."""
+    anchors = SLOT_GROUP_ANCHORS.get(str(slot_id))
+    if not anchors:
+        return True
+    text_parts = [str(group.get("topic_hint") or "")]
+    for source in group.get("sources", []):
+        if isinstance(source, dict):
+            text_parts.append(str(source.get("title") or ""))
+    searchable = " ".join(text_parts).casefold()
+    return any(anchor in searchable for anchor in anchors)
+
 
 class GlobalDirectorBatchError(RuntimeError):
     """Raised when the batch cannot be created without risking a duplicate."""
@@ -578,6 +610,7 @@ def build_global_director_batch(
         available_groups = [
             group for group in story_groups
             if str(group.get("group_id") or "") not in used_group_ids
+            and story_group_matches_slot(slot_id, group)
         ]
         evidence_mode = "news"
         slot_research_items = research_items
