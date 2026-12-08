@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-9-after-pr182",
+  "request_id": "daily-batch-2026-12-09-attempt-10-after-pr183-pr184",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-09T00:04:00+05:30",
+  "requested_at_ist": "2026-12-09T01:46:42+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #182 merged",
-  "attempt": 9,
-  "retry_reason": "Run only after active Attempt 8 exits and records a completed or interrupted ledger status. Preserve all ready plans and retry only remaining blocked or unfinished slots. Use PRs #178 through #181, now merged, for exact curated-heading matching, per-source eligibility diagnostics, bounded transient FreeLLMAPI retries, and preservation of publisher-page identity diagnostics. Also use merged PR #182 to treat only exact undated/unknown editorial markers ('hook', other allowlisted segment labels, or a bare time range such as '0-8s') as non-factual production labels. Any dated item, explicit non-unknown status, or timeline item containing factual wording must continue to pass source binding. Re-fetch current music and production news. For evergreen fallback, retain exact direct-page identity, readable evidence, relevance, authority, and two independent publisher families. Preserve source-bound narration and dated timeline claims. Real Performance remains blocked unless the actual creator-recorded PCM violin take is available. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after Attempt 9 was marked interrupted; PRs #183 and #184 are merged",
+  "attempt": 10,
+  "retry_reason": "Attempt 9 ended interrupted. Resume the 2026-12-09 daily batch using the latest main branch, including merged PR #183 for one bounded retry on transient publisher-page fetch failures and source-matching CI coverage, and merged PR #184 for exact numbered editorial timeline labels including time-coded forms such as '0-8s: Scene 1'. Preserve any existing ready slot plans and retry only blocked or unfinished slots. Re-fetch current music and production news. Keep evidence thresholds unchanged: exact direct-page identity, readable evidence, topic relevance, authority, two independent publisher families, claim-to-source binding, and dated factual timeline verification. Free and anonymous keyless providers only. Real Performance remains blocked unless the actual creator-recorded PCM violin take is present. Preparation only: no rendering, uploading, or publishing."
 }
