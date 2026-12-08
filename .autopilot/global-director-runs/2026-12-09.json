@@ -132,19 +132,23 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T20:26:52.359855+00:00",
+  "progress_updated_at": "2026-12-08T20:39:26.048977+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 54,
+  "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 2,
-  "selected_story_group_ids": [],
+  "verified_story_group_count": 3,
+  "selected_story_group_ids": [
+    "EVERGREEN_208E4C43DA13"
+  ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -470,6 +474,24 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "7.1 The Nyquist-Shannon sampling theorem",
+      "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+      "publisher_domain": "cs.cmu.edu",
+      "published_at": ""
+    },
+    {
+      "title": "Section 2.3: Sampling Theory",
+      "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+      "publisher_domain": "sites.music.columbia.edu",
+      "published_at": ""
+    },
+    {
+      "title": "3.2 Sampling and quantisation",
+      "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
+      "publisher_domain": "",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -526,6 +548,33 @@
           "published_at": "Wed, 02 Dec 2026 22:25:00 GMT"
         }
       ]
+    },
+    {
+      "group_id": "EVERGREEN_208E4C43DA13",
+      "topic_hint": "How digital audio sampling sets the highest frequency a recording can represent",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_60036DF1A1EBC17B",
+        "SRC_D01911AB1496F0A2"
+      ],
+      "publisher_families": [
+        "cmu.edu",
+        "columbia.edu"
+      ],
+      "sources": [
+        {
+          "title": "Section 2.3: Sampling Theory",
+          "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+          "publisher_domain": "sites.music.columbia.edu",
+          "published_at": ""
+        },
+        {
+          "title": "7.1 The Nyquist-Shannon sampling theorem",
+          "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+          "publisher_domain": "cs.cmu.edu",
+          "published_at": ""
+        }
+      ]
     }
   ],
   "slots": [
@@ -533,9 +582,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=241 | Model based ranking of the influence of geometry and materials on the  [nature.com]: topic_releva | FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; recursive/flint-v1.1:free: text response remained truncated"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[1].camera.movement is unsupported. s; meta/muse-ember-1.1:free: response remained truncated after the same-model expanded-token retry; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "31fd8228a0be8392df269bf675eb4e0f22b2651dd8b1b178b426a5875c6cdb25"
+  "batch_sha256": "af1601c7901da5d5c7422ee21d2749094db7568550fd30f8826065b05b5f9823"
 }
