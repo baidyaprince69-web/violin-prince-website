@@ -3029,11 +3029,17 @@ def prepare_story_with_source_recovery(
 
             # Topic-specific search is now corroboration and enrichment. The story
             # already had two independent readable publisher sources before planning.
-            story_items = research_story_sources(
-                plan,
-                selected_group["sources"],
-                max_phrases=4,
-            )
+            if evidence_mode == "evergreen_reference":
+                # Evergreen groups already contain two or more independently
+                # fetched, article-verified references. Do not repeat a noisy
+                # news-search pass for material that has already passed this gate.
+                story_items = list(selected_group.get("sources") or [])
+            else:
+                story_items = research_story_sources(
+                    plan,
+                    selected_group["sources"],
+                    max_phrases=4,
+                )
             verified_sources = select_verified_story_sources(
                 plan,
                 story_items,
