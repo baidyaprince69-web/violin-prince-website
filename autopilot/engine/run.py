@@ -1666,19 +1666,28 @@ _EDITORIAL_TIMELINE_LABELS = frozenset({
 })
 _TIMECODED_EDITORIAL_SEGMENT = re.compile(
     r"^\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?"
-    r"\s*(?:s|secs?|seconds?)\s*:\s*(.*?)\s*$",
+    r"\s*(?:s|secs?|seconds?)\s*(?::\s*(.*?)\s*)?$",
     flags=re.IGNORECASE,
 )
 
 
 def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknown"):
-    """Recognize only explicit time-coded production labels, never factual claims."""
+    """Recognize only exact editorial labels or bare time ranges, never factual claims."""
     if str(event_date or "").strip() or str(status or "unknown").strip().casefold() != "unknown":
         return False
-    match = _TIMECODED_EDITORIAL_SEGMENT.match(str(event or "").strip())
+    raw_event = re.sub(r"\s+", " ", str(event or "")).strip()
+    normalized_event = re.sub(r"[^a-z0-9 ]+", " ", raw_event.casefold())
+    normalized_event = re.sub(r"\s+", " ", normalized_event).strip()
+    if normalized_event in _EDITORIAL_TIMELINE_LABELS:
+        return True
+
+    match = _TIMECODED_EDITORIAL_SEGMENT.match(raw_event)
     if not match:
         return False
-    label = re.sub(r"\s+", " ", match.group(1)).strip(" .:;—–-").casefold()
+    raw_label = match.group(1)
+    if raw_label is None or not raw_label.strip():
+        return True
+    label = re.sub(r"\s+", " ", raw_label).strip(" .:;—–-").casefold()
     label = re.sub(r"[^a-z0-9 ]+", " ", label)
     label = re.sub(r"\s+", " ", label).strip()
     return label in _EDITORIAL_TIMELINE_LABELS
