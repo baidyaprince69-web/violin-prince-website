@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "production_date": "2026-12-09",
-  "status": "researching",
+  "status": "completed_with_blocked_slots",
   "attempt_number": 3,
   "started_at": "2026-12-08T20:03:45.512292+05:30",
   "generation_mode": "unattended_global_director",
@@ -454,5 +454,7 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "302849e591d5e5aa7e66f6dcd0f8ed2069707e5d563f86a4a9ac627edd38c309"
+  "batch_sha256": "302849e591d5e5aa7e66f6dcd0f8ed2069707e5d563f86a4a9ac627edd38c309",
+  "completed_at": "2026-12-08T15:00:13.502178+00:00",
+  "checkpoint_commit_errors": []
 }
