@@ -958,6 +958,52 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(plan["timeline"][0]["event"], "0-5s: curiosity hook")
         self.assertEqual(plan["timeline"][0]["source_ids"], [])
 
+    def test_standalone_editorial_hook_label_does_not_require_publisher_evidence(self):
+        plan = {
+            "topic": "How digital audio sampling represents frequency",
+            "title": "How Digital Audio Captures Sound",
+            "description": "How sample rate limits the highest frequency represented.",
+            "timeline": [
+                {"event": "hook", "date": "", "status": "unknown", "source_ids": []}
+            ],
+        }
+
+        evidence = pipeline.validate_and_bind_timeline_sources(plan, [])
+
+        self.assertEqual(evidence, [])
+        self.assertEqual(plan["timeline"][0]["source_ids"], [])
+
+    def test_bare_time_range_does_not_require_publisher_evidence(self):
+        plan = {
+            "topic": "How melodic contour shapes a melody",
+            "title": "The Shape Hidden Inside a Melody",
+            "description": "How a melody rises, falls, and changes direction.",
+            "timeline": [
+                {"event": "0-8s", "date": "", "status": "unknown", "source_ids": []}
+            ],
+        }
+
+        evidence = pipeline.validate_and_bind_timeline_sources(plan, [])
+
+        self.assertEqual(evidence, [])
+        self.assertEqual(plan["timeline"][0]["event"], "0-8s")
+
+    def test_dated_editorial_word_is_not_exempt_from_timeline_evidence(self):
+        plan = {
+            "topic": "Violin soundpost coupling",
+            "title": "The Violin's Hidden Soundpost",
+            "description": "How a soundpost couples vibrations between violin plates.",
+            "timeline": [
+                {"event": "hook", "date": "2026-12-01", "status": "completed", "source_ids": []}
+            ],
+        }
+
+        with self.assertRaisesRegex(
+            pipeline.PipelineError,
+            "timeline event .* cannot be linked",
+        ):
+            pipeline.validate_and_bind_timeline_sources(plan, [])
+
     def test_timecoded_hook_with_factual_claim_still_requires_publisher_evidence(self):
         plan = {
             "topic": "Violin soundpost coupling",
