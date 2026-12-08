@@ -172,6 +172,93 @@ def _director_for_plan(
     return director
 
 
+def mark_interrupted_batch(
+    root: str | Path,
+    *,
+    production_date: str,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Make an unfinished run safely resumable without discarding ready slots."""
+    root = Path(root).resolve()
+    try:
+        if datetime.strptime(production_date, "%Y-%m-%d").date().isoformat() != production_date:
+            raise ValueError("not canonical")
+    except ValueError as exc:
+        raise GlobalDirectorBatchError("production_date must use canonical YYYY-MM-DD.") from exc
+
+    batch_path = root / ".autopilot" / "daily-batches" / f"{production_date}.json"
+    run_path = root / ".autopilot" / "global-director-runs" / f"{production_date}.json"
+    if not run_path.is_file():
+        return {"status": "no_active_run", "production_date": production_date}
+    try:
+        run_record = json.loads(run_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise GlobalDirectorBatchError("Could not read the Global Director run ledger safely: " + str(exc)) from exc
+    if not isinstance(run_record, dict):
+        raise GlobalDirectorBatchError("The Global Director run ledger must contain one JSON object.")
+    if str(run_record.get("status") or "") != "researching":
+        return {
+            "status": "unchanged",
+            "production_date": production_date,
+            "reason": "The run ledger is no longer marked researching.",
+        }
+
+    plans = load_daily_batch(batch_path, expected_date=production_date)
+    completed_slots = {
+        str(value) for value in run_record.get("completed_slot_ids", [])
+        if str(value) in SLOT_CATALOG
+    }
+    ready_slots = [
+        str(plan["slot_id"]) for plan in plans
+        if plan.get("slot_status") == "ready"
+    ]
+    blocked_slots = [
+        str(plan["slot_id"]) for plan in plans
+        if plan.get("slot_status") != "ready"
+    ]
+    for plan in plans:
+        slot_id = str(plan.get("slot_id") or "")
+        if slot_id in blocked_slots and slot_id not in completed_slots:
+            plan["blocked_reason"] = (
+                "This slot had not completed before the previous generation attempt ended; "
+                "it is eligible for the next recovery attempt."
+            )
+
+    batch_payload = json.loads(batch_path.read_text(encoding="utf-8"))
+    batch_payload["plans"] = plans
+    _write_json(batch_path, batch_payload)
+
+    run_record.update({
+        "status": "interrupted",
+        "interrupted_at": datetime.now(ZoneInfo("UTC")).isoformat(),
+        "interruption_reason": (
+            "The generation step ended before all four slots completed. "
+            "Ready slot plans are preserved; unfinished slots may be retried."
+        ),
+        "ready_slots": ready_slots,
+        "blocked_slots": blocked_slots,
+        "completed_slot_ids": sorted(completed_slots),
+        "uncompleted_slot_ids": [slot for slot in SLOT_CATALOG if slot not in completed_slots],
+        "batch_sha256": hashlib.sha256(batch_path.read_bytes()).hexdigest(),
+        "rendered": False,
+        "published": False,
+    })
+    _write_json(run_path, run_record)
+    _commit_paths(
+        root,
+        [batch_path, run_path],
+        f"Mark Global Director batch {production_date} interrupted and resumable",
+        dry_run=dry_run,
+    )
+    return {
+        "status": "interrupted",
+        "production_date": production_date,
+        "ready_slots": len(ready_slots),
+        "blocked_slots": blocked_slots,
+        "resumable": True,
+    }
+
+
 def build_global_director_batch(
     root: str | Path,
     *,
@@ -242,13 +329,17 @@ def build_global_director_batch(
                     "production_date": production_date,
                     "reason": "A previous durable run claim is still marked researching; inspect its ledger before retrying.",
                 }
-            if previous_status != "completed_with_blocked_slots":
+            if previous_status not in {"completed_with_blocked_slots", "interrupted"}:
                 return {
                     "status": "reconciliation_required",
                     "production_date": production_date,
-                    "reason": "The existing run ledger is not a completed blocked-slot attempt; refusing to replace its batch.",
+                    "reason": "The existing run ledger is not a completed or safely interrupted attempt; refusing to replace its batch.",
                 }
-            recovery_reason = "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained."
+            recovery_reason = (
+                "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained."
+                if previous_status == "interrupted"
+                else "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained."
+            )
         elif ready_count:
             return {
                 "status": "existing_batch_preserved",
@@ -402,6 +493,65 @@ def build_global_director_batch(
         and (item.get("source_group") or {}).get("group_id")
     }
     slot_results: list[dict[str, Any]] = []
+    checkpoint_commit_errors: list[str] = []
+
+    def persist_slot_progress() -> None:
+        """Publish each completed slot immediately so later work cannot hide it."""
+        completed_slot_ids = [item["slot_id"] for item in slot_results]
+        ready_slot_ids = [item["slot_id"] for item in slot_results if item["status"] == "ready"]
+        blocked_slot_ids = [item["slot_id"] for item in slot_results if item["status"] != "ready"]
+        run_record.update({
+            "status": "researching",
+            "progress_updated_at": datetime.now(ZoneInfo("UTC")).isoformat(),
+            "research_item_count": len(raw_research),
+            "eligible_research_item_count": len(research_items),
+            "evergreen_ai_story_count": sum(
+                1 for item in slot_results if item.get("evidence_mode") == "evergreen_reference"
+            ),
+            "current_news_discovery_note": discovery_error,
+            "verified_story_group_count": len(story_groups),
+            "selected_story_group_ids": sorted(used_group_ids),
+            "completed_slot_ids": completed_slot_ids,
+            "ready_slots": ready_slot_ids,
+            "blocked_slots": blocked_slot_ids,
+            "research_items": [
+                {
+                    "title": item.get("title") or item.get("headline") or "",
+                    "url": item.get("url") or item.get("link") or "",
+                    "publisher_domain": item.get("publisher_domain") or item.get("domain") or "",
+                    "published_at": item.get("published_at") or item.get("published") or item.get("date") or "",
+                }
+                for item in research_items if isinstance(item, dict)
+            ],
+            "story_groups": history_groups,
+            "slots": slot_results,
+            "rendered": False,
+            "published": False,
+        })
+        _write_json(batch_path, batch)
+        run_record["batch_sha256"] = hashlib.sha256(batch_path.read_bytes()).hexdigest()
+        if checkpoint_commit_errors:
+            run_record["checkpoint_commit_errors"] = list(checkpoint_commit_errors[-4:])
+        else:
+            run_record.pop("checkpoint_commit_errors", None)
+        _write_json(run_path, run_record)
+        try:
+            _commit_paths(
+                root,
+                [batch_path, run_path],
+                f"Checkpoint Global Director batch {production_date} after {slot_results[-1]['slot_id']}",
+                dry_run=dry_run,
+            )
+        except Exception as exc:
+            error = str(exc).strip() or exc.__class__.__name__
+            checkpoint_commit_errors.append(error[:700])
+            run_record["checkpoint_commit_errors"] = list(checkpoint_commit_errors[-4:])
+            _write_json(run_path, run_record)
+            engine.log(
+                "Slot checkpoint was written locally but could not yet be pushed; "
+                "remaining slots will continue: " + error[:220]
+            )
+
 
     for slot_id in SLOT_CATALOG:
         existing_plan = next(
@@ -417,6 +567,7 @@ def build_global_director_batch(
                 "source_count": len(existing_plan.get("sources", [])),
                 "preserved_existing_plan": True,
             })
+            persist_slot_progress()
             continue
 
         slot_workspace = workspace / slot_id
@@ -431,6 +582,54 @@ def build_global_director_batch(
         evidence_mode = "news"
         slot_research_items = research_items
         allowed_story_types = SLOT_STORY_TYPES[slot_id]
+        news_plan_error = ""
+
+        def build_evergreen_fallback_plan() -> dict[str, Any]:
+            nonlocal slot_research_items, evidence_mode, allowed_story_types, available_groups
+
+            seed = engine.generate_evergreen_story_seed(
+                slot_id,
+                allowed_story_types,
+                recent_topics=recent_topics,
+            )
+            expanded_references = engine.research_story_sources(
+                seed,
+                [],
+                max_phrases=4,
+            )
+            evergreen_group = engine.build_evergreen_reference_story_group(
+                seed["topic"],
+                expanded_references,
+                as_of=now,
+            )
+            available_groups = [evergreen_group]
+            story_groups.append(evergreen_group)
+            history_groups.append(history_group_record(evergreen_group))
+            slot_research_items = expanded_references
+            evidence_mode = "evergreen_reference"
+            allowed_story_types = (str(seed["story_type"]),)
+            research_items.extend(
+                item for item in expanded_references
+                if isinstance(item, dict)
+                and not any(
+                    str(existing.get("url") or "") == str(item.get("url") or "")
+                    for existing in research_items
+                )
+            )
+            engine.log(
+                f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
+            )
+            return _build_ready_plan(
+                slot_id,
+                production_date,
+                slot_research_items,
+                available_groups,
+                recent_topics,
+                now,
+                evidence_mode="evergreen_reference",
+                allowed_story_types_override=allowed_story_types,
+            )
+
         try:
             if slot_id == "real-performance":
                 recording = _performance_recording_path()
@@ -442,59 +641,27 @@ def build_global_director_batch(
                 engine._validate_creator_violin_recording(recording)
 
             if not available_groups:
-                seed = engine.generate_evergreen_story_seed(
-                    slot_id,
-                    allowed_story_types,
-                    recent_topics=recent_topics,
-                )
-                expanded_references = engine.research_story_sources(
-                    seed,
-                    [],
-                    max_phrases=4,
-                )
-                evergreen_group = engine.build_evergreen_reference_story_group(
-                    seed["topic"],
-                    expanded_references,
-                    as_of=now,
-                )
-                available_groups = [evergreen_group]
-                story_groups.append(evergreen_group)
-                history_groups.append(history_group_record(evergreen_group))
-                slot_research_items = expanded_references
-                evidence_mode = "evergreen_reference"
-                allowed_story_types = (str(seed["story_type"]),)
-                research_items.extend(
-                    item for item in expanded_references
-                    if isinstance(item, dict)
-                    and not any(
-                        str(existing.get("url") or "") == str(item.get("url") or "")
-                        for existing in research_items
-                    )
-                )
-                engine.log(
-                    f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
-                )
-
-            if evidence_mode == "evergreen_reference":
-                plan = _build_ready_plan(
-                    slot_id,
-                    production_date,
-                    slot_research_items,
-                    available_groups,
-                    recent_topics,
-                    now,
-                    evidence_mode=evidence_mode,
-                    allowed_story_types_override=allowed_story_types,
-                )
+                plan = build_evergreen_fallback_plan()
             else:
-                plan = _build_ready_plan(
-                    slot_id,
-                    production_date,
-                    slot_research_items,
-                    available_groups,
-                    recent_topics,
-                    now,
-                )
+                try:
+                    plan = _build_ready_plan(
+                        slot_id,
+                        production_date,
+                        slot_research_items,
+                        available_groups,
+                        recent_topics,
+                        now,
+                    )
+                except Exception as current_news_exc:
+                    news_plan_error = (
+                        str(current_news_exc).strip()
+                        or current_news_exc.__class__.__name__
+                    )
+                    engine.log(
+                        f"Current-news plan was not accepted for {slot_id}; "
+                        "trying an AI-original evergreen explainer: " + news_plan_error[:220]
+                    )
+                    plan = build_evergreen_fallback_plan()
             group_id = str((plan.get("source_group") or {}).get("group_id") or "")
             if not group_id or group_id not in {str(item.get("group_id") or "") for item in available_groups}:
                 raise GlobalDirectorBatchError("Story planner did not bind the story to a remaining verified source group.")
@@ -536,6 +703,11 @@ def build_global_director_batch(
             })
         except Exception as exc:
             reason = str(exc).strip() or exc.__class__.__name__
+            if news_plan_error:
+                reason = (
+                    "Current-news planning failed: " + news_plan_error[:420]
+                    + ". Evergreen fallback failed: " + reason[:540]
+                )
             batch["plans"] = [
                 _blocked_plan(production_date, slot_id, reason)
                 if item["slot_id"] == slot_id else item
@@ -546,6 +718,8 @@ def build_global_director_batch(
                 "status": "blocked",
                 "reason": reason[:1000],
             })
+
+        persist_slot_progress()
 
     # Validate the complete date/slot contract before it is made visible to cron.
     _write_json(batch_path, batch)
@@ -578,7 +752,10 @@ def build_global_director_batch(
         ],
         "story_groups": history_groups,
         "slots": slot_results,
+        "completed_slot_ids": [item["slot_id"] for item in slot_results],
+        "ready_slots": [item["slot_id"] for item in slot_results if item["status"] == "ready"],
         "blocked_slots": [item["slot_id"] for item in slot_results if item["status"] != "ready"],
+        "checkpoint_commit_errors": checkpoint_commit_errors[-4:],
         "batch_sha256": hashlib.sha256(batch_path.read_bytes()).hexdigest(),
         "rendered": False,
         "published": False,
@@ -605,14 +782,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".")
     parser.add_argument("--production-date", default="")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--mark-interrupted", action="store_true",
+                        help="Mark an unfinished run as resumable after the generation step ends.")
     args = parser.parse_args(argv)
     production_date = args.production_date.strip() or datetime.now(ZoneInfo(TIMEZONE)).date().isoformat()
     try:
-        result = build_global_director_batch(
-            args.root,
-            production_date=production_date,
-            dry_run=args.dry_run,
-        )
+        if args.mark_interrupted:
+            result = mark_interrupted_batch(
+                args.root,
+                production_date=production_date,
+                dry_run=args.dry_run,
+            )
+        else:
+            result = build_global_director_batch(
+                args.root,
+                production_date=production_date,
+                dry_run=args.dry_run,
+            )
     except Exception as exc:
         print("GLOBAL_DIRECTOR_BATCH_ERROR=" + str(exc)[:1400], file=sys.stderr)
         return 2

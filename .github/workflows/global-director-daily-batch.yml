@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: violin-prince-global-director-daily-batch-${{ github.event_name }}
+  group: violin-prince-global-director-daily-batch
   cancel-in-progress: false
 
 jobs:
@@ -110,6 +110,8 @@ jobs:
         run: node autopilot/engine/freellmapi/get-gateway-key.mjs
 
       - name: Generate and validate the complete four-slot batch
+        id: generate_batch
+        timeout-minutes: 38
         env:
           FREELLMAPI_RUNTIME_FILE: ${{ runner.temp }}/freellmapi-runtime.json
           FREELLMAPI_CONFIG_FILE: ${{ runner.temp }}/freellmapi-config.json
@@ -119,6 +121,15 @@ jobs:
           set -euo pipefail
           python autopilot/engine/global_director_batch.py \
             --production-date "$PRODUCTION_DATE"
+
+      - name: Mark interrupted batch as resumable
+        if: ${{ always() && (steps.generate_batch.outcome == 'failure' || steps.generate_batch.outcome == 'cancelled') }}
+        env:
+          PRODUCTION_DATE: ${{ steps.production_date.outputs.value }}
+        run: |
+          python autopilot/engine/global_director_batch.py \
+            --production-date "$PRODUCTION_DATE" \
+            --mark-interrupted
 
       - name: Report batch result without rendering or publishing
         if: always()
