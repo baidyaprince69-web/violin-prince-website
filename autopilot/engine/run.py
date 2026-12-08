@@ -1715,7 +1715,10 @@ def is_nonfactual_editorial_timeline_marker(event, event_date="", status="unknow
     label = re.sub(r"\s+", " ", raw_label).strip(" .:;—–-").casefold()
     label = re.sub(r"[^a-z0-9 ]+", " ", label)
     label = re.sub(r"\s+", " ", label).strip()
-    return label in _EDITORIAL_TIMELINE_LABELS
+    return (
+        label in _EDITORIAL_TIMELINE_LABELS
+        or re.fullmatch(r"(?:scene|shot|segment|part)\s+\d{1,2}", label) is not None
+    )
 
 
 def validate_and_bind_timeline_sources(plan, verified_sources):
