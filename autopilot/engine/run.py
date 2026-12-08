@@ -2803,7 +2803,10 @@ def curated_evergreen_story_seeds(slot_id, recent_topics=None):
                 break
         if duplicate:
             continue
-        selected.append(dict(candidate))
+        selected.append({
+            **dict(candidate),
+            "evidence_mode": "evergreen_reference",
+        })
     return selected
 
 
