@@ -19,13 +19,13 @@
       "production_date": "2026-12-09",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: How to create the 'perfect fifths' synth pad [musicradar.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=2144 | Why The Perfect Fifth’s Latest Whisky Releases Are Unique [bing.com]: not_an_article_specific_publisher_page, publis | Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How melodic contour is shaped by repeated, stepwise, or leaping pitch motion: Story quality gate blocked: timeline event '0-8s' cannot be linked to any verified direct publisher article with matching evidence."
+      "blocked_reason": "This slot had not completed before the previous generation attempt ended; it is eligible for the next recovery attempt."
     },
     {
       "production_date": "2026-12-09",
       "slot_id": "real-performance",
       "slot_status": "blocked",
-      "blocked_reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
+      "blocked_reason": "This slot had not completed before the previous generation attempt ended; it is eligible for the next recovery attempt."
     }
   ]
 }
