@@ -760,8 +760,7 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             seeds = pipeline.curated_evergreen_story_seeds(slot_id)
             self.assertTrue(seeds, slot_id)
             seed = seeds[0]
-            self.assertEqual(seed["evidence_mode"] if "evidence_mode" in seed else "evergreen_reference",
-                             "evergreen_reference")
+            self.assertEqual(seed["evidence_mode"], "evergreen_reference")
             self.assertEqual(len(seed["reference_urls"]), 2)
             families = {
                 pipeline.publisher_family_domain(pipeline.urlparse(reference["url"]).netloc)
