@@ -943,13 +943,38 @@ def enrich_source_evidence(items):
                 item["publication_date_source"] = "publisher_matched_rss_pubdate"
         return item
 
+    transient_statuses = frozenset({408, 425, 429, 500, 502, 503, 504})
+
+    def request_with_retry(url):
+        """Retry one transient publisher-fetch failure without masking permanent errors."""
+        for attempt in range(2):
+            try:
+                response = requests.get(
+                    url,
+                    headers=request_headers,
+                    timeout=(5, 12),
+                    allow_redirects=True,
+                )
+            except requests.RequestException:
+                if attempt == 0:
+                    time.sleep(0.75)
+                    continue
+                raise
+
+            if int(response.status_code) in transient_statuses and attempt == 0:
+                delay = 0.75
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = max(0.0, min(float(retry_after), 2.0))
+                except (TypeError, ValueError):
+                    pass
+                time.sleep(delay)
+                continue
+            return response
+        raise RuntimeError("Publisher request retry loop exhausted unexpectedly.")
+
     def publisher_page(url, source_item, original_url, resolution_status):
-        response = requests.get(
-            url,
-            headers=request_headers,
-            timeout=(5, 12),
-            allow_redirects=True,
-        )
+        response = request_with_retry(url)
         return promote_publisher_response(
             response, source_item, original_url, resolution_status
         )
@@ -959,12 +984,7 @@ def enrich_source_evidence(items):
         if not original_url.startswith(("http://", "https://")):
             return item
         try:
-            response = requests.get(
-                original_url,
-                headers=request_headers,
-                timeout=(5, 12),
-                allow_redirects=True,
-            )
+            response = request_with_retry(original_url)
             final_url = str(response.url or original_url)
             final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.")
             content_type = response.headers.get("Content-Type", "").lower()

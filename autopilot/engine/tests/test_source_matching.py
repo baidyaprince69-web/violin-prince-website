@@ -15,12 +15,14 @@ import run as pipeline
 
 
 def _select_verified_test_sources(plan, sources, **kwargs):
-    """Mark synthetic unit-test records as verified article pages with known dates."""
+    """Mark synthetic articles as verified and evaluate them against a fixed test date."""
     for item in sources:
         if isinstance(item, dict):
             item.setdefault("article_page_verified", True)
             item.setdefault("article_page_kind", "article_metadata")
             item.setdefault("published_at_utc", "2026-11-14T12:00:00Z")
+    # Source freshness tests must not change outcome as the real calendar advances.
+    kwargs.setdefault("as_of", pipeline.datetime(2026, 11, 14, 12, tzinfo=pipeline.timezone.utc))
     return pipeline.select_verified_story_sources(plan, sources, **kwargs)
 
 
@@ -338,6 +340,71 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["publisher_domain"], "news.mit.edu")
         self.assertEqual(result[0]["link_type"], "publisher_article")
         self.assertGreaterEqual(len(result[0]["evidence_text"]), 90)
+
+    def test_direct_publisher_fetch_retries_one_transient_503_before_verifying(self):
+        article_url = "https://example.edu/music/sampling-theory"
+        article_text = (
+            "Sampling theory explains how often a continuous signal must be measured "
+            "to represent its highest frequency. The sampling rate must exceed twice "
+            "the highest frequency contained in the original signal. This relationship "
+            "sets the frequency range that a digital audio recording can preserve."
+        )
+        article_html = (
+            "<html><head><title>Sampling Theory</title>"
+            '<meta property="og:type" content="article"></head><body>'
+            "<h1>Sampling Theory</h1><p>" + article_text + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            def __init__(self, status_code, body, content_type):
+                self.url = article_url
+                self.status_code = status_code
+                self.headers = {"Content-Type": content_type}
+                self.text = body
+
+        temporary = FakeResponse(503, "Temporarily unavailable", "text/plain")
+        recovered = FakeResponse(200, article_html, "text/html; charset=utf-8")
+        with (
+            patch.object(pipeline.requests, "get", side_effect=[temporary, recovered]) as get,
+            patch.object(pipeline.time, "sleep") as sleep,
+        ):
+            result = pipeline.enrich_source_evidence([{
+                "title": "Sampling Theory",
+                "url": article_url,
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once_with(0.75)
+        self.assertTrue(result[0]["article_page_verified"])
+        self.assertIn("highest frequency", result[0]["evidence_text"])
+
+    def test_direct_publisher_fetch_does_not_retry_permanent_404(self):
+        article_url = "https://example.edu/music/missing-page"
+
+        class FakeResponse:
+            url = article_url
+            status_code = 404
+            headers = {"Content-Type": "text/plain"}
+            text = "Not found"
+
+        with (
+            patch.object(pipeline.requests, "get", return_value=FakeResponse()) as get,
+            patch.object(pipeline.time, "sleep") as sleep,
+        ):
+            result = pipeline.enrich_source_evidence([{
+                "title": "Missing article",
+                "url": article_url,
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertEqual(get.call_count, 1)
+        sleep.assert_not_called()
+        self.assertFalse(result[0]["article_page_verified"])
 
     def test_curated_course_page_can_be_verified_by_a_matching_visible_section_heading(self):
         article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
