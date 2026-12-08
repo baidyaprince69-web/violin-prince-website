@@ -410,6 +410,53 @@ class PlannerSourceMatchingTests(unittest.TestCase):
             metadata,
         ))
 
+    def test_publisher_fetch_failure_and_identity_mismatch_include_diagnostics(self):
+        failed_response = type("FailedResponse", (), {
+            "url": "https://example.edu/course/sampling",
+            "status_code": 503,
+            "headers": {"Content-Type": "text/plain"},
+            "text": "Temporarily unavailable",
+        })()
+        with patch.object(pipeline.requests, "get", return_value=failed_response):
+            failed = pipeline.enrich_source_evidence([{
+                "title": "Section 2.3: Sampling Theory",
+                "url": "https://example.edu/course/sampling",
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])[0]
+
+        self.assertFalse(failed["article_page_verified"])
+        self.assertEqual(failed["publisher_resolution_status"], "publisher_response_not_html")
+        self.assertIn("HTTP 503", failed["publisher_resolution_error"])
+
+        mismatch_url = "https://example.edu/course/chapter2/section-2-3"
+        mismatch_html = (
+            "<html><head><title>Music Course Resources</title></head><body>"
+            "<h1>General Music Resources</h1><h2>Course Overview</h2>"
+            "<p>This page contains general course navigation, contact information, "
+            "class resources, and learning materials for enrolled students.</p></body></html>"
+        )
+        mismatch_response = type("MismatchResponse", (), {
+            "url": mismatch_url,
+            "status_code": 200,
+            "headers": {"Content-Type": "text/html; charset=utf-8"},
+            "text": mismatch_html,
+        })()
+        with patch.object(pipeline.requests, "get", return_value=mismatch_response):
+            mismatch = pipeline.enrich_source_evidence([{
+                "title": "Section 2.3: Sampling Theory",
+                "url": mismatch_url,
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])[0]
+
+        self.assertFalse(mismatch["article_page_verified"])
+        self.assertEqual(mismatch["publisher_resolution_status"], "article_page_identity_mismatch")
+        self.assertIn("Section 2.3: Sampling Theory", mismatch["publisher_resolution_error"])
+        self.assertIn("Course Overview", mismatch["publisher_resolution_error"])
+
     def test_bing_interstitial_without_publisher_target_remains_discovery_only(self):
         class FakeResponse:
             def __init__(self):
