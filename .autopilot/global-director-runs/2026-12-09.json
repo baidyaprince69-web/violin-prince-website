@@ -132,7 +132,7 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T20:51:15.579138+00:00",
+  "progress_updated_at": "2026-12-08T20:51:17.315025+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 62,
   "evergreen_ai_story_count": 0,
@@ -145,13 +145,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -652,9 +654,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[0].transition_to_next must name a su; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; reflection/beam-contributor: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; particle-ai/particle"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "49f4a8d93e6f664937a84b20dae51fb4a72f63acff65f4ba6e9816c07481cc8c"
+  "batch_sha256": "e4ba6b726666058df3197703f30a4d58468d76d34209a8907d53dba1d74b3157"
 }
