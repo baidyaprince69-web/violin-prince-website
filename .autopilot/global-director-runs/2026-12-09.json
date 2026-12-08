@@ -93,7 +93,7 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 43,
-  "progress_updated_at": "2026-12-08T18:12:40.785794+00:00",
+  "progress_updated_at": "2026-12-08T18:18:53.118794+00:00",
   "research_item_count": 41,
   "eligible_research_item_count": 41,
   "evergreen_ai_story_count": 0,
@@ -101,11 +101,13 @@
   "verified_story_group_count": 2,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -432,9 +434,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Washington Post. . Sound artist Brian House uses new technology to rec [facebook.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Decoded publisher page failed article-title  | Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. Violin soundpost coupling: Story quality gate blocked: timeline event '0-5s: curiosity hook' cannot be linked to any verified direct publisher article with matching evidence."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Editorial agent skipped: The editorial planner explicitly declined the available evidence.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Inside the Jury Room: AUNZ Immortals Jurors Looked For Tone, Craft, Or [lbbonline.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Decoded publisher page failed article-title | Evidence-first selection checked 1 eligible story group("
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "b82f4d082317a64313637ccd390c22b5237b132caac1e722f4a7d03e5e2f74b5"
+  "batch_sha256": "31329034ed22489bf97d471f9cca0132f3a129c05287150f4258496e787f326f"
 }

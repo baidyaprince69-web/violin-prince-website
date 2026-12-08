@@ -13,7 +13,7 @@
       "production_date": "2026-12-09",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "This slot had not completed before the previous generation attempt ended; it is eligible for the next recovery attempt."
+      "blocked_reason": "Current-news planning failed: Editorial agent skipped: The editorial planner explicitly declined the available evidence.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Inside the Jury Room: AUNZ Immortals Jurors Looked For Tone, Craft, Or [lbbonline.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Decoded publisher page failed article-title | Evidence-first selection checked 1 eligible story group("
     },
     {
       "production_date": "2026-12-09",
