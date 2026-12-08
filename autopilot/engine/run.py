@@ -546,6 +546,28 @@ def extract_article_page_metadata(html):
                 html_unescape(re.sub(r"<[^>]+>", " ", title_match.group(1))),
             ).strip()
 
+    # Specialist reference pages and university course sections often omit
+    # Article JSON-LD and use a generic document <title>. Their visible H1/H2
+    # still identifies the actual section. Keep these as a separate identity
+    # signal; they do not replace direct-page or readable-body checks.
+    visible_headings = []
+    for match in re.finditer(
+        r"<h[1-3]\b[^>]*>(.*?)</h[1-3]\s*>",
+        text_value,
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        heading = re.sub(
+            r"\s+",
+            " ",
+            html_unescape(re.sub(r"<[^>]+>", " ", match.group(1))),
+        ).strip()
+        if len(source_tokens(heading)) >= 2 and heading.casefold() not in {
+            value.casefold() for value in visible_headings
+        }:
+            visible_headings.append(heading[:260])
+        if len(visible_headings) >= 8:
+            break
+
     og_type_article = str(meta.get("og:type") or "").casefold() == "article"
     published_value = ""
     for key in (
@@ -616,6 +638,7 @@ def extract_article_page_metadata(html):
         "published_at_utc": published.isoformat().replace("+00:00", "Z") if published else "",
         "headline": re.sub(r"\s+", " ", str(headline or "")).strip()[:260],
         "page_title": re.sub(r"\s+", " ", str(page_title or "")).strip()[:260],
+        "visible_headings": visible_headings,
     }
 
 
@@ -659,23 +682,44 @@ def _article_page_verified(item, url, html, metadata):
     if _article_page_url_is_directory(url):
         return False
     supplied_title = str((item or {}).get("title") or "").strip()
-    page_title = str(metadata.get("headline") or metadata.get("page_title") or "").strip()
     supplied_tokens = source_tokens(supplied_title)
-    page_tokens = source_tokens(page_title)
-    if len(supplied_tokens) < 2 or len(page_tokens) < 2:
+    if len(supplied_tokens) < 2:
         return False
-    overlap = len(supplied_tokens.intersection(page_tokens)) / max(
-        1, min(len(supplied_tokens), len(page_tokens))
-    )
-    # Even pages with Article JSON-LD or og:type=article must match the RSS/search
-    # headline; section landing pages often emit those generic metadata tags too.
-    if overlap < 0.45:
+
+    title_candidates = [
+        str(metadata.get("headline") or "").strip(),
+        str(metadata.get("page_title") or "").strip(),
+    ]
+    visible_headings = metadata.get("visible_headings") or []
+    if isinstance(visible_headings, list):
+        title_candidates.extend(str(value or "").strip() for value in visible_headings)
+
+    best_overlap = 0.0
+    visible_heading_match = False
+    for candidate_index, candidate_title in enumerate(title_candidates):
+        candidate_tokens = source_tokens(candidate_title)
+        if len(candidate_tokens) < 2:
+            continue
+        overlap = len(supplied_tokens.intersection(candidate_tokens)) / max(
+            1, min(len(supplied_tokens), len(candidate_tokens))
+        )
+        best_overlap = max(best_overlap, overlap)
+        # A visible H1/H2/H3 may identify a chapter or subsection even when the
+        # publisher omits Article metadata or uses a generic <title>. Require a
+        # strong match; a generic heading alone cannot qualify the page.
+        if candidate_index >= 2 and overlap >= 0.60:
+            visible_heading_match = True
+
+    # A page identity must match either its structured/metadata title or a
+    # strongly matching visible heading. The direct URL and readable-body
+    # checks remain mandatory in enrich_source_evidence.
+    if best_overlap < 0.45:
         return False
 
     strong_metadata = bool(
         metadata.get("structured_article") or metadata.get("has_publication_metadata")
     )
-    if strong_metadata:
+    if strong_metadata or visible_heading_match:
         return True
 
     # og:type=article is frequently applied to section/index pages. Without
