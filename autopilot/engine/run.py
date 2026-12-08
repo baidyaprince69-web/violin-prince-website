@@ -2757,13 +2757,13 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
     "melody-stories": [
         {
             "story_type": "melody_and_composition",
-            "topic": "How melodic contour describes the rise and fall of a melody",
+            "topic": "How melodic contour shows the rise, fall and direction changes in a melody",
             "title": "The Shape Hidden Inside a Melody",
             "description": "melodic contour melody shape ascending descending music theory",
             "reference_urls": [
                 {
                     "title": "4.3: Melody",
-                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
                 },
                 {
                     "title": "Fundamentals of Theory (An Introduction)",
