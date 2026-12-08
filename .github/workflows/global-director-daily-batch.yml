@@ -123,7 +123,7 @@ jobs:
             --production-date "$PRODUCTION_DATE"
 
       - name: Mark interrupted batch as resumable
-        if: ${{ always() && steps.generate_batch.outcome != 'success' }}
+        if: ${{ always() && (steps.generate_batch.outcome == 'failure' || steps.generate_batch.outcome == 'cancelled') }}
         env:
           PRODUCTION_DATE: ${{ steps.production_date.outputs.value }}
         run: |
