@@ -106,7 +106,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T18:39:03.503157+00:00",
+  "progress_updated_at": "2026-12-08T18:49:09.017096+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -114,11 +114,13 @@
   "verified_story_group_count": 0,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -464,9 +466,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Restoring My Violin: Arching Correction, Wood Patch and Bass Bar [violinist.com]: topic_relevance_or_claim_overlap_below_threshold (score=0.273); readable_body_chars=2200 | California Mayor Cody Bass gets jail time over Nevada bar fight [the-independent.com] | FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Reason Friktion review: an exquisitely playable physical modeling stri [cdm.link]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=2200 | Meet Seiji Iigaya, 14, from New Jersey, used Python to model 100 violi [bing.com]: not_an_articl | FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: text response remained truncated; reflection/beam-contributor: text response remained truncated; liqu"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "b33461ebc53bca9ab144aec162d6cb46e624d7c6c5d3049efbd57638e14b0ca0"
+  "batch_sha256": "34fb3bdde34e48f9aaa7c912e8427dae580a803a7f51fb9feeab831b3812a5a9"
 }
