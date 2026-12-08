@@ -331,6 +331,68 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
         self.assertIn("Nyquist sampling theorem", result[0]["evidence_text"])
 
+    def test_curated_melody_course_page_matches_its_visible_section_heading(self):
+        article_url = "https://fundamentalsofmusictheory.umasscreate.net/unit-14/"
+        article_text = (
+            "Melody is a succession of pitches. Each pitch can repeat, move by step, or skip to another pitch. "
+            "Melodic contour describes the rise, fall, and changes of direction across a musical phrase. "
+            "These patterns help describe and recognize musical ideas."
+        )
+        article_html = (
+            "<html><head><title>Fundamentals of Theory (An Introduction)</title></head><body>"
+            "<h1>Fundamentals of Theory (An Introduction)</h1>"
+            "<h2>Melody</h2><h3>Melodic Motion</h3>"
+            "<p>" + article_text + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = article_html
+
+        with patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            result = pipeline.enrich_source_evidence([{
+                "title": "Melodic Motion",
+                "url": article_url,
+                "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertTrue(result[0]["article_page_verified"])
+        self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
+        self.assertIn("Melodic contour", result[0]["evidence_text"])
+
+    def test_evergreen_reference_failure_reports_per_source_rejection_reason(self):
+        item = {
+            "title": "Section 2.3: Sampling Theory",
+            "url": "https://example.edu/course/chapter2/section-2-3",
+            "publisher_domain": "example.edu",
+            "source_feed": "curated evergreen reference",
+            "link_type": "discovery_lead",
+            "article_page_verified": False,
+            "article_page_kind": "non_article_or_unverified_page",
+            "publisher_resolution_status": "article_page_identity_mismatch",
+            "publisher_resolution_error": (
+                "Page identity did not match supplied title 'Section 2.3: Sampling Theory'; "
+                "visible headings=['Course Overview']"
+            ),
+        }
+
+        with self.assertRaisesRegex(
+            pipeline.PipelineError,
+            "two independent authoritative reference pages",
+        ) as raised:
+            pipeline.build_evergreen_reference_story_group(
+                "How digital audio sampling represents frequency",
+                [item],
+            )
+
+        self.assertIn("Section 2.3: Sampling Theory", str(raised.exception))
+        self.assertIn("not_an_article_specific_publisher_page", str(raised.exception))
+        self.assertIn("Course Overview", str(raised.exception))
+
     def test_unrelated_visible_heading_does_not_verify_a_curated_page(self):
         article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
         html = (
@@ -347,6 +409,53 @@ class PlannerSourceMatchingTests(unittest.TestCase):
             html,
             metadata,
         ))
+
+    def test_publisher_fetch_failure_and_identity_mismatch_include_diagnostics(self):
+        failed_response = type("FailedResponse", (), {
+            "url": "https://example.edu/course/sampling",
+            "status_code": 503,
+            "headers": {"Content-Type": "text/plain"},
+            "text": "Temporarily unavailable",
+        })()
+        with patch.object(pipeline.requests, "get", return_value=failed_response):
+            failed = pipeline.enrich_source_evidence([{
+                "title": "Section 2.3: Sampling Theory",
+                "url": "https://example.edu/course/sampling",
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])[0]
+
+        self.assertFalse(failed["article_page_verified"])
+        self.assertEqual(failed["publisher_resolution_status"], "publisher_response_not_html")
+        self.assertIn("HTTP 503", failed["publisher_resolution_error"])
+
+        mismatch_url = "https://example.edu/course/chapter2/section-2-3"
+        mismatch_html = (
+            "<html><head><title>Music Course Resources</title></head><body>"
+            "<h1>General Music Resources</h1><h2>Course Overview</h2>"
+            "<p>This page contains general course navigation, contact information, "
+            "class resources, and learning materials for enrolled students.</p></body></html>"
+        )
+        mismatch_response = type("MismatchResponse", (), {
+            "url": mismatch_url,
+            "status_code": 200,
+            "headers": {"Content-Type": "text/html; charset=utf-8"},
+            "text": mismatch_html,
+        })()
+        with patch.object(pipeline.requests, "get", return_value=mismatch_response):
+            mismatch = pipeline.enrich_source_evidence([{
+                "title": "Section 2.3: Sampling Theory",
+                "url": mismatch_url,
+                "publisher_domain": "example.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])[0]
+
+        self.assertFalse(mismatch["article_page_verified"])
+        self.assertEqual(mismatch["publisher_resolution_status"], "article_page_identity_mismatch")
+        self.assertIn("Section 2.3: Sampling Theory", mismatch["publisher_resolution_error"])
+        self.assertIn("Course Overview", mismatch["publisher_resolution_error"])
 
     def test_bing_interstitial_without_publisher_target_remains_discovery_only(self):
         class FakeResponse:

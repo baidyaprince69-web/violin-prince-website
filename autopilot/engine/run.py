@@ -880,16 +880,41 @@ def enrich_source_evidence(items):
         final_url = str(response.url or original_url)
         final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.")
         if response.status_code != 200 or "html" not in content_type:
+            item["publisher_resolution_status"] = "publisher_response_not_html"
+            item["publisher_resolution_error"] = (
+                f"Publisher response was not readable HTML (HTTP {response.status_code}, "
+                f"content-type {content_type or 'missing'})."
+            )[:220]
             return None
         if _is_news_aggregator_host(final_host) or not is_direct_publisher_article(final_url):
+            item["publisher_resolution_status"] = "publisher_destination_not_article"
+            item["publisher_resolution_error"] = (
+                "Resolved destination is an aggregator, homepage, directory, or non-article route: "
+                + final_url
+            )[:220]
             return None
         metadata = extract_article_page_metadata(response.text)
         if not _article_page_verified(item, final_url, response.text, metadata):
+            item["publisher_resolution_status"] = "article_page_identity_mismatch"
+            item["publisher_resolution_error"] = (
+                "Page identity did not match supplied title "
+                + repr(str(item.get("title") or "")[:90])
+                + "; page title="
+                + repr(str(metadata.get("page_title") or "")[:90])
+                + "; headline="
+                + repr(str(metadata.get("headline") or "")[:90])
+                + "; visible headings="
+                + repr([str(value)[:70] for value in metadata.get("visible_headings", [])[:4]])
+            )[:220]
             return None
         parser = ParagraphExtractor()
         parser.feed(response.text[:1_500_000])
         excerpt = " ".join(parser.paragraphs[:14])[:2200]
         if len(excerpt) < 90:
+            item["publisher_resolution_status"] = "publisher_body_too_short"
+            item["publisher_resolution_error"] = (
+                f"Verified page exposed only {len(excerpt)} readable paragraph characters; at least 90 are required."
+            )[:220]
             return None
 
         item["source_url_original"] = str(original_url or "")
@@ -943,6 +968,13 @@ def enrich_source_evidence(items):
             final_url = str(response.url or original_url)
             final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.")
             content_type = response.headers.get("Content-Type", "").lower()
+
+            if response.status_code != 200 or "html" not in content_type:
+                item["publisher_resolution_status"] = "publisher_response_not_html"
+                item["publisher_resolution_error"] = (
+                    f"HTTP {response.status_code}; content-type {content_type or 'missing'}; "
+                    f"final URL {final_url[:100]}."
+                )[:220]
 
             if response.status_code == 200 and "html" in content_type:
                 # Direct publisher URLs need only one fetch. Article title matching is
@@ -2787,19 +2819,38 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
         "description": search_topic.casefold(),
     }
     candidates = []
+    rejected_candidates = []
     for item in planner_research_items(research_items):
-        eligible, _reason, freshness = _evergreen_reference_eligibility(item, as_of=as_of)
-        if not eligible:
-            continue
+        eligible, eligibility_reason, freshness = _evergreen_reference_eligibility(item, as_of=as_of)
         domain = _normalized_publisher_domain(
             item.get("publisher_domain") or urlparse(item.get("url", "")).netloc
         )
         family = publisher_family_domain(domain)
         key = source_key(item.get("url"))
-        if not domain or not family or not key or not _is_authoritative_evergreen_reference(domain):
+        authoritative = bool(domain and _is_authoritative_evergreen_reference(domain))
+        relevance = source_relevance_score(topic_plan, item)
+        supported = source_supports_evergreen_reference(topic_plan, item, minimum_score=0.14)
+        reasons = []
+        if not eligible:
+            reasons.append(str(eligibility_reason or "evergreen_source_ineligible"))
+        if not domain or not family or not key:
+            reasons.append("publisher_domain_or_article_url_missing")
+        if domain and not authoritative:
+            reasons.append("publisher_not_in_authoritative_reference_allowlist")
+        if eligible and authoritative and not supported:
+            reasons.append(f"topic_relevance_or_claim_overlap_below_threshold (score={relevance:.3f})")
+        if reasons:
+            resolution_error = str(item.get("publisher_resolution_error") or "").strip()
+            detail = (
+                f"{str(item.get('title') or 'untitled')[:70]} [{domain or 'unknown publisher'}]: "
+                + ", ".join(reasons)
+                + f"; readable_body_chars={len(str(item.get('evidence_text') or ''))}"
+            )
+            if resolution_error:
+                detail += "; page check: " + resolution_error
+            rejected_candidates.append(detail[:300])
             continue
-        if not source_supports_evergreen_reference(topic_plan, item, minimum_score=0.14):
-            continue
+
         candidate = dict(item)
         candidate["publisher_domain"] = domain
         candidate["publisher_family"] = family
@@ -2830,9 +2881,11 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
             break
 
     if len(selected) < 2:
+        diagnostic_summary = " | ".join(rejected_candidates[:6]) or "No reference candidates were supplied."
         raise PipelineError(
             "AI original-explainer fallback could not verify two independent authoritative reference pages "
-            "for this topic. No factual story was generated."
+            "for this topic. No factual story was generated. Source diagnostics: "
+            + diagnostic_summary[:1500]
         )
 
     source_ids = [str(item.get("source_id") or "") for item in selected]
@@ -2905,7 +2958,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             "description": "melodic contour melody shape ascending descending music theory",
             "reference_urls": [
                 {
-                    "title": "Fundamentals of Theory (An Introduction)",
+                    "title": "Melodic Motion",
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
                 {
