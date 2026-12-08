@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-7-after-pr178-pr179",
+  "request_id": "daily-batch-2026-12-09-attempt-8-after-pr180-pr181",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-08T23:25:01+05:30",
+  "requested_at_ist": "2026-12-08T23:54:19+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #178 and PR #179 merged and main-branch validation passed",
-  "attempt": 7,
-  "retry_reason": "Run the next recovery attempt only after the active Attempt 6 finishes. Preserve any ready slot plans and retry only remaining blocked or unfinished slots. Use the merged PR #178 exact-heading and per-source rejection diagnostics, and the merged PR #179 bounded retry for transient FreeLLMAPI 500/502/503/504 and transport failures. Re-fetch current music and production news and keep each story in its intended slot. For evergreen fallback, retain exact page identity, readable source text, topic relevance, authority, and at least two independent publisher families; do not weaken these gates. Require factual narration claims to be supported by exact verified publisher evidence, with source IDs and dated timeline events bound to verified records. Real Performance remains blocked unless the actual creator-recorded PCM violin take is present. Preparation only: do not render, upload, or publish."
+  "source": "Explicit creator NEXT request after PR #180 and PR #181 merged",
+  "attempt": 8,
+  "retry_reason": "Run only after active Attempt 7 exits and marks its durable ledger completed or interrupted. Preserve every existing ready plan and retry only blocked or unfinished slots. Use merged PR #178 exact-heading and source eligibility diagnostics; PR #179 bounded retries for transient FreeLLMAPI failures; PR #180 narrow exemption for pure time-coded editorial beat labels such as '0-5s: curiosity hook' while retaining evidence requirements for all factual timeline claims; and PR #181 preservation of detailed publisher page identity diagnostics after Google News/Bing URL decoding. Re-fetch current music and production news. For evergreen fallbacks, fetch slot-specific authoritative direct references and require exact page identity, readable body, relevance, and two independent publisher families. Require factual narration and timeline claims to bind to verified source records. Real Performance remains creator-recording-only and blocked unless the actual creator-recorded PCM violin take is present. Preparation only: no rendering, uploading, or publishing."
 }
