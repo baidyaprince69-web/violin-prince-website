@@ -364,6 +364,35 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
         self.assertIn("Melodic contour", result[0]["evidence_text"])
 
+    def test_evergreen_reference_failure_reports_per_source_rejection_reason(self):
+        item = {
+            "title": "Section 2.3: Sampling Theory",
+            "url": "https://example.edu/course/chapter2/section-2-3",
+            "publisher_domain": "example.edu",
+            "source_feed": "curated evergreen reference",
+            "link_type": "discovery_lead",
+            "article_page_verified": False,
+            "article_page_kind": "non_article_or_unverified_page",
+            "publisher_resolution_status": "article_page_identity_mismatch",
+            "publisher_resolution_error": (
+                "Page identity did not match supplied title 'Section 2.3: Sampling Theory'; "
+                "visible headings=['Course Overview']"
+            ),
+        }
+
+        with self.assertRaisesRegex(
+            pipeline.PipelineError,
+            "two independent authoritative reference pages",
+        ) as raised:
+            pipeline.build_evergreen_reference_story_group(
+                "How digital audio sampling represents frequency",
+                [item],
+            )
+
+        self.assertIn("Section 2.3: Sampling Theory", str(raised.exception))
+        self.assertIn("article_page_not_verified", str(raised.exception))
+        self.assertIn("Course Overview", str(raised.exception))
+
     def test_unrelated_visible_heading_does_not_verify_a_curated_page(self):
         article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
         html = (
