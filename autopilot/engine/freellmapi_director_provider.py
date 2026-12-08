@@ -146,11 +146,12 @@ def _load_runtime() -> tuple[str, list[str], str]:
     ):
         raise FreeLLMAPIError("FreeLLMAPI must use a local loopback HTTP address; remote gateways are refused.")
 
-    # Prefer exact Kilo model IDs discovered from the live zero-price catalog.
-    # Kilo's dynamic free route is last among direct choices; FreeLLMAPI Auto is
-    # the final fallback and is still constrained by the keyless gateway config.
+    # Kilo documents Auto Free as a dynamic route over the currently available
+    # free-model pool. Prefer it before pinning individual models, which may be
+    # temporarily paused by their upstream providers. Direct zero-priced models
+    # remain available as fallback candidates, followed by FreeLLMAPI Auto.
     direct = [value for value in model_ids if value != REQUIRED_KILO_MODEL]
-    candidates = direct + [REQUIRED_KILO_MODEL, "auto"]
+    candidates = [REQUIRED_KILO_MODEL, *direct, "auto"]
     return base_url, candidates, api_key
 
 

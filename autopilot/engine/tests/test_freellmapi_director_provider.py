@@ -71,7 +71,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
 
         return calls, call
 
-    def test_uses_live_catalog_candidates_then_auto_and_validates_plan(self):
+    def test_prefers_kilo_auto_free_then_validates_plan(self):
         calls, mocked = self._mock_request([
             (200, {"choices": [{
                 "finish_reason": "stop",
@@ -82,7 +82,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}), \
              patch.object(provider, "require_valid_director_plan", side_effect=lambda value: value):
             result = generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
-        self.assertEqual(calls[0]["model"], "example/model-a:free")
+        self.assertEqual(calls[0]["model"], "kilo-auto/free")
         self.assertEqual(result["_director_provider"]["provider"], "freellmapi")
         self.assertEqual(result["_director_provider"]["routed_via"], "kilo/example/model-a:free")
 
@@ -112,10 +112,10 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
              patch.object(provider, "require_valid_director_plan", side_effect=lambda value: value):
             result = generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
         self.assertEqual([call["model"] for call in calls], [
-            "example/model-a:free", "example/model-a:free",
+            "kilo-auto/free", "kilo-auto/free",
         ])
         self.assertEqual([call["max_tokens"] for call in calls], [7000, 12000])
-        self.assertEqual(result["_director_provider"]["model"], "example/model-a:free")
+        self.assertEqual(result["_director_provider"]["model"], "kilo-auto/free")
 
     def test_refuses_unapproved_provider_response_route(self):
         response = (200, {"choices": [{

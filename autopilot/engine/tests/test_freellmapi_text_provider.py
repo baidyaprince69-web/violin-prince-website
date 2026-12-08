@@ -60,7 +60,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
             )
 
         with patch.object(provider, "_load_runtime", return_value=(
-            "http://127.0.0.1:3001", ["sample/free-model"], "temporary-local-key"
+            "http://127.0.0.1:3001", ["kilo-auto/free", "sample/free-model"], "temporary-local-key"
         )), patch.object(provider, "_post_chat_completion", side_effect=response):
             result = provider.generate_text_completion(self._payload())
 
@@ -70,7 +70,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertNotIn("tools", posted)
         self.assertNotIn("tool_choice", posted)
         self.assertNotIn("parallel_tool_calls", posted)
-        self.assertEqual(posted["model"], "sample/free-model")
+        self.assertEqual(posted["model"], "kilo-auto/free")
         self.assertEqual(posted["max_tokens"], 650)
         self.assertIn("submit_corrections", posted["messages"][0]["content"])
         self.assertIn("additionalProperties", posted["messages"][0]["content"])

@@ -732,6 +732,8 @@ EVERGREEN_REFERENCE_HOSTS = frozenset({
     "thestrad.com", "theviolinchannel.com", "violinist.com",
     "openmusictheory.com", "musictheory.net", "khanacademy.org",
     "britannica.com", "libretexts.org", "pressbooks.pub",
+    # University-authored course content hosted on the UMassCreate teaching platform.
+    "fundamentalsofmusictheory.umasscreate.net",
 })
 
 
@@ -2715,6 +2717,99 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
     }
 
 
+EVERGREEN_REFERENCE_SEED_CATALOG = {
+    "music-secrets": [
+        {
+            "story_type": "violin_physics",
+            "topic": "How the violin soundpost couples vibrations between its front and back plates",
+            "title": "The Violin's Hidden Soundpost",
+            "description": "violin soundpost vibration couples front back plates acoustic physics",
+            "reference_urls": [
+                {
+                    "title": "Violin acoustics: an introduction",
+                    "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                },
+                {
+                    "title": "The mechanics of the soundpost in the violin",
+                    "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
+                },
+            ],
+        },
+    ],
+    "production-tech": [
+        {
+            "story_type": "music_technology",
+            "topic": "How digital audio sampling sets the highest frequency a recording can represent",
+            "title": "How Digital Audio Captures Sound",
+            "description": "digital audio sampling Nyquist theorem sample rate highest frequency",
+            "reference_urls": [
+                {
+                    "title": "Digital audio",
+                    "url": "https://music.arts.uci.edu/dobrian/digitalaudio.htm",
+                },
+                {
+                    "title": "7.1 The Nyquist-Shannon sampling theorem",
+                    "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+                },
+            ],
+        },
+    ],
+    "melody-stories": [
+        {
+            "story_type": "melody_and_composition",
+            "topic": "How melodic contour shows the rise, fall and direction changes in a melody",
+            "title": "The Shape Hidden Inside a Melody",
+            "description": "melodic contour melody shape ascending descending music theory",
+            "reference_urls": [
+                {
+                    "title": "4.3: Melody",
+                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
+                },
+                {
+                    "title": "Fundamentals of Theory (An Introduction)",
+                    "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+                },
+            ],
+        },
+    ],
+}
+
+
+def curated_evergreen_story_seeds(slot_id, recent_topics=None):
+    """Return a small, slot-specific set of source-backed evergreen concepts.
+
+    These are editorial fallbacks, not generated facts. Every URL is fetched and
+    article-verified before it can support a plan; the AI still writes and
+    validates the original narration from those references.
+    """
+    candidates = EVERGREEN_REFERENCE_SEED_CATALOG.get(str(slot_id), [])
+    recent = [
+        str(value or "").strip()
+        for value in (recent_topics or [])
+        if str(value or "").strip()
+    ]
+    selected = []
+    for candidate in candidates:
+        topic = str(candidate.get("topic") or "").strip()
+        topic_tokens = source_tokens(topic) - _GENERIC_ENTITY_WORDS
+        duplicate = False
+        for previous in recent:
+            previous_tokens = source_tokens(previous) - _GENERIC_ENTITY_WORDS
+            if not topic_tokens or not previous_tokens:
+                continue
+            shared = len(topic_tokens.intersection(previous_tokens))
+            if shared >= min(3, len(topic_tokens)) and shared / len(topic_tokens) >= 0.60:
+                duplicate = True
+                break
+        if duplicate:
+            continue
+        selected.append({
+            **dict(candidate),
+            "evidence_mode": "evergreen_reference",
+        })
+    return selected
+
+
 def generate_evergreen_story_seed(slot_id, allowed_story_types, recent_topics=None):
     """Ask the model for an original educational angle, not a purported news event."""
     allowed = [str(value).strip() for value in (allowed_story_types or []) if str(value).strip()]
@@ -2937,11 +3032,17 @@ def prepare_story_with_source_recovery(
 
             # Topic-specific search is now corroboration and enrichment. The story
             # already had two independent readable publisher sources before planning.
-            story_items = research_story_sources(
-                plan,
-                selected_group["sources"],
-                max_phrases=4,
-            )
+            if evidence_mode == "evergreen_reference":
+                # Evergreen groups already contain two or more independently
+                # fetched, article-verified references. Do not repeat a noisy
+                # news-search pass for material that has already passed this gate.
+                story_items = list(selected_group.get("sources") or [])
+            else:
+                story_items = research_story_sources(
+                    plan,
+                    selected_group["sources"],
+                    max_phrases=4,
+                )
             verified_sources = select_verified_story_sources(
                 plan,
                 story_items,

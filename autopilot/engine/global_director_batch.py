@@ -587,47 +587,128 @@ def build_global_director_batch(
         def build_evergreen_fallback_plan() -> dict[str, Any]:
             nonlocal slot_research_items, evidence_mode, allowed_story_types, available_groups
 
-            seed = engine.generate_evergreen_story_seed(
-                slot_id,
-                allowed_story_types,
-                recent_topics=recent_topics,
-            )
-            expanded_references = engine.research_story_sources(
-                seed,
-                [],
-                max_phrases=4,
-            )
-            evergreen_group = engine.build_evergreen_reference_story_group(
-                seed["topic"],
-                expanded_references,
-                as_of=now,
-            )
-            available_groups = [evergreen_group]
-            story_groups.append(evergreen_group)
-            history_groups.append(history_group_record(evergreen_group))
-            slot_research_items = expanded_references
-            evidence_mode = "evergreen_reference"
-            allowed_story_types = (str(seed["story_type"]),)
-            research_items.extend(
-                item for item in expanded_references
-                if isinstance(item, dict)
-                and not any(
-                    str(existing.get("url") or "") == str(item.get("url") or "")
-                    for existing in research_items
+            seed_candidates: list[dict[str, Any]] = []
+            try:
+                generated_seed = engine.generate_evergreen_story_seed(
+                    slot_id,
+                    allowed_story_types,
+                    recent_topics=recent_topics,
+                )
+                seed_candidates.append(generated_seed)
+            except Exception as seed_error:
+                engine.log(
+                    f"AI evergreen seed unavailable for {slot_id}; trying curated reference topics: "
+                    + str(seed_error)[:220]
+                )
+
+            # These concepts have two independent direct reference pages each.
+            # They are only fallback candidates: every URL is fetched, its article
+            # title/body is verified, and the finished AI narration must still pass
+            # the same claim-to-source and Master Director gates as a news story.
+            seed_candidates.extend(
+                engine.curated_evergreen_story_seeds(
+                    slot_id,
+                    recent_topics=recent_topics,
                 )
             )
-            engine.log(
-                f"Using AI-original evergreen explainer for {slot_id}: {seed['topic']}"
-            )
-            return _build_ready_plan(
-                slot_id,
-                production_date,
-                slot_research_items,
-                available_groups,
-                recent_topics,
-                now,
-                evidence_mode="evergreen_reference",
-                allowed_story_types_override=allowed_story_types,
+            if not seed_candidates:
+                raise GlobalDirectorBatchError(
+                    f"No distinct curated evergreen reference topic remains for {slot_id}."
+                )
+
+            candidate_failures: list[str] = []
+            for seed in seed_candidates:
+                try:
+                    reference_leads = [
+                        {
+                            "title": str(reference.get("title") or ""),
+                            "url": str(reference.get("url") or ""),
+                            "source_feed": "curated evergreen reference",
+                            "link_type": "discovery_lead",
+                        }
+                        for reference in seed.get("reference_urls", [])
+                        if isinstance(reference, dict)
+                        and str(reference.get("url") or "").startswith(("https://", "http://"))
+                    ]
+                    if reference_leads:
+                        expanded_references = engine.enrich_source_evidence(reference_leads)
+                    else:
+                        expanded_references = engine.research_story_sources(
+                            seed,
+                            [],
+                            max_phrases=4,
+                        )
+
+                    try:
+                        evergreen_group = engine.build_evergreen_reference_story_group(
+                            seed["topic"],
+                            expanded_references,
+                            as_of=now,
+                        )
+                    except Exception as first_group_error:
+                        # A failed direct-page verification gets one bounded search
+                        # expansion. Already verified pages are retained and deduped.
+                        expanded = engine.research_story_sources(
+                            seed,
+                            expanded_references,
+                            max_phrases=2,
+                        )
+                        seen_urls = {
+                            str(item.get("url") or "").strip()
+                            for item in expanded_references
+                            if isinstance(item, dict)
+                        }
+                        expanded_references.extend(
+                            item for item in expanded
+                            if isinstance(item, dict)
+                            and str(item.get("url") or "").strip()
+                            and str(item.get("url") or "").strip() not in seen_urls
+                        )
+                        evergreen_group = engine.build_evergreen_reference_story_group(
+                            seed["topic"],
+                            expanded_references,
+                            as_of=now,
+                        )
+
+                    plan = _build_ready_plan(
+                        slot_id,
+                        production_date,
+                        expanded_references,
+                        [evergreen_group],
+                        recent_topics,
+                        now,
+                        evidence_mode="evergreen_reference",
+                        allowed_story_types_override=(str(seed["story_type"]),),
+                    )
+                    available_groups = [evergreen_group]
+                    story_groups.append(evergreen_group)
+                    history_groups.append(history_group_record(evergreen_group))
+                    slot_research_items = expanded_references
+                    evidence_mode = "evergreen_reference"
+                    allowed_story_types = (str(seed["story_type"]),)
+                    research_items.extend(
+                        item for item in expanded_references
+                        if isinstance(item, dict)
+                        and not any(
+                            str(existing.get("url") or "") == str(item.get("url") or "")
+                            for existing in research_items
+                        )
+                    )
+                    engine.log(
+                        f"Using source-verified AI-original evergreen explainer for {slot_id}: "
+                        f"{seed['topic']} ({len(evergreen_group.get('sources', []))} independent references)"
+                    )
+                    return plan
+                except Exception as candidate_error:
+                    message = str(candidate_error).strip() or candidate_error.__class__.__name__
+                    candidate_failures.append(message[:420])
+                    engine.log(
+                        f"Evergreen reference candidate rejected for {slot_id}: {message[:220]}"
+                    )
+
+            raise GlobalDirectorBatchError(
+                "No evergreen reference candidate passed for " + slot_id + ": "
+                + " | ".join(candidate_failures[-3:])
             )
 
         try:
