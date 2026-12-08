@@ -894,6 +894,48 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         ):
             _select_verified_test_sources(plan, sources, minimum_sources=2)
 
+    def test_timecoded_editorial_hook_label_does_not_require_publisher_evidence(self):
+        plan = {
+            "topic": "Violin soundpost coupling",
+            "title": "The Violin's Hidden Soundpost",
+            "description": "How the soundpost couples vibrations between violin plates.",
+            "timeline": [
+                {
+                    "event": "0-5s: curiosity hook",
+                    "date": "",
+                    "status": "unknown",
+                    "source_ids": [],
+                }
+            ],
+        }
+
+        evidence = pipeline.validate_and_bind_timeline_sources(plan, [])
+
+        self.assertEqual(evidence, [])
+        self.assertEqual(plan["timeline"][0]["event"], "0-5s: curiosity hook")
+        self.assertEqual(plan["timeline"][0]["source_ids"], [])
+
+    def test_timecoded_hook_with_factual_claim_still_requires_publisher_evidence(self):
+        plan = {
+            "topic": "Violin soundpost coupling",
+            "title": "The Violin's Hidden Soundpost",
+            "description": "How the soundpost couples vibrations between violin plates.",
+            "timeline": [
+                {
+                    "event": "0-5s: curiosity hook — the soundpost couples both plates",
+                    "date": "",
+                    "status": "unknown",
+                    "source_ids": [],
+                }
+            ],
+        }
+
+        with self.assertRaisesRegex(
+            pipeline.PipelineError,
+            "timeline event .* cannot be linked",
+        ):
+            pipeline.validate_and_bind_timeline_sources(plan, [])
+
     def test_run33_generic_space_music_sources_do_not_support_roman_telescope_claim(self):
         plan = {
             "topic": "Musical Innovation in Space",
