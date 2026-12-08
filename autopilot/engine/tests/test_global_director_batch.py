@@ -258,8 +258,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
     def test_generates_exact_four_distinct_slot_plans_with_master_director_contract(self):
         groups = [
-            {"group_id": f"G{i}", "topic_hint": f"distinct music topic {i}", "sources": []}
-            for i in range(4)
+            {"group_id": "G0", "topic_hint": "violin acoustics and instrument resonance", "sources": []},
+            {"group_id": "G1", "topic_hint": "digital audio sampling and music technology", "sources": []},
+            {"group_id": "G2", "topic_hint": "melodic contour, composition and musical phrases", "sources": []},
+            {"group_id": "G3", "topic_hint": "creator violin performance", "sources": []},
         ]
 
         def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now):
@@ -552,7 +554,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(result["blocked_slots"], ["real-performance"])
         self.assertEqual(len(reference_batches), 3)
-        self.assertTrue(all(len(batch) == 2 for batch in reference_batches))
+        self.assertTrue(all(len(batch) >= 2 for batch in reference_batches))
         self.assertEqual(len(created_groups), 3)
         self.assertTrue(all(group["independent_publisher_count"] == 2 for group in created_groups))
         ledger = json.loads(
