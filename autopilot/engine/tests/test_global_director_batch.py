@@ -71,6 +71,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=[]) as discover,
             patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("Evergreen test seed unavailable.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
         ):
             result = generator.build_global_director_batch(
                 self.root, production_date="2026-12-04", now=self.now, dry_run=True
@@ -138,6 +139,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "research", return_value=candidates),
             patch.object(engine, "discover_source_first_story_groups", return_value=[]) as discover,
             patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("Evergreen test seed unavailable.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
         ):
             result = generator.build_global_director_batch(
                 self.root, production_date="2026-12-04", now=self.now, dry_run=True
@@ -203,6 +205,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=[]),
             patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("No free concept route available.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
             patch.object(generator, "_performance_recording_path", return_value=self.root / "missing-creator-take.wav"),
         ):
             result = generator.build_global_director_batch(
@@ -317,6 +320,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=[]),
             patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("Evergreen test seed unavailable.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
         ):
             result = generator.build_global_director_batch(
                 self.root, production_date="2026-12-04", now=self.now, dry_run=True
