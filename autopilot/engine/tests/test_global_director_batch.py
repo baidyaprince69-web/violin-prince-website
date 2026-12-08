@@ -152,7 +152,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def test_interrupted_batch_is_resumable_and_preserves_completed_ready_slots(self):
         path = self._batch_path()
         path.parent.mkdir(parents=True)
-        ready_slot = SLOT_CATALOG[0]
+        ready_slot = next(iter(SLOT_CATALOG))
         ready_plan = {
             "production_date": "2026-12-04",
             "slot_id": ready_slot,
