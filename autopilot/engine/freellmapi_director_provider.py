@@ -11,6 +11,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
@@ -33,6 +34,9 @@ DEFAULT_MAX_TOKENS = 7000
 EXPANDED_MAX_TOKENS = 12000
 REQUEST_TIMEOUT_SECONDS = 180
 MAX_RESPONSE_BYTES = 2_000_000
+TRANSIENT_HTTP_STATUSES = frozenset({500, 502, 503, 504})
+TRANSIENT_RETRY_COUNT = 1
+TRANSIENT_RETRY_DELAY_SECONDS = 0.75
 
 
 def _verified_routed_via(value: Any) -> str:
@@ -195,6 +199,35 @@ def _post_chat_completion(
     return status, data, headers
 
 
+
+def _post_chat_completion_with_retry(
+    base_url: str,
+    api_key: str,
+    payload: dict[str, Any],
+    timeout: int,
+) -> tuple[int, dict[str, Any], dict[str, str]]:
+    """Retry one transient gateway/provider failure without changing the route or payload."""
+    for attempt in range(TRANSIENT_RETRY_COUNT + 1):
+        try:
+            result = _post_chat_completion(base_url, api_key, payload, timeout)
+        except FreeLLMAPIError as exc:
+            transient_transport_error = str(exc).startswith(
+                "Local FreeLLMAPI request failed:"
+            )
+            if attempt < TRANSIENT_RETRY_COUNT and transient_transport_error:
+                time.sleep(TRANSIENT_RETRY_DELAY_SECONDS)
+                continue
+            raise
+
+        status = result[0]
+        if attempt < TRANSIENT_RETRY_COUNT and status in TRANSIENT_HTTP_STATUSES:
+            time.sleep(TRANSIENT_RETRY_DELAY_SECONDS)
+            continue
+        return result
+
+    raise FreeLLMAPIError("Transient FreeLLMAPI retry ended without a response.")
+
+
 def _decode_plan(value: str) -> dict[str, Any]:
     text = str(value or "").strip()
     fence_token = chr(96) * 3
@@ -257,7 +290,7 @@ def generate_director_plan(
                 "stream": False,
             }
             try:
-                status, data, headers = _post_chat_completion(
+                status, data, headers = _post_chat_completion_with_retry(
                     base_url, api_key, payload, timeout_seconds
                 )
             except FreeLLMAPIError as exc:
@@ -434,7 +467,7 @@ def generate_text_completion(
             call_payload["model"] = model_id
             call_payload["max_tokens"] = max_tokens
             try:
-                status, data, headers = _post_chat_completion(
+                status, data, headers = _post_chat_completion_with_retry(
                     base_url, api_key, call_payload, timeout_seconds
                 )
             except FreeLLMAPIError as exc:
