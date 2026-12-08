@@ -19,7 +19,7 @@
       "production_date": "2026-12-09",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "Story-coherence gate requires the evidence source IDs to exactly match the selected sources (uncited selected sources: SRC_9D375CBF5492D4AD, SRC_E67B2830FD08DD06, SRC_FD9360C03DB2D14B)."
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
     },
     {
       "production_date": "2026-12-09",
