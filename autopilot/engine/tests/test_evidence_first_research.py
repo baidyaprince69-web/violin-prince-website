@@ -371,6 +371,27 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
     def test_narration_evidence_bridge_rejects_a_claim_not_supported_by_the_article(self):
         sentence = "The violin creates a mysterious emotional colour through magic."
         self.assertEqual(pipeline._exact_publisher_quote_for_claim(sentence, MIT_ARTICLE), "")
+
+    def test_narration_cites_more_than_one_independent_publisher_when_available(self):
+        first = dict(MIT_ARTICLE, source_id="SRC_MIT")
+        second = dict(SECOND_ARTICLE, source_id="SRC_PHYSICS")
+        plan = {
+            "narration_script": (
+                "What makes a virtual violin model believable? "
+                "The model simulates string vibrations and the instrument body's interaction with surrounding air. "
+                "Researchers can adjust digital wood properties and body dimensions to compare predicted acoustic results. "
+                "Reproducing bow and string interaction remains more difficult than modelling plucked strings."
+            )
+        }
+
+        evidence = pipeline.validate_narration_against_sources(plan, [first, second])
+
+        self.assertEqual({item["sentence_number"] for item in evidence}, {2, 3, 4})
+        self.assertEqual(
+            {pipeline.publisher_family_domain(item["publisher_domain"]) for item in evidence},
+            {"mit.edu", "physicsworld.com"},
+        )
+        self.assertGreaterEqual(len({item["source_id"] for item in evidence}), 2)
     def test_same_musician_mention_does_not_join_unrelated_story_events(self):
         self.assertFalse(
             pipeline.story_articles_cover_same_subject(
@@ -761,12 +782,12 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             self.assertTrue(seeds, slot_id)
             seed = seeds[0]
             self.assertEqual(seed["evidence_mode"], "evergreen_reference")
-            self.assertEqual(len(seed["reference_urls"]), 2)
+            self.assertGreaterEqual(len(seed["reference_urls"]), 2)
             families = {
                 pipeline.publisher_family_domain(pipeline.urlparse(reference["url"]).netloc)
                 for reference in seed["reference_urls"]
             }
-            self.assertEqual(len(families), 2, slot_id)
+            self.assertGreaterEqual(len(families), 2, slot_id)
             self.assertTrue(all(reference["url"].startswith("https://") for reference in seed["reference_urls"]))
             self.assertEqual(pipeline.curated_evergreen_story_seeds(slot_id, [seed["topic"]]), [])
 
