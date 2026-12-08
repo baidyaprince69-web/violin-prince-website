@@ -13,7 +13,7 @@
       "production_date": "2026-12-09",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Evidence-first selection checked 2 eligible story group(s), but none passed final story verification. TrackSense in djay Pro 6: Story quality gate blocked: timeline contains a malformed event without a source record. | TrackSense in djay Pro 6 maps a track's structure on-device, beyond tempo and key: Story quality gate blocked: timeline contains a malformed event without a source record.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+      "blocked_reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
     },
     {
       "production_date": "2026-12-09",

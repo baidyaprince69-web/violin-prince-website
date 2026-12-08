@@ -67,7 +67,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T16:58:59.859822+00:00",
+  "progress_updated_at": "2026-12-08T17:01:57.202830+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
@@ -75,11 +75,13 @@
   "verified_story_group_count": 2,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -502,9 +504,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. | AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "e3d09a087af07b613588bc432204ef41a2e26ba65603fd4d25d54621ffd5ff05"
+  "batch_sha256": "f8345f7327cc444c1b0c7bdd04742ebe031c99e72a26c4925c101e3ebd44e808"
 }
