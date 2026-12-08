@@ -47,6 +47,38 @@ class StoryDateQualityTests(unittest.TestCase):
             )
         )
 
+    def test_plain_text_timeline_entry_is_normalized_and_source_bound(self):
+        plan = {
+            "topic": "MIT virtual violin model",
+            "title": "The virtual violin model",
+            "description": (
+                "MIT virtual violin model simulates string vibrations and instrument body interaction with air"
+            ),
+            "timeline": [
+                "MIT virtual violin model simulates string vibrations and instrument body interaction"
+            ],
+        }
+        sources = [
+            {
+                "source_id": "SRC_A",
+                "publisher_domain": "news.mit.edu",
+                "title": "MIT engineers develop a physics based virtual violin model",
+                "url": "https://news.mit.edu/2026/virtual-violin-model",
+                "evidence_text": (
+                    "The MIT virtual violin model simulates string vibrations and instrument body interaction "
+                    "with the surrounding air. Researchers can change wood type and body thickness."
+                ),
+            }
+        ]
+
+        evidence = pipeline.validate_and_bind_timeline_sources(plan, sources)
+
+        self.assertEqual(len(evidence), 1)
+        self.assertIsInstance(plan["timeline"][0], dict)
+        self.assertEqual(plan["timeline"][0]["event"], "MIT virtual violin model simulates string vibrations and instrument body interaction")
+        self.assertEqual(plan["timeline"][0]["source_ids"], ["SRC_A"])
+        self.assertEqual(evidence[0]["verified_source_ids"], ["SRC_A"])
+
     def test_past_event_described_as_upcoming_is_blocked(self):
         plan = {
             "narration_script": "She will perform at the final on October 15, 2026.",

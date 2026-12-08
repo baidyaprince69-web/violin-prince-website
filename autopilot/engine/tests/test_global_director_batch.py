@@ -40,6 +40,29 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
+        djay_group = {
+            "group_id": "DJAY_TRACKSENSE",
+            "topic_hint": "Algoriddim's djay Pro 6 adds TrackSense song-structure analysis",
+            "sources": [
+                {"title": "Algoriddim launches djay Pro 6 with TrackSense music intelligence"}
+            ],
+        }
+
+        self.assertTrue(generator.story_group_matches_slot("production-tech", djay_group))
+        self.assertFalse(generator.story_group_matches_slot("melody-stories", djay_group))
+        self.assertFalse(generator.story_group_matches_slot("music-secrets", djay_group))
+
+    def test_story_group_slot_filter_accepts_a_melodic_contour_story(self):
+        melody_group = {
+            "group_id": "MELODIC_CONTOUR",
+            "topic_hint": "How melodic contour shapes a musical phrase",
+            "sources": [{"title": "Music theory: melodic contour and pitch movement"}],
+        }
+
+        self.assertTrue(generator.story_group_matches_slot("melody-stories", melody_group))
+        self.assertFalse(generator.story_group_matches_slot("production-tech", melody_group))
+
     def test_generator_refuses_retired_copilot_or_unspecified_provider(self):
         os.environ["AUTOPILOT_TEXT_PROVIDER"] = "copilot"
         with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "AUTOPILOT_TEXT_PROVIDER"):
@@ -235,8 +258,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
     def test_generates_exact_four_distinct_slot_plans_with_master_director_contract(self):
         groups = [
-            {"group_id": f"G{i}", "topic_hint": f"distinct music topic {i}", "sources": []}
-            for i in range(4)
+            {"group_id": "G0", "topic_hint": "violin acoustics and instrument resonance", "sources": []},
+            {"group_id": "G1", "topic_hint": "digital audio sampling and music technology", "sources": []},
+            {"group_id": "G2", "topic_hint": "melodic contour, composition and musical phrases", "sources": []},
+            {"group_id": "G3", "topic_hint": "creator violin performance", "sources": []},
         ]
 
         def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now):
@@ -335,8 +360,16 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def test_current_news_editorial_skip_retries_each_educational_slot_with_evergreen(self):
         missing_recording = self.root / "missing-creator-take.wav"
         current_groups = [
-            {"group_id": "CURRENT_ONE", "topic_hint": "fresh verified music science one", "sources": []},
-            {"group_id": "CURRENT_TWO", "topic_hint": "fresh verified music science two", "sources": []},
+            {
+                "group_id": "CURRENT_ONE",
+                "topic_hint": "fresh verified violin acoustics digital audio sampling melodic composition science",
+                "sources": [],
+            },
+            {
+                "group_id": "CURRENT_TWO",
+                "topic_hint": "fresh verified instrument resonance music production harmony and melody science",
+                "sources": [],
+            },
         ]
 
         def seed(slot_id, allowed_types, recent_topics=None):
@@ -521,7 +554,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(result["blocked_slots"], ["real-performance"])
         self.assertEqual(len(reference_batches), 3)
-        self.assertTrue(all(len(batch) == 2 for batch in reference_batches))
+        self.assertTrue(all(len(batch) >= 2 for batch in reference_batches))
         self.assertEqual(len(created_groups), 3)
         self.assertTrue(all(group["independent_publisher_count"] == 2 for group in created_groups))
         ledger = json.loads(

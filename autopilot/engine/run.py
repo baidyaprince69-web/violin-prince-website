@@ -731,7 +731,7 @@ EVERGREEN_REFERENCE_HOSTS = frozenset({
     "wiley.com", "aip.org", "physicsworld.com", "soundonsound.com",
     "thestrad.com", "theviolinchannel.com", "violinist.com",
     "openmusictheory.com", "musictheory.net", "khanacademy.org",
-    "britannica.com", "libretexts.org", "pressbooks.pub",
+    "britannica.com", "libretexts.org", "pressbooks.pub", "euphonics.org",
     # University-authored course content hosted on the UMassCreate teaching platform.
     "fundamentalsofmusictheory.umasscreate.net",
 })
@@ -1573,6 +1573,20 @@ def validate_and_bind_timeline_sources(plan, verified_sources):
 
     evidence = []
     for index, entry in enumerate(timeline[:20]):
+        if isinstance(entry, str):
+            event_text = entry.strip()
+            if not event_text:
+                continue
+            # Some planner responses express timeline entries as short strings.
+            # Normalize those to event records, then run the same source/date
+            # verification as structured events; the text is not treated as evidence.
+            entry = {
+                "event": event_text,
+                "date": "",
+                "status": "unknown",
+                "source_ids": [],
+            }
+            timeline[index] = entry
         if not isinstance(entry, dict):
             raise PipelineError(
                 "Story quality gate blocked: timeline contains a malformed event without a source record."
@@ -2547,6 +2561,7 @@ def validate_narration_against_sources(plan, verified_sources):
 
     evidence_records = []
     issues = []
+    used_publisher_families = set()
     for sentence_number, sentence in enumerate(sentences, start=1):
         # The opening is a curiosity hook, not a factual assertion.
         if sentence_number == 1:
@@ -2589,38 +2604,98 @@ def validate_narration_against_sources(plan, verified_sources):
             )
             continue
 
-        candidates.sort(key=lambda value: (value[0], value[1], value[2]), reverse=True)
-        (
-            _modifiers_supported,
-            matched_count,
-            coverage,
-            source,
-            matched_terms,
-            unsupported_modifiers,
-        ) = candidates[0]
         required_matches = min(2, len(claim_tokens))
-        if (
-            matched_count < required_matches
-            or coverage < 0.30
-            or unsupported_modifiers
-        ):
-            detail = f"{matched_count}/{len(claim_tokens)} distinctive terms matched"
-            if matched_terms:
-                detail += "; matched: " + ", ".join(sorted(matched_terms))
-            if unsupported_modifiers:
-                detail += "; unsupported emphasis: " + ", ".join(unsupported_modifiers)
-            issues.append(
-                f"narration sentence {sentence_number} is not sufficiently supported "
-                f"by any verified publisher article ({detail})"
+        eligible_candidates = []
+        for candidate in candidates:
+            (
+                _candidate_modifiers_supported,
+                candidate_matches,
+                candidate_coverage,
+                candidate_source,
+                candidate_terms,
+                candidate_unsupported_modifiers,
+            ) = candidate
+            if (
+                candidate_matches < required_matches
+                or candidate_coverage < 0.30
+                or candidate_unsupported_modifiers
+            ):
+                continue
+            candidate_quote = _exact_publisher_quote_for_claim(sentence, candidate_source)
+            if not candidate_quote:
+                continue
+            candidate_family = publisher_family_domain(
+                candidate_source.get("publisher_domain")
+                or candidate_source.get("url", "")
             )
-            continue
+            if not candidate_family:
+                continue
+            eligible_candidates.append((candidate, candidate_family, candidate_quote))
 
-        exact_quote = _exact_publisher_quote_for_claim(sentence, source)
-        if not exact_quote:
-            issues.append(
-                f"narration sentence {sentence_number} has no exact publisher quote suitable for production evidence"
+        if eligible_candidates:
+            # Prefer a separately verified publisher family when it can support
+            # the sentence just as rigorously. This avoids citing one article for
+            # every sentence while leaving corroborating pages unused.
+            diverse_candidates = [
+                item for item in eligible_candidates
+                if item[1] not in used_publisher_families
+            ]
+            candidate_pool = diverse_candidates or eligible_candidates
+            candidate_pool.sort(
+                key=lambda item: (item[0][0], item[0][1], item[0][2]),
+                reverse=True,
             )
-            continue
+            chosen, chosen_family, exact_quote = candidate_pool[0]
+            (
+                _modifiers_supported,
+                matched_count,
+                coverage,
+                source,
+                matched_terms,
+                unsupported_modifiers,
+            ) = chosen
+        else:
+            candidates.sort(key=lambda value: (value[0], value[1], value[2]), reverse=True)
+            (
+                _modifiers_supported,
+                matched_count,
+                coverage,
+                source,
+                matched_terms,
+                unsupported_modifiers,
+            ) = candidates[0]
+            if (
+                matched_count < required_matches
+                or coverage < 0.30
+                or unsupported_modifiers
+            ):
+                detail = f"{matched_count}/{len(claim_tokens)} distinctive terms matched"
+                if matched_terms:
+                    detail += "; matched: " + ", ".join(sorted(matched_terms))
+                if unsupported_modifiers:
+                    detail += "; unsupported emphasis: " + ", ".join(unsupported_modifiers)
+                issues.append(
+                    f"narration sentence {sentence_number} is not sufficiently supported "
+                    f"by any verified publisher article ({detail})"
+                )
+                continue
+
+            exact_quote = _exact_publisher_quote_for_claim(sentence, source)
+            if not exact_quote:
+                issues.append(
+                    f"narration sentence {sentence_number} has no exact publisher quote suitable for production evidence"
+                )
+                continue
+            chosen_family = publisher_family_domain(
+                source.get("publisher_domain") or source.get("url", "")
+            )
+            if not chosen_family:
+                issues.append(
+                    f"narration sentence {sentence_number} has no verifiable publisher family."
+                )
+                continue
+
+        used_publisher_families.add(chosen_family)
         evidence_records.append({
             "sentence_number": sentence_number,
             "sentence": sentence,
@@ -2635,6 +2710,22 @@ def validate_narration_against_sources(plan, verified_sources):
 
     if issues:
         raise PipelineError("Story quality gate blocked: " + "; ".join(issues))
+
+    cited_source_ids = {
+        str(item.get("source_id") or "").strip()
+        for item in evidence_records
+        if str(item.get("source_id") or "").strip()
+    }
+    cited_families = {
+        publisher_family_domain(item.get("publisher_domain") or "")
+        for item in evidence_records
+    }
+    cited_families.discard("")
+    if len(cited_source_ids) < 2 or len(cited_families) < 2:
+        raise PipelineError(
+            "Story quality gate blocked: factual narration must cite at least two distinct "
+            "verified sources from independent publisher families."
+        )
 
     plan["narration_evidence"] = evidence_records
     return evidence_records
@@ -2730,6 +2821,10 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
                 },
                 {
+                    "title": "7.6 Tonal adjustment in the violin: the soundpost",
+                    "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+                },
+                {
                     "title": "The mechanics of the soundpost in the violin",
                     "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
                 },
@@ -2744,12 +2839,16 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             "description": "digital audio sampling Nyquist theorem sample rate highest frequency",
             "reference_urls": [
                 {
-                    "title": "Digital audio",
-                    "url": "https://music.arts.uci.edu/dobrian/digitalaudio.htm",
-                },
-                {
                     "title": "7.1 The Nyquist-Shannon sampling theorem",
                     "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+                },
+                {
+                    "title": "Section 2.3: Sampling Theory",
+                    "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+                },
+                {
+                    "title": "3.2 Sampling and quantisation",
+                    "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
                 },
             ],
         },
@@ -2762,12 +2861,12 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             "description": "melodic contour melody shape ascending descending music theory",
             "reference_urls": [
                 {
-                    "title": "4.3: Melody",
-                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
-                },
-                {
                     "title": "Fundamentals of Theory (An Introduction)",
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+                },
+                {
+                    "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
+                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
                 },
             ],
         },
