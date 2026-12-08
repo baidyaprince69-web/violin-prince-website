@@ -296,6 +296,58 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["link_type"], "publisher_article")
         self.assertGreaterEqual(len(result[0]["evidence_text"]), 90)
 
+    def test_curated_course_page_can_be_verified_by_a_matching_visible_section_heading(self):
+        article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
+        article_title = "Section 2.3: Sampling Theory"
+        article_text = (
+            "The Nyquist sampling theorem explains how often a continuous waveform must be sampled "
+            "to represent its highest frequency. The sampling rate must be at least twice the highest "
+            "frequency contained in the signal, and this relationship determines the frequency range "
+            "that can be represented in a digital audio recording."
+        )
+        article_html = (
+            "<html><head><title>Music and Computers</title></head><body>"
+            "<h1>Chapter 2: The Digital Representation of Sound</h1>"
+            "<h2>Section 2.3: Sampling Theory</h2>"
+            "<p>" + article_text + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = article_html
+
+        with patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            result = pipeline.enrich_source_evidence([{
+                "title": article_title,
+                "url": article_url,
+                "publisher_domain": "sites.music.columbia.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertTrue(result[0]["article_page_verified"])
+        self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
+        self.assertIn("Nyquist sampling theorem", result[0]["evidence_text"])
+
+    def test_unrelated_visible_heading_does_not_verify_a_curated_page(self):
+        article_url = "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php"
+        html = (
+            "<html><head><title>Music and Computers</title></head><body>"
+            "<h1>General Music Resources</h1><h2>Course Overview</h2>"
+            "<p>General course information and navigation for students taking a music class. "
+            "This page introduces the course structure, the instructor, and the learning resources.</p>"
+            "</body></html>"
+        )
+        metadata = pipeline.extract_article_page_metadata(html)
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Section 2.3: Sampling Theory"},
+            article_url,
+            html,
+            metadata,
+        ))
+
     def test_bing_interstitial_without_publisher_target_remains_discovery_only(self):
         class FakeResponse:
             def __init__(self):
