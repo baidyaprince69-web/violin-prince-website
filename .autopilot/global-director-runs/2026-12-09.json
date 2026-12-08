@@ -41,7 +41,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-08T14:39:09.395811+00:00",
+  "progress_updated_at": "2026-12-08T14:50:36.395601+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -49,11 +49,13 @@
   "verified_story_group_count": 1,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -429,9 +431,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "Current-news planning failed: Editorial agent skipped:. Evergreen fallback failed: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add. Evergreen fallback failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: stealth/tinsel-alpha: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; recursive/flint-v1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (timeout ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status. Attem"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "debfded1e1e31109d417d1f65c38f845e1e85d6156ea2d46d20fa76470b7515b"
+  "batch_sha256": "cc3b5e2445e67809d3704d91f0713e4a7a8544d656f87a5ddfeb8eb922631055"
 }
