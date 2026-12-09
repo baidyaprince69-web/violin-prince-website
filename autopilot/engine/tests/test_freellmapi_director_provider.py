@@ -114,7 +114,7 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
         self.assertEqual([call["model"] for call in calls], [
             "kilo-auto/free", "kilo-auto/free",
         ])
-        self.assertEqual([call["max_tokens"] for call in calls], [7000, 12000])
+        self.assertEqual([call["max_tokens"] for call in calls], [5200, 8000])
         self.assertEqual(result["_director_provider"]["model"], "kilo-auto/free")
 
     def test_refuses_unapproved_provider_response_route(self):
@@ -142,6 +142,35 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
         with patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}):
             with self.assertRaisesRegex(FreeLLMAPIError, "loopback"):
                 generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
+
+
+    def test_director_uses_one_shared_deadline_across_all_fallback_models(self):
+        responses = [
+            (429, {"error": {"message": "rate limited"}}, {}),
+            (429, {"error": {"message": "rate limited"}}, {}),
+        ]
+        with (
+            patch.object(provider, "_load_runtime", return_value=(
+                "http://127.0.0.1:3001",
+                ["kilo-auto/free", "fallback/model-a:free", "auto"],
+                "temporary-key",
+            )),
+            patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}),
+            patch.object(provider, "_post_chat_completion_with_retry", side_effect=responses) as post,
+            patch.object(provider.time, "monotonic", side_effect=[0.0, 0.0, 9.0, 10.0]),
+        ):
+            with self.assertRaisesRegex(FreeLLMAPIError, "overall Director time budget expired"):
+                generate_director_plan(
+                    {"topic": "test", "title": "test", "narration_script": "test"},
+                    timeout_seconds=10,
+                )
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual([call.args[3] for call in post.call_args_list], [10, 1])
+
+    def test_shorter_default_budgets_bound_each_story_and_director_call(self):
+        self.assertEqual(provider.REQUEST_TIMEOUT_SECONDS, 50)
+        self.assertEqual(provider.DIRECTOR_TOTAL_TIMEOUT_SECONDS, 105)
+        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 90)
 
 
 if __name__ == "__main__":
