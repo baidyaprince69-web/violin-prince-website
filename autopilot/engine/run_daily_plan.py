@@ -133,6 +133,19 @@ def _story_coherence_terms(value: str) -> set[str]:
     return terms
 
 
+def _is_evergreen_reference_plan(plan: dict[str, Any]) -> bool:
+    """Only the explicit, source-verified evergreen batch origin gets the one-source rule."""
+    return (
+        isinstance(plan, dict)
+        and plan.get("evidence_mode") == "evergreen_reference"
+        and plan.get("content_origin") == "ai_original_evergreen_explainer"
+    )
+
+
+def _minimum_publisher_count(plan: dict[str, Any]) -> int:
+    return 1 if _is_evergreen_reference_plan(plan) else 2
+
+
 def validate_story_coherence(
     plan: dict[str, Any],
     verified_sources: list[dict[str, Any]],
@@ -165,10 +178,14 @@ def validate_story_coherence(
             "Story-coherence gate found cited sources that were not selected: "
             + ", ".join(unknown) + "."
         )
-    if len(cited_ids) < 2:
-        raise engine.PipelineError(
-            "Story-coherence gate requires at least two cited independent publisher articles."
+    minimum_publishers = _minimum_publisher_count(plan)
+    if len(cited_ids) < minimum_publishers:
+        requirement = (
+            "one cited authoritative reference page"
+            if minimum_publishers == 1
+            else "two cited independent publisher articles"
         )
+        raise engine.PipelineError("Story-coherence gate requires " + requirement + ".")
 
     cited_families = {
         engine.publisher_family_domain(
@@ -178,10 +195,13 @@ def validate_story_coherence(
         for source_id in cited_ids
     }
     cited_families.discard("")
-    if len(cited_families) < 2:
-        raise engine.PipelineError(
-            "Story-coherence gate requires citations from at least two independent publisher families."
+    if len(cited_families) < minimum_publishers:
+        requirement = (
+            "one authoritative publisher family"
+            if minimum_publishers == 1
+            else "at least two independent publisher families"
         )
+        raise engine.PipelineError("Story-coherence gate requires " + requirement + ".")
 
     minimum_overlap = 2 if len(focus_terms) >= 3 else 1
     checked = []
@@ -203,7 +223,7 @@ def validate_story_coherence(
                 "Story-coherence gate blocked an unrelated source: "
                 + source_id + " (" + title + "). The article does not substantiate "
                 "the same core claim as '" + focus[:120] + "'. "
-                "Use two publishers covering one shared music fact; do not combine separate studies."
+                "Use sources that independently support one shared music fact; do not combine separate studies."
             )
         checked.append({
             "source_id": source_id,
@@ -216,7 +236,12 @@ def validate_story_coherence(
         "core_claim": focus[:240],
         "topic_terms": sorted(focus_terms),
         "cited_sources": checked,
-        "rule": "Each cited article must independently match the same core claim; unrelated studies are rejected.",
+        "rule": (
+            "Each cited reference must independently match the same core claim; unrelated studies are rejected. "
+            "One authoritative page is sufficient for evergreen lessons."
+            if minimum_publishers == 1
+            else "Each cited article must independently match the same core claim; unrelated studies are rejected."
+        ),
     }
 
 
@@ -225,9 +250,25 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
     if not isinstance(plan, dict):
         raise engine.PipelineError("The daily production plan must be a JSON object.")
 
+    declares_evergreen = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        or plan.get("content_origin") == "ai_original_evergreen_explainer"
+    )
+    evergreen_reference_mode = _is_evergreen_reference_plan(plan)
+    if declares_evergreen and not evergreen_reference_mode:
+        raise engine.PipelineError(
+            "Evergreen source mode requires both evidence_mode='evergreen_reference' and "
+            "content_origin='ai_original_evergreen_explainer'."
+        )
+    minimum_publishers = 1 if evergreen_reference_mode else 2
     raw_sources = plan.get("sources")
-    if not isinstance(raw_sources, list) or len(raw_sources) < 2:
-        raise engine.PipelineError("The daily plan must provide at least two direct publisher article URLs.")
+    if not isinstance(raw_sources, list) or len(raw_sources) < minimum_publishers:
+        requirement = (
+            "one authoritative reference page"
+            if minimum_publishers == 1
+            else "at least two direct publisher article URLs"
+        )
+        raise engine.PipelineError("The daily plan must provide " + requirement + ".")
 
     sources: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
@@ -254,7 +295,15 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
         and item.get("article_page_verified") is True
         and engine.is_direct_publisher_article(item)
     ]
-    if len(verified) < 2:
+    if evergreen_reference_mode:
+        verified = [
+            item for item in verified
+            if engine._evergreen_reference_eligibility(item)[0]
+            and engine._is_authoritative_evergreen_reference(
+                item.get("publisher_domain") or item.get("url", "")
+            )
+        ]
+    if len(verified) < minimum_publishers:
         diagnostics = []
         for item in enriched:
             if not isinstance(item, dict):
@@ -271,8 +320,13 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
                 "date": str(item.get("date") or ""),
                 "evidence_characters": len(str(item.get("evidence_text") or "")),
             })
+        requirement = (
+            "one readable, date-valid authoritative evergreen reference page"
+            if evergreen_reference_mode
+            else "two readable, date-verifiable direct publisher articles"
+        )
         raise engine.PipelineError(
-            "Fewer than two readable, date-verifiable direct publisher articles passed the source checks. "
+            "Fewer than " + requirement + " passed the source checks. "
             "Per-source diagnostics: " + json.dumps(diagnostics, ensure_ascii=False)[:1800]
         )
 
@@ -283,13 +337,18 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
         for item in verified
     }
     families.discard("")
-    if len(families) < 2:
-        raise engine.PipelineError("The selected articles are not from two independent publisher families.")
+    if len(families) < minimum_publishers:
+        requirement = (
+            "one authoritative publisher family"
+            if evergreen_reference_mode
+            else "two independent publisher families"
+        )
+        raise engine.PipelineError("The selected sources are not from " + requirement + ".")
 
     script = str(plan.get("narration_script") or "").strip()
     narration_issue = engine.narration_validation_error(script)
     if narration_issue:
-        raise engine.PipelineError("Narration failed its exact 35-word/four-sentence calibration and 20–24-second duration target check: " + narration_issue + ".")
+        raise engine.PipelineError("Narration failed its flexible word-count/four-sentence and 20–24-second delivery check: " + narration_issue + ".")
 
     sentences = engine.narration_sentences(script)
     from scene_timeline import apply_scene_operations, ScenePlanError
