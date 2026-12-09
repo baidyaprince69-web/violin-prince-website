@@ -73,6 +73,8 @@ def build_procedural_director_project(
     shots = storyboard["shots"]
     palette = director_plan["visual_concept"]["palette"]
     dominant = str(palette["dominant"]).upper()
+    presenter_mode = str(director_plan.get("presenter_mode") or "violin_prince").strip().casefold()
+    graphics_only = presenter_mode == "motion_graphics_only"
     scenes: list[dict[str, Any]] = []
     transition_summary: list[dict[str, Any]] = []
 
@@ -85,6 +87,8 @@ def build_procedural_director_project(
         render_start = max(0.0, start - incoming_seconds)
         scene_duration = end - render_start
         action = dict(shot["character_action"])
+        if graphics_only:
+            action["visible"] = False
         graphic = shot.get("graphic_data")
         procedural = shot["procedural_scene"]
         camera = dict(shot["camera"])
@@ -119,8 +123,12 @@ def build_procedural_director_project(
             "transition_out_duration": round(_transition_seconds(transition_out, duration), 4),
             "editorial_index": index + 1,
             "editorial_total": len(shots),
-            "character_actions": {"violin-prince": action},
-            "animation_execution_status": "procedural_environment_objects_articulated_character_and_camera",
+            "character_actions": {} if graphics_only else {"violin-prince": action},
+            "animation_execution_status": (
+                "procedural_environment_objects_camera_and_graphics"
+                if graphics_only else
+                "procedural_environment_objects_articulated_character_and_camera"
+            ),
             "director_purpose": str(shot["purpose"]),
             "director_setting": str(shot["setting"]),
             "director_description": str(shot["visual_description"]),
@@ -132,12 +140,13 @@ def build_procedural_director_project(
         }
         if graphic is not None:
             scene["graphic_data"] = dict(graphic)
-            # Keep information cards in the left column and the articulated
-            # presenter in the right safe area; never cover the face/gesture.
-            scene["visual_composition"] = {"layout": "graphic_left_presenter_right"}
-            action["x"] = 315
-            action["scale"] = 0.56
-            scene["character_actions"] = {"violin-prince": action}
+            if not graphics_only:
+                # Keep information graphics in the left column and the
+                # articulated presenter in the right safe area.
+                scene["visual_composition"] = {"layout": "graphic_left_presenter_right"}
+                action["x"] = 315
+                action["scale"] = 0.56
+                scene["character_actions"] = {"violin-prince": action}
         scenes.append(scene)
         if index < len(shots) - 1:
             transition_summary.append({
@@ -147,7 +156,7 @@ def build_procedural_director_project(
             })
 
     presenter_plan = {
-        "use_violin_prince_presenter": True,
+        "use_violin_prince_presenter": not graphics_only,
         "scenes": scenes,
         "characters": [],
     }
@@ -165,36 +174,42 @@ def build_procedural_director_project(
     except Exception as exc:
         raise ProceduralDirectorError("The tested Violin Prince presenter rig could not be staged: " + str(exc)) from exc
 
-    if len(characters) != 1 or str(characters[0].get("id")) != "violin-prince":
-        raise ProceduralDirectorError("Procedural preview must stage exactly one Violin Prince presenter.")
-    character = characters[0]
-    for section in ("layers",):
-        for item in character.get(section, []):
+    if graphics_only:
+        if characters:
+            raise ProceduralDirectorError("motion_graphics_only preview unexpectedly staged a character rig.")
+        character = None
+    else:
+        if len(characters) != 1 or str(characters[0].get("id")) != "violin-prince":
+            raise ProceduralDirectorError("Procedural preview must stage exactly one Violin Prince presenter.")
+        character = characters[0]
+        for section in ("layers",):
+            for item in character.get(section, []):
+                source = Path(item["src"]).resolve(strict=True)
+                target = character_root / source.name
+                shutil.copy2(source, target)
+                item["src"] = (Path("assets") / "characters" / "violin-prince" / target.name).as_posix()
+
+        def persist_asset(item: dict[str, Any]) -> None:
             source = Path(item["src"]).resolve(strict=True)
             target = character_root / source.name
             shutil.copy2(source, target)
-            item["src"] = (Path("assets") / "characters" / "violin-prince" / target.name).as_posix()
-    def persist_asset(item: dict[str, Any]) -> None:
-        source = Path(item["src"]).resolve(strict=True)
-        target = character_root / source.name
-        shutil.copy2(source, target)
-        item["src"] = (
-            Path("assets") / "characters" / "violin-prince" / target.name
-        ).as_posix()
+            item["src"] = (
+                Path("assets") / "characters" / "violin-prince" / target.name
+            ).as_posix()
 
-    for section in (
-        "expressions", "pose_assets", "props", "head_variants", "head_angles",
-    ):
-        for item in (character.get(section) or {}).values():
-            persist_asset(item)
-    if isinstance(character.get("base_art"), dict):
-        persist_asset(character["base_art"])
+        for section in (
+            "expressions", "pose_assets", "props", "head_variants", "head_angles",
+        ):
+            for item in (character.get(section) or {}).values():
+                persist_asset(item)
+        if isinstance(character.get("base_art"), dict):
+            persist_asset(character["base_art"])
 
     leg_roles = {
         "left_thigh", "left_calf", "left_foot",
         "right_thigh", "right_calf", "right_foot",
     }
-    staged_roles = {str(item.get("role") or "") for item in character.get("layers", [])}
+    staged_roles = {str(item.get("role") or "") for item in (character or {}).get("layers", [])}
     has_full_body_performance = (
         leg_roles.issubset(staged_roles)
         and isinstance(character.get("performance"), dict)
@@ -239,9 +254,9 @@ def build_procedural_director_project(
             "publishing": "disabled",
             "preview_only": True,
             "rig_scope": (
-                "full_body_violin_performance"
-                if has_full_body_performance
-                else "upper_body_presenter"
+                "none_motion_graphics_only" if graphics_only else
+                "full_body_violin_performance" if has_full_body_performance else
+                "upper_body_presenter"
             ),
             "attached_instrument_props": sorted((character.get("props") or {}).keys()),
         },
@@ -251,6 +266,9 @@ def build_procedural_director_project(
     temporary.write_text(json.dumps(project, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(destination)
     rig_description = (
+        "No character rig is staged in this preview; the visuals are procedural environments, "
+        "animated objects, camera moves and direct scene graphics."
+        if graphics_only else
         "The Violin Prince full-body performance rig includes its leg joints, articulated "
         "fingers, and attached violin/bow props."
         if has_full_body_performance else
