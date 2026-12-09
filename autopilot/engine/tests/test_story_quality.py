@@ -1,9 +1,12 @@
 """Regression tests for event-date and future-wording checks."""
+import json
 import os
 import sys
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
@@ -161,6 +164,56 @@ class NarrationCompletenessTests(unittest.TestCase):
             "The song is a lullaby about finding a place to belong here."
         )
         self.assertEqual(pipeline.narration_validation_error(script), "")
+
+
+    def test_variable_length_narration_is_accepted_without_exact_35_word_quota(self):
+        script = (
+            "Why does the violin sound change? "
+            "The soundpost connects the violin's front and back plates. "
+            "It transfers vibrations between those wooden plates. "
+            "That small support helps shape the instrument's acoustic response."
+        )
+        self.assertEqual(pipeline.narration_word_count(script), 31)
+        self.assertEqual(pipeline.narration_validation_error(script), "")
+
+    def test_narration_outside_the_flexible_range_is_rejected(self):
+        too_short = (
+            "Why does sound change? "
+            "The soundpost connects two wooden plates. "
+            "It transfers vibrations through the violin. "
+            "That shapes its tone."
+        )
+        self.assertIn("28–42", pipeline.narration_validation_error(too_short))
+
+    def test_composer_uses_one_plain_text_rewrite_instead_of_word_array_cycles(self):
+        initial = {
+            "topic": "The violin soundpost",
+            "title": "The Violin's Hidden Soundpost",
+            "narration_sentences": [
+                "What supports violin sound?",
+                "The soundpost transfers vibrations.",
+                "It connects the plates.",
+                "This changes resonance.",
+            ],
+        }
+        final_script = (
+            "Why does the violin sound change? "
+            "The soundpost connects the violin's front and back plates. "
+            "It transfers vibrations between those wooden plates. "
+            "That small support helps shape the instrument's acoustic response."
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(pipeline, "WORK", Path(folder)), patch.object(
+                pipeline,
+                "ai",
+                return_value={"response": json.dumps({"narration_script": final_script})},
+            ) as model:
+                result = pipeline.compose_narration(initial, [], evidence_sources=[])
+
+        self.assertEqual(result, final_script)
+        self.assertEqual(initial["narration_script"], final_script)
+        self.assertEqual(model.call_count, 1)
+        self.assertNotIn("tools", model.call_args.args[1])
 
 
 class NarrationEvidenceQualityTests(unittest.TestCase):
