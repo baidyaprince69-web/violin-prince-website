@@ -258,7 +258,7 @@ def build_procedural_director_project(
                 "full_body_violin_performance" if has_full_body_performance else
                 "upper_body_presenter"
             ),
-            "attached_instrument_props": sorted((character.get("props") or {}).keys()),
+            "attached_instrument_props": sorted(((character or {}).get("props") or {}).keys()),
         },
     }
     destination = root / "project.json"
