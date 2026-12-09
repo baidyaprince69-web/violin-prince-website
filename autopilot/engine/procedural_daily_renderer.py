@@ -531,6 +531,23 @@ def verify_real_performance_motion_tracks(
     return verified
 
 
+def _minimum_verified_publisher_count(plan: dict[str, Any]) -> int:
+    """Match production source minimums to the already-verified story evidence mode."""
+    declares_evergreen = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        or plan.get("content_origin") == "ai_original_evergreen_explainer"
+    )
+    is_evergreen = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        and plan.get("content_origin") == "ai_original_evergreen_explainer"
+    )
+    if declares_evergreen and not is_evergreen:
+        raise ProceduralDailyRenderError(
+            "Evergreen rendering requires both its evidence mode and verified content origin."
+        )
+    return 1 if is_evergreen else 2
+
+
 def render_procedural_daily_video(
     engine: Any,
     plan: dict[str, Any],
@@ -559,8 +576,14 @@ def render_procedural_daily_video(
 
     if not str(plan.get("narration_script") or "").strip():
         raise ProceduralDailyRenderError("Procedural production requires the validated narration script.")
-    if not isinstance(verified_sources, list) or len(verified_sources) < 2:
-        raise ProceduralDailyRenderError("Procedural production requires at least two verified publisher sources.")
+    minimum_publishers = _minimum_verified_publisher_count(plan)
+    if not isinstance(verified_sources, list) or len(verified_sources) < minimum_publishers:
+        requirement = (
+            "one verified authoritative evergreen reference"
+            if minimum_publishers == 1
+            else "at least two verified publisher sources"
+        )
+        raise ProceduralDailyRenderError("Procedural production requires " + requirement + ".")
 
     renderer = render_function or render_master_director_video
     if "master_director_plan" in plan:
