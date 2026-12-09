@@ -267,13 +267,7 @@ def build_plan(*, reference_check: dict[str, Any] | None = None) -> dict[str, An
         "sound_design": "Preview narration is clear; original ambient score remains secondary.",
         "music_mood": "Quiet, warm, curious and gradually expansive.",
         "final_payoff": "The string, body and surrounding air resolve into one connected sound-making system.",
-        "music_sync_cues": [
-            {"time_seconds": 0.3, "event": "The first string pulse appears", "reason": "Opening visual hook."},
-            {"time_seconds": 8.0, "event": "The bridge transfer is revealed", "reason": "The central mechanism becomes visible."},
-            {"time_seconds": 16.0, "event": "The body surfaces respond", "reason": "The visual scale expands from source to body."},
-            {"time_seconds": 24.0, "event": "Pressure waves travel outward", "reason": "The sound reaches the surrounding room."},
-            {"time_seconds": 30.0, "event": "The acoustic path resolves", "reason": "The final visual payoff joins all three scales."},
-        ],
+        "music_sync_cues": [],
     }
 
     reference = {
