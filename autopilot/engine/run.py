@@ -40,7 +40,8 @@ except ImportError:  # Direct script execution from the engine directory.
     )
 
 RUN_ID = os.environ.get("RUN_ID", str(uuid.uuid4()))
-NARRATION_TARGET_WORDS = 35
+NARRATION_MIN_WORDS = 28
+NARRATION_MAX_WORDS = 42
 WORK, OUT, IMAGES = Path("work"), Path("work/output"), Path("work/images")
 W, H, FPS, SECONDS = 720, 1280, 25, 8
 http = requests.Session()
@@ -4013,26 +4014,28 @@ def narration_word_count(value):
 
 
 def narration_validation_error(script):
-    """Enforce the actual short-form requirements, not arbitrary per-sentence quotas."""
+    """Validate a flexible spoken-length range while keeping a clear four-beat story."""
     text_value = re.sub(r"\s+", " ", str(script or "")).strip()
     total_words = narration_word_count(text_value)
-    if total_words != NARRATION_TARGET_WORDS:
+    if not NARRATION_MIN_WORDS <= total_words <= NARRATION_MAX_WORDS:
         return (
-            f"it has {total_words} spoken words; exactly {NARRATION_TARGET_WORDS} are required "
-            "for the verified 20–24-second Qwen3 delivery"
+            f"it has {total_words} spoken words; {NARRATION_MIN_WORDS}–{NARRATION_MAX_WORDS} "
+            "are recommended for the 20–24-second delivery"
         )
 
     sentences = narration_sentences(text_value)
     if len(sentences) != 4:
-        return f"it has {len(sentences)} sentences; exactly 4 are required"
+        return f"it has {len(sentences)} sentences; four clear story beats are required"
 
     counts = [narration_word_count(sentence) for sentence in sentences]
-    if not 5 <= counts[0] <= 8:
-        return f"the opening hook has {counts[0]} words; 5–8 are required"
+    if not 4 <= counts[0] <= 10:
+        return f"the opening hook has {counts[0]} words; 4–10 are recommended"
 
     for index, (sentence, count) in enumerate(zip(sentences, counts), start=1):
-        if count > 12:
-            return f"sentence {index} has {count} words; no sentence may exceed 12"
+        if count < 3:
+            return f"sentence {index} is too short to communicate a complete idea"
+        if count > 16:
+            return f"sentence {index} has {count} words; keep each sentence to 16 words or fewer"
         if not sentence.endswith((".", "!", "?")):
             return f"sentence {index} is missing closing punctuation"
         if not sentence.endswith("?"):
@@ -4050,115 +4053,6 @@ def narration_validation_error(script):
 
     return ""
 
-
-def narration_sentence_budget(sentences, target_total=None, adjustable_indices=None):
-    """Allocate a feasible exact word budget, optionally changing only selected sentences."""
-    values = [re.sub(r"\s+", " ", str(value or "")).strip() for value in list(sentences or [])[:4]]
-    values.extend([""] * (4 - len(values)))
-    limits = (8, 12, 12, 12)
-    floors = (5, 5, 5, 5)
-    if target_total is None:
-        target_total = NARRATION_TARGET_WORDS
-    try:
-        target_total = int(target_total)
-    except (TypeError, ValueError) as exc:
-        raise PipelineError("Narration sentence budget must use the exact 35-word contract.") from exc
-    if target_total != NARRATION_TARGET_WORDS:
-        raise PipelineError("Narration sentence budget must use the exact 35-word contract.")
-
-    actual_counts = [narration_word_count(value) for value in values]
-    restricted = adjustable_indices is not None
-    if restricted:
-        editable = sorted({int(index) for index in adjustable_indices if 0 <= int(index) < 4})
-        if not editable:
-            raise PipelineError("A targeted narration correction must identify at least one editable sentence.")
-        editable_set = set(editable)
-        locked_invalid = [
-            index + 1 for index, count in enumerate(actual_counts)
-            if index not in editable_set and not floors[index] <= count <= limits[index]
-        ]
-        if locked_invalid:
-            raise PipelineError(
-                "Targeted narration correction cannot preserve locked sentence(s) outside the allowed word limits: "
-                + ", ".join(map(str, locked_invalid))
-            )
-        counts = [
-            actual_counts[index] if index not in editable_set
-            else min(limits[index], max(floors[index], actual_counts[index]))
-            for index in range(4)
-        ]
-        difference = target_total - sum(counts)
-        body_priority = tuple(index for index in (1, 2, 3) if index in editable_set)
-        hook_priority = tuple(index for index in (0,) if index in editable_set)
-    else:
-        counts = [
-            min(limits[index], max(floors[index], actual_counts[index]))
-            for index in range(4)
-        ]
-        difference = target_total - sum(counts)
-        body_priority = (1, 2, 3)
-        hook_priority = (0,)
-    while difference > 0:
-        available = [index for index in body_priority if counts[index] < limits[index]]
-        if not available:
-            available = [index for index in hook_priority if counts[index] < limits[index]]
-        if not available:
-            raise PipelineError("Narration word allocation cannot reach the required minimum.")
-        chosen = min(available, key=lambda index: (counts[index] / limits[index], body_priority.index(index) if index in body_priority else len(body_priority)))
-        counts[chosen] += 1
-        difference -= 1
-
-    while difference < 0:
-        available = [index for index in body_priority if counts[index] > floors[index]]
-        if not available:
-            available = [index for index in hook_priority if counts[index] > floors[index]]
-        if not available:
-            raise PipelineError("Narration word allocation cannot fit the required maximum.")
-        chosen = max(available, key=lambda index: (counts[index] / limits[index], -(body_priority.index(index) if index in body_priority else len(body_priority))))
-        counts[chosen] -= 1
-        difference += 1
-
-    maxima = list(counts)
-    if restricted:
-        return [
-            {"min_words": counts[index], "max_words": counts[index]}
-            for index in range(4)
-        ]
-    extra_capacity = NARRATION_TARGET_WORDS - target_total
-    while extra_capacity > 0:
-        available = [index for index in body_priority if maxima[index] < limits[index]]
-        if not available:
-            available = [index for index in hook_priority if maxima[index] < limits[index]]
-        if not available:
-            break
-        chosen = min(available, key=lambda index: (maxima[index] / limits[index], body_priority.index(index) if index in body_priority else len(body_priority)))
-        maxima[chosen] += 1
-        extra_capacity -= 1
-
-    return [
-        {"min_words": counts[index], "max_words": maxima[index]}
-        for index in range(4)
-    ]
-
-
-def _sentence_needs_correction(sentence, index, budget):
-    """Check one independently generated sentence against its own hard limits."""
-    value = re.sub(r"\s+", " ", str(sentence or "")).strip()
-    parts = narration_sentences(value)
-    count = narration_word_count(value)
-    if len(parts) != 1:
-        return True
-    if not value.endswith((".", "!", "?")):
-        return True
-    if count < budget["min_words"] or count > budget["max_words"]:
-        return True
-    if index == 0 and not 5 <= count <= 8:
-        return True
-    if index > 0 and count > 12:
-        return True
-    return False
-
-
 def _plan_sentence_fields(plan):
     """Read the new four-field plan format, with a safe legacy-script fallback."""
     raw = plan.get("narration_sentences")
@@ -4175,107 +4069,14 @@ def _plan_sentence_fields(plan):
     return values
 
 
-def _parse_narration_tool_response(result, expected_fields):
-    """Extract word arrays from the forced structured narration function call."""
-    candidates = []
-    if isinstance(result, dict):
-        candidates.append(result)
-        if isinstance(result.get("response"), dict):
-            candidates.append(result["response"])
-
-    def decode_arguments(arguments):
-        if isinstance(arguments, str):
-            try:
-                arguments = json.loads(arguments)
-            except json.JSONDecodeError:
-                return None
-        if isinstance(arguments, dict):
-            return {key: arguments.get(key) for key in expected_fields}
-        return None
-
-    for candidate in candidates:
-        choices = candidate.get("choices", [])
-        if isinstance(choices, list):
-            for choice in choices:
-                message = choice.get("message", {}) if isinstance(choice, dict) else {}
-                if not isinstance(message, dict):
-                    continue
-                for call in message.get("tool_calls", []) or []:
-                    function = call.get("function", {}) if isinstance(call, dict) else {}
-                    if not isinstance(function, dict):
-                        continue
-                    if function.get("name") != "submit_narration_sentence_corrections":
-                        continue
-                    parsed = decode_arguments(function.get("arguments"))
-                    if parsed is not None:
-                        return parsed
-
-                function_call = message.get("function_call")
-                if (
-                    isinstance(function_call, dict)
-                    and function_call.get("name") == "submit_narration_sentence_corrections"
-                ):
-                    parsed = decode_arguments(function_call.get("arguments"))
-                    if parsed is not None:
-                        return parsed
-
-        response = candidate.get("response")
-        if isinstance(response, str):
-            parsed = decode_arguments(response)
-            if parsed is not None:
-                return parsed
-
-    raise PipelineError("The text model did not return the required structured narration word arrays.")
-
-
-def _assemble_narration_sentence_words(words, expected_count, field, max_count=None):
-    """Normalize word-array items and validate the actual spoken-word range."""
-    if not isinstance(words, list):
-        return "", f"{field} must be an array of word text"
-
-    maximum = max(expected_count, int(max_count if max_count is not None else expected_count))
-    tokens = []
-    for index, raw_word in enumerate(words):
-        if not isinstance(raw_word, str):
-            return "", f"{field} item {index + 1} is not text"
-        # Some model responses accidentally put two words in one array item.
-        # Split them before validation instead of discarding an otherwise valid sentence.
-        parts = re.sub(r"\s+", " ", raw_word).strip().split()
-        if not parts:
-            return "", f"{field} item {index + 1} is empty"
-        for word in parts:
-            if narration_word_count(word) != 1:
-                return "", f"{field} item {index + 1} contains invalid spoken-word text"
-            tokens.append(word)
-
-    if not tokens:
-        return "", f"{field} contains no spoken words"
-    if len(tokens) < expected_count or len(tokens) > maximum:
-        return "", (
-            f"{field} normalizes to {len(tokens)} spoken words; "
-            f"the allowed range is {expected_count}–{maximum}"
-        )
-
-    for word in tokens[:-1]:
-        if word.endswith((".", "!", "?")):
-            return "", f"{field} has sentence-ending punctuation before its final word"
-    if not tokens[-1].endswith((".", "!", "?")):
-        return "", f"{field} final word must carry sentence-ending punctuation"
-    sentence = " ".join(tokens)
-    if len(narration_sentences(sentence)) != 1:
-        return "", f"{field} must form exactly one complete sentence"
-    return sentence, ""
-
-
 def compose_narration(
     plan,
     research_items,
     evidence_sources=None,
     force_sentence_indices=None,
 ):
-    """Repair narration length or selected sentences against verified article evidence."""
+    """Use one plain-text rewrite instead of rigid per-word structured repair loops."""
     sentences = _plan_sentence_fields(plan)
-    original_sentences = list(sentences)
     original_script = " ".join(value for value in sentences if value).strip()
     issue = narration_validation_error(original_script)
     forced_indices = sorted({
@@ -4295,281 +4096,126 @@ def compose_narration(
     )
     repair_evidence = [
         {
-            "title": str(item.get("title", ""))[:180],
+            "title": str(item.get("title") or "")[:180],
             "publisher": str(item.get("publisher_name") or item.get("publisher_domain") or "")[:100],
-            "evidence": str(item.get("evidence_text") or item.get("summary") or "")[:800],
+            "evidence": str(item.get("evidence_text") or item.get("summary") or "")[:900],
         }
-        for item in repair_sources[:3]
+        for item in repair_sources[:4]
+        if isinstance(item, dict)
     ]
     if not repair_evidence:
         repair_evidence = [
             {
-                "title": str(item.get("title", ""))[:180],
+                "title": str(item.get("title") or "")[:180],
                 "publisher": str(item.get("publisher_name") or item.get("publisher_domain") or "")[:100],
-                "evidence": str(item.get("evidence_text") or item.get("summary") or "")[:800],
+                "evidence": str(item.get("evidence_text") or item.get("summary") or "")[:900],
             }
-            for item in research_items[:3]
+            for item in research_items[:4]
+            if isinstance(item, dict)
         ]
 
-    repair_history = []
-    debug_path = WORK / "creative_plan_debug.json"
-
-    def save_debug(status):
-        WORK.mkdir(parents=True, exist_ok=True)
-        current_script = " ".join(sentences).strip()
-        debug_path.write_text(
-            json.dumps(
-                {
-                    "stage": "narration_composer",
-                    "status": status,
-                    "initial_script": original_script,
-                    "initial_sentences": original_sentences,
-                    "initial_plan": plan,
-                    "correction_attempts": repair_history,
-                    "current_sentences": sentences,
-                    "current_script": current_script,
-                    "final_diagnostics": {
-                        "word_count": narration_word_count(current_script),
-                        "sentence_count": len(narration_sentences(current_script)),
-                        "sentence_word_counts": [
-                            narration_word_count(sentence) for sentence in sentences
-                        ],
-                        "validation_error": narration_validation_error(current_script),
-                    },
-                },
-                ensure_ascii=False,
-                indent=2,
-            ),
-            encoding="utf-8",
-        )
-
-    save_debug("in_progress")
-    function_name = "submit_narration_sentence_corrections"
-
-    for attempt in (1, 2):
-        current_script = " ".join(sentences).strip()
-        current_issue = narration_validation_error(current_script)
-        current_total = narration_word_count(current_script)
-
-        # Match the exact 35-word contract verified by the private Qwen3 handoff.
-        target_total = NARRATION_TARGET_WORDS
-
-        budgets = narration_sentence_budget(
-            sentences,
-            target_total=target_total,
-            adjustable_indices=forced_indices if forced_indices else None,
-        )
-        target_indices = (
-            list(forced_indices)
-            if forced_indices
-            else [
-                index for index, sentence in enumerate(sentences)
-                if _sentence_needs_correction(sentence, index, budgets[index])
-            ]
-        )
-
-        # A global mismatch should normally resolve through the dynamic sentence budgets.
-        # Keep this fallback limited to the body rather than rewriting a valid hook.
-        if current_issue and not target_indices:
-            target_indices = [1, 2, 3]
-
-        target_fields = ["sentence_" + str(index + 1) + "_words" for index in target_indices]
-        required_word_counts = {
-            "sentence_" + str(index + 1) + "_words": budgets[index]["min_words"]
-            for index in target_indices
-        }
-        properties = {}
-        for index in target_indices:
-            field = "sentence_" + str(index + 1) + "_words"
-            required_count = required_word_counts[field]
-            role = ("curiosity hook", "story context", "distinctive sourced detail", "narrative payoff")[index]
-            properties[field] = {
-                "type": "array",
-                "description": (
-                    "Return exactly " + str(required_count) + " individual spoken words for the "
-                    + role + ". One word per array item, with no spaces inside an item. "
-                    "Place sentence-ending punctuation on the final item only. "
-                    "Preserve supported facts and chronology."
-                ),
-                "items": {"type": "string", "minLength": 1},
-                "minItems": required_count,
-                "maxItems": required_count,
-            }
-
-        tool = {
-            "type": "function",
-            "function": {
-                "name": function_name,
-                "description": "Return word arrays only for the requested narration sentence fields.",
-                "strict": True,
-                "parameters": {
-                    "type": "object",
-                    "properties": properties,
-                    "required": target_fields,
-                    "additionalProperties": False,
-                },
-            },
-        }
-        locked = {
-            "sentence_" + str(index + 1): sentences[index]
-            for index in range(4) if index not in target_indices
-        }
-        evidence_repair = evidence_sources is not None
-        prompt = (
-            "Correct only the requested sentence fields. Return each as an array of individual words. "
-            "The array length is exact and is stated in the function schema; do not add or omit words. "
-            "Python will join the words into sentences. Do not return or rewrite any locked sentence. "
-            "The complete narration must remain exactly four sentences and total exactly 35 spoken words, matching the verified private Qwen3 20–24-second duration window. "
-            "Use only facts stated in the supplied direct publisher article excerpts. Do not invent dates, "
-            "statistics, quotes, names, motives, abilities, or outcomes. No padding, repeated ideas, generic "
-            "filler, metaphor presented as fact, or unsupported claims. Do not personify AI as feeling, "
-            "understanding, or having a soul unless an article explicitly establishes that. "
-            + (
-                "This is an evidence-grounding repair: replace each requested claim with a concrete fact, "
-                "technical detail, or limitation explicitly supported by the verified articles. Sentence four "
-                "must deliver a factual payoff, not a poetic interpretation. "
-                if evidence_repair else ""
-            )
-            + "Return the forced function call and nothing else."
-        )
-        user_content = (
-            "Selected story: " + str(plan.get("topic", ""))[:300]
-            + "\nTitle: " + str(plan.get("title", ""))[:220]
-            + "\nHook concept: " + str(plan.get("hook", ""))[:220]
-            + "\nCurrent four sentence fields: " + json.dumps(
-                {"sentence_" + str(index + 1): sentences[index] for index in range(4)},
-                ensure_ascii=False,
-            )
-            + "\nLocked sentence fields (must remain unchanged): "
-            + json.dumps(locked, ensure_ascii=False)
-            + "\nDynamic word budgets for the requested fields: "
-            + json.dumps(required_word_counts, ensure_ascii=False)
-            + "\nVerified direct article evidence: " + json.dumps(repair_evidence, ensure_ascii=False)
-            + "\nValidation issue: " + (
-                current_issue or (
-                    "Evidence grounding failed for narration sentence(s): " +
-                    ", ".join(str(index + 1) for index in forced_indices)
-                )
-            )
-            + "\nCorrection cycle: " + str(attempt) + " of 2."
-        )
-        payload = {
-            "messages": [
-                {"role": "system", "content": prompt},
-                {"role": "user", "content": user_content},
-            ],
-            "tools": [tool],
-            "tool_choice": {"type": "function", "function": {"name": function_name}},
-            "parallel_tool_calls": False,
-            "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
-            "max_completion_tokens": 650,
-            "temperature": 0.2,
-        }
-
-        response = ai("text-generation", payload)
-        try:
-            corrected = _parse_narration_tool_response(response, target_fields)
-        except PipelineError as exc:
-            repair_history.append(
-                {
-                    "attempt": attempt,
-                    "corrected_sentence_numbers": [index + 1 for index in target_indices],
-                    "required_word_counts": required_word_counts,
-                    "received_word_counts": {},
-                    "array_diagnostics": {"tool_response": str(exc)[:400]},
-                    "validation_error": str(exc)[:400],
-                }
-            )
-            save_debug("in_progress")
-            log("Narration word-array correction cycle " + str(attempt) + "/2 returned an invalid structure; retrying.")
-            continue
-
-        assembled = {}
-        array_diagnostics = {}
-        received_word_counts = {}
-        for index in target_indices:
-            field = "sentence_" + str(index + 1) + "_words"
-            words = corrected.get(field)
-            received_word_counts[field] = (
-                sum(narration_word_count(part) for value in words if isinstance(value, str)
-                    for part in re.sub(r"\s+", " ", value).strip().split())
-                if isinstance(words, list) else None
-            )
-            sentence, array_error = _assemble_narration_sentence_words(
-                words,
-                required_word_counts[field],
-                field,
-                max_count=budgets[index]["max_words"],
-            )
-            if array_error:
-                array_diagnostics[field] = array_error
-            else:
-                assembled[index] = sentence
-
-        if array_diagnostics:
-            repair_history.append(
-                {
-                    "attempt": attempt,
-                    "corrected_sentence_numbers": [index + 1 for index in target_indices],
-                    "required_word_counts": required_word_counts,
-                    "received_word_counts": received_word_counts,
-                    "array_diagnostics": array_diagnostics,
-                    "validation_error": "; ".join(array_diagnostics.values()),
-                }
-            )
-            save_debug("in_progress")
-            log(
-                "Narration word-array correction cycle " + str(attempt) + "/2 did not pass: "
-                + "; ".join(array_diagnostics.values()) + "."
-            )
-            continue
-
-        for index, value in assembled.items():
-            sentences[index] = value
-
-        updated_script = " ".join(sentences).strip()
-        updated_issue = narration_validation_error(updated_script)
-        repair_history.append(
-            {
-                "attempt": attempt,
-                "corrected_sentence_numbers": [index + 1 for index in target_indices],
-                "required_word_counts": required_word_counts,
-                "received_word_counts": received_word_counts,
-                "word_count": narration_word_count(updated_script),
-                "sentence_count": len(narration_sentences(updated_script)),
-                "sentence_word_counts": [
-                    narration_word_count(sentence) for sentence in sentences
-                ],
-                "validation_error": updated_issue,
-                "narration_sentences": list(sentences),
-            }
-        )
-        save_debug("in_progress")
-
-        if not updated_issue:
-            plan["narration_sentences"] = list(sentences)
-            plan["narration_script"] = updated_script
-            save_debug("repaired")
-            log(
-                "Sentence-based narration passed validation after correction cycle "
-                + str(attempt) + "/2 (" + str(narration_word_count(updated_script))
-                + " words; only requested sentence words changed)."
-            )
-            return updated_script
-
-        log(
-            "Sentence-based narration correction cycle " + str(attempt) + "/2 did not pass: "
-            + updated_issue + "."
-        )
-
-    save_debug("failed")
-    final_script = " ".join(sentences).strip()
-    raise PipelineError(
-        "Narration composer stopped safely after two targeted correction cycles. "
-        "The narration must contain exactly 35 words and four complete sentences, "
-        "a 5–8-word hook, and no sentence over 12 words. Final diagnostic: "
-        + narration_validation_error(final_script)
+    prompt = (
+        "You are the concise narration editor for Violin Prince. Rewrite the supplied short-video narration "
+        "as exactly four natural spoken sentences: a curiosity hook, context, one memorable supported detail, "
+        "and a clear factual payoff. Aim for 32–38 words; 28–42 words are acceptable. Keep the hook natural "
+        "and concise. Keep sentences easy to say aloud. Use only facts explicitly supported by the supplied "
+        "publisher evidence. Do not invent measurements, dates, quotes, names, outcomes or explanations. "
+        "Do not add filler to reach a word count. Preserve the single subject and chronology. "
+        "Return one JSON object with narration_script (string) and narration_sentences (array of four strings). "
+        "No Markdown or explanation."
     )
+    if forced_indices:
+        prompt += (
+            " This is also an evidence-grounding correction. Rebuild the narration from the supplied verified "
+            "publisher evidence; do not preserve an unsupported factual claim merely because it appears in the "
+            "previous script."
+        )
+
+    payload = {
+        "messages": [
+            {"role": "system", "content": prompt},
+            {
+                "role": "user",
+                "content": (
+                    "Story topic: " + str(plan.get("topic") or plan.get("title") or "")[:300]
+                    + "\nStory title: " + str(plan.get("title") or "")[:220]
+                    + "\nCore claim: " + str(plan.get("core_claim") or "")[:500]
+                    + "\nCurrent narration: " + (original_script or "[none]")
+                    + "\nInitial validation issue: " + (issue or "verified evidence requested a targeted rewrite")
+                    + "\nRequested correction sentence numbers: "
+                    + json.dumps([index + 1 for index in forced_indices])
+                    + "\nVerified publisher evidence: "
+                    + json.dumps(repair_evidence, ensure_ascii=False)
+                ),
+            },
+        ],
+        "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
+        "max_completion_tokens": 700,
+        "temperature": 0.25,
+    }
+
+    WORK.mkdir(parents=True, exist_ok=True)
+    debug_path = WORK / "creative_plan_debug.json"
+    debug_record = {
+        "stage": "narration_composer",
+        "status": "in_progress",
+        "initial_script": original_script,
+        "initial_validation_issue": issue,
+        "correction_sentence_numbers": [index + 1 for index in forced_indices],
+        "verified_evidence_count": len(repair_evidence),
+    }
+    debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    try:
+        response = ai("text-generation", payload)
+        corrected = parse_planner_result(response)
+    except Exception as exc:
+        debug_record["status"] = "failed"
+        debug_record["error"] = str(exc)[:700]
+        debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise PipelineError("Narration single-pass rewrite failed: " + str(exc)[:500]) from exc
+
+    returned_sentences = corrected.get("narration_sentences")
+    if isinstance(returned_sentences, list):
+        final_sentences = [
+            re.sub(r"\s+", " ", str(value or "")).strip()
+            for value in returned_sentences
+        ]
+    else:
+        final_sentences = narration_sentences(corrected.get("narration_script") or "")
+
+    if len(final_sentences) != 4 or any(not value for value in final_sentences):
+        debug_record["status"] = "failed"
+        debug_record["error"] = "The rewrite did not return four non-empty narration sentences."
+        debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise PipelineError(debug_record["error"])
+
+    final_script = " ".join(final_sentences).strip()
+    final_issue = narration_validation_error(final_script)
+    if final_issue:
+        debug_record.update({
+            "status": "failed",
+            "final_script": final_script,
+            "final_validation_issue": final_issue,
+        })
+        debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise PipelineError("Narration rewrite did not pass the flexible format check: " + final_issue)
+
+    plan["narration_sentences"] = final_sentences
+    plan["narration_script"] = final_script
+    debug_record.update({
+        "status": "repaired",
+        "final_script": final_script,
+        "word_count": narration_word_count(final_script),
+        "sentence_word_counts": [narration_word_count(value) for value in final_sentences],
+    })
+    debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+    log(
+        "Narration passed the single-pass flexible check ("
+        + str(narration_word_count(final_script))
+        + " words; one plain-text correction at most)."
+    )
+    return final_script
 
 def recent_seo_learning():
     """Decrypt the latest GitHub-native SEO snapshot without contacting external services."""
@@ -4803,9 +4449,9 @@ def make_plan(
         "of: violin_physics, instrument_design, sound_and_perception, melody_and_composition, song_anatomy, "
         "music_production, music_technology, violin_cover_breakdown. "
         "The narration_sentences field must be an array of exactly four separate, natural, complete spoken sentences. "
-        "Target exactly 35 spoken words for the verified natural 20–24-second private Qwen3 delivery. "
-        "This duration is calibrated from the successful 22.96-second end-to-end test; never pad or repeat. Sentence 1 "
-        "is a concise 5–8-word curiosity hook resolved by the ending. No sentence may exceed 12 words. "
+        "Aim for 32–38 spoken words, with 28–42 accepted for a natural 20–24-second delivery. "
+        "Never pad or repeat to hit a number. Sentence 1 is a concise, natural 4–10-word curiosity hook. "
+        "Keep each sentence easy to speak and no longer than 16 words. "
         "Build context, reveal one memorable sourced detail, and finish with a satisfying musical payoff. "
         "cover_payoff is mandatory: describe the exact way a short original Violin Prince violin phrase or cover "
         "demonstrates the fact. It must be a performance payoff, not background music. Never claim a creator take "
