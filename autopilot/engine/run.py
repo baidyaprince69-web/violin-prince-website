@@ -45,6 +45,23 @@ WORK, OUT, IMAGES = Path("work"), Path("work/output"), Path("work/images")
 W, H, FPS, SECONDS = 720, 1280, 25, 8
 http = requests.Session()
 http.headers["User-Agent"] = "ViolinPrinceAutopilot/0.1"
+_GDELT_PAUSED_FOR_RUN = False
+
+
+def reset_gdelt_rate_limit_state() -> None:
+    """Reset the GDELT circuit breaker once at the start of a new batch run."""
+    global _GDELT_PAUSED_FOR_RUN
+    _GDELT_PAUSED_FOR_RUN = False
+
+
+def _pause_gdelt_for_run() -> None:
+    """Disable further GDELT requests for the remainder of this process/run."""
+    global _GDELT_PAUSED_FOR_RUN
+    _GDELT_PAUSED_FOR_RUN = True
+
+
+def _gdelt_is_paused_for_run() -> bool:
+    return _GDELT_PAUSED_FOR_RUN
 
 
 class PipelineError(RuntimeError):
@@ -1412,12 +1429,19 @@ def research():
     """Discover publisher article leads broadly, prioritising music-relevant direct links."""
     items = []
     try:
-        r = http.get("https://api.gdeltproject.org/api/v2/doc/doc",
-                     params={"query": GDELT_MUSIC_DISCOVERY_QUERY,
-                             "mode": "ArtList", "format": "json", "maxrecords": "40",
-                             "sort": "HybridRel", "timespan": "7d"}, timeout=25)
-        r.raise_for_status()
-        for article in r.json().get("articles", []):
+        if not _gdelt_is_paused_for_run():
+            r = http.get("https://api.gdeltproject.org/api/v2/doc/doc",
+                         params={"query": GDELT_MUSIC_DISCOVERY_QUERY,
+                                 "mode": "ArtList", "format": "json", "maxrecords": "40",
+                                 "sort": "HybridRel", "timespan": "7d"}, timeout=25)
+            if r.status_code == 429:
+                _pause_gdelt_for_run()
+                log("GDELT returned HTTP 429; pausing it for the entire batch and continuing with RSS and web search.")
+            else:
+                r.raise_for_status()
+        else:
+            r = None
+        for article in (r.json().get("articles", []) if r is not None and r.status_code < 400 else []):
             if article.get("title") and article.get("url"):
                 article_url = str(article["url"])
                 article_domain = str(article.get("domain") or urlparse(article_url).netloc).lower().removeprefix("www.")
@@ -1432,7 +1456,11 @@ def research():
                     "link_type": "discovery_lead",
                 })
     except Exception as exc:
-        log("GDELT unavailable: " + str(exc)[:160])
+        if getattr(getattr(exc, "response", None), "status_code", None) == 429:
+            _pause_gdelt_for_run()
+            log("GDELT returned HTTP 429; pausing it for the entire batch and continuing with RSS and web search.")
+        else:
+            log("GDELT unavailable: " + str(exc)[:160])
 
     qs = [
         ("violin acoustics OR string vibration OR bow friction OR instrument design", "Violin science"),
@@ -1944,7 +1972,6 @@ def research_story_sources(plan, existing_items, max_phrases=6):
     """Search GDELT, Google/Bing RSS, and direct-link web results; verify publisher pages."""
     targeted = []
     phrases = story_search_phrases(plan, existing_items)[:max(1, min(6, int(max_phrases)))]
-    gdelt_rate_limited = False
     gdelt_queries = 0
     google_items = 0
     bing_items = 0
@@ -1953,7 +1980,7 @@ def research_story_sources(plan, existing_items, max_phrases=6):
     for phrase in phrases:
         # GDELT is a useful free source but can rate-limit bursts. After the first
         # HTTP 429, skip further calls in this run and continue with other providers.
-        if not gdelt_rate_limited:
+        if not _gdelt_is_paused_for_run():
             try:
                 response = http.get(
                     "https://api.gdeltproject.org/api/v2/doc/doc",
@@ -1969,8 +1996,8 @@ def research_story_sources(plan, existing_items, max_phrases=6):
                 )
                 gdelt_queries += 1
                 if response.status_code == 429:
-                    gdelt_rate_limited = True
-                    log("GDELT returned HTTP 429; pausing GDELT for this run and continuing with other search providers.")
+                    _pause_gdelt_for_run()
+                    log("GDELT returned HTTP 429; pausing it for the entire batch and continuing with other providers.")
                 else:
                     response.raise_for_status()
                     for article in response.json().get("articles", []):
@@ -1992,8 +2019,8 @@ def research_story_sources(plan, existing_items, max_phrases=6):
                         })
             except Exception as exc:
                 if getattr(getattr(exc, "response", None), "status_code", None) == 429:
-                    gdelt_rate_limited = True
-                    log("GDELT returned HTTP 429; pausing GDELT for this run and continuing with other search providers.")
+                    _pause_gdelt_for_run()
+                    log("GDELT returned HTTP 429; pausing it for the entire batch and continuing with other providers.")
                 else:
                     log("Targeted GDELT search unavailable for " + phrase[:60] + ": " + str(exc)[:130])
 

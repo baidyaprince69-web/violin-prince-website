@@ -216,6 +216,76 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(record["summary"], "")
         self.assertEqual(record["link_type"], "discovery_lead")
 
+    def test_gdelt_429_pauses_the_entire_batch_but_rss_searches_continue(self):
+        empty_rss = b"<rss><channel></channel></rss>"
+        gdelt_calls = []
+        rss_calls = []
+
+        class FakeResponse:
+            def __init__(self, content=b"", status_code=200):
+                self.content = content
+                self.text = content.decode("utf-8", errors="replace")
+                self.status_code = status_code
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise pipeline.requests.HTTPError(
+                        f"HTTP {self.status_code}", response=self
+                    )
+
+            def json(self):
+                return {"articles": []}
+
+        def fake_get(url, *args, **kwargs):
+            if "api.gdeltproject.org" in url:
+                gdelt_calls.append(url)
+                return FakeResponse(status_code=429)
+            if "news.google.com" in url or "bing.com/news/search" in url:
+                rss_calls.append(url)
+                return FakeResponse(content=empty_rss)
+            if "html.duckduckgo.com" in url:
+                return FakeResponse(content=b"<html><body></body></html>")
+            raise AssertionError("Unexpected research URL: " + str(url))
+
+        original_work = pipeline.WORK
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                pipeline.WORK = Path(folder)
+                pipeline.reset_gdelt_rate_limit_state()
+                with (
+                    patch.object(pipeline.http, "get", side_effect=fake_get),
+                    patch.object(
+                        pipeline,
+                        "duckduckgo_search_records",
+                        return_value=[{
+                            "title": "A violin acoustics research lead",
+                            "url": "https://publisher.example/violin-acoustics",
+                            "publisher_domain": "publisher.example",
+                            "source_feed": "DuckDuckGo broad publisher discovery",
+                            "link_type": "discovery_lead",
+                        }],
+                    ),
+                    patch.object(pipeline, "enrich_source_evidence", side_effect=lambda items: items),
+                    patch.object(pipeline, "story_search_phrases", return_value=["violin acoustics"]),
+                ):
+                    pipeline.research()
+                    pipeline.research_story_sources(
+                        {"topic": "violin acoustics", "title": "Violin acoustics"},
+                        [],
+                        max_phrases=1,
+                    )
+                    pipeline.research_story_sources(
+                        {"topic": "soundpost vibration", "title": "The violin soundpost"},
+                        [],
+                        max_phrases=1,
+                    )
+            finally:
+                pipeline.WORK = original_work
+                pipeline.reset_gdelt_rate_limit_state()
+
+        self.assertEqual(len(gdelt_calls), 1)
+        self.assertGreater(len(rss_calls), 15)
+
     def test_research_continues_on_rss_after_first_gdelt_429(self):
         bing_xml = (
             b"<rss><channel><item>"
