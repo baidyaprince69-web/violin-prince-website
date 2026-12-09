@@ -19,7 +19,7 @@
       "production_date": "2026-12-09",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "This slot had not completed before the previous generation attempt ended; it is eligible for the next recovery attempt."
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: no source-first candidate group contains two independent readable direct publishers."
     },
     {
       "production_date": "2026-12-09",

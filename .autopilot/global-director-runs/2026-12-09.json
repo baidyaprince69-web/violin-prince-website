@@ -145,7 +145,7 @@
   "recovery_reason": "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-09T04:47:54.683142+00:00",
+  "progress_updated_at": "2026-12-09T04:47:57.524580+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -154,12 +154,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -568,9 +570,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; auto: text response remained truncated"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: no source-first candidate group contains two independent readable direct publishers."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "0aa16c7c65d4c9435d10097972ab3a5121d1ab1cc3723bb92a3ec832c0de0c15"
+  "batch_sha256": "2d480efb63a3d6ee41e33d62d47a1b7a722a260490fee812ed90dfc428c4f750"
 }
