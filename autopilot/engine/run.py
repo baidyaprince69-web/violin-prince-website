@@ -3294,9 +3294,15 @@ def prepare_story_with_source_recovery(
             kept_groups.append(group)
         story_groups = kept_groups
     if not story_groups:
+        minimum_sources = minimum_publisher_count_for_evidence_mode(evidence_mode)
+        requirement = (
+            "one authoritative readable direct reference page"
+            if minimum_sources == 1
+            else "two independent readable direct publisher articles"
+        )
         raise PipelineError(
-            "Evidence-first research found no story group with at least two independent, "
-            "readable direct publisher articles. No topic was selected and no narration or visuals were created."
+            "Evidence-first research found no story group with " + requirement
+            + ". No topic was selected and no narration or visuals were created."
         )
 
     excluded_group_ids = []
@@ -3352,7 +3358,7 @@ def prepare_story_with_source_recovery(
             plan["channel_fit"] = channel_fit_report(plan)
 
             # Topic-specific search is now corroboration and enrichment. The story
-            # already had two independent readable publisher sources before planning.
+            # already passed the source minimum for its evidence mode before planning.
             if evidence_mode == "evergreen_reference":
                 # Evergreen groups already contain two or more independently
                 # fetched, article-verified references. Do not repeat a noisy
@@ -3416,17 +3422,25 @@ def prepare_story_with_source_recovery(
                 raise PipelineError(
                     "Story quality gate blocked: final verified citations do not match the selected source group."
                 )
+            minimum_publishers = minimum_publisher_count_for_evidence_mode(evidence_mode)
             if len({
                 publisher_family_domain(source.get("publisher_domain") or urlparse(source.get("url", "")).netloc)
                 for source in verified_sources
-            }) < 2:
+            }) < minimum_publishers:
+                requirement = (
+                    "one authoritative publisher family"
+                    if minimum_publishers == 1 else "two independent publisher families"
+                )
                 raise PipelineError(
-                    "Story quality gate blocked: final citations do not retain two independent publisher families."
+                    "Story quality gate blocked: final citations do not retain " + requirement + "."
                 )
             plan["source_group"]["verified_source_ids"] = verified_ids
             log(
                 "Selected source-first story group " + selected_group_id + " with "
-                + str(len(verified_sources)) + " independently verified publisher articles."
+                + str(len(verified_sources)) + (
+                    " verified reference page(s)." if evidence_mode == "evergreen_reference"
+                    else " independently verified publisher article(s)."
+                )
             )
             return plan, story_items, verified_sources
         except PipelineError as exc:
@@ -4298,8 +4312,13 @@ def compact_seo_discovery(discovery):
     }
 
 
-def _resolve_selected_story_group_id(plan, groups_by_id):
-    """Resolve an omitted group ID only when citations identify one group unambiguously."""
+def minimum_publisher_count_for_evidence_mode(evidence_mode):
+    """Current news needs independent corroboration; evergreen lessons need one authority."""
+    return 1 if str(evidence_mode or "news").strip().casefold() == "evergreen_reference" else 2
+
+
+def _resolve_selected_story_group_id(plan, groups_by_id, minimum_sources=2):
+    """Resolve a group when citations meet the evidence mode's source minimum."""
     explicit_group_id = str(plan.get("story_group_id") or "").strip()
     if explicit_group_id:
         return explicit_group_id
@@ -4320,7 +4339,8 @@ def _resolve_selected_story_group_id(plan, groups_by_id):
         if value:
             referenced_ids.append(value)
     unique_ids = set(referenced_ids)
-    if len(unique_ids) < 2:
+    minimum_sources = max(1, int(minimum_sources))
+    if len(unique_ids) < minimum_sources:
         return ""
 
     matching_groups = []
@@ -4336,7 +4356,7 @@ def _resolve_selected_story_group_id(plan, groups_by_id):
             if str(source.get("source_id") or "") in unique_ids
         }
         cited_families.discard("")
-        if len(cited_families) >= 2:
+        if len(cited_families) >= minimum_sources:
             matching_groups.append(str(group_id))
 
     return matching_groups[0] if len(matching_groups) == 1 else ""
@@ -4346,6 +4366,7 @@ def make_plan(
     items, recent=None, seo_context=None, story_groups=None, excluded_group_ids=None,
     allowed_story_types=None, evidence_mode="news",
 ):
+    minimum_sources = minimum_publisher_count_for_evidence_mode(evidence_mode)
     groups_by_id = {}
     eligible_story_groups = []
     if story_groups is not None:
@@ -4377,7 +4398,7 @@ def make_plan(
                 for item in group_sources
                 if str(item.get("source_id") or "").strip()
             ]
-            if len(families) < 2 or len(source_ids) < 2:
+            if len(families) < minimum_sources or len(source_ids) < minimum_sources:
                 continue
             verified_group = dict(group)
             verified_group["sources"] = group_sources
@@ -4403,9 +4424,14 @@ def make_plan(
                 ],
             })
         if not eligible_story_groups:
+            requirement = (
+                "one authoritative readable direct publisher reference"
+                if minimum_sources == 1
+                else "two independent readable direct publishers"
+            )
             raise PipelineError(
                 "Story quality gate blocked: no source-first candidate group contains "
-                "two independent readable direct publishers."
+                + requirement + "."
             )
         items = [
             source
@@ -4431,8 +4457,12 @@ def make_plan(
         "samples as search demand or search volume. Evidence-first selection is mandatory when eligible story groups "
         "are supplied: choose exactly one provided group_id, include it as story_group_id, and base every factual "
         "detail only on articles inside that group. Never combine separate groups or invent a new subject. The "
-        "sources field must contain at least two exact source_id values from the selected group, representing "
-        "independent publisher families. "
+        "sources field must contain " + (
+            "at least one exact source_id from the selected group; one authoritative publisher page is sufficient "
+            "for a stable evergreen lesson. "
+            if minimum_sources == 1 else
+            "at least two exact source_id values from the selected group, representing two independent publisher families. "
+        )
         "Do not invent facts, dates, statistics, motives, quotations or outcomes. Use only factual claims supported "
         "by supplied research. Every non-hook narration sentence must be supported by the wording of at least one "
         "readable direct article body, not merely a headline or broad topic overlap. Build each body sentence from "
@@ -4529,7 +4559,9 @@ def make_plan(
         raise PipelineError("Editorial agent skipped: " + str(plan.get("reason", ""))[:200])
 
     if story_groups is not None:
-        selected_group_id = _resolve_selected_story_group_id(plan, groups_by_id)
+        selected_group_id = _resolve_selected_story_group_id(
+            plan, groups_by_id, minimum_sources=minimum_sources
+        )
         selected_group = groups_by_id.get(selected_group_id)
         if not selected_group:
             raise PipelineError(
@@ -4551,10 +4583,14 @@ def make_plan(
             value = str(value or "").strip()
             if value:
                 referenced_ids.append(value)
-        if len(set(referenced_ids)) < 2 or not set(referenced_ids).issubset(allowed_ids):
+        if len(set(referenced_ids)) < minimum_sources or not set(referenced_ids).issubset(allowed_ids):
+            requirement = (
+                "at least one exact source ID"
+                if minimum_sources == 1 else "at least two exact source IDs"
+            )
             raise PipelineError(
-                "Story quality gate blocked: planner citations must be at least two exact "
-                "source IDs from the one selected eligible story group."
+                "Story quality gate blocked: planner citations must include "
+                + requirement + " from the one selected eligible story group."
             )
         referenced_families = {
             publisher_family_domain(
@@ -4564,9 +4600,13 @@ def make_plan(
             if str(source.get("source_id") or "") in set(referenced_ids)
         }
         referenced_families.discard("")
-        if len(referenced_families) < 2:
+        if len(referenced_families) < minimum_sources:
+            requirement = (
+                "one authoritative publisher"
+                if minimum_sources == 1 else "two independent publishers"
+            )
             raise PipelineError(
-                "Story quality gate blocked: planner citations do not represent two independent publishers."
+                "Story quality gate blocked: planner citations do not represent " + requirement + "."
             )
         plan["source_group"] = {
             "group_id": selected_group_id,
