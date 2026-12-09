@@ -442,7 +442,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(len(result["blocked_slots"]), 1)
-        self.assertEqual(seed_generator.call_count, 3)
+        self.assertEqual(seed_generator.call_count, 1)
         self.assertEqual(planner.call_count, 6)
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         ready = [item for item in plans if item["slot_status"] == "ready"]
@@ -565,7 +565,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
 
-    def test_current_news_empty_falls_back_to_ai_original_evergreen_explainers(self):
+    def test_current_news_empty_uses_curated_evergreen_explainers_before_ai_seed_generation(self):
         recording = self.root / "missing-creator-take.wav"
 
         def seed(slot_id, allowed_types, recent_topics=None):
@@ -633,7 +633,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(len(result["blocked_slots"]), 1)
-        self.assertEqual(seed_generator.call_count, 3)
+        self.assertEqual(seed_generator.call_count, 0)
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         evergreen = [item for item in plans if item.get("slot_status") == "ready"]
         self.assertEqual(len(evergreen), 3)
@@ -722,7 +722,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
         self.assertEqual(result["ready_slots"], 4)
         self.assertEqual(result["blocked_slots"], [])
-        self.assertEqual(seed_generator.call_count, 4)
+        self.assertEqual(seed_generator.call_count, 0)
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         performance = next(item for item in plans if item["slot_id"] == "real-performance")
         self.assertEqual(performance["slot_status"], "ready")
