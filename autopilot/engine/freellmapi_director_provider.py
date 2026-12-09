@@ -20,6 +20,7 @@ from master_creative_director import (
     DIRECTOR_CONTRACT_VERSION,
     DirectorPlanError,
     build_director_request,
+    normalize_director_plan,
     require_valid_director_plan,
 )
 
@@ -239,7 +240,7 @@ def _post_chat_completion_with_retry(
     raise FreeLLMAPIError("Transient FreeLLMAPI retry ended without a response.")
 
 
-def _decode_plan(value: str) -> dict[str, Any]:
+def _decode_plan(value: str, *, story_context: dict[str, Any] | None = None) -> dict[str, Any]:
     text = str(value or "").strip()
     fence_token = chr(96) * 3
     if text.startswith(fence_token):
@@ -259,7 +260,7 @@ def _decode_plan(value: str) -> dict[str, Any]:
     if not isinstance(plan, dict):
         raise FreeLLMAPIError("Director response must be a JSON object.")
     try:
-        return require_valid_director_plan(plan)
+        return require_valid_director_plan(normalize_director_plan(plan, story_context=story_context))
     except DirectorPlanError as exc:
         raise FreeLLMAPIError("Director response failed the shared v3 schema: " + str(exc)) from exc
 
@@ -375,7 +376,7 @@ def generate_director_plan(
                 break
 
             try:
-                plan = _decode_plan(content)
+                plan = _decode_plan(content, story_context=story_context)
             except FreeLLMAPIError as exc:
                 failures.append(model_id + ": " + str(exc)[:260])
                 attempts.append({"model": model_id, "status": "invalid_plan", "routed_via": route})

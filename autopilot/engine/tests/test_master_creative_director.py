@@ -138,6 +138,33 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertEqual(validate_director_plan(plan), [])
         self.assertIs(require_valid_director_plan(plan), plan)
 
+    def test_minor_visual_metadata_errors_are_repaired_not_story_blockers(self):
+        fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
+        plan = json.loads(fixture.read_text(encoding="utf-8"))
+        plan["visual_concept"]["palette"]["harmony"] = "warm cinematic look"
+        plan["storyboard"]["shots"][0]["camera"]["movement"] = "slow cinematic drift"
+        plan["storyboard"]["shots"][0]["procedural_scene"] = {
+            "environment": "a glowing dreamy room",
+            "objects": [],
+        }
+        plan["storyboard"]["shots"][1]["transition_to_next"] = "cinematic blur"
+        plan["edit_direction"]["music_sync_cues"] = []
+        for shot in plan["storyboard"]["shots"]:
+            if isinstance(shot.get("character_action"), dict):
+                shot["character_action"]["visible"] = False
+
+        original_narration = plan.get("narration_script")
+        normalized = normalize_director_plan(plan, story_context={
+            "core_claim": "The verified lesson stays exactly as supplied.",
+            "topic": "A violin acoustics lesson",
+        })
+        self.assertEqual(validate_director_plan(normalized), [])
+        self.assertEqual(normalized.get("narration_script"), original_narration)
+        self.assertEqual(normalized["visual_concept"]["palette"]["harmony"], "analogous")
+        self.assertEqual(normalized["storyboard"]["shots"][0]["procedural_scene"]["environment"], "abstract")
+        self.assertEqual(len(normalized["storyboard"]["shots"][0]["procedural_scene"]["objects"]), 1)
+        self.assertTrue(any(shot["character_action"]["visible"] for shot in normalized["storyboard"]["shots"]))
+
     def test_procedural_demo_fixture_passes_without_image_layers(self):
         fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
         plan = json.loads(fixture.read_text(encoding="utf-8"))

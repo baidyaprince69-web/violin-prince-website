@@ -94,7 +94,7 @@ PROCEDURAL ENGINE LIMITS:
   abstract. Use only these exact IDs.
 - Moving object kinds: orb, spark, leaf, light_streak, music_note, gear, ring,
   comet, particle. Motions: float, drift, orbit, rotate, pulse, flicker, sway,
-  travel_left, travel_right, bob. Each shot needs 2–8 story-relevant objects
+  travel_left, travel_right, bob. Each shot needs 1–4 story-relevant objects
   with normalized coordinates, safe unique IDs, valid colours and cycle times.
   Each object may set depth_plane to background, midground or foreground.
   Assign planes by story purpose: distant architecture/atmosphere behind the
@@ -443,6 +443,176 @@ def _is_nonempty(value: object) -> bool:
 
 def _is_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def normalize_director_plan(
+    plan: dict[str, Any],
+    *,
+    story_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Repair only presentation metadata; factual narration and citations stay untouched."""
+    if not isinstance(plan, dict):
+        return plan
+    if str(plan.get("production_format") or "short_explainer").casefold() == "music_video":
+        return plan
+
+    context = story_context if isinstance(story_context, dict) else {}
+    palette = (
+        plan.get("visual_concept", {}).get("palette", {})
+        if isinstance(plan.get("visual_concept"), dict) else {}
+    )
+    if isinstance(palette, dict) and str(palette.get("harmony") or "").casefold() not in COLOR_HARMONIES:
+        palette["harmony"] = "analogous"
+    accent = (
+        palette.get("accent")
+        if isinstance(palette, dict) and isinstance(palette.get("accent"), str) and HEX_COLOR.fullmatch(palette["accent"])
+        else "#E7C58A"
+    )
+
+    storyboard = plan.get("storyboard")
+    if not isinstance(storyboard, dict):
+        return plan
+    shots = storyboard.get("shots")
+    if not isinstance(shots, list):
+        return plan
+
+    object_kinds = {"orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle"}
+    object_motions = {"float", "drift", "orbit", "rotate", "pulse", "flicker", "sway", "travel_left", "travel_right", "bob"}
+    environments = {"city_night", "forest_dusk", "space", "concert_stage", "laboratory", "abstract"}
+    gestures = {"violin_performance"}
+    expressions = {"focused", "neutral", "happy", "surprised"}
+    any_presenter = False
+
+    for index, shot in enumerate(shots):
+        if not isinstance(shot, dict):
+            continue
+        camera = shot.get("camera")
+        if not isinstance(camera, dict):
+            camera = {}
+            shot["camera"] = camera
+        if str(camera.get("shot_size") or "").casefold() not in SHOT_SIZES:
+            camera["shot_size"] = ("wide", "medium", "close_up")[index % 3]
+        if not _is_nonempty(camera.get("angle")):
+            camera["angle"] = "three-quarter eye level"
+        if str(camera.get("movement") or "").casefold() not in CAMERA_MOVEMENTS:
+            camera["movement"] = "locked_off"
+        if not _is_nonempty(camera.get("focus")):
+            camera["focus"] = "The main subject and its movement."
+
+        animation = shot.get("animation")
+        if not isinstance(animation, dict):
+            animation = {}
+            shot["animation"] = animation
+        motions = ("subject_action", "environment_motion", "graphic_action", "depth_motion")
+        if not any(_is_nonempty(animation.get(field)) for field in motions):
+            animation["environment_motion"] = "Fine particles and a soft light pulse drift through the scene."
+        if not _is_nonempty(animation.get("motion_rationale")):
+            animation["motion_rationale"] = "Subtle motion guides attention to the current visual reveal."
+
+        if str(plan.get("render_mode") or "procedural_2d").casefold() == "procedural_2d":
+            scene = shot.get("procedural_scene")
+            if not isinstance(scene, dict):
+                scene = {}
+                shot["procedural_scene"] = scene
+            if str(scene.get("environment") or "").casefold() not in environments:
+                scene["environment"] = "abstract"
+
+            items = scene.get("objects")
+            if not isinstance(items, list):
+                items = []
+            normalized = []
+            used_ids = set()
+            for object_index, item in enumerate(items[:4]):
+                if not isinstance(item, dict):
+                    continue
+                entry = dict(item)
+                object_id = re.sub(
+                    r"[^a-z0-9_-]", "-", str(entry.get("id") or f"object-{object_index + 1}").casefold()
+                ).strip("-")[:48]
+                if not object_id or object_id in used_ids:
+                    object_id = f"object-{object_index + 1}"
+                used_ids.add(object_id)
+                entry["id"] = object_id
+                if str(entry.get("kind") or "").casefold() not in object_kinds:
+                    entry["kind"] = "particle"
+                if str(entry.get("motion") or "").casefold() not in object_motions:
+                    entry["motion"] = "float"
+                for key, fallback in (("x", 0.5), ("y", 0.5)):
+                    value = entry.get(key)
+                    entry[key] = min(1.0, max(0.0, float(value))) if _is_number(value) else fallback
+                size = entry.get("size")
+                entry["size"] = min(260.0, max(8.0, float(size))) if _is_number(size) else 28
+                color = entry.get("color")
+                entry["color"] = color if isinstance(color, str) and HEX_COLOR.fullmatch(color) else accent
+                period = entry.get("period_seconds")
+                entry["period_seconds"] = min(30.0, max(0.6, float(period))) if _is_number(period) else 2.4
+                depth = str(entry.get("depth_plane") or "midground").casefold()
+                entry["depth_plane"] = depth if depth in {"background", "midground", "foreground"} else "midground"
+                normalized.append(entry)
+            if not normalized:
+                normalized = [{
+                    "id": "ambient-particle",
+                    "kind": "particle",
+                    "x": 0.52,
+                    "y": 0.46,
+                    "size": 28,
+                    "color": accent,
+                    "motion": "float",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.4,
+                }]
+            scene["objects"] = normalized
+
+        action = shot.get("character_action")
+        if not isinstance(action, dict):
+            action = {}
+            shot["character_action"] = action
+        if not isinstance(action.get("visible"), bool):
+            action["visible"] = False
+        if action["visible"]:
+            any_presenter = True
+            if str(action.get("gesture") or "").casefold() not in gestures:
+                action["gesture"] = "violin_performance"
+            if str(action.get("expression") or "").casefold() not in expressions:
+                action["expression"] = "focused"
+            action["loop"] = True
+            cycle = action.get("cycle_duration_seconds")
+            if not _is_number(cycle) or not 0.7 <= float(cycle) <= 6:
+                action["cycle_duration_seconds"] = 1.8
+
+        transition = str(shot.get("transition_to_next") or "").casefold()
+        shot["transition_to_next"] = (
+            "none" if index == len(shots) - 1
+            else transition if transition in TRANSITIONS and transition != "morph_cut"
+            else "cut"
+        )
+        if not isinstance(shot.get("sound_effects"), list):
+            shot["sound_effects"] = []
+        if shot.get("graphic_data") is not None and not isinstance(shot.get("graphic_data"), dict):
+            shot.pop("graphic_data", None)
+
+    if str(plan.get("render_mode") or "").casefold() == "procedural_2d" and shots and not any_presenter:
+        first_action = shots[0].setdefault("character_action", {})
+        first_action.update({
+            "visible": True,
+            "gesture": "violin_performance",
+            "expression": "focused",
+            "loop": True,
+            "cycle_duration_seconds": 1.8,
+        })
+
+    edit = plan.get("edit_direction")
+    if isinstance(edit, dict):
+        cues = edit.get("music_sync_cues")
+        if not isinstance(cues, list) or not cues:
+            duration = storyboard.get("duration_seconds")
+            duration = float(duration) if _is_number(duration) else 32.0
+            edit["music_sync_cues"] = [{
+                "time_seconds": round(duration * 0.35, 3),
+                "event": "Main visual reveal",
+                "reason": "Editorial target; align this moment with the supplied recording during the edit.",
+            }]
+    return plan
 
 
 def validate_director_plan(plan: dict[str, Any]) -> list[str]:
