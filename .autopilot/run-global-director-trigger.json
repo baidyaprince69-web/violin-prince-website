@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-10-after-pr183-pr184",
+  "request_id": "daily-batch-2026-12-09-attempt-11-after-pr185",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-09T01:46:42+05:30",
+  "requested_at_ist": "2026-12-09T08:45:00+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after Attempt 9 was marked interrupted; PRs #183 and #184 are merged",
-  "attempt": 10,
-  "retry_reason": "Attempt 9 ended interrupted. Resume the 2026-12-09 daily batch using the latest main branch, including merged PR #183 for one bounded retry on transient publisher-page fetch failures and source-matching CI coverage, and merged PR #184 for exact numbered editorial timeline labels including time-coded forms such as '0-8s: Scene 1'. Preserve any existing ready slot plans and retry only blocked or unfinished slots. Re-fetch current music and production news. Keep evidence thresholds unchanged: exact direct-page identity, readable evidence, topic relevance, authority, two independent publisher families, claim-to-source binding, and dated factual timeline verification. Free and anonymous keyless providers only. Real Performance remains blocked unless the actual creator-recorded PCM violin take is present. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #185 merged and its CI checks passed",
+  "attempt": 11,
+  "retry_reason": "Attempt 10 completed with all slots blocked. Resume the 2026-12-09 batch using the merged PR #185 Director prompt fix: exact allowed colour harmonies, shot sizes, camera movements, transitions and shot purposes. Retry the four blocked slots without changing evidence requirements. The scheduled December 10 batch is already running; the shared Global Director concurrency group must serialize this recovery run behind it, rather than running two batch writers simultaneously. Use anonymous zero-cost providers only. Preserve direct publisher identity, readable source evidence, authority, relevance, two independent publisher families, exact factual claim binding and dated timeline checks. Real Performance must remain blocked unless the actual creator-recorded PCM violin take exists. Preparation only; no rendering, uploading or publishing."
 }
