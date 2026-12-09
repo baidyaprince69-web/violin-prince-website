@@ -376,10 +376,10 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         first = dict(MIT_ARTICLE, source_id="SRC_MIT")
         plan = {
             "narration_script": (
-                "Why does this bridge matter? "
-                "A violin bridge transfers vibration from the strings to the soundboard. "
-                "The bridge is a mechanical coupling that helps move string energy into the wooden body of the instrument. "
-                "Its shape and position affect how the violin radiates sound into the surrounding air."
+                "Why is a virtual violin model useful? "
+                "The model simulates string vibration and the interaction between the instrument structure and surrounding air. "
+                "Researchers can change wood type and body thickness to compare predicted acoustic properties before building a physical instrument. "
+                "The current model handles plucked strings more completely than the complex interaction involved in bowing."
             )
         }
         evidence = pipeline.validate_narration_against_sources(
