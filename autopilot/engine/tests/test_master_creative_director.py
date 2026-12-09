@@ -10,6 +10,7 @@ sys.path.insert(0, str(ENGINE))
 from master_creative_director import (
     DirectorPlanError,
     build_director_request,
+    normalize_director_plan,
     require_valid_director_plan,
     validate_director_plan,
 )
