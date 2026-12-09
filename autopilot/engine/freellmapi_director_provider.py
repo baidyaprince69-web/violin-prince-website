@@ -35,7 +35,8 @@ DEFAULT_MAX_TOKENS = 5200
 EXPANDED_MAX_TOKENS = 8000
 REQUEST_TIMEOUT_SECONDS = 50
 DIRECTOR_TOTAL_TIMEOUT_SECONDS = 105
-TEXT_TOTAL_TIMEOUT_SECONDS = 90
+TEXT_TOTAL_TIMEOUT_SECONDS = 120
+TEXT_REQUEST_TIMEOUT_SECONDS = 24
 MAX_RESPONSE_BYTES = 2_000_000
 TRANSIENT_HTTP_STATUSES = frozenset({500, 502, 503, 504})
 TRANSIENT_RETRY_COUNT = 1
@@ -72,7 +73,21 @@ def _read_json_file(path_value: str, label: str) -> dict[str, Any]:
     return payload
 
 
-def _load_runtime() -> tuple[str, list[str], str]:
+def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> list[str]:
+    """Return catalog-verified free routes plus the existing gateway fallback."""
+    direct = [
+        value for value in model_ids
+        if value not in {REQUIRED_KILO_MODEL, "auto"}
+    ]
+    if text_planning:
+        # Give text planning several independent direct routes before the
+        # dynamic pool. Each receives an equal share of the shared time budget.
+        return [*direct[:3], REQUIRED_KILO_MODEL, "auto"]
+    # Keep the Director's established route order and bounded fallback list.
+    return [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
+
+
+def _load_runtime(*, text_planning: bool = False) -> tuple[str, list[str], str]:
     """Load and cross-check the ephemeral config, policy and inference key."""
     runtime = _read_json_file(os.environ.get("FREELLMAPI_RUNTIME_FILE", ""), "runtime policy")
     config = _read_json_file(os.environ.get("FREELLMAPI_CONFIG_FILE", ""), "gateway config")
@@ -153,13 +168,7 @@ def _load_runtime() -> tuple[str, list[str], str]:
     ):
         raise FreeLLMAPIError("FreeLLMAPI must use a local loopback HTTP address; remote gateways are refused.")
 
-    # Kilo documents Auto Free as a dynamic route over the currently available
-    # free-model pool. Prefer it before pinning individual models, which may be
-    # temporarily paused by their upstream providers. Direct zero-priced models
-    # remain available as fallback candidates, followed by FreeLLMAPI Auto.
-    direct = [value for value in model_ids if value != REQUIRED_KILO_MODEL]
-    # One auto route, one pinned free fallback and the gateway fallback are enough.
-    candidates = [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
+    candidates = _model_candidates(model_ids, text_planning=text_planning)
     return base_url, candidates, api_key
 
 
@@ -473,24 +482,32 @@ def generate_text_completion(
     if isinstance(requested_tokens, bool) or not isinstance(requested_tokens, int) or requested_tokens < 1:
         raise FreeLLMAPIError("Text-planning token limit must be a positive integer.")
     requested_tokens = min(requested_tokens, EXPANDED_MAX_TOKENS)
-    base_url, candidates, api_key = _load_runtime()
+    base_url, candidates, api_key = _load_runtime(text_planning=True)
     failures: list[str] = []
     deadline = time.monotonic() + timeout_seconds
 
-    for model_id in candidates:
+    for model_index, model_id in enumerate(candidates):
+        remaining = int(deadline - time.monotonic())
+        if remaining < 1:
+            failures.append("overall text-planning time budget expired")
+            break
+        remaining_candidates = max(1, len(candidates) - model_index)
+        candidate_budget = max(1, remaining // remaining_candidates)
+        candidate_deadline = min(deadline, time.monotonic() + candidate_budget)
         max_tokens = requested_tokens
         expanded_retry_used = False
         while True:
-            remaining = int(deadline - time.monotonic())
-            if remaining < 1:
-                failures.append("overall text-planning time budget expired")
+            candidate_remaining = int(candidate_deadline - time.monotonic())
+            if candidate_remaining < 1:
+                failures.append(model_id + ": per-model text-planning time budget expired")
                 break
             call_payload = dict(request_payload)
             call_payload["model"] = model_id
             call_payload["max_tokens"] = max_tokens
             try:
                 status, data, headers = _post_chat_completion_with_retry(
-                    base_url, api_key, call_payload, min(REQUEST_TIMEOUT_SECONDS, remaining)
+                    base_url, api_key, call_payload,
+                    min(TEXT_REQUEST_TIMEOUT_SECONDS, candidate_remaining)
                 )
             except FreeLLMAPIError as exc:
                 failures.append(model_id + ": " + str(exc)[:220])

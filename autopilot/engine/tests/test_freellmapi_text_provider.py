@@ -15,6 +15,31 @@ from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
 
 
 class FreeLLMAPITextProviderTests(unittest.TestCase):
+    def test_text_route_order_uses_three_live_direct_free_models_before_auto(self):
+        model_ids = [
+            "meta/muse-ember-1.1:free",
+            "recursive/flint-v1.1:free",
+            "reflection/beam-contributor",
+            "liquid/lfm-3-1.7b:free",
+            "particle-ai/particle-1:free",
+            "kilo-auto/free",
+        ]
+        self.assertEqual(
+            provider._model_candidates(model_ids, text_planning=True),
+            [
+                "meta/muse-ember-1.1:free",
+                "recursive/flint-v1.1:free",
+                "reflection/beam-contributor",
+                "kilo-auto/free",
+                "auto",
+            ],
+        )
+        # The Master Director keeps its existing bounded route order.
+        self.assertEqual(
+            provider._model_candidates(model_ids),
+            ["kilo-auto/free", "meta/muse-ember-1.1:free", "auto"],
+        )
+
     def _payload(self):
         return {
             "messages": [
@@ -140,6 +165,44 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertEqual(json.loads(result), {"ok": True})
         self.assertEqual(calls, ["kilo-auto/free", "sample/free-model"])
         sleep.assert_not_called()
+
+    def test_text_request_budget_is_shared_across_live_free_fallbacks(self):
+        candidates = [
+            "direct/free-one",
+            "direct/free-two",
+            "direct/free-three",
+            "kilo-auto/free",
+            "auto",
+        ]
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append((payload["model"], timeout))
+            if payload["model"] != "auto":
+                return 429, {"error": {"message": "temporarily unavailable"}}, {}
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"ok":true}'},
+                }]},
+                {"x-routed-via": "kilo/final-free-model"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", candidates, "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            result = provider.generate_text_completion({
+                "messages": [{"role": "user", "content": "Return a tiny JSON object."}],
+                "max_completion_tokens": 64,
+            })
+
+        self.assertEqual(json.loads(result), {"ok": True})
+        self.assertEqual([model for model, _ in calls], candidates)
+        self.assertTrue(all(
+            1 <= timeout <= provider.TEXT_REQUEST_TIMEOUT_SECONDS
+            for _, timeout in calls
+        ))
 
     def test_rejects_provider_route_outside_keyless_allowlist(self):
         def response(base, key, payload, timeout):
