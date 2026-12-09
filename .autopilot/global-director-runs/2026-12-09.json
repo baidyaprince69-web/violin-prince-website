@@ -145,7 +145,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-09T16:21:45.069489+00:00",
+  "progress_updated_at": "2026-12-09T16:25:50.052413+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -153,11 +153,13 @@
   "verified_story_group_count": 2,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -558,9 +560,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "b12c0f9226835fd1656c9292eebb62f4de28c9020045055cbee1151775556172"
+  "batch_sha256": "1cda16637342142481029a7beacb9cb8ad7a78bec0724ec68261635161e24981"
 }
