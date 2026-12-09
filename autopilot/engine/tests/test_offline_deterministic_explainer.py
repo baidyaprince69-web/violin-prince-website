@@ -30,6 +30,7 @@ class OfflineDeterministicExplainerTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"[.!?](?:\s|$)", NARRATION)), 4)
         self.assertTrue(all(shot["character_action"]["visible"] is False for shot in plan["storyboard"]["shots"]))
         self.assertEqual(plan["_director_provider"]["model_selection"], "none")
+        self.assertEqual(plan["edit_direction"]["music_sync_cues"], [])
 
     def test_motion_graphics_only_is_rejected_for_production_or_music_video(self):
         plan = build_plan()

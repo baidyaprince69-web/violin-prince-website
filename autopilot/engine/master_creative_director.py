@@ -767,11 +767,13 @@ def normalize_director_plan(
             "event": str(cue.get("event") or "Main visual reveal"),
             "reason": str(cue.get("reason") or "Editorial target; align this moment with the supplied recording during the edit."),
         })
-    edit["music_sync_cues"] = normalized_cues or [{
-        "time_seconds": round(duration * 0.35, 3),
-        "event": "Main visual reveal",
-        "reason": "Editorial target; align this moment with the supplied recording during the edit.",
-    }]
+    edit["music_sync_cues"] = (
+        [] if presenter_mode == "motion_graphics_only" else normalized_cues or [{
+            "time_seconds": round(duration * 0.35, 3),
+            "event": "Main visual reveal",
+            "reason": "Editorial target; align this moment with the supplied recording during the edit.",
+        }]
+    )
     return plan
 
 
@@ -1177,7 +1179,10 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
         if not _is_nonempty(edit.get(field)):
             errors.append(f"edit_direction.{field} is required.")
     music_cues = edit.get("music_sync_cues")
-    minimum_music_cues = 2 if music_video_mode else 1
+    minimum_music_cues = (
+        0 if presenter_mode == "motion_graphics_only"
+        else 2 if music_video_mode else 1
+    )
     if not isinstance(music_cues, list) or len(music_cues) < minimum_music_cues:
         errors.append(f"edit_direction.music_sync_cues requires at least {minimum_music_cues} time-coded event(s).")
     else:
