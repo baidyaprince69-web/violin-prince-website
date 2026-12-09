@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "production_date": "2026-12-09",
-  "status": "researching",
+  "status": "interrupted",
   "attempt_number": 11,
   "started_at": "2026-12-09T09:04:24.352443+05:30",
   "generation_mode": "unattended_global_director",
@@ -161,7 +161,9 @@
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -591,5 +593,11 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "5eb34dfba939b82559c6fc1ffa1982a0365b03257a7c0f04e505bfe43694062f"
+  "batch_sha256": "93a00f01062b13e2144ccf725a42d9cf68376931eff14375914243c1a348537a",
+  "interrupted_at": "2026-12-09T04:12:36.655647+00:00",
+  "interruption_reason": "The generation step ended before all four slots completed. Ready slot plans are preserved; unfinished slots may be retried.",
+  "uncompleted_slot_ids": [
+    "melody-stories",
+    "real-performance"
+  ]
 }
