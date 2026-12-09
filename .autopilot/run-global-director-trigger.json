@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-13-after-pr187",
+  "request_id": "daily-batch-2026-12-09-attempt-14-after-pr192",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-09T14:00:00+05:30",
+  "requested_at_ist": "2026-12-09T20:22:03+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #187 merged and post-merge CI passed",
-  "attempt": 13,
-  "retry_reason": "Retry the 2026-12-09 four-slot planning batch using PR #186 and PR #187. Failed or merely researched topics are not considered used; only ready/published slots and actual public upload records reserve topics. Reuse the source-backed violin soundpost evergreen topic because its earlier slot was blocked before becoming ready. For educational evergreen stories, allow one verified authoritative direct source with exact narration sentence evidence; current news still requires two independent publisher families. Use 3–8 shot Shorts director format, safe creative metadata normalization and capped anonymous zero-cost FreeLLMAPI routes. Real Performance remains blocked unless actual creator-recorded PCM audio exists. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #189–#192 merged; post-merge code checks and Pages deployment passed",
+  "attempt": 14,
+  "retry_reason": "Retry the 2026-12-09 four-slot planning batch using merged PRs #189–#192. Reuse topics only when not already ready/published; do not count blocked/researched-only candidates as used. For stable evergreen explainers, accept exactly one verified authoritative direct publisher reference only when evidence_mode=evergreen_reference and content_origin=ai_original_evergreen_explainer; verify the page and exact narration sentence quotes. Current-news stories still require two independent readable publisher families. Narration uses the flexible 28–42 word four-sentence contract. Master Director favors four purposeful shots for simple 20–35 second explainers, validates the v3 procedural contract, and uses the capped anonymous zero-cost FreeLLMAPI budget. Keep the full music-video contract separate. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
 }
