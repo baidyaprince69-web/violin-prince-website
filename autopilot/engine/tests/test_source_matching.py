@@ -56,6 +56,65 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         ]
         self.compact = pipeline.planner_research_items(self.items)
 
+    def test_all_researched_topics_uses_only_ready_plans_and_ready_story_groups(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repository_root = Path(folder)
+            fake_run = repository_root / "autopilot" / "engine" / "run.py"
+            fake_run.parent.mkdir(parents=True)
+            fake_run.write_text("# test module path", encoding="utf-8")
+
+            batch_root = repository_root / ".autopilot" / "daily-batches"
+            batch_root.mkdir(parents=True)
+            (batch_root / "2026-12-08.json").write_text(json.dumps({
+                "plans": [
+                    {
+                        "slot_status": "ready",
+                        "topic": "Ready plan topic",
+                        "core_claim": "A ready story claim",
+                    },
+                    {
+                        "slot_status": "blocked",
+                        "topic": "Blocked plan topic",
+                        "core_claim": "A failed story claim",
+                    },
+                ],
+            }), encoding="utf-8")
+
+            history_root = repository_root / ".autopilot" / "research-history"
+            history_root.mkdir(parents=True)
+            (history_root / "2026-12-08.json").write_text(json.dumps({
+                "story_groups": [
+                    {
+                        "group_id": "READY_GROUP",
+                        "topic_hint": "A ready research group",
+                        "sources": [{"title": "A source used by a ready group"}],
+                    },
+                    {
+                        "group_id": "FAILED_GROUP",
+                        "topic_hint": "A failed research group",
+                        "sources": [{"title": "A source found for a failed group"}],
+                    },
+                ],
+                "slots": [
+                    {"slot_id": "music-secrets", "status": "ready", "source_group_id": "READY_GROUP"},
+                    {"slot_id": "production-tech", "status": "blocked", "source_group_id": "FAILED_GROUP"},
+                ],
+                "research_items": [{"title": "An unselected research lead"}],
+            }), encoding="utf-8")
+
+            with patch.object(pipeline, "__file__", str(fake_run)):
+                topics = pipeline.all_researched_topics()
+
+        self.assertIn("Ready plan topic", topics)
+        self.assertIn("A ready story claim", topics)
+        self.assertIn("A ready research group", topics)
+        self.assertIn("A source used by a ready group", topics)
+        self.assertNotIn("Blocked plan topic", topics)
+        self.assertNotIn("A failed story claim", topics)
+        self.assertNotIn("A failed research group", topics)
+        self.assertNotIn("A source found for a failed group", topics)
+        self.assertNotIn("An unselected research lead", topics)
+
     def test_planner_assigns_stable_source_ids(self):
         self.assertTrue(all(item["source_id"].startswith("SRC_") for item in self.compact))
         initial = {item["url"]: item["source_id"] for item in self.compact}

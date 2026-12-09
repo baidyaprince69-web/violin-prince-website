@@ -142,7 +142,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 {"title": "Previously verified violin resonance story"},
             ],
             "story_groups": [
-                {"topic_hint": "Previously verified violin resonance story"},
+                {"group_id": "PREVIOUSLY_READY_GROUP", "topic_hint": "Previously verified violin resonance story"},
+            ],
+            "slots": [
+                {"slot_id": "music-secrets", "status": "ready", "source_group_id": "PREVIOUSLY_READY_GROUP"},
             ],
         }), encoding="utf-8")
 
@@ -173,6 +176,62 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         passed_titles = {item["title"] for item in passed_to_discovery}
         self.assertIn("Unselected candidate from previous research scan", passed_titles)
         self.assertNotIn("Previously verified violin resonance story", passed_titles)
+
+    def test_retry_does_not_consume_a_source_group_when_its_slot_was_blocked(self):
+        batch_path = self._batch_path()
+        batch_path.parent.mkdir(parents=True)
+        batch_path.write_text(json.dumps({
+            "schema_version": 1,
+            "production_date": "2026-12-04",
+            "plans": [
+                {
+                    "production_date": "2026-12-04",
+                    "slot_id": slot,
+                    "slot_status": "blocked",
+                    "blocked_reason": "The previous Director step did not finish.",
+                }
+                for slot in SLOT_CATALOG
+            ],
+        }), encoding="utf-8")
+
+        ledger_path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
+        ledger_path.parent.mkdir(parents=True)
+        ledger_path.write_text(json.dumps({
+            "status": "completed_with_blocked_slots",
+            "attempt_number": 11,
+            "story_groups": [{
+                "group_id": "SOURCE_VERIFIED_BUT_NOT_READY",
+                "topic_hint": "How the violin soundpost couples the two plates",
+                "sources": [],
+            }],
+            "slots": [{
+                "slot_id": "music-secrets",
+                "status": "blocked",
+                "reason": "Director provider failed after research.",
+            }],
+        }), encoding="utf-8")
+
+        candidates = [{
+            "title": "How the violin soundpost couples the two plates",
+            "url": "https://publisher.example/violin-soundpost",
+        }]
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=candidates),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]) as discover,
+            patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("No seed needed.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
+        ):
+            result = generator.build_global_director_batch(
+                self.root, production_date="2026-12-04", now=self.now, dry_run=True
+            )
+
+        self.assertEqual(result["status"], "completed_with_blocked_slots")
+        passed_to_discovery = discover.call_args.args[0]
+        self.assertIn(
+            "How the violin soundpost couples the two plates",
+            {item["title"] for item in passed_to_discovery},
+        )
 
     def test_interrupted_batch_is_resumable_and_preserves_completed_ready_slots(self):
         path = self._batch_path()
