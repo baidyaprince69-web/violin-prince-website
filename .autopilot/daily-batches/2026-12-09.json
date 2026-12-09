@@ -7,7 +7,7 @@
       "production_date": "2026-12-09",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=241 | How a violin’s f-holes influence its sound [sciencenews.org]: not_an_article_specific_publisher_page, publi"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Ret"
     },
     {
       "production_date": "2026-12-09",
