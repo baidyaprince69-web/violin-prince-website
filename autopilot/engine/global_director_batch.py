@@ -439,7 +439,7 @@ def build_global_director_batch(
     engine.WORK.mkdir(parents=True, exist_ok=True)
 
     all_topics = engine.all_researched_topics()
-    recent_topics = list(all_topics[-100:])
+    recent_topics = list(all_topics[-12:])
     if previous_run_record:
         # The previous research_items list is an audit trail of every discovered
         # lead, not a record of topics that were actually selected or published.
@@ -620,30 +620,28 @@ def build_global_director_batch(
         def build_evergreen_fallback_plan() -> dict[str, Any]:
             nonlocal slot_research_items, evidence_mode, allowed_story_types, available_groups
 
-            seed_candidates: list[dict[str, Any]] = []
-            try:
-                generated_seed = engine.generate_evergreen_story_seed(
-                    slot_id,
-                    allowed_story_types,
-                    recent_topics=recent_topics,
-                )
-                seed_candidates.append(generated_seed)
-            except Exception as seed_error:
-                engine.log(
-                    f"AI evergreen seed unavailable for {slot_id}; trying curated reference topics: "
-                    + str(seed_error)[:220]
-                )
-
-            # These concepts have two independent direct reference pages each.
-            # They are only fallback candidates: every URL is fetched, its article
-            # title/body is verified, and the finished AI narration must still pass
-            # the same claim-to-source and Master Director gates as a news story.
-            seed_candidates.extend(
-                engine.curated_evergreen_story_seeds(
-                    slot_id,
-                    recent_topics=recent_topics,
-                )
+            # Try repository-prepared source-backed topics before spending a
+            # model request inventing a topic with no references attached.
+            seed_candidates: list[dict[str, Any]] = engine.curated_evergreen_story_seeds(
+                slot_id,
+                recent_topics=recent_topics,
             )
+            if not seed_candidates:
+                try:
+                    generated_seed = engine.generate_evergreen_story_seed(
+                        slot_id,
+                        allowed_story_types,
+                        recent_topics=recent_topics,
+                    )
+                    seed_candidates.append(generated_seed)
+                except Exception as seed_error:
+                    engine.log(
+                        f"AI evergreen seed unavailable for {slot_id}; no curated topic remained: "
+                        + str(seed_error)[:220]
+                    )
+
+            # These are topic leads only: every article page and every factual
+            # narration sentence still has to pass the local evidence checks.
             if not seed_candidates:
                 raise GlobalDirectorBatchError(
                     f"No distinct curated evergreen reference topic remains for {slot_id}."

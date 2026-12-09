@@ -99,7 +99,7 @@ def _build_ready_plan(
         research_items,
         recent=recent_topics,
         seo_context=None,
-        max_candidates=6,
+        max_candidates=2,
         as_of=now,
         allowed_story_types=allowed_types,
         story_groups=story_groups,

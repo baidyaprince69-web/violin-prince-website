@@ -372,6 +372,22 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         sentence = "The violin creates a mysterious emotional colour through magic."
         self.assertEqual(pipeline._exact_publisher_quote_for_claim(sentence, MIT_ARTICLE), "")
 
+    def test_evergreen_narration_can_use_one_exactly_verified_article(self):
+        first = dict(MIT_ARTICLE, source_id="SRC_MIT")
+        plan = {
+            "narration_script": (
+                "Why is a virtual violin model useful? "
+                "The model simulates string vibration and the interaction between the instrument structure and surrounding air. "
+                "Researchers can change wood type and body thickness to compare predicted acoustic properties before building a physical instrument. "
+                "The current model handles plucked strings more completely than the complex interaction involved in bowing."
+            )
+        }
+        evidence = pipeline.validate_narration_against_sources(
+            plan, [first], allow_single_source=True
+        )
+        self.assertEqual({item["sentence_number"] for item in evidence}, {2, 3, 4})
+        self.assertEqual({item["source_id"] for item in evidence}, {"SRC_MIT"})
+
     def test_narration_cites_more_than_one_independent_publisher_when_available(self):
         first = dict(MIT_ARTICLE, source_id="SRC_MIT")
         second = dict(SECOND_ARTICLE, source_id="SRC_PHYSICS")
@@ -648,7 +664,7 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             finally:
                 pipeline.WORK = original_work
 
-    def test_evergreen_reference_group_accepts_old_verified_pages_but_requires_independent_publishers(self):
+    def test_evergreen_reference_group_accepts_one_old_verified_authoritative_page(self):
         topic = "violin bridge transfers string vibration to the soundboard"
         first = article(
             "How a violin bridge transfers string vibration",
@@ -676,17 +692,17 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
 
         group = pipeline.build_evergreen_reference_story_group(
             topic,
-            [first, second],
+            [first],
             as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
         )
 
         self.assertEqual(group["evidence_mode"], "evergreen_reference")
-        self.assertEqual(group["independent_publisher_count"], 2)
-        self.assertEqual(len(group["sources"]), 2)
+        self.assertEqual(group["independent_publisher_count"], 1)
+        self.assertEqual(len(group["sources"]), 1)
         self.assertTrue(all(item["evergreen_reference_eligible"] for item in group["sources"]))
         self.assertTrue(all(item["article_page_verified"] for item in group["sources"]))
 
-    def test_evergreen_quality_report_does_not_apply_the_seven_day_news_window(self):
+    def test_evergreen_quality_report_accepts_one_verified_authoritative_page(self):
         topic = "violin bridge transfers string vibration to the soundboard"
         first = article(
             "How a violin bridge transfers string vibration",
@@ -722,13 +738,13 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
         }
         report = pipeline.build_story_quality_report(
             plan,
-            [first, second],
+            [first],
             {"status": "passed"},
             as_of=datetime(2026, 12, 8, 4, 30, tzinfo=timezone.utc),
         )
         self.assertEqual(report["status"], "passed")
         self.assertEqual(report["freshness"]["status"], "not_required_for_evergreen_reference")
-        self.assertEqual(report["minimum_independent_publishers"], 2)
+        self.assertEqual(report["minimum_independent_publishers"], 1)
 
     def test_evergreen_source_selection_accepts_old_direct_articles_but_not_unverified_leads(self):
         topic = "violin bridge transfers string vibration to the soundboard"

@@ -20,6 +20,7 @@ from master_creative_director import (
     DIRECTOR_CONTRACT_VERSION,
     DirectorPlanError,
     build_director_request,
+    normalize_director_plan,
     require_valid_director_plan,
 )
 
@@ -32,7 +33,9 @@ ALLOWED_PLATFORMS = {"kilo", "ovh", "aihorde"}
 REQUIRED_KILO_MODEL = "kilo-auto/free"
 DEFAULT_MAX_TOKENS = 7000
 EXPANDED_MAX_TOKENS = 12000
-REQUEST_TIMEOUT_SECONDS = 180
+REQUEST_TIMEOUT_SECONDS = 75
+DIRECTOR_TOTAL_TIMEOUT_SECONDS = 150
+TEXT_TOTAL_TIMEOUT_SECONDS = 120
 MAX_RESPONSE_BYTES = 2_000_000
 TRANSIENT_HTTP_STATUSES = frozenset({500, 502, 503, 504})
 TRANSIENT_RETRY_COUNT = 1
@@ -155,7 +158,8 @@ def _load_runtime() -> tuple[str, list[str], str]:
     # temporarily paused by their upstream providers. Direct zero-priced models
     # remain available as fallback candidates, followed by FreeLLMAPI Auto.
     direct = [value for value in model_ids if value != REQUIRED_KILO_MODEL]
-    candidates = [REQUIRED_KILO_MODEL, *direct, "auto"]
+    # One auto route, one pinned free fallback and the gateway fallback are enough.
+    candidates = [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
     return base_url, candidates, api_key
 
 
@@ -206,29 +210,37 @@ def _post_chat_completion_with_retry(
     payload: dict[str, Any],
     timeout: int,
 ) -> tuple[int, dict[str, Any], dict[str, str]]:
-    """Retry one transient gateway/provider failure without changing the route or payload."""
+    """Retry once within one shared request budget; do not reset the timeout."""
+    deadline = time.monotonic() + max(1, timeout)
     for attempt in range(TRANSIENT_RETRY_COUNT + 1):
+        remaining = int(deadline - time.monotonic())
+        if remaining < 1:
+            raise FreeLLMAPIError("FreeLLMAPI request time budget expired.")
         try:
-            result = _post_chat_completion(base_url, api_key, payload, timeout)
+            result = _post_chat_completion(base_url, api_key, payload, remaining)
         except FreeLLMAPIError as exc:
             transient_transport_error = str(exc).startswith(
                 "Local FreeLLMAPI request failed:"
             )
             if attempt < TRANSIENT_RETRY_COUNT and transient_transport_error:
-                time.sleep(TRANSIENT_RETRY_DELAY_SECONDS)
-                continue
+                pause = min(TRANSIENT_RETRY_DELAY_SECONDS, max(0.0, deadline - time.monotonic()))
+                if pause:
+                    time.sleep(pause)
+                    continue
             raise
 
         status = result[0]
         if attempt < TRANSIENT_RETRY_COUNT and status in TRANSIENT_HTTP_STATUSES:
-            time.sleep(TRANSIENT_RETRY_DELAY_SECONDS)
-            continue
+            pause = min(TRANSIENT_RETRY_DELAY_SECONDS, max(0.0, deadline - time.monotonic()))
+            if pause:
+                time.sleep(pause)
+                continue
         return result
 
     raise FreeLLMAPIError("Transient FreeLLMAPI retry ended without a response.")
 
 
-def _decode_plan(value: str) -> dict[str, Any]:
+def _decode_plan(value: str, *, story_context: dict[str, Any] | None = None) -> dict[str, Any]:
     text = str(value or "").strip()
     fence_token = chr(96) * 3
     if text.startswith(fence_token):
@@ -248,7 +260,7 @@ def _decode_plan(value: str) -> dict[str, Any]:
     if not isinstance(plan, dict):
         raise FreeLLMAPIError("Director response must be a JSON object.")
     try:
-        return require_valid_director_plan(plan)
+        return require_valid_director_plan(normalize_director_plan(plan, story_context=story_context))
     except DirectorPlanError as exc:
         raise FreeLLMAPIError("Director response failed the shared v3 schema: " + str(exc)) from exc
 
@@ -257,7 +269,7 @@ def generate_director_plan(
     story_context: dict[str, Any],
     *,
     creator_preferences: dict[str, Any] | None = None,
-    timeout_seconds: int = REQUEST_TIMEOUT_SECONDS,
+    timeout_seconds: int = DIRECTOR_TOTAL_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """Generate a validated v3 plan through the temporary keyless gateway."""
     if not isinstance(timeout_seconds, int) or timeout_seconds < 1:
@@ -274,11 +286,16 @@ def generate_director_plan(
     )
     failures: list[str] = []
     attempts: list[dict[str, Any]] = []
+    deadline = time.monotonic() + timeout_seconds
 
     for model_id in candidates:
         max_tokens = DEFAULT_MAX_TOKENS
         expanded_retry_used = False
         while True:
+            remaining = int(deadline - time.monotonic())
+            if remaining < 1:
+                failures.append("overall Director time budget expired")
+                break
             payload = {
                 "model": model_id,
                 "messages": [
@@ -291,7 +308,7 @@ def generate_director_plan(
             }
             try:
                 status, data, headers = _post_chat_completion_with_retry(
-                    base_url, api_key, payload, timeout_seconds
+                    base_url, api_key, payload, min(REQUEST_TIMEOUT_SECONDS, remaining)
                 )
             except FreeLLMAPIError as exc:
                 failures.append(model_id + ": " + str(exc)[:220])
@@ -359,7 +376,7 @@ def generate_director_plan(
                 break
 
             try:
-                plan = _decode_plan(content)
+                plan = _decode_plan(content, story_context=story_context)
             except FreeLLMAPIError as exc:
                 failures.append(model_id + ": " + str(exc)[:260])
                 attempts.append({"model": model_id, "status": "invalid_plan", "routed_via": route})
@@ -386,7 +403,7 @@ def generate_director_plan(
 def generate_text_completion(
     payload: dict[str, Any],
     *,
-    timeout_seconds: int = REQUEST_TIMEOUT_SECONDS,
+    timeout_seconds: int = TEXT_TOTAL_TIMEOUT_SECONDS,
 ) -> str:
     """Generate plain JSON/text through the same verified anonymous-only gateway.
 
@@ -458,17 +475,22 @@ def generate_text_completion(
     requested_tokens = min(requested_tokens, EXPANDED_MAX_TOKENS)
     base_url, candidates, api_key = _load_runtime()
     failures: list[str] = []
+    deadline = time.monotonic() + timeout_seconds
 
     for model_id in candidates:
         max_tokens = requested_tokens
         expanded_retry_used = False
         while True:
+            remaining = int(deadline - time.monotonic())
+            if remaining < 1:
+                failures.append("overall text-planning time budget expired")
+                break
             call_payload = dict(request_payload)
             call_payload["model"] = model_id
             call_payload["max_tokens"] = max_tokens
             try:
                 status, data, headers = _post_chat_completion_with_retry(
-                    base_url, api_key, call_payload, timeout_seconds
+                    base_url, api_key, call_payload, min(REQUEST_TIMEOUT_SECONDS, remaining)
                 )
             except FreeLLMAPIError as exc:
                 failures.append(model_id + ": " + str(exc)[:220])

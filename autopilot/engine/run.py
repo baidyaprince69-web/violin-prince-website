@@ -2715,8 +2715,13 @@ def _exact_publisher_quote_for_claim(sentence, source):
     candidates.sort(reverse=True)
     return candidates[0][3][:700]
 
-def validate_narration_against_sources(plan, verified_sources):
-    """Require each factual narration sentence to match a verified article body."""
+def validate_narration_against_sources(plan, verified_sources, *, allow_single_source=False):
+    """Match every factual narration sentence to a verified article body.
+
+    News keeps two-publisher corroboration. An evergreen lesson may use one
+    authoritative direct article when every factual sentence is matched to an
+    exact quote from that page.
+    """
     sentences = narration_sentences(plan.get("narration_script", ""))
     if len(sentences) != 4:
         raise PipelineError(
@@ -2885,11 +2890,14 @@ def validate_narration_against_sources(plan, verified_sources):
         for item in evidence_records
     }
     cited_families.discard("")
-    if len(cited_source_ids) < 2 or len(cited_families) < 2:
-        raise PipelineError(
-            "Story quality gate blocked: factual narration must cite at least two distinct "
-            "verified sources from independent publisher families."
+    minimum_citations = 1 if allow_single_source else 2
+    if len(cited_source_ids) < minimum_citations or len(cited_families) < minimum_citations:
+        requirement = (
+            "at least one verified direct publisher source"
+            if allow_single_source else
+            "at least two distinct verified sources from independent publisher families"
         )
+        raise PipelineError("Story quality gate blocked: factual narration must cite " + requirement + ".")
 
     plan["narration_evidence"] = evidence_records
     return evidence_records
@@ -2968,10 +2976,10 @@ def build_evergreen_reference_story_group(topic, research_items, *, as_of=None):
         if len(selected) >= 4:
             break
 
-    if len(selected) < 2:
+    if not selected:
         diagnostic_summary = " | ".join(rejected_candidates[:6]) or "No reference candidates were supplied."
         raise PipelineError(
-            "AI original-explainer fallback could not verify two independent authoritative reference pages "
+            "Evergreen fallback needs at least one direct, readable authoritative reference page "
             "for this topic. No factual story was generated. Source diagnostics: "
             + diagnostic_summary[:1500]
         )
@@ -3330,13 +3338,16 @@ def prepare_story_with_source_recovery(
             verified_sources = select_verified_story_sources(
                 plan,
                 story_items,
-                minimum_sources=2,
+                minimum_sources=1 if evidence_mode == "evergreen_reference" else 2,
                 allowed_source_ids=selected_group.get("source_ids", []),
                 as_of=as_of,
                 evidence_mode=evidence_mode,
             )
             try:
-                validate_narration_against_sources(plan, verified_sources)
+                validate_narration_against_sources(
+                    plan, verified_sources,
+                    allow_single_source=(evidence_mode == "evergreen_reference"),
+                )
             except PipelineError as evidence_error:
                 sentence_numbers = sorted({
                     int(value) for value in re.findall(
@@ -3360,7 +3371,10 @@ def prepare_story_with_source_recovery(
                         evidence_sources=verified_sources,
                         force_sentence_indices=sentence_indices,
                     )
-                    validate_narration_against_sources(plan, verified_sources)
+                    validate_narration_against_sources(
+                        plan, verified_sources,
+                        allow_single_source=(evidence_mode == "evergreen_reference"),
+                    )
                 except PipelineError as repair_error:
                     raise PipelineError(
                         "Story quality gate blocked: narration evidence repair did not pass: "
@@ -3627,8 +3641,9 @@ def build_story_quality_report(plan, selected_sources, date_check, as_of=None):
         for item in selected_sources
     ]
     evergreen_reference_mode = plan.get("evidence_mode") == "evergreen_reference"
+    minimum_publishers = 1 if evergreen_reference_mode else 2
     freshness_passed = (
-        len(freshness_records) >= 2
+        len(freshness_records) >= minimum_publishers
         and (
             evergreen_reference_mode
             or all(
@@ -3658,15 +3673,15 @@ def build_story_quality_report(plan, selected_sources, date_check, as_of=None):
         ),
         "verified_sources": freshness_records,
         "rule": (
-            "Publication age is not a gate for evergreen reference material; direct page verification, "
-            "independent publishers and exact narration evidence remain mandatory."
+            "Publication age is not a gate for evergreen material; one direct authoritative page and exact "
+            "narration evidence are sufficient. A second publisher is welcome but optional."
             if evergreen_reference_mode
             else "Prefer articles published within 50 hours; accept verified article pages up to 168 hours old."
         ),
     }
     passed = (
-        len(selected_sources) >= 2
-        and len(publisher_families) >= 2
+        len(selected_sources) >= minimum_publishers
+        and len(publisher_families) >= minimum_publishers
         and direct_links
         and freshness_passed
         and date_check.get("status") == "passed"
@@ -3679,7 +3694,7 @@ def build_story_quality_report(plan, selected_sources, date_check, as_of=None):
         "narration_claim_sentence_count": len(narration_evidence) if isinstance(narration_evidence, list) else 0,
         "narration_evidence": narration_evidence if isinstance(narration_evidence, list) else [],
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "minimum_independent_publishers": 2,
+        "minimum_independent_publishers": minimum_publishers,
         "verified_source_count": len(selected_sources),
         "publisher_domains": domains,
         "publisher_families": publisher_families,
