@@ -441,15 +441,23 @@ def build_global_director_batch(
     all_topics = engine.all_researched_topics()
     recent_topics = list(all_topics[-12:])
     if previous_run_record:
-        # The previous research_items list is an audit trail of every discovered
-        # lead, not a record of topics that were actually selected or published.
-        # Excluding all of those candidates on retry can erase the entire fresh
-        # research pool. Only verified story groups count as consumed topics.
+        # A discovered or source-verified group is not a used story until its
+        # slot reaches ready. Director failures must not permanently consume
+        # evergreen topics that can be retried on the next batch attempt.
+        ready_group_ids = {
+            str(slot.get("source_group_id") or "").strip()
+            for slot in previous_run_record.get("slots", [])
+            if isinstance(slot, dict)
+            and str(slot.get("status") or "").casefold() in {"ready", "published"}
+            and str(slot.get("source_group_id") or "").strip()
+        }
         for group in previous_run_record.get("story_groups", []):
-            if isinstance(group, dict):
-                prior_hint = str(group.get("topic_hint") or "").strip()
-                if prior_hint:
-                    recent_topics.append(prior_hint)
+            if not isinstance(group, dict):
+                continue
+            group_id = str(group.get("group_id") or "").strip()
+            prior_hint = str(group.get("topic_hint") or "").strip()
+            if group_id in ready_group_ids and prior_hint:
+                recent_topics.append(prior_hint)
     for existing_plan in existing_plans:
         if existing_plan.get("slot_status", "ready") == "ready":
             for field in ("topic", "core_claim", "title"):

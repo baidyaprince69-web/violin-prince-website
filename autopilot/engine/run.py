@@ -3830,7 +3830,7 @@ def ai(model, payload, timeout=180):
 
 
 def all_researched_topics():
-    """Read every durable researched subject, including unselected and blocked discoveries."""
+    """Return topics reserved by ready plans or actual public-upload records."""
     repository_root = Path(__file__).resolve().parents[2]
     topics: list[str] = []
     seen: set[str] = set()
@@ -3851,6 +3851,8 @@ def all_researched_topics():
         for plan in payload.get("plans", []) if isinstance(payload, dict) else []:
             if not isinstance(plan, dict):
                 continue
+            if str(plan.get("slot_status") or "ready").strip().casefold() not in {"ready", "published"}:
+                continue
             add(plan.get("topic"))
             add(plan.get("core_claim"))
 
@@ -3868,9 +3870,18 @@ def all_researched_topics():
                 "Research history is not a JSON object; refusing to risk repeating an old topic: "
                 + str(research_path.relative_to(repository_root))
             )
+        ready_group_ids = {
+            str(slot.get("source_group_id") or "").strip()
+            for slot in history.get("slots", [])
+            if isinstance(slot, dict)
+            and str(slot.get("status") or "").strip().casefold() in {"ready", "published"}
+            and str(slot.get("source_group_id") or "").strip()
+        }
         groups = history.get("story_groups", [])
         for group in groups if isinstance(groups, list) else []:
             if not isinstance(group, dict):
+                continue
+            if str(group.get("group_id") or "").strip() not in ready_group_ids:
                 continue
             add(group.get("topic_hint"))
             sources = group.get("sources", [])
@@ -3878,12 +3889,8 @@ def all_researched_topics():
                 if isinstance(source, dict):
                     add(source.get("title"))
 
-        raw_items = history.get("research_items", [])
-        for item in raw_items if isinstance(raw_items, list) else []:
-            if isinstance(item, dict):
-                add(item.get("title"))
-                add(item.get("topic"))
-                add(item.get("headline"))
+        # research_items are discovery leads, not selected or published stories.
+        # They remain in the audit history but must not suppress future planning.
 
     for directory_name in ("public-youtube-attempts", "public-youtube-receipts"):
         directory = repository_root / ".autopilot" / directory_name
