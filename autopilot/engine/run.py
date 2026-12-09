@@ -1428,6 +1428,7 @@ GDELT_MUSIC_DISCOVERY_QUERY = (
 def research():
     """Discover publisher article leads broadly, prioritising music-relevant direct links."""
     items = []
+    r = None
     try:
         if not _gdelt_is_paused_for_run():
             r = http.get("https://api.gdeltproject.org/api/v2/doc/doc",
