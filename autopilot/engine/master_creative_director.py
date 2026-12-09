@@ -13,8 +13,8 @@ from typing import Any
 DIRECTOR_CONTRACT_VERSION = "violin-prince-master-director-v3"
 MIN_DURATION_SECONDS = 20.0
 MAX_DURATION_SECONDS = 60.0
-MIN_SHOTS = 8
-MAX_SHOTS = 18
+MIN_SHOTS = 3
+MAX_SHOTS = 8
 
 COLOR_HARMONIES = {
     "analogous",
@@ -128,9 +128,8 @@ PROCEDURAL ENGINE LIMITS:
 - character_action.visible is a per-shot editorial decision, not a default.
   Show the Violin Prince only when the story benefits from seeing the actual
   performer or instrument; use environment, mechanism and abstract shots
-  without the character when those communicate the beat more clearly. Do not
-  force the performer into every shot. At least three shots must feature the
-  articulated violin performance, but they need not be consecutive.
+  when those communicate the beat more clearly. At least one shot must retain
+  the articulated Violin Prince performer so the creator identity is present.
 - Do not invent visual_layers or picture-generation instructions.
 
 DIRECTORIAL THINKING:
@@ -158,8 +157,8 @@ DIRECTORIAL THINKING:
   - purpose: hook, context, reveal, explanation, contrast, payoff, ending.
 - Before returning JSON, self-check every palette.harmony, camera.shot_size,
   camera.movement and transition_to_next value against these exact lists.
-- Build 8 to 18 distinct, time-coded shots for a 20 to 60 second video. The
-  length and shot rhythm must fit the story; do not force equal-duration shots.
+- Build 3 to 8 distinct, time-coded shots for a 20 to 60 second video. The
+  length and shot rhythm should fit the story; a simple, clean edit is fine.
   Each shot must add a new piece of information, emotional beat, visual angle
   or meaningful musical moment. Do not disguise three still pictures as a
   storyboard by duplicating crops.
@@ -171,13 +170,12 @@ DIRECTORIAL THINKING:
   they genuinely serve the story. Use cinematic depth and foreground,
   midground and background when useful. Do not fill the frame with arbitrary
   geometric shapes. Use geometry only when it accurately explains the subject.
-- Direct a transition between shots and explain the editorial rhythm. Choose
-  cuts, match cuts, whip pans, dissolves, wipes, speed ramps or other supported
-  transitions for a narrative reason; do not apply one transition mechanically.
+- Choose transitions that suit the moment. Straight cuts are perfectly valid;
+  use a more elaborate transition only when it genuinely improves the edit.
 - Use supplied audio_timing data to place music_sync_cues on detected beats when available; never invent beat positions. Synchronize visual reveals, transitions, titles and sound-design accents to
-  narration cues and musical beats. Describe the music mood and at least two
-  time-coded synchronization events. Never invent a beat position if timing
-  analysis is not supplied; mark it as an editorial target to align during edit.
+  narration cues and measured musical beats when available. Describe the music
+  mood and at least one time-coded synchronization event. Never invent a beat
+  position; without audio analysis, mark it as an editorial target to align.
 - Typography must be readable on a phone and must not obscure the key subject.
   Avoid clutter, generic templates and meaningless motion.
 - End with a deliberate musical payoff or visual conclusion, not an arbitrary
@@ -191,8 +189,8 @@ Use this contract:
   "story_understanding": {
     "central_truth": "string",
     "viewer_question": "string",
-    "emotional_arc": ["at least 3 concise beats"],
-    "key_revelations": ["at least 2 factual/visual reveals"]
+    "emotional_arc": ["one or more concise beats"],
+    "key_revelations": ["at least one factual/visual reveal"]
   },
   "visual_concept": {
     "concept_name": "string",
@@ -238,7 +236,7 @@ Use this contract:
         "environment": "city_night|forest_dusk|space|concert_stage|laboratory|abstract",
         "objects": [
           {
-            "id": "short-safe-id",
+            "id": "one-moving-object",
             "kind": "orb|spark|leaf|light_streak|music_note|gear|ring|comet|particle",
             "x": 0.5,
             "y": 0.5,
@@ -247,16 +245,6 @@ Use this contract:
             "motion": "float|drift|orbit|rotate|pulse|flicker|sway|travel_left|travel_right|bob",
             "depth_plane": "background|midground|foreground (optional)",
             "period_seconds": 2.8
-          },
-          {
-            "id": "second-moving-object",
-            "kind": "spark",
-            "x": 0.25,
-            "y": 0.7,
-            "size": 18,
-            "color": "#RRGGBB",
-            "motion": "pulse",
-            "period_seconds": 1.8
           }
         ]
       },
@@ -287,8 +275,7 @@ Use this contract:
     "sound_design": "string",
     "music_mood": "string",
     "music_sync_cues": [
-      {"time_seconds": 2.0, "event": "string", "reason": "string"},
-      {"time_seconds": 8.0, "event": "string", "reason": "string"}
+      {"time_seconds": 2.0, "event": "string", "reason": "string"}
     ],
     "final_payoff": "string"
   }
@@ -485,7 +472,7 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
     for field in ("central_truth", "viewer_question"):
         if not _is_nonempty(story.get(field)):
             errors.append(f"story_understanding.{field} is required.")
-    for field, minimum in (("emotional_arc", 3), ("key_revelations", 2)):
+    for field, minimum in (("emotional_arc", 1), ("key_revelations", 1)):
         value = story.get(field)
         if not isinstance(value, list) or len(value) < minimum or any(not _is_nonempty(item) for item in value):
             errors.append(f"story_understanding.{field} requires at least {minimum} non-empty entries.")
@@ -562,7 +549,7 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
             continue
         start_value, end_value = float(start), float(end)
         shot_duration = end_value - start_value
-        maximum_shot_duration = 16.0 if music_video_mode else 8.0
+        maximum_shot_duration = 16.0 if music_video_mode else 20.0
         if shot_duration < 0.8 or shot_duration > maximum_shot_duration:
             errors.append(f"{prefix} duration must be between 0.8 and {maximum_shot_duration:g} seconds.")
         if index == 0 and abs(start_value) > 0.05:
@@ -632,8 +619,8 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
             }:
                 errors.append(f"{prefix}.procedural_scene.environment is unsupported.")
             objects = procedural_scene.get("objects")
-            if not isinstance(objects, list) or not 2 <= len(objects) <= 8:
-                errors.append(f"{prefix}.procedural_scene.objects must contain 2 to 8 moving objects.")
+            if not isinstance(objects, list) or not 1 <= len(objects) <= 4:
+                errors.append(f"{prefix}.procedural_scene.objects must contain 1 to 4 moving objects.")
                 objects = []
             object_ids: set[str] = set()
             for object_index, item in enumerate(objects):
@@ -813,16 +800,10 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
         else:
             transition_styles.add(transition)
 
-    if render_mode == "procedural_2d" and procedural_character_scenes < 3:
-        errors.append("Procedural storyboard must include at least three articulated presenter scenes.")
+    if render_mode == "procedural_2d" and procedural_character_scenes < 1:
+        errors.append("Procedural storyboard must include at least one articulated Violin Prince scene.")
     if len(descriptions) < min(6, len(shots)):
         errors.append("The storyboard repeats too many visual descriptions; shots must contribute distinct visual moments.")
-    if len(shot_sizes) < 3:
-        errors.append("The storyboard must use at least three purposeful shot sizes/compositions.")
-    if len(camera_moves) < 3:
-        errors.append("The storyboard must use at least three purposeful camera-movement types.")
-    if len(transition_styles) < 2 and len(shots) > 2:
-        errors.append("The edit needs at least two distinct transition styles, chosen for narrative reasons.")
     if duration_value is not None and shots:
         if abs(previous_end - duration_value) > 0.05:
             errors.append("The final shot must end at storyboard.duration_seconds.")
@@ -843,8 +824,8 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
         if not _is_nonempty(edit.get(field)):
             errors.append(f"edit_direction.{field} is required.")
     music_cues = edit.get("music_sync_cues")
-    if not isinstance(music_cues, list) or len(music_cues) < 2:
-        errors.append("edit_direction.music_sync_cues requires at least two time-coded events.")
+    if not isinstance(music_cues, list) or len(music_cues) < 1:
+        errors.append("edit_direction.music_sync_cues requires at least one time-coded event.")
     else:
         last_time = -1.0
         for index, cue in enumerate(music_cues):
