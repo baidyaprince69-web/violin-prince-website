@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-10",
+  "status": "researching",
+  "attempt_number": 1,
+  "started_at": "2026-12-09T08:25:44.466178+05:30",
+  "generation_mode": "unattended_global_director",
+  "text_provider": "freellmapi",
+  "master_director_provider": "freellmapi",
+  "cost_policy": "anonymous_keyless_providers_only_live_zero_price_catalog",
+  "copilot_dependency": false,
+  "publishing_enabled": false
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "production_date": "2026-12-10",
+  "generation_mode": "unattended_global_director",
+  "plans": [
+    {
+      "production_date": "2026-12-10",
+      "slot_id": "music-secrets",
+      "slot_status": "blocked",
+      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+    },
+    {
+      "production_date": "2026-12-10",
+      "slot_id": "production-tech",
+      "slot_status": "blocked",
+      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+    },
+    {
+      "production_date": "2026-12-10",
+      "slot_id": "melody-stories",
+      "slot_status": "blocked",
+      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+    },
+    {
+      "production_date": "2026-12-10",
+      "slot_id": "real-performance",
+      "slot_status": "blocked",
+      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+    }
+  ]
+}
