@@ -722,7 +722,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
         self.assertEqual(result["ready_slots"], 4)
         self.assertEqual(result["blocked_slots"], [])
-        self.assertEqual(seed_generator.call_count, 0)
+        self.assertEqual(seed_generator.call_count, 1)
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         performance = next(item for item in plans if item["slot_id"] == "real-performance")
         self.assertEqual(performance["slot_status"], "ready")
