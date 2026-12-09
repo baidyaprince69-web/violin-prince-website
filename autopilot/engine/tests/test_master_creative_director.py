@@ -173,10 +173,20 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertTrue(all("visual_layers" not in shot for shot in plan["storyboard"]["shots"]))
         self.assertTrue(all(len(shot["procedural_scene"]["objects"]) >= 2 for shot in plan["storyboard"]["shots"]))
 
-    def test_three_picture_slideshow_is_rejected(self):
+    def test_two_shot_storyboard_is_rejected_but_three_shots_are_enough(self):
+        plan = valid_director_plan()
+        plan["storyboard"]["shots"] = plan["storyboard"]["shots"][:2]
+        self.assertTrue(any("3 to 8" in item for item in validate_director_plan(plan)))
+
         plan = valid_director_plan()
         plan["storyboard"]["shots"] = plan["storyboard"]["shots"][:3]
-        self.assertTrue(any("8 to 18" in item for item in validate_director_plan(plan)))
+        duration = plan["storyboard"]["duration_seconds"]
+        segment = duration / 3
+        for index, shot in enumerate(plan["storyboard"]["shots"]):
+            shot["start_seconds"] = index * segment
+            shot["end_seconds"] = (index + 1) * segment
+            shot["transition_to_next"] = "cut" if index < 2 else "none"
+        self.assertFalse(any("3 to 8" in item for item in validate_director_plan(plan)))
 
     def test_fixed_or_unreasoned_palette_is_rejected(self):
         plan = valid_director_plan()
@@ -216,16 +226,16 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         plan["storyboard"]["shots"][4]["start_seconds"] += 0.5
         self.assertTrue(any("gap or overlap" in item for item in validate_director_plan(plan)))
 
-    def test_mechanical_single_transition_is_rejected(self):
+    def test_simple_cut_only_edit_is_allowed(self):
         plan = valid_director_plan()
         for shot in plan["storyboard"]["shots"][:-1]:
             shot["transition_to_next"] = "cut"
-        self.assertTrue(any("two distinct transition styles" in item for item in validate_director_plan(plan)))
+        self.assertEqual(validate_director_plan(plan), [])
 
     def test_missing_music_synchronization_is_rejected(self):
         plan = valid_director_plan()
         plan["edit_direction"]["music_sync_cues"] = []
-        self.assertTrue(any("at least two time-coded events" in item for item in validate_director_plan(plan)))
+        self.assertTrue(any("at least 1 time-coded event" in item for item in validate_director_plan(plan)))
 
     def test_request_keeps_preferences_optional_and_does_not_invent_them(self):
         request = build_director_request({
@@ -238,6 +248,9 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("Do not blindly reuse a fixed", request["system"])
         self.assertIn("Never create a card, panel, glass surface, backing box", request["system"])
         self.assertIn("depth_plane to background, midground or foreground", request["system"])
+        self.assertIn("Build 3 to 8 distinct, time-coded shots", request["system"])
+        self.assertIn("Each shot needs 1–4 story-relevant objects", request["system"])
+        self.assertIn("at least one time-coded synchronization event", request["system"])
         self.assertIn("graduated parallax rates", request["system"])
         self.assertIn("character_action.visible is a per-shot editorial decision", request["system"])
         self.assertIn("split_complementary", request["system"])

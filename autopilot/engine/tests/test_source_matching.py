@@ -492,7 +492,7 @@ class PlannerSourceMatchingTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             pipeline.PipelineError,
-            "two independent authoritative reference pages",
+            "at least one direct, readable authoritative reference page",
         ) as raised:
             pipeline.build_evergreen_reference_story_group(
                 "How digital audio sampling represents frequency",

@@ -3371,7 +3371,10 @@ def prepare_story_with_source_recovery(
                         evidence_sources=verified_sources,
                         force_sentence_indices=sentence_indices,
                     )
-                    validate_narration_against_sources(plan, verified_sources)
+                    validate_narration_against_sources(
+                        plan, verified_sources,
+                        allow_single_source=(evidence_mode == "evergreen_reference"),
+                    )
                 except PipelineError as repair_error:
                     raise PipelineError(
                         "Story quality gate blocked: narration evidence repair did not pass: "

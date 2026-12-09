@@ -122,12 +122,12 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             "finish_reason": "stop",
             "message": {"content": json.dumps(self._plan())},
         }]}, {"x-routed-via": "google/gemini-pro"})
-        calls, mocked = self._mock_request([response, response, response, response])
+        calls, mocked = self._mock_request([response, response, response])
         with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}):
             with self.assertRaisesRegex(FreeLLMAPIError, "All FreeLLMAPI Director model candidates"):
                 generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
-        self.assertEqual(len(calls), 4)
+        self.assertEqual(len(calls), 3)
 
     def test_refuses_provider_credentials_in_gateway_configuration(self):
         config = json.loads(self.config_path.read_text(encoding="utf-8"))

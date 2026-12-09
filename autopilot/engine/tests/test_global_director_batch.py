@@ -429,6 +429,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=current_groups),
             patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
             patch.object(engine, "research_story_sources", return_value=[]),
             patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
             patch.object(generator, "_build_ready_plan", side_effect=build_plan) as planner,
