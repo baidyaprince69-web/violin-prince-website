@@ -13,7 +13,7 @@
       "production_date": "2026-12-09",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: Director response failed the shared v3 schema: Master Creative Director contract failed: Palette harmony must name a supported colour-theory relationship. storyboard.shots[0].camera.movement is unsupported. storyboard.shots[1].camera.movement is unsupported. s; meta/muse-ember-1.1:free: response remained truncated after the same-model expanded-token retry; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute."
+      "blocked_reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a . Evergreen fallback failed: No distinct curated evergreen reference topic remains for production-tech."
     },
     {
       "production_date": "2026-12-09",

@@ -145,7 +145,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 46,
-  "progress_updated_at": "2026-12-09T03:59:13.150015+00:00",
+  "progress_updated_at": "2026-12-09T04:11:00.290188+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -155,11 +155,13 @@
     "EVERGREEN_42A2EE1F5D14"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -580,9 +582,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; reflection/beam-contributor: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; particle-ai/particle-1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more pro"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a . Evergreen fallback failed: No distinct curated evergreen reference topic remains for production-tech."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "1231fbf4143d8819fcdc3641fd0b1bd67a6108ce3819b9103ea4b2c34663c353"
+  "batch_sha256": "5eb34dfba939b82559c6fc1ffa1982a0365b03257a7c0f04e505bfe43694062f"
 }
