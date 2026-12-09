@@ -321,6 +321,8 @@ class MasterCreativeDirectorTests(unittest.TestCase):
             production_format="music_video",
         )
         self.assertIn("complete original full-length MUSIC VIDEO", request["system"])
+        self.assertIn("Build 8 to 80 distinct, time-coded shots across the complete measured song", request["system"])
+        self.assertNotIn("prefer four purposeful shots", request["system"])
         self.assertIn("frozen source artwork", request["system"])
         self.assertIn("graduated parallax", request["system"])
         self.assertIn("non-narrated", request["system"])
