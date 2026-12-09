@@ -157,11 +157,13 @@ DIRECTORIAL THINKING:
   - purpose: hook, context, reveal, explanation, contrast, payoff, ending.
 - Before returning JSON, self-check every palette.harmony, camera.shot_size,
   camera.movement and transition_to_next value against these exact lists.
-- Build 3 to 8 distinct, time-coded shots for a 20 to 60 second video. The
-  length and shot rhythm should fit the story; a simple, clean edit is fine.
-  Each shot must add a new piece of information, emotional beat, visual angle
-  or meaningful musical moment. Do not disguise three still pictures as a
-  storyboard by duplicating crops.
+- Build 3 to 8 distinct, time-coded shots for a 20 to 60 second video. For
+  a simple 20–35 second explainer, prefer four purposeful shots (usually
+  three to five); use six to eight only when the story has that many genuinely
+  distinct explanatory or musical beats. Do not fragment a clear idea into
+  extra shots merely to fill the timeline. Each shot must add a new piece of
+  information, emotional beat, visual angle or meaningful musical moment.
+  Do not disguise still pictures as a storyboard by duplicating crops.
 - Every shot must specify a subject, environment, composition, shot size,
   camera angle, camera movement, and at least one additional animated layer
   (subject, environment, graphic or depth). Explain why the motion is used.
@@ -418,10 +420,27 @@ def build_director_request(
 
     narration = str(story_context.get("narration_script") or "").strip()
     sources = story_context.get("verified_sources")
+    evidence_mode = str(story_context.get("evidence_mode") or "news").strip().casefold()
+    content_origin = str(story_context.get("content_origin") or "").strip()
+    declares_evergreen = (
+        evidence_mode == "evergreen_reference"
+        or content_origin == "ai_original_evergreen_explainer"
+    )
+    evergreen_reference_mode = (
+        evidence_mode == "evergreen_reference"
+        and content_origin == "ai_original_evergreen_explainer"
+    )
+    if declares_evergreen and not evergreen_reference_mode:
+        raise DirectorPlanError(
+            "Evergreen Director context requires both evidence_mode='evergreen_reference' "
+            "and content_origin='ai_original_evergreen_explainer'."
+        )
+    minimum_sources = 1 if evergreen_reference_mode else 2
     if not narration:
         raise DirectorPlanError("Director input requires narration_script.")
-    if not isinstance(sources, list) or len(sources) < 2:
-        raise DirectorPlanError("Director input requires at least two verified source records.")
+    if not isinstance(sources, list) or len(sources) < minimum_sources:
+        requirement = "one verified authoritative evergreen reference" if minimum_sources == 1 else "at least two verified source records"
+        raise DirectorPlanError("Director input requires " + requirement + ".")
     if any(not isinstance(source, dict) for source in sources):
         raise DirectorPlanError("Every verified source record must be a JSON object.")
     payload = {
@@ -431,6 +450,8 @@ def build_director_request(
             "hook": str(story_context.get("hook") or ""),
             "narration_script": narration,
             "verified_sources": sources,
+            "evidence_mode": evidence_mode,
+            "content_origin": content_origin,
             "core_claim": str(story_context.get("core_claim") or ""),
             "target_duration_seconds": story_context.get("target_duration_seconds"),
             "slot_id": str(story_context.get("slot_id") or ""),
