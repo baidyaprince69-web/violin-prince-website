@@ -13,7 +13,7 @@
       "production_date": "2026-12-09",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; recursive/flint-v1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a . Evergreen fallback failed: No distinct curated evergreen reference topic remains for production-tech."
+      "blocked_reason": "Current-news planning failed: Evidence-first research found no story group with at least two independent, readable direct publisher articles. No topic was selected and no narration or visuals were created.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Retry or check provider status; auto: text response remained truncated"
     },
     {
       "production_date": "2026-12-09",
