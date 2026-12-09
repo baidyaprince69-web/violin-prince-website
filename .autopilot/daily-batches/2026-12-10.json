@@ -7,7 +7,7 @@
       "production_date": "2026-12-10",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: AI original-explainer fallback could not verify two independent authoritative reference pages for this topic. No factual story was generated. Source diagnostics: Winners announced at 2022 International Violin Bridge Competition [thestrad.com]: topic_relevance_or_claim_overlap_below_threshold (score=0.250); readable_body_chars=2200 | Why do violin bridges have a waist? [thestrad.com]: not_an_article_specific_publisher | Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. violin_soundpost_coupling: Story quality gate blocked: narration evidence repair did not pass: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and"
     },
     {
       "production_date": "2026-12-10",
