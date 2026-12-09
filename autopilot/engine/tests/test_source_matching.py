@@ -29,6 +29,7 @@ def _select_verified_test_sources(plan, sources, **kwargs):
 
 class PlannerSourceMatchingTests(unittest.TestCase):
     def setUp(self):
+        pipeline.reset_gdelt_rate_limit_state()
         self.items = [
             {
                 "title": "MIT engineers' virtual violin produces realistic sounds",

@@ -2118,7 +2118,7 @@ def research_story_sources(plan, existing_items, max_phrases=6):
     direct_count = sum(1 for item in combined if is_direct_publisher_article(item))
     log(
         f"Story search summary: {len(phrases)} queries, {gdelt_queries} GDELT attempts"
-        f"{' (rate-limited)' if gdelt_rate_limited else ''}, {google_items} Google News leads, "
+        f"{' (rate-limited)' if _gdelt_is_paused_for_run() else ''}, {google_items} Google News leads, "
         f"{bing_items} Bing News leads, {duckduckgo_items} DuckDuckGo links; "
         f"{direct_count} direct publisher pages from {len(combined)} records."
     )
