@@ -293,6 +293,18 @@ MUSIC_VIDEO_DIRECTOR_SYSTEM_PROMPT = MASTER_DIRECTOR_SYSTEM_PROMPT.replace(
     "Build 3 to 8 distinct, time-coded shots for a 20 to 60 second video.",
     "Build 8 to 80 distinct, time-coded shots spanning the complete measured song, from 20 to 600 seconds.",
 ).replace(
+    "Each shot needs 1–4 story-relevant objects",
+    "Each shot needs 2–8 story-relevant objects",
+).replace(
+    "At least one shot must retain\n  the articulated Violin Prince performer so the creator identity is present.",
+    "At least three shots must feature the articulated violin performance.",
+).replace(
+    "at least one time-coded synchronization event.",
+    "at least two time-coded synchronization events.",
+).replace(
+    '"emotional_arc": ["one or more concise beats"],\n    "key_revelations": ["at least one factual/visual reveal"]',
+    '"emotional_arc": ["at least 3 concise beats"],\n    "key_revelations": ["at least 2 factual/visual reveals"]',
+).replace(
     '\"narration_cue\": \"words or factual beat to align\",',
     '\"narration_cue\": \"empty string for a non-narrated music video\",',
 ) + r"""
