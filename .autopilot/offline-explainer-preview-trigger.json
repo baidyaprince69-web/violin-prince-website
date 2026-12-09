@@ -5,5 +5,7 @@
   "requested_by": "creator",
   "requested_at": "2026-12-09",
   "publishing_enabled": false,
-  "external_ai_inference": false
+  "external_ai_inference": false,
+  "render_request_number": 2,
+  "reason": "Retry after correcting preview-only music-sync contract; cues removed because the preview score has no measured beat map."
 }
