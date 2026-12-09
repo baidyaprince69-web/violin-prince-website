@@ -473,6 +473,7 @@ def build_global_director_batch(
     discovery_error = ""
 
     try:
+        engine.reset_gdelt_rate_limit_state()
         engine.log(f"Global Director research started for {production_date}.")
         raw_research = engine.research()
         from select_public_queue import _same_story_topic
