@@ -4041,7 +4041,7 @@ def narration_validation_error(script):
         if not sentence.endswith("?"):
             ending = re.search(
                 r"\b(?:a|an|the|and|or|but|to|of|for|from|in|into|on|at|by|with|about|"
-                r"as|than|that|which|who|because|while|when|where|if|is|are|was|were)\\s*[.!]$",
+                r"as|than|that|which|who|because|while|when|where|if|is|are|was|were)\s*[.!]$",
                 sentence,
                 flags=re.IGNORECASE,
             )
@@ -4138,13 +4138,13 @@ def compose_narration(
                 "role": "user",
                 "content": (
                     "Story topic: " + str(plan.get("topic") or plan.get("title") or "")[:300]
-                    + "\\nStory title: " + str(plan.get("title") or "")[:220]
-                    + "\\nCore claim: " + str(plan.get("core_claim") or "")[:500]
-                    + "\\nCurrent narration: " + (original_script or "[none]")
-                    + "\\nInitial validation issue: " + (issue or "verified evidence requested a targeted rewrite")
-                    + "\\nRequested correction sentence numbers: "
+                    + "\nStory title: " + str(plan.get("title") or "")[:220]
+                    + "\nCore claim: " + str(plan.get("core_claim") or "")[:500]
+                    + "\nCurrent narration: " + (original_script or "[none]")
+                    + "\nInitial validation issue: " + (issue or "verified evidence requested a targeted rewrite")
+                    + "\nRequested correction sentence numbers: "
                     + json.dumps([index + 1 for index in forced_indices])
-                    + "\\nVerified publisher evidence: "
+                    + "\nVerified publisher evidence: "
                     + json.dumps(repair_evidence, ensure_ascii=False)
                 ),
             },
