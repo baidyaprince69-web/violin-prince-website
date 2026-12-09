@@ -1,4 +1,5 @@
 """Regression tests for robust source ID and URL resolution."""
+import json
 import os
 import sys
 import tempfile
