@@ -145,7 +145,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-09T08:45:15.959168+00:00",
+  "progress_updated_at": "2026-12-09T08:45:19.494999+00:00",
   "research_item_count": 50,
   "eligible_research_item_count": 50,
   "evergreen_ai_story_count": 0,
@@ -154,12 +154,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -556,6 +558,11 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration composer stopped safely after two targeted correction cycles. The narration must contain exactly 35 words and four complete sentences, a 5–8-word hook, and no sentence over 12 words. Final diagnostic: it has 12 spoken words; exactly 35 are required for the verified 20–24-second Qwen3 delivery. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 9 minutes. Add keys from more providers in Keys.; auto: text response remained truncated"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: no source-first candidate group contains two independent readable direct publishers."
     }
   ],
   "rendered": false,
