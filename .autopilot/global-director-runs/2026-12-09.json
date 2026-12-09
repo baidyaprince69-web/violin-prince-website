@@ -145,7 +145,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-09T08:38:10.463722+00:00",
+  "progress_updated_at": "2026-12-09T08:45:15.959168+00:00",
   "research_item_count": 50,
   "eligible_research_item_count": 50,
   "evergreen_ai_story_count": 0,
@@ -153,11 +153,13 @@
   "verified_story_group_count": 3,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -549,9 +551,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 502 All 1 routed attempt(s) failed with upstream provider errors (empty_completion ×1). This is a provider-side failure, not a problem with your request. Ret"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration composer stopped safely after two targeted correction cycles. The narration must contain exactly 35 words and four complete sentences, a 5–8-word hook, and no sentence over 12 words. Final diagnostic: it has 12 spoken words; exactly 35 are required for the verified 20–24-second Qwen3 delivery. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: text response remained truncated; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 9 minutes. Add keys from more providers in Keys.; auto: text response remained truncated"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "6484d3580ba469d24bdfe618c47fa711da44a4a3125067b711623f3149bb0e98"
+  "batch_sha256": "8b6dbd9d6f63ffe8e8f66fbcb2d39eb79d6d85d723f2a05d1a8ac7023963c277"
 }
