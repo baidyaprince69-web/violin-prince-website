@@ -143,6 +143,21 @@ DIRECTORIAL THINKING:
   secondary and accent colours, emotional reasoning, contrast and legibility.
   Do not blindly reuse a fixed navy/teal/gold palette or any default palette.
   Creator preferences, when supplied, take priority where compatible.
+- Use EXACT enum IDs from the contract below. Do not invent synonyms, prose
+  descriptions or compound labels for enum fields:
+  - palette.harmony: analogous, complementary, split_complementary, triadic,
+    monochromatic, temperature_contrast, tetradic.
+  - camera.shot_size: extreme_wide, wide, medium, close_up,
+    extreme_close_up, macro, overhead, point_of_view.
+  - camera.movement: dolly_in, dolly_out, truck_left, truck_right, pan, tilt,
+    orbit, crane_up, crane_down, whip_pan, controlled_handheld, arc,
+    parallax_track, tracking, zoom_in, zoom_out, locked_off.
+  - transition_to_next: cut, match_cut, whip_pan, dissolve, luma_wipe,
+    shape_match, speed_ramp, light_transition, foreground_wipe. The last
+    shot must use the literal string "none".
+  - purpose: hook, context, reveal, explanation, contrast, payoff, ending.
+- Before returning JSON, self-check every palette.harmony, camera.shot_size,
+  camera.movement and transition_to_next value against these exact lists.
 - Build 8 to 18 distinct, time-coded shots for a 20 to 60 second video. The
   length and shot rhythm must fit the story; do not force equal-duration shots.
   Each shot must add a new piece of information, emotional beat, visual angle
@@ -188,7 +203,7 @@ Use this contract:
       "dominant": "#RRGGBB",
       "secondary": "#RRGGBB",
       "accent": "#RRGGBB",
-      "harmony": "one supported colour-harmony name",
+      "harmony": "analogous|complementary|split_complementary|triadic|monochromatic|temperature_contrast|tetradic",
       "reasoning": "why these colours fit this story",
       "contrast_strategy": "contrast, hierarchy and text-legibility plan"
     },
@@ -207,9 +222,9 @@ Use this contract:
       "visual_description": "specific, original, filmable/generated shot",
       "composition": "string",
       "camera": {
-        "shot_size": "supported shot-size name",
+        "shot_size": "extreme_wide|wide|medium|close_up|extreme_close_up|macro|overhead|point_of_view",
         "angle": "string",
-        "movement": "supported camera-movement name",
+        "movement": "dolly_in|dolly_out|truck_left|truck_right|pan|tilt|orbit|crane_up|crane_down|whip_pan|controlled_handheld|arc|parallax_track|tracking|zoom_in|zoom_out|locked_off",
         "focus": "string"
       },
       "animation": {
@@ -259,7 +274,7 @@ Use this contract:
         "detail": "Optional concise detail",
         "items": ["step one", "step two"]
       },
-      "transition_to_next": "supported transition; final shot uses none",
+      "transition_to_next": "cut|match_cut|whip_pan|dissolve|luma_wipe|shape_match|speed_ramp|light_transition|foreground_wipe; final shot uses none",
       "narration_cue": "words or factual beat to align",
       "music_cue": "music moment or editorial target",
       "sound_effects": ["optional concise accents"]
