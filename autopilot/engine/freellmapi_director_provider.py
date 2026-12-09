@@ -74,7 +74,7 @@ def _read_json_file(path_value: str, label: str) -> dict[str, Any]:
 
 
 def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> list[str]:
-    """Return only catalog-verified free models, with text-specific fallbacks."""
+    """Return catalog-verified free routes plus the existing gateway fallback."""
     direct = [
         value for value in model_ids
         if value not in {REQUIRED_KILO_MODEL, "auto"}
