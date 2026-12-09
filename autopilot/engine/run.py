@@ -4462,7 +4462,7 @@ def make_plan(
             "for a stable evergreen lesson. "
             if minimum_sources == 1 else
             "at least two exact source_id values from the selected group, representing two independent publisher families. "
-        )
+        ) +
         "Do not invent facts, dates, statistics, motives, quotations or outcomes. Use only factual claims supported "
         "by supplied research. Every non-hook narration sentence must be supported by the wording of at least one "
         "readable direct article body, not merely a headline or broad topic overlap. Build each body sentence from "
