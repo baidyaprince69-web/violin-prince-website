@@ -4016,7 +4016,7 @@ def narration_word_count(value):
 
 def narration_validation_error(script):
     """Validate a flexible spoken-length range while keeping a clear four-beat story."""
-    text_value = re.sub(r"\\s+", " ", str(script or "")).strip()
+    text_value = re.sub(r"\s+", " ", str(script or "")).strip()
     total_words = narration_word_count(text_value)
     if not NARRATION_MIN_WORDS <= total_words <= NARRATION_MAX_WORDS:
         return (
@@ -4041,7 +4041,7 @@ def narration_validation_error(script):
             return f"sentence {index} is missing closing punctuation"
         if not sentence.endswith("?"):
             ending = re.search(
-                r"\\b(?:a|an|the|and|or|but|to|of|for|from|in|into|on|at|by|with|about|"
+                r"\b(?:a|an|the|and|or|but|to|of|for|from|in|into|on|at|by|with|about|"
                 r"as|than|that|which|who|because|while|when|where|if|is|are|was|were)\\s*[.!]$",
                 sentence,
                 flags=re.IGNORECASE,
@@ -4379,7 +4379,7 @@ def compose_narration(
     returned_sentences = corrected.get("narration_sentences")
     if isinstance(returned_sentences, list):
         final_sentences = [
-            re.sub(r"\\s+", " ", str(value or "")).strip()
+            re.sub(r"\s+", " ", str(value or "")).strip()
             for value in returned_sentences
         ]
     else:
