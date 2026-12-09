@@ -736,7 +736,7 @@ def build_global_director_batch(
                     )
                     engine.log(
                         f"Using source-verified AI-original evergreen explainer for {slot_id}: "
-                        f"{seed['topic']} ({len(evergreen_group.get('sources', []))} independent references)"
+                        f"{seed['topic']} ({len(evergreen_group.get('sources', []))} verified reference page(s))"
                     )
                     return plan
                 except Exception as candidate_error:

@@ -865,5 +865,71 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
                 )
 
 
+class EvergreenSingleAuthorityTests(unittest.TestCase):
+    def _single_source_group(self):
+        source = article(
+            "University explainer: how a violin soundpost transfers vibration",
+            "phys.unsw.edu.au",
+            "jw/violintro.html",
+            (
+                "The soundpost sits inside the violin between the front and back plates. "
+                "It transfers vibrations through the instrument structure. "
+                "Its position influences the violin's acoustic response."
+            ),
+        )
+        source["source_id"] = "SRC_EVERGREEN_ONLY"
+        source["evergreen_reference_eligible"] = True
+        source["evidence_mode"] = "evergreen_reference"
+        group = {
+            "group_id": "EVERGREEN_SINGLE_AUTHORITY",
+            "topic_hint": "How a violin soundpost transfers vibration",
+            "source_ids": ["SRC_EVERGREEN_ONLY"],
+            "publisher_families": ["unsw.edu.au"],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        return source, group
+
+    def test_evergreen_planner_accepts_one_verified_authoritative_reference(self):
+        source, group = self._single_source_group()
+        with patch.object(
+            pipeline,
+            "ai",
+            return_value={"response": json.dumps({"skip": True, "reason": "test reached planner"})},
+        ) as model:
+            with self.assertRaisesRegex(pipeline.PipelineError, "Editorial agent skipped"):
+                pipeline.make_plan(
+                    [source],
+                    story_groups=[group],
+                    evidence_mode="evergreen_reference",
+                )
+        model.assert_called_once()
+
+    def test_current_news_planner_still_requires_two_independent_publishers(self):
+        source, group = self._single_source_group()
+        source["freshness_eligible"] = True
+        with patch.object(pipeline, "ai") as model:
+            with self.assertRaisesRegex(
+                pipeline.PipelineError,
+                "two independent readable direct publishers",
+            ):
+                pipeline.make_plan(
+                    [source],
+                    story_groups=[group],
+                    evidence_mode="news",
+                )
+        model.assert_not_called()
+
+    def test_single_source_can_resolve_only_in_evergreen_mode(self):
+        _source, group = self._single_source_group()
+        plan = {"sources": ["SRC_EVERGREEN_ONLY"]}
+        groups = {group["group_id"]: group}
+        self.assertEqual(
+            pipeline._resolve_selected_story_group_id(plan, groups, minimum_sources=1),
+            group["group_id"],
+        )
+        self.assertEqual(pipeline._resolve_selected_story_group_id(plan, groups), "")
+
+
 if __name__ == "__main__":
     unittest.main()
