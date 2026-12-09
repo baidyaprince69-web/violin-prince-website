@@ -177,6 +177,8 @@ def _director_for_plan(
         "core_claim": str(verified_plan.get("core_claim") or ""),
         "narration_script": str(verified_plan.get("narration_script") or ""),
         "verified_sources": verified_sources,
+        "evidence_mode": str(verified_plan.get("evidence_mode") or "news"),
+        "content_origin": str(verified_plan.get("content_origin") or "source_verified_current_story"),
         "target_duration_seconds": verified_plan.get("target_duration_seconds"),
         "slot_id": slot_id,
         "content_category": SLOT_CATALOG[slot_id],

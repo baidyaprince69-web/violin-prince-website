@@ -250,6 +250,8 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("Never create a card, panel, glass surface, backing box", request["system"])
         self.assertIn("depth_plane to background, midground or foreground", request["system"])
         self.assertIn("Build 3 to 8 distinct, time-coded shots", request["system"])
+        self.assertIn("prefer four purposeful shots", request["system"])
+        self.assertIn("use six to eight only when the story has that many genuinely", request["system"])
         self.assertIn("Each shot needs 1–4 story-relevant objects", request["system"])
         self.assertIn("at least one time-coded synchronization event", request["system"])
         self.assertIn("graduated parallax rates", request["system"])
@@ -261,6 +263,46 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("transition_to_next: cut, match_cut, whip_pan", request["system"])
         self.assertIn('shot must use the literal string "none".', request["system"])
         self.assertIn('"creator_preferences":{}', request["user"])
+
+
+    def test_evergreen_director_accepts_one_verified_authoritative_source(self):
+        request = build_director_request({
+            "topic": "How the violin soundpost transfers vibration",
+            "title": "The Violin's Hidden Soundpost",
+            "narration_script": "A verified four-sentence evergreen lesson.",
+            "verified_sources": [{
+                "source_id": "S001",
+                "publisher_domain": "phys.unsw.edu.au",
+                "evidence_text": "A verified authoritative university reference about violin soundpost vibration.",
+            }],
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "ai_original_evergreen_explainer",
+        })
+        self.assertIn('"evidence_mode":"evergreen_reference"', request["user"])
+        self.assertIn('"content_origin":"ai_original_evergreen_explainer"', request["user"])
+        self.assertIn('"source_id":"S001"', request["user"])
+
+    def test_director_does_not_apply_evergreen_single_source_rule_to_current_news(self):
+        with self.assertRaisesRegex(DirectorPlanError, "at least two verified source records"):
+            build_director_request({
+                "topic": "A current music technology announcement",
+                "title": "A current production technology update",
+                "narration_script": "A verified current-news narration.",
+                "verified_sources": [{"source_id": "S001", "publisher_domain": "publisher.example"}],
+                "evidence_mode": "news",
+                "content_origin": "source_verified_current_story",
+            })
+
+    def test_director_rejects_incomplete_evergreen_mode_markers(self):
+        with self.assertRaisesRegex(DirectorPlanError, "requires both evidence_mode"):
+            build_director_request({
+                "topic": "How the violin soundpost transfers vibration",
+                "title": "The Violin's Hidden Soundpost",
+                "narration_script": "A verified evergreen narration.",
+                "verified_sources": [{"source_id": "S001"}],
+                "evidence_mode": "evergreen_reference",
+                "content_origin": "source_verified_current_story",
+            })
 
     def test_music_video_request_uses_measured_audio_without_requiring_narration_or_sources(self):
         request = build_director_request(
@@ -279,6 +321,8 @@ class MasterCreativeDirectorTests(unittest.TestCase):
             production_format="music_video",
         )
         self.assertIn("complete original full-length MUSIC VIDEO", request["system"])
+        self.assertIn("Build 8 to 80 distinct, time-coded shots across the complete measured song", request["system"])
+        self.assertNotIn("prefer four purposeful shots", request["system"])
         self.assertIn("frozen source artwork", request["system"])
         self.assertIn("graduated parallax", request["system"])
         self.assertIn("non-narrated", request["system"])

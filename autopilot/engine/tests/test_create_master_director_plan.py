@@ -121,15 +121,20 @@ class MasterDirectorJobTests(unittest.TestCase):
             batch = make_batch(root / "batch.json")
             output = root / "artifacts"
             enriched = {
-                "topic": "A verified music story",
-                "title": "A Clear Music Fact",
-                "hook": "Why does it sound this way?",
-                "core_claim": "An evidence-backed claim.",
+                "topic": "A verified evergreen violin lesson",
+                "title": "The Violin's Hidden Soundpost",
+                "hook": "Why does the violin sound change?",
+                "core_claim": "The violin soundpost transfers vibration between the front and back plates.",
                 "narration_script": "A verified narration script with four clear sentences.",
+                "evidence_mode": "evergreen_reference",
+                "content_origin": "ai_original_evergreen_explainer",
             }
             sources = [
-                {"source_id": "S1", "publisher_domain": "publisher-one.example", "title": "Article One"},
-                {"source_id": "S2", "publisher_domain": "publisher-two.example", "title": "Article Two"},
+                {
+                    "source_id": "S1",
+                    "publisher_domain": "phys.unsw.edu.au",
+                    "title": "University reference on violin acoustics",
+                },
             ]
             plan = fake_director_plan()
 
@@ -150,11 +155,15 @@ class MasterDirectorJobTests(unittest.TestCase):
             self.assertFalse(summary["rendered"])
             self.assertFalse(summary["published"])
             self.assertEqual(generate.call_args.args[0]["verified_sources"], sources)
+            self.assertEqual(generate.call_args.args[0]["evidence_mode"], "evergreen_reference")
+            self.assertEqual(generate.call_args.args[0]["content_origin"], "ai_original_evergreen_explainer")
             self.assertIsNone(generate.call_args.kwargs["creator_preferences"])
             saved_plan = json.loads((output / "master-director-plan.json").read_text(encoding="utf-8"))
             self.assertEqual(saved_plan["production_context"]["slot_id"], "music-secrets")
+            self.assertEqual(saved_plan["production_context"]["evidence_mode"], "evergreen_reference")
+            self.assertEqual(saved_plan["production_context"]["content_origin"], "ai_original_evergreen_explainer")
             self.assertEqual(saved_plan["production_context"]["research_gate"], (
-                "passed_existing_two_publisher_quote_narration_and_story_coherence_checks"
+                "passed_existing_authoritative_evergreen_reference_quote_narration_and_story_coherence_checks"
             ))
             brief = json.loads((output / "procedural-stagecraft-brief.json").read_text(encoding="utf-8"))
             self.assertEqual(brief["shot_count"], 8)

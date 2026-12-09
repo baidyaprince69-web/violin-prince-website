@@ -134,6 +134,8 @@ def create_master_director_plan(
         "core_claim": str(verified_plan.get("core_claim") or ""),
         "narration_script": str(verified_plan.get("narration_script") or ""),
         "verified_sources": verified_sources,
+        "evidence_mode": str(verified_plan.get("evidence_mode") or "news"),
+        "content_origin": str(verified_plan.get("content_origin") or "source_verified_current_story"),
         "target_duration_seconds": verified_plan.get("target_duration_seconds"),
     }
     selected_provider = str(provider or "copilot").strip().casefold()
@@ -187,8 +189,15 @@ def create_master_director_plan(
             for source in verified_sources
             if source.get("publisher_domain")
         }),
+        "evidence_mode": str(verified_plan.get("evidence_mode") or "news"),
+        "content_origin": str(verified_plan.get("content_origin") or "source_verified_current_story"),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
-        "research_gate": "passed_existing_two_publisher_quote_narration_and_story_coherence_checks",
+        "research_gate": (
+            "passed_existing_authoritative_evergreen_reference_quote_narration_and_story_coherence_checks"
+            if verified_plan.get("evidence_mode") == "evergreen_reference"
+            and verified_plan.get("content_origin") == "ai_original_evergreen_explainer"
+            else "passed_existing_two_publisher_quote_narration_and_story_coherence_checks"
+        ),
     }
 
     destination = Path(output_dir).expanduser().resolve()

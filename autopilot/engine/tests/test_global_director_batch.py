@@ -805,6 +805,8 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "title": "A verified sound story",
             "topic": "How a violin bridge transfers string energy",
             "narration_script": "A four sentence, source-checked story for the audience.",
+            "evidence_mode": "news",
+            "content_origin": "source_verified_current_story",
             "sources": [
                 {"source_id": "S001", "publisher_domain": "publisher-one.example"},
                 {"source_id": "S002", "publisher_domain": "publisher-two.example"},
@@ -823,11 +825,14 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
         }
         with patch.object(generator, "validate_and_enrich_plan", return_value=(story, sources)), \
-             patch.object(generator, "generate_director_plan", return_value=director):
+             patch.object(generator, "generate_director_plan", return_value=director) as director_call:
             result = generator._director_for_plan(
                 story, production_date="2026-12-04", slot_id="music-secrets"
             )
 
+        director_context = director_call.call_args.args[0]
+        self.assertEqual(director_context["evidence_mode"], "news")
+        self.assertEqual(director_context["content_origin"], "source_verified_current_story")
         self.assertEqual(result["production_binding"], {
             "production_date": "2026-12-04",
             "slot_id": "music-secrets",
