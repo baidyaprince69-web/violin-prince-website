@@ -479,7 +479,16 @@ class EvergreenSingleReferencePreflightTests(unittest.TestCase):
             patch.object(daily.engine, "validate_story_dates", return_value={"status": "passed", "issues": []}),
             patch.object(daily.engine, "validate_creative_plan", return_value=[]),
             patch.object(daily.engine, "channel_fit_report", return_value={"status": "passed"}),
-            patch("scene_timeline.apply_scene_operations", side_effect=lambda plan, *args, **kwargs: plan),
+            patch(
+                "scene_timeline.apply_scene_operations",
+                side_effect=lambda plan, *args, **kwargs: {
+                    **plan,
+                    "scenes": plan.get("scenes") or [
+                        {"id": "scene-1", "start_seconds": 0, "end_seconds": 6},
+                        {"id": "scene-2", "start_seconds": 6, "end_seconds": 12},
+                    ],
+                },
+            ),
         ):
             validated, verified = daily.validate_and_enrich_plan(plan)
         self.assertEqual(len(verified), 1)
