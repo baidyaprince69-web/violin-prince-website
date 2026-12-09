@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_DIR))
@@ -387,6 +388,135 @@ class DailyPlanEvidenceTests(unittest.TestCase):
         for item in evidence:
             self.assertIn(str(item.get("source_id") or ""), sources)
             self.assertGreaterEqual(len(str(item.get("quote") or "").strip()), 28)
+
+
+class EvergreenSingleReferencePreflightTests(unittest.TestCase):
+    def _one_authoritative_source(self, domain="phys.unsw.edu.au"):
+        body = (
+            "The soundpost connects the violin's front and back plates. "
+            "It transfers vibrations through the wooden body of the instrument. "
+            "Its position influences the instrument's acoustic response and sound."
+        )
+        host_url = (
+            "https://www.phys.unsw.edu.au/jw/violintro.html"
+            if domain == "phys.unsw.edu.au"
+            else f"https://{domain}/music/violin-soundpost"
+        )
+        return {
+            "source_id": "S001",
+            "publisher_name": domain,
+            "publisher_domain": domain,
+            "url": host_url,
+            "article_page_verified": True,
+            "article_page_kind": "article_metadata",
+            "evidence_text": body,
+        }
+
+    def _evergreen_plan(self, source):
+        script = (
+            "Why does the violin sound change? "
+            "The soundpost connects the violin's front and back plates. "
+            "It transfers vibrations through the wooden body of the instrument. "
+            "Its position influences the instrument's acoustic response and sound."
+        )
+        return {
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "ai_original_evergreen_explainer",
+            "title": "The violin soundpost and acoustic response",
+            "topic": "How the violin soundpost transfers vibration",
+            "core_claim": "The violin soundpost transfers vibration between the front and back plates.",
+            "narration_script": script,
+            "sources": [source],
+            "narration_evidence": [
+                {
+                    "sentence_number": 2,
+                    "source_id": "S001",
+                    "quote": "The soundpost connects the violin's front and back plates.",
+                },
+                {
+                    "sentence_number": 3,
+                    "source_id": "S001",
+                    "quote": "It transfers vibrations through the wooden body of the instrument.",
+                },
+                {
+                    "sentence_number": 4,
+                    "source_id": "S001",
+                    "quote": "Its position influences the instrument's acoustic response and sound.",
+                },
+            ],
+        }
+
+    def test_one_authoritative_reference_passes_story_coherence(self):
+        source = self._one_authoritative_source()
+        plan = self._evergreen_plan(source)
+        result = daily.validate_story_coherence(
+            plan,
+            [source],
+            plan["narration_evidence"],
+        )
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(len(result["cited_sources"]), 1)
+        self.assertIn("One authoritative page is sufficient", result["rule"])
+
+    def test_current_news_still_requires_two_cited_publisher_families(self):
+        source = self._one_authoritative_source()
+        plan = {
+            "evidence_mode": "news",
+            "content_origin": "source_verified_current_story",
+            "core_claim": "The violin soundpost transfers vibration through the instrument.",
+        }
+        evidence = [
+            {"sentence_number": 2, "source_id": "S001"},
+        ]
+        with self.assertRaisesRegex(Exception, "two cited independent publisher articles"):
+            daily.validate_story_coherence(plan, [source], evidence)
+
+    def test_single_authority_evergreen_passes_production_preflight(self):
+        source = self._one_authoritative_source()
+        plan = self._evergreen_plan(source)
+        with (
+            patch.object(daily.engine, "enrich_source_evidence", return_value=[source]),
+            patch.object(daily.engine, "validate_story_dates", return_value={"status": "passed", "issues": []}),
+            patch.object(daily.engine, "validate_creative_plan", return_value=[]),
+            patch.object(daily.engine, "channel_fit_report", return_value={"status": "passed"}),
+            patch(
+                "scene_timeline.apply_scene_operations",
+                side_effect=lambda plan, *args, **kwargs: {
+                    **plan,
+                    "scenes": plan.get("scenes") or [
+                        {"id": "scene-1", "start_seconds": 0, "end_seconds": 6},
+                        {"id": "scene-2", "start_seconds": 6, "end_seconds": 12},
+                    ],
+                },
+            ),
+        ):
+            validated, verified = daily.validate_and_enrich_plan(plan)
+        self.assertEqual(len(verified), 1)
+        self.assertEqual(validated["quality_control"]["status"], "passed")
+        self.assertEqual(validated["story_coherence"]["status"], "passed")
+        self.assertEqual(validated["source_group"]["independent_publisher_count"], 1)
+
+    def test_evergreen_mode_rejects_non_authoritative_single_source(self):
+        source = self._one_authoritative_source("example.net")
+        plan = self._evergreen_plan(source)
+        with patch.object(daily.engine, "enrich_source_evidence", return_value=[source]):
+            with self.assertRaisesRegex(Exception, "one readable, date-valid authoritative evergreen reference page"):
+                daily.validate_and_enrich_plan(plan)
+
+    def test_one_source_cannot_claim_evergreen_origin_without_both_mode_markers(self):
+        plan = self._evergreen_plan(self._one_authoritative_source())
+        plan["content_origin"] = "source_verified_current_story"
+        with self.assertRaisesRegex(Exception, "requires both evidence_mode"):
+            daily.validate_and_enrich_plan(plan)
+
+    def test_current_news_preflight_rejects_one_source_without_fetching_it(self):
+        plan = self._evergreen_plan(self._one_authoritative_source())
+        plan["evidence_mode"] = "news"
+        plan["content_origin"] = "source_verified_current_story"
+        with patch.object(daily.engine, "enrich_source_evidence") as enrich:
+            with self.assertRaisesRegex(Exception, "at least two direct publisher article URLs"):
+                daily.validate_and_enrich_plan(plan)
+        enrich.assert_not_called()
 
 
 if __name__ == "__main__":
