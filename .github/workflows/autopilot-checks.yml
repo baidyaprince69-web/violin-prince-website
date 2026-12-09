@@ -17,6 +17,7 @@ on:
       - ".github/workflows/autopilot-checks.yml"
       - ".github/workflows/global-director-daily-batch.yml"
       - ".github/workflows/master-creative-director-freellmapi.yml"
+      - ".github/workflows/offline-deterministic-explainer-preview.yml"
   pull_request:
     paths:
       - ".github/workflows/violin-prince-run-now.yml"
@@ -29,6 +30,7 @@ on:
       - ".github/workflows/youtube-connection-check.yml"
       - ".github/workflows/autopilot-checks.yml"
       - ".github/workflows/global-director-daily-batch.yml"
+      - ".github/workflows/offline-deterministic-explainer-preview.yml"
 
 permissions:
   contents: read
@@ -101,6 +103,11 @@ jobs:
         env:
           PYTHONPATH: autopilot/engine
         run: python -m unittest discover -s autopilot/engine/tests -p "test_procedural_director_renderer.py" -v
+
+      - name: Test deterministic offline explainer plan and no-avatar preview path
+        env:
+          PYTHONPATH: autopilot/engine
+        run: python -m unittest discover -s autopilot/engine/tests -p "test_offline_deterministic_explainer.py" -v
       - name: Test complete procedural daily rendering and scheduled handoff
         env:
           PYTHONPATH: autopilot/engine
