@@ -1,6 +1,11 @@
 name: Offline Deterministic Explainer — Render Preview
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/offline-explainer-preview-trigger.json"
   workflow_dispatch:
     inputs:
       topic:
