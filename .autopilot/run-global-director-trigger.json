@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-12-after-pr186",
+  "request_id": "daily-batch-2026-12-09-attempt-13-after-pr187",
   "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-09T10:10:13+05:30",
+  "requested_at_ist": "2026-12-09T14:00:00+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator request to simplify the daily story-generation pipeline after PR #186 merged and post-merge CI passed",
-  "attempt": 12,
-  "retry_reason": "Attempt 11 was interrupted by the 38-minute generation limit before preparing ready slots. Retry the 2026-12-09 four-slot planning batch using merged PR #186. Use the pre-curated source-backed evergreen topics first for the three educational slots; verify at least one authoritative direct article and bind every factual narration sentence to exact text from the verified article. Breaking-news/current-news stories must still use two independent publisher families. Use the simplified 3–8 shot Master Director Short format and safe defaults for creative metadata. Limit anonymous zero-cost FreeLLMAPI fallback routes and enforce shared total deadlines. Real Performance must remain creator-recording-only and blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #187 merged and post-merge CI passed",
+  "attempt": 13,
+  "retry_reason": "Retry the 2026-12-09 four-slot planning batch using PR #186 and PR #187. Failed or merely researched topics are not considered used; only ready/published slots and actual public upload records reserve topics. Reuse the source-backed violin soundpost evergreen topic because its earlier slot was blocked before becoming ready. For educational evergreen stories, allow one verified authoritative direct source with exact narration sentence evidence; current news still requires two independent publisher families. Use 3–8 shot Shorts director format, safe creative metadata normalization and capped anonymous zero-cost FreeLLMAPI routes. Real Performance remains blocked unless actual creator-recorded PCM audio exists. Preparation only: no rendering, uploading, or publishing."
 }
