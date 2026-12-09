@@ -223,7 +223,11 @@ def render_preview(
         raise PreviewRenderError("Not every storyboard shot rendered an animated procedural environment.")
     if int(motion.get("animated_stagecraft_object_count") or 0) < expected_shots * 2:
         raise PreviewRenderError("Some Director shots are missing their authored moving objects.")
-    if int(motion.get("animated_presenter_count") or 0) < 3:
+    presenter_mode = str(plan.get("presenter_mode") or "violin_prince").strip().casefold()
+    presenter_count = int(motion.get("animated_presenter_count") or 0)
+    if presenter_mode == "motion_graphics_only" and presenter_count != 0:
+        raise PreviewRenderError("The motion-graphics-only preview unexpectedly contains a character rig.")
+    if presenter_mode != "motion_graphics_only" and presenter_count < 3:
         raise PreviewRenderError("The rendered short contains too few articulated presenter scenes.")
     if int(motion.get("rendered_layer_count") or 0) != 0:
         raise PreviewRenderError("Procedural v3 unexpectedly staged legacy picture layers.")
@@ -243,6 +247,7 @@ def render_preview(
         "preview_only": True,
         "publishable": False,
         "render_mode": "procedural_2d",
+        "presenter_mode": presenter_mode,
         "renderer": report.get("renderer"),
         "shot_count": expected_shots,
         "duration_seconds": report.get("duration_seconds"),

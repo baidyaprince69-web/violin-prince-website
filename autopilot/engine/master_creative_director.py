@@ -487,6 +487,10 @@ def normalize_director_plan(
     if not isinstance(plan, dict) or str(plan.get("production_format") or "").casefold() == "music_video":
         return plan
     context = story_context if isinstance(story_context, dict) else {}
+    presenter_mode = str(plan.get("presenter_mode") or "violin_prince").strip().casefold()
+    if presenter_mode not in {"violin_prince", "motion_graphics_only"}:
+        presenter_mode = "violin_prince"
+    plan["presenter_mode"] = presenter_mode
     topic = str(context.get("core_claim") or context.get("topic") or context.get("title") or "the musical subject").strip()
     title = str(context.get("title") or context.get("topic") or topic).strip()
     plan["schema_version"] = 2
@@ -690,6 +694,8 @@ def normalize_director_plan(
             shot["character_action"] = action
         if not isinstance(action.get("visible"), bool):
             action["visible"] = False
+        if presenter_mode == "motion_graphics_only":
+            action["visible"] = False
         if action["visible"]:
             if str(action.get("gesture") or "").casefold() != "violin_performance":
                 action["gesture"] = "violin_performance"
@@ -722,7 +728,7 @@ def normalize_director_plan(
         ):
             shot.pop("graphic_data", None)
 
-    if shots and not any(
+    if presenter_mode != "motion_graphics_only" and shots and not any(
         isinstance(shot.get("character_action"), dict) and shot["character_action"].get("visible") is True
         for shot in shots
     ):
@@ -781,6 +787,14 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
     if production_format not in {"short_explainer", "music_video"}:
         errors.append("production_format must be short_explainer or music_video.")
     music_video_mode = production_format == "music_video"
+    presenter_mode = str(plan.get("presenter_mode") or "violin_prince").strip().casefold()
+    if presenter_mode not in {"violin_prince", "motion_graphics_only"}:
+        errors.append("presenter_mode must be violin_prince or motion_graphics_only.")
+    if presenter_mode == "motion_graphics_only":
+        if music_video_mode:
+            errors.append("motion_graphics_only is not valid for full music-video production.")
+        if plan.get("preview_only") is not True:
+            errors.append("motion_graphics_only is allowed only for explicitly preview_only plans.")
     if music_video_mode and plan.get("music_video_director_version") != "violin-prince-music-video-director-v1":
         errors.append("music_video_director_version must be violin-prince-music-video-director-v1.")
 
@@ -1126,7 +1140,12 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
         else:
             transition_styles.add(transition)
 
-    minimum_presenter_scenes = 3 if music_video_mode else 1
+    minimum_presenter_scenes = (
+        0 if presenter_mode == "motion_graphics_only"
+        else 3 if music_video_mode else 1
+    )
+    if presenter_mode == "motion_graphics_only" and procedural_character_scenes:
+        errors.append("motion_graphics_only plans must not show an unapproved character rig.")
     if render_mode == "procedural_2d" and procedural_character_scenes < minimum_presenter_scenes:
         errors.append(f"Procedural storyboard must include at least {minimum_presenter_scenes} articulated Violin Prince scene(s).")
     if len(descriptions) < min(6, len(shots)):

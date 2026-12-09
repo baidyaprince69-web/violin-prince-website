@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "mode": "offline_deterministic_explainer_preview",
+  "topic": "violin-acoustics-string-to-room",
+  "requested_by": "creator",
+  "requested_at": "2026-12-09",
+  "publishing_enabled": false,
+  "external_ai_inference": false
+}

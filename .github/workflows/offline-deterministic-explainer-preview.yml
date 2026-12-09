@@ -1,0 +1,157 @@
+name: Offline Deterministic Explainer — Render Preview
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/offline-explainer-preview-trigger.json"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Source-backed explainer generated without external AI inference"
+        required: true
+        type: choice
+        options:
+          - violin-acoustics-string-to-room
+
+permissions:
+  contents: read
+
+concurrency:
+  group: violin-prince-offline-explainer-preview
+  cancel-in-progress: false
+
+jobs:
+  render-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: autopilot/engine
+      PUBLISH_ENABLED: "false"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the repository's rendering dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -r autopilot/engine/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Motion and HyperFrames
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Build a deterministic story and director plan — no AI calls
+        run: |
+          set -euo pipefail
+          python autopilot/engine/offline_deterministic_explainer.py \
+            --output work/offline-explainer/master-director-plan.json \
+            --verify-reference
+
+      - name: Render the preview MP4 and contact sheet
+        run: |
+          set -euo pipefail
+          python autopilot/engine/render_procedural_director_preview.py \
+            --plan work/offline-explainer/master-director-plan.json \
+            --output-dir work/offline-explainer/render
+
+      - name: Independently verify the actual MP4 streams and preview report
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("work/offline-explainer/render")
+          video = root / "master-director-preview.mp4"
+          report_path = root / "procedural-preview-report.json"
+          contact_sheet = root / "master-director-contact-sheet.jpg"
+          if not video.is_file() or video.stat().st_size < 150_000:
+              raise SystemExit("No usable preview MP4 was produced.")
+          if not contact_sheet.is_file() or contact_sheet.stat().st_size < 10_000:
+              raise SystemExit("No usable contact sheet was produced.")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          if report.get("status") != "passed" or report.get("publishable") is not False:
+              raise SystemExit("Preview report failed or incorrectly claims publication readiness.")
+          if report.get("presenter_mode") != "motion_graphics_only":
+              raise SystemExit("The renderer did not use the explicit motion-graphics-only preview mode.")
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries",
+               "format=duration:stream=codec_type,codec_name,width,height,sample_rate",
+               "-of", "json", str(video)],
+              capture_output=True, text=True, check=True,
+          )
+          data = json.loads(probe.stdout)
+          streams = data.get("streams", [])
+          visual = next(item for item in streams if item.get("codec_type") == "video")
+          audio = next(item for item in streams if item.get("codec_type") == "audio")
+          duration = float(data.get("format", {}).get("duration", 0))
+          if (visual.get("codec_name"), visual.get("width"), visual.get("height")) != ("h264", 720, 1280):
+              raise SystemExit("The MP4 video stream is not the expected H.264 720x1280 output.")
+          if float(audio.get("sample_rate", 0)) < 22050 or duration < 30 or duration > 34:
+              raise SystemExit("The MP4 audio stream or duration failed independent checks.")
+          print(json.dumps({
+              "status": "passed",
+              "file": str(video),
+              "bytes": video.stat().st_size,
+              "duration_seconds": round(duration, 3),
+              "video": {"codec": visual["codec_name"], "width": visual["width"], "height": visual["height"]},
+              "audio": {"codec": audio.get("codec_name"), "sample_rate": audio.get("sample_rate")},
+              "publishable": False,
+          }, indent=2))
+          PY
+
+      - name: Add render details to the workflow summary
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path("work/offline-explainer/render/procedural-preview-report.json").read_text(encoding="utf-8"))
+          lines = [
+              "## Offline deterministic Violin Prince explainer",
+              "",
+              "- AI inference calls: **0**",
+              "- Source check: UNSW violin-acoustics reference fetched and topic vocabulary checked",
+              "- Renderer: " + str(report.get("renderer")),
+              "- Duration: " + str(report.get("duration_seconds")) + " seconds",
+              "- Shots: " + str(report.get("shot_count")),
+              "- Presenter: procedural motion graphics only; no unapproved character rig",
+              "- Audio: synthetic preview narration and original locally synthesised score",
+              "- Publication: **disabled**",
+              "",
+              "The MP4 is a playable review preview, not a public-ready upload. Synthetic audio and graphics-only presentation must not be mistaken for approved production voice or the creator's violin performance.",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+              output.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload the actual MP4, contact sheet and QA reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-offline-explainer-${{ github.run_number }}
+          path: |
+            work/offline-explainer/master-director-plan.json
+            work/offline-explainer/render/master-director-preview.mp4
+            work/offline-explainer/render/master-director-contact-sheet.jpg
+            work/offline-explainer/render/procedural-preview-report.json
+          if-no-files-found: error
+          retention-days: 14
