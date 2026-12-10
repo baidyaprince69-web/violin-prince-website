@@ -19,7 +19,7 @@
       "production_date": "2026-12-11",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. Melodic contour: Story quality gate blocked: narration evidence repair did not pass: Narration single-pass rewrite failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLM"
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Planner did not return JSON. Response preview: Safety: Safe Categories: None"
     },
     {
       "production_date": "2026-12-11",

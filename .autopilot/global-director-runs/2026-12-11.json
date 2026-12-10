@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-10T16:09:51.446321+00:00",
+  "progress_updated_at": "2026-12-10T16:12:34.798852+00:00",
   "research_item_count": 41,
   "eligible_research_item_count": 41,
   "evergreen_ai_story_count": 0,
@@ -37,12 +37,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -303,9 +305,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto:"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Planner did not return JSON. Response preview: Safety: Safe Categories: None"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "3452670e3c98ec9b6b88c8b407a4122a7205b430ec8cb967669ee32b4c0a07c7"
+  "batch_sha256": "fec63685315df87d16ad7a7279ad3bbe55d4d51bee834242ccca4c0be9e18517"
 }
