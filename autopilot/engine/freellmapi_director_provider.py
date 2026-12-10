@@ -436,7 +436,7 @@ def _is_json_object_response(value: str) -> bool:
         return True
     fence = chr(96) * 3
     if text_value.startswith(fence):
-        text_value = text_value.split("\\n", 1)[-1]
+        text_value = text_value.split("\n", 1)[-1]
         if text_value.rstrip().endswith(fence):
             text_value = text_value.rstrip()[:-3].strip()
     start = text_value.find("{")
