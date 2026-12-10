@@ -409,6 +409,46 @@ def generate_director_plan(
     detail = "; ".join(failures[-8:]) or "No model produced a response."
     raise FreeLLMAPIError("All FreeLLMAPI Director model candidates failed safely: " + detail[:1400])
 
+def _expects_json_response(payload: dict[str, Any], *, has_tools: bool) -> bool:
+    """Detect the structured-output contract used by the daily story planner."""
+    if has_tools:
+        return True
+    messages = payload.get("messages")
+    if not isinstance(messages, list):
+        return False
+    prompt = " ".join(
+        str(item.get("content") or "")
+        for item in messages
+        if isinstance(item, dict)
+    ).casefold()
+    return any(marker in prompt for marker in (
+        "return json only",
+        "return one json object",
+        "return exactly one json object",
+        "return a json object",
+    ))
+
+
+def _is_json_object_response(value: str) -> bool:
+    """Accept the planner's JSON object (or its explicit skip sentinel), not status text."""
+    text_value = str(value or "").strip()
+    if text_value.casefold() == "skip":
+        return True
+    fence = chr(96) * 3
+    if text_value.startswith(fence):
+        text_value = text_value.split("\n", 1)[-1]
+        if text_value.rstrip().endswith(fence):
+            text_value = text_value.rstrip()[:-3].strip()
+    start = text_value.find("{")
+    if start < 0:
+        return False
+    try:
+        decoded, _end = json.JSONDecoder().raw_decode(text_value[start:])
+    except json.JSONDecodeError:
+        return False
+    return isinstance(decoded, dict)
+
+
 def generate_text_completion(
     payload: dict[str, Any],
     *,
@@ -439,6 +479,7 @@ def generate_text_completion(
         raise FreeLLMAPIError("Text-planning payload is not JSON serializable.") from exc
 
     tools = request_payload.pop("tools", [])
+    expects_json = _expects_json_response(request_payload, has_tools=bool(tools))
     tool_choice = request_payload.pop("tool_choice", None)
     request_payload.pop("parallel_tool_calls", None)
     if tools:
@@ -548,7 +589,15 @@ def generate_text_completion(
                 failures.append(model_id + ": text response remained truncated")
                 break
             if isinstance(content, str) and content.strip():
-                return content.strip()
+                content = content.strip()
+                if expects_json and not _is_json_object_response(content):
+                    preview = " ".join(content.split())[:140]
+                    failures.append(
+                        model_id + ": response was not the required JSON object"
+                        + (" (preview: " + preview + ")" if preview else "")
+                    )
+                    break
+                return content
             failures.append(model_id + ": response contained no assistant text")
             break
 
