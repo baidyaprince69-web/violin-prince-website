@@ -170,8 +170,8 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
     def test_default_budgets_bound_each_story_and_director_call(self):
         self.assertEqual(provider.REQUEST_TIMEOUT_SECONDS, 50)
         self.assertEqual(provider.DIRECTOR_TOTAL_TIMEOUT_SECONDS, 105)
-        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 120)
-        self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 24)
+        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 180)
+        self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 30)
 
 
 if __name__ == "__main__":
