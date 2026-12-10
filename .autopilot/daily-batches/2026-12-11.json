@@ -19,7 +19,7 @@
       "production_date": "2026-12-11",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Planner did not return JSON. Response preview: Safety: Safe Categories: None"
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: text response remained truncated; kilo-auto/free: FreeLLMAPI request time budget expired.; auto: FreeLLM"
     },
     {
       "production_date": "2026-12-11",
