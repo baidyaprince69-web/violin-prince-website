@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-10T16:06:54.431185+00:00",
+  "progress_updated_at": "2026-12-10T16:09:51.446321+00:00",
   "research_item_count": 41,
   "eligible_research_item_count": 41,
   "evergreen_ai_story_count": 0,
@@ -36,11 +36,13 @@
   "verified_story_group_count": 0,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -296,9 +298,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.;"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto:"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "022978a0e969515f0cb5dcb03ab8a3c320398d098c8682914fdcf7bb53cded05"
+  "batch_sha256": "3452670e3c98ec9b6b88c8b407a4122a7205b430ec8cb967669ee32b4c0a07c7"
 }

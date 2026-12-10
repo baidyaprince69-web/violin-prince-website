@@ -13,7 +13,7 @@
       "production_date": "2026-12-11",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. Nyquist frequency and digital audio sampling: Story quality gate blocked: narration evidence repair did not pass: Narration single-pass rewrite failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recur"
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: FreeLLMAPI request time budget expired.; kilo-auto/free: FreeLLMAPI request time budget expired.; auto:"
     },
     {
       "production_date": "2026-12-11",
