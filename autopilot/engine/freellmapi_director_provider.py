@@ -35,8 +35,8 @@ DEFAULT_MAX_TOKENS = 5200
 EXPANDED_MAX_TOKENS = 8000
 REQUEST_TIMEOUT_SECONDS = 50
 DIRECTOR_TOTAL_TIMEOUT_SECONDS = 105
-TEXT_TOTAL_TIMEOUT_SECONDS = 120
-TEXT_REQUEST_TIMEOUT_SECONDS = 24
+TEXT_TOTAL_TIMEOUT_SECONDS = 180
+TEXT_REQUEST_TIMEOUT_SECONDS = 30
 MAX_RESPONSE_BYTES = 2_000_000
 TRANSIENT_HTTP_STATUSES = frozenset({500, 502, 503, 504})
 TRANSIENT_RETRY_COUNT = 1
@@ -82,7 +82,7 @@ def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> l
     if text_planning:
         # Give text planning several independent direct routes before the
         # dynamic pool. Each receives an equal share of the shared time budget.
-        return [*direct[:3], REQUIRED_KILO_MODEL, "auto"]
+        return [*direct[:4], REQUIRED_KILO_MODEL, "auto"]
     # Keep the Director's established route order and bounded fallback list.
     return [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
 
