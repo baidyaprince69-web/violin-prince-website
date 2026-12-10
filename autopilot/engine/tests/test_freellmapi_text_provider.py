@@ -15,7 +15,7 @@ from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
 
 
 class FreeLLMAPITextProviderTests(unittest.TestCase):
-    def test_text_route_order_uses_three_live_direct_free_models_before_auto(self):
+    def test_text_route_order_uses_four_live_direct_free_models_before_auto(self):
         model_ids = [
             "meta/muse-ember-1.1:free",
             "recursive/flint-v1.1:free",
@@ -30,6 +30,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
                 "meta/muse-ember-1.1:free",
                 "recursive/flint-v1.1:free",
                 "reflection/beam-contributor",
+                "liquid/lfm-3-1.7b:free",
                 "kilo-auto/free",
                 "auto",
             ],
@@ -171,6 +172,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
             "direct/free-one",
             "direct/free-two",
             "direct/free-three",
+            "direct/free-four",
             "kilo-auto/free",
             "auto",
         ]
@@ -199,6 +201,8 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
 
         self.assertEqual(json.loads(result), {"ok": True})
         self.assertEqual([model for model, _ in calls], candidates)
+        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 180)
+        self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 30)
         self.assertTrue(all(
             1 <= timeout <= provider.TEXT_REQUEST_TIMEOUT_SECONDS
             for _, timeout in calls
