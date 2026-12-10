@@ -167,6 +167,66 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertEqual(calls, ["kilo-auto/free", "sample/free-model"])
         sleep.assert_not_called()
 
+    def test_non_json_safety_status_falls_through_to_next_free_model(self):
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append(payload["model"])
+            if payload["model"] == "direct/model-one":
+                return (
+                    200,
+                    {"choices": [{
+                        "finish_reason": "stop",
+                        "message": {"content": "Safety: Safe Categories: None"},
+                    }]},
+                    {"x-routed-via": "kilo/model-one"},
+                )
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"ok":true}'},
+                }]},
+                {"x-routed-via": "kilo/model-two"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001",
+            ["direct/model-one", "direct/model-two"],
+            "temporary-local-key",
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            result = provider.generate_text_completion({
+                "messages": [
+                    {"role": "system", "content": "Return one JSON object only."},
+                    {"role": "user", "content": "Return one JSON object with ok=true."},
+                ],
+                "max_completion_tokens": 64,
+            })
+
+        self.assertEqual(json.loads(result), {"ok": True})
+        self.assertEqual(calls, ["direct/model-one", "direct/model-two"])
+
+    def test_non_json_response_is_accepted_for_plain_text_prompt(self):
+        def response(base, key, payload, timeout):
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": "A plain spoken sentence."},
+                }]},
+                {"x-routed-via": "kilo/plain-text-model"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["direct/plain-text"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            result = provider.generate_text_completion({
+                "messages": [{"role": "user", "content": "Write one plain spoken sentence."}],
+                "max_completion_tokens": 64,
+            })
+
+        self.assertEqual(result, "A plain spoken sentence.")
+
     def test_text_request_budget_is_shared_across_live_free_fallbacks(self):
         candidates = [
             "direct/free-one",
