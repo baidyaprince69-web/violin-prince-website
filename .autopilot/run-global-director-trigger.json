@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-09-attempt-15-after-pr193",
-  "production_date": "2026-12-09",
-  "requested_at_ist": "2026-12-09T21:46:54+05:30",
+  "request_id": "daily-batch-2026-12-11-attempt-16-after-pr196",
+  "production_date": "2026-12-11",
+  "requested_at_ist": "2026-12-10T21:30:17+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #193 merged; post-merge 44/44 code checks and GitHub Pages deployment passed",
-  "attempt": 15,
-  "retry_reason": "Retry only the blocked 2026-12-09 slots using merged PRs #189–#193. PR #193 now lets text planning try up to three live-catalog-verified explicitly zero-priced direct Kilo models before the existing Auto routes, with a 120-second shared budget split into bounded candidate windows. Reuse topics only when not already ready/published; do not count blocked/researched-only candidates as used. For stable evergreen explainers, accept exactly one verified authoritative direct publisher reference only when evidence_mode=evergreen_reference and content_origin=ai_original_evergreen_explainer; verify the page and exact narration sentence quotes. Current-news stories still require two independent readable publisher families. Narration uses the flexible 28–42 word four-sentence contract. Master Director favors four purposeful shots for simple 20–35 second explainers, validates the v3 procedural contract, and uses only the anonymous zero-cost FreeLLMAPI routes. Keep the full music-video contract separate. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #196 merged; post-merge Autopilot code checks and GitHub Pages deployment passed",
+  "attempt": 16,
+  "retry_reason": "Retry only the blocked 2026-12-11 slots after merged PR #196 expanded the narration-repair fallback to four live-catalog-verified zero-priced direct Kilo text routes before the existing Kilo Auto and dynamic Auto routes, and increased the text-planning time budget to 180 seconds with 30-second per-candidate windows. Reuse topics only when not already ready or published; retain the exact-date and duplicate/history checks. Every factual narration sentence must still pass existing evidence verification. For stable evergreen explainers, accept exactly one verified authoritative direct publisher reference only when evidence_mode=evergreen_reference and content_origin=ai_original_evergreen_explainer; verify the publisher page and exact narration sentence quotes. Current-news stories still require two independent readable publisher families. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
 }
