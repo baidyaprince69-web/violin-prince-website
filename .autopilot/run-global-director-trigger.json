@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-11-attempt-16-after-pr196",
+  "request_id": "daily-batch-2026-12-11-attempt-17-after-pr198",
   "production_date": "2026-12-11",
-  "requested_at_ist": "2026-12-10T21:30:17+05:30",
+  "requested_at_ist": "2026-12-11T04:12:00+05:30",
   "requested_by": "creator",
-  "source": "Explicit creator NEXT request after PR #196 merged; post-merge Autopilot code checks and GitHub Pages deployment passed",
-  "attempt": 16,
-  "retry_reason": "Retry only the blocked 2026-12-11 slots after merged PR #196 expanded the narration-repair fallback to four live-catalog-verified zero-priced direct Kilo text routes before the existing Kilo Auto and dynamic Auto routes, and increased the text-planning time budget to 180 seconds with 30-second per-candidate windows. Reuse topics only when not already ready or published; retain the exact-date and duplicate/history checks. Every factual narration sentence must still pass existing evidence verification. For stable evergreen explainers, accept exactly one verified authoritative direct publisher reference only when evidence_mode=evergreen_reference and content_origin=ai_original_evergreen_explainer; verify the publisher page and exact narration sentence quotes. Current-news stories still require two independent readable publisher families. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
+  "source": "Explicit creator NEXT request after PR #198 merged; malformed structured-output fallback now continues to the next approved zero-cost model",
+  "attempt": 17,
+  "retry_reason": "Retry only the blocked 2026-12-11 slots using merged PR #196 and PR #198. PR #196 provides four live-catalog-verified direct zero-priced Kilo routes plus the existing Kilo Auto and dynamic Auto routes, with a 180-second text budget. PR #198 now rejects non-JSON safety/status responses for JSON-only planner requests and continues to the next approved candidate instead of treating malformed output as success. Preserve all exact-date, topic-history, duplicate, source-page, narration, exact-quote, freshness, and story-coherence checks. Current-news stories require two independent readable publisher families. Stable evergreen explainers may use one verified authoritative direct reference only under the exact evergreen-reference mode and must pass sentence-level evidence. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
 }
