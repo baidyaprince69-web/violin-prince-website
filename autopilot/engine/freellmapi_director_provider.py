@@ -82,7 +82,7 @@ def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> l
     if text_planning:
         # Give text planning several independent direct routes before the
         # dynamic pool. Each receives an equal share of the shared time budget.
-        return [*direct[:3], REQUIRED_KILO_MODEL, "auto"]
+        return [*direct[:4], REQUIRED_KILO_MODEL, "auto"]
     # Keep the Director's established route order and bounded fallback list.
     return [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
 
