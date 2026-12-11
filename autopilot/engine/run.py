@@ -3120,9 +3120,9 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["sites.music.columbia.edu"],
                 "reference_attribution": "Columbia University, Music and Computers, Section 2.3: Sampling Theory.",
                 "core_claim": "For a band-limited signal, accurate digital representation requires a sampling rate of at least twice its highest frequency.",
-                "hook": "How often should audio take a snapshot?",
+                "hook": "How does the digital sampling rate limit recording frequencies?",
                 "narration_sentences": [
-                    "How often should audio take a snapshot?",
+                    "How does the digital sampling rate limit recording frequencies?",
                     "Sampling turns a continuous waveform into digital samples.",
                     "The sampling rate must be at least twice the highest frequency.",
                     "This rule is the Nyquist sampling theorem."
