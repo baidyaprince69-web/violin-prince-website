@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-12-umass-melody-verification",
+  "request_id": "daily-batch-2026-12-12-attempt-13-early-umass-motion-evidence",
   "production_date": "2026-12-12",
-  "requested_at_ist": "2026-12-11T22:30:00+05:30",
+  "requested_at_ist": "2026-12-11T22:45:00+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after Attempt 11 isolated a Melody source-allowlist mismatch: the verified UMassCreate Unit 14 page was rejected while the LibreTexts alternative failed article identity verification.",
-  "attempt": 12,
-  "retry_reason": "Retry only Melody Stories after approving the already verified UMassCreate Unit 14 course page for the curated seed and aligning its three exact source quotations with the reviewed 35-token narration. Preserve existing ready Music Secrets and Production Tech slots. Keep direct-publisher verification, stable source IDs, exact quote substrings, the 25-word aggregate quotation limit, exactly 35 spoken tokens, four narration sentences, sentence evidence mappings and Master Director narration bindings. Real Performance remains blocked until the original creator-recorded PCM violin take is supplied. Preparation only; no rendering, upload or publishing."
+  "source": "Creator NEXT recovery after Attempt 12 confirmed the UMassCreate page passes direct article verification but its later contour paragraph is outside the stored evidence excerpt; use exact quotes from earlier paragraphs.",
+  "attempt": 13,
+  "retry_reason": "Retry Melody Stories using only direct exact quotations from the early UMassCreate Unit 14 excerpt about repeated pitches, stepwise ascending/descending motion, and disjunct skips. The later melodic-contour paragraph was not present in the stored excerpt and caused the quotation validator to reject the plan. Keep UMassCreate as the sole approved deterministic source and LibreTexts as alternate discovery only. Preserve exactly 35 spoken tokens, four sentences, evidence for sentences 2-4, a <=25-word quote aggregate, stable source IDs, all normal source/narration/creative checks, and Master Director narration binding. Retain the previously ready Music Secrets and Production Tech plans; Real Performance remains blocked until the original creator-recorded PCM take is supplied. Preparation only; no rendering, upload or publishing."
 }
