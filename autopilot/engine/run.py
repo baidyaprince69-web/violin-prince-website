@@ -3053,7 +3053,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["unsw.edu.au"],
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
                 "reference_attribution": "University of New South Wales, Violin acoustics: an introduction.",
                 "core_claim": "The violin soundpost connects the flexible front plate with the stiffer back plate, supports the belly, and couples their vibrations.",
                 "hook": "Why does a violin hide a wooden soundpost?",
@@ -3117,7 +3117,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["columbia.edu"],
+                "allowed_publisher_domains": ["sites.music.columbia.edu"],
                 "reference_attribution": "Columbia University, Music and Computers, Section 2.3: Sampling Theory.",
                 "core_claim": "For a band-limited signal, accurate digital representation requires a sampling rate of at least twice its highest frequency.",
                 "hook": "How often should audio take a snapshot?",
@@ -3181,7 +3181,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["libretexts.org"],
+                "allowed_publisher_domains": ["human.libretexts.org"],
                 "reference_attribution": "Catherine Schmidt-Jones, Understanding Basic Music Theory, 4.3: Melody, Humanities LibreTexts (CC BY 3.0).",
                 "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
                 "hook": "Why can two melodies have different shapes?",
