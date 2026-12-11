@@ -449,26 +449,42 @@ def build_curated_deterministic_evergreen_plan(
     seed: dict[str, Any],
     source_group: dict[str, Any],
 ) -> dict[str, Any]:
-    """Build the reviewed melody explainer from one verified LibreTexts article."""
+    """Build a reviewed curated story from one verified authoritative reference."""
     specification = seed.get("deterministic_fallback") if isinstance(seed, dict) else None
+    allowed_slots = {
+        slot: set(story_types) for slot, story_types in SLOT_STORY_TYPES.items()
+    }
+    allowed_domains = {
+        engine._normalized_publisher_domain(value)
+        for value in (specification.get("allowed_publisher_domains", []) if isinstance(specification, dict) else [])
+        if engine._normalized_publisher_domain(value)
+    }
     if (
-        slot_id != "melody-stories"
+        slot_id not in allowed_slots
         or not isinstance(specification, dict)
         or specification.get("content_origin") != "curated_deterministic_evergreen_explainer"
+        or str(seed.get("story_type") or "") not in allowed_slots.get(slot_id, set())
+        or not allowed_domains
     ):
         raise GlobalDirectorBatchError("No approved deterministic editorial fallback exists for this seed.")
+
+    def approved_publisher(item: dict[str, Any]) -> bool:
+        host = engine._normalized_publisher_domain(
+            item.get("publisher_domain") or item.get("url", "")
+        )
+        return any(host == domain or host.endswith("." + domain) for domain in allowed_domains)
 
     sources = [
         dict(item) for item in source_group.get("sources", [])
         if isinstance(item, dict)
-        and str(item.get("publisher_domain") or "").casefold().endswith("libretexts.org")
+        and approved_publisher(item)
         and item.get("article_page_verified") is True
         and engine._evergreen_reference_eligibility(item)[0]
         and engine._is_authoritative_evergreen_reference(item.get("publisher_domain") or item.get("url", ""))
     ]
     if len(sources) != 1:
         raise GlobalDirectorBatchError(
-            "The curated melody fallback requires exactly one directly verified authoritative LibreTexts reference."
+            "The curated deterministic fallback requires exactly one directly verified authoritative source from its approved publisher domain."
         )
     source = sources[0]
     source_id = str(source.get("source_id") or "").strip()
@@ -520,8 +536,10 @@ def build_curated_deterministic_evergreen_plan(
         "core_claim": str(specification.get("core_claim") or "").strip(),
         "hook": str(specification.get("hook") or sentences[0]),
         "description": (
-            "An original Violin Prince music-theory explainer based on Catherine Schmidt-Jones, "
-            "Understanding Basic Music Theory, section 4.3, Humanities LibreTexts (CC BY 3.0)."
+            "An original Violin Prince educational music explainer based on "
+            + str(specification.get("reference_attribution") or source.get("title") or "the selected authoritative reference")
+            + " "
+            + str(source.get("url") or "")
         ),
         "hashtags": ["#Violin", "#Melody", "#MusicTheory", "#ViolinPrince"],
         "narrative_style": "documentary",
@@ -539,9 +557,9 @@ def build_curated_deterministic_evergreen_plan(
         "publish_metadata": {
             "title": title,
             "description": (
-                "A visual guide to melodic contour: how a melody's pitches rise and fall. "
-                "Reference: Catherine Schmidt-Jones, Understanding Basic Music Theory, 4.3: Melody, "
-                "Humanities LibreTexts (CC BY 3.0). " + str(source.get("url") or "")
+                str(plan.get("description") or "")
+                + " "
+                + str(source.get("url") or "")
             ),
             "tags": ["melodic contour", "melody", "music theory", "violin", "Violin Prince"],
             "category_id": "10",
@@ -1168,11 +1186,22 @@ def build_global_director_batch(
                     except Exception as planner_error:
                         if not _can_use_curated_deterministic_seed_fallback(seed, planner_error):
                             raise
+                        fallback_domains = {
+                            engine._normalized_publisher_domain(value)
+                            for value in seed.get("deterministic_fallback", {}).get("allowed_publisher_domains", [])
+                            if engine._normalized_publisher_domain(value)
+                        }
                         fallback_sources = [
                             item for item in expanded_references
                             if isinstance(item, dict)
-                            and str(item.get("publisher_domain") or "").casefold().endswith("libretexts.org")
                             and item.get("article_page_verified") is True
+                            and any(
+                                (
+                                    engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")) == domain
+                                    or engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")).endswith("." + domain)
+                                )
+                                for domain in fallback_domains
+                            )
                         ]
                         fallback_group = engine.build_evergreen_reference_story_group(
                             seed["topic"], fallback_sources, as_of=now
