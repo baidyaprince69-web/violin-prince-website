@@ -435,7 +435,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             item for item in seed["reference_urls"]
             if engine._normalized_publisher_domain(item["url"]) == "human.libretexts.org"
         )
-        self.assertEqual(reference["title"], "4.3: Melody")
+        self.assertEqual(reference["title"], "4.3: Melody - Humanities LibreTexts")
         html = (
             "<html><head><title>4.3: Melody - Humanities LibreTexts</title>"
             "<meta property='og:type' content='article'></head>"
