@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-10-after-pr216",
+  "request_id": "daily-batch-2026-12-12-attempt-11-stable-source-ids",
   "production_date": "2026-12-12",
   "requested_at_ist": "2026-12-11T19:04:46+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after PR #216 direct curated-source path merged; supersede stale attempt-9 educational plans and rebuild verified educational slots.",
-  "attempt": 10,
-  "retry_reason": "Rebuild the superseded Music Secrets, Production Tech and Melody Stories packages on current main using the reviewed exact-host deterministic source path. Enforce four narration sentences, exactly 35 spoken tokens, exact source evidence for sentences 2–4, a maximum of 25 quoted words total, and matching Master Director narration bindings. Real Performance remains creator-recording-only until the actual PCM violin take is supplied. Preparation only; no rendering, upload or publishing."
+  "source": "Creator NEXT recovery after Attempt 10 exposed missing stable source IDs on curated reference leads and a mismatched Melody chapter title; rebuild after resolver fixes.",
+  "attempt": 11,
+  "retry_reason": "Retry all three educational slots after assigning deterministic URL-derived SRC identifiers to every curated reference lead and matching the LibreTexts title to its exact chapter heading, 4.3: Melody. Keep direct-publisher page verification, exact quotations, 25-word aggregate quotation limit, exactly 35 spoken tokens, four narration sentences, evidence mappings and Director binding checks. Real Performance remains blocked until the original creator-recorded PCM violin take is supplied. Preparation only; no rendering, upload or publishing."
 }

@@ -1,6 +1,7 @@
 """Offline contract tests for unattended Global Director batch preparation."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -415,6 +416,37 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 self.assertLessEqual(quoted_words, 25)
                 if case["slot"] == "music-secrets":
                     self.assertEqual(quoted_words, 23)
+
+
+    def test_curated_reference_leads_receive_stable_source_ids(self):
+        seed = engine.curated_evergreen_story_seeds("production-tech")[0]
+        leads = generator.build_curated_reference_leads(seed)
+        self.assertEqual(len(leads), len(seed["reference_urls"]))
+        for reference, lead in zip(seed["reference_urls"], leads):
+            stable_url = engine.source_key(reference["url"])
+            digest = hashlib.sha256(stable_url.encode("utf-8")).hexdigest()[:16].upper()
+            self.assertEqual(lead["source_id"], "SRC_" + digest)
+            self.assertEqual(lead["url"], reference["url"])
+            self.assertTrue(lead["publisher_domain"])
+
+    def test_libretexts_seed_title_matches_the_verified_chapter_heading(self):
+        seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
+        reference = next(
+            item for item in seed["reference_urls"]
+            if engine._normalized_publisher_domain(item["url"]) == "human.libretexts.org"
+        )
+        self.assertEqual(reference["title"], "4.3: Melody - Humanities LibreTexts")
+        html = (
+            "<html><head><title>4.3: Melody - Humanities LibreTexts</title>"
+            "<meta property='og:type' content='article'></head>"
+            "<body><h1>4.3: Melody</h1><p>Melody is one of the most basic elements of music. "
+            "A note is a sound with a particular pitch and duration. A series of notes forms a melody.</p></body></html>"
+        )
+        metadata = engine.extract_article_page_metadata(html)
+        self.assertTrue(
+            engine._article_page_verified({"title": reference["title"]}, reference["url"], html, metadata)
+        )
+
 
     def test_verified_curated_seed_is_used_before_ai_narration_rewrite(self):
         seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
