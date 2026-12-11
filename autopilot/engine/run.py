@@ -3171,7 +3171,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
                 {
-                    "title": "4.3: Melody — Understanding Basic Music Theory",
+                    "title": "4.3: Melody",
                     "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
                 },
                 {
