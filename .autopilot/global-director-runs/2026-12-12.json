@@ -54,21 +54,24 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T11:23:19.123277+00:00",
+  "progress_updated_at": "2026-12-11T11:35:32.311941+00:00",
   "research_item_count": 52,
-  "eligible_research_item_count": 55,
+  "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
   "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
-  "verified_story_group_count": 1,
+  "verified_story_group_count": 2,
   "selected_story_group_ids": [
+    "EVERGREEN_208E4C43DA13",
     "EVERGREEN_22197F9FCE2B"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -400,6 +403,24 @@
       "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
       "publisher_domain": "",
       "published_at": ""
+    },
+    {
+      "title": "7.1 The Nyquist-Shannon sampling theorem",
+      "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+      "publisher_domain": "cs.cmu.edu",
+      "published_at": ""
+    },
+    {
+      "title": "Section 2.3: Sampling Theory",
+      "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+      "publisher_domain": "sites.music.columbia.edu",
+      "published_at": ""
+    },
+    {
+      "title": "3.2 Sampling and quantisation",
+      "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
+      "publisher_domain": "",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -429,6 +450,33 @@
           "published_at": ""
         }
       ]
+    },
+    {
+      "group_id": "EVERGREEN_208E4C43DA13",
+      "topic_hint": "How digital audio sampling sets the highest frequency a recording can represent",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_60036DF1A1EBC17B",
+        "SRC_D01911AB1496F0A2"
+      ],
+      "publisher_families": [
+        "cmu.edu",
+        "columbia.edu"
+      ],
+      "sources": [
+        {
+          "title": "Section 2.3: Sampling Theory",
+          "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+          "publisher_domain": "sites.music.columbia.edu",
+          "published_at": ""
+        },
+        {
+          "title": "7.1 The Nyquist-Shannon sampling theorem",
+          "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+          "publisher_domain": "cs.cmu.edu",
+          "published_at": ""
+        }
+      ]
     }
   ],
   "slots": [
@@ -436,9 +484,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: Local FreeLLMAPI request failed: timed out"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in under a minute. Add keys from more providers in Keys.; auto: FreeLLMAPI request time budget expired."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "9d5374a9286f28ca0cf715dc3429030d92f55ec14b9d817376469e25f43b3d3b"
+  "batch_sha256": "46a89a77c6d5fd22db4ff71efd822102b3be8b4dd2afe9aaa22867d115502c49"
 }
