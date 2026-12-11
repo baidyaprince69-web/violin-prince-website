@@ -3078,7 +3078,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
     "melody-stories": [
         {
             "story_type": "melody_and_composition",
-            "topic": "How melodic contour shows the rise, fall and direction changes in a melody",
+            "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
             "title": "The Shape Hidden Inside a Melody",
             "description": "melodic contour melody shape ascending descending music theory",
             "reference_urls": [
@@ -3087,10 +3087,54 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
                 {
+                    "title": "4.3: Melody — Understanding Basic Music Theory",
+                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+                },
+                {
                     "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
                     "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
                 },
             ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
+                "hook": "Why can two melodies have different shapes?",
+                "narration_sentences": [
+                    "Why can two melodies have different shapes?",
+                    "Melodic contour describes the shape created by changing pitches.",
+                    "A melody's pitches may rise or fall as the notes progress.",
+                    "Listeners can describe that shape with simple words."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "the contour or shape of the melodic line"},
+                    {"sentence_number": 3, "quote": "pitches may go up or down slowly or quickly"},
+                    {"sentence_number": 4, "quote": "describe the shape of a melody verbally"}
+                ],
+                "scenes": [
+                    {
+                        "id": "contour-hook",
+                        "caption": "ONE MELODY, MANY SHAPES",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration. A single abstract amber line curves upward and downward through deep negative space, visualizing melodic contour without showing a real song, quoted notation, lyrics, numbers or a recognisable composition. Warm walnut shadows, copper light, restrained ivory accents.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "pitch-direction",
+                        "caption": "PITCH CAN RISE OR FALL",
+                        "image_prompt": "Vertical 9:16 cinematic editorial music-theory visualization. Three distinct abstract lines show rising, falling and gently changing pitch direction as visual metaphors only; no note names, measured values, quoted notation or copied melody. Clear depth, premium 2D linework, dark walnut, copper and warm ivory.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "violin-contour-payoff",
+                        "caption": "HEAR THE SHAPE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist and bow on a cinematic diagonal, with an original abstract rising-then-falling contour line moving beside the instrument. Keep this clearly illustrative, not a claim of live recorded footage. No text box, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated violin-performance insert with an abstract rising-then-falling contour beside the instrument, clearly distinguishing the visual metaphor from an actual creator recording."
+            }
         },
     ],
 }
