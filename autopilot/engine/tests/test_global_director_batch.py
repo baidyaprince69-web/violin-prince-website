@@ -262,6 +262,114 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 )
                 self.assertLessEqual(quoted_words, 25)
 
+    def test_curated_deterministic_seeds_bind_directly_without_ai_topic_grouping(self):
+        cases = [
+            {
+                "slot": "music-secrets",
+                "source_id": "UNSW_SOUNDPOST",
+                "domain": "phys.unsw.edu.au",
+                "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                "evidence_text": (
+                    "The soundpost is a small post connecting the relatively flexible belly plate "
+                    "of the violin to the much stiffer back plate. It also couples the vibrations "
+                    "of the plates and helps prevent the belly from collapsing under pressure."
+                ),
+            },
+            {
+                "slot": "production-tech",
+                "source_id": "COLUMBIA_SAMPLING",
+                "domain": "sites.music.columbia.edu",
+                "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+                "evidence_text": (
+                    "We sample a continuous waveform to represent it digitally. The Nyquist sampling "
+                    "theorem says the sampling rate needs to be at least twice the highest frequency "
+                    "contained in the signal for an accurate representation."
+                ),
+            },
+            {
+                "slot": "melody-stories",
+                "source_id": "LIBRETEXTS_MELODY",
+                "domain": "human.libretexts.org",
+                "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
+                "evidence_text": (
+                    "Such a line gives the contour or shape of the melodic line. "
+                    "As the melody progresses, the pitches may go up or down slowly or quickly. "
+                    "You can also describe the shape of a melody verbally."
+                ),
+            },
+        ]
+        for case in cases:
+            with self.subTest(slot=case["slot"]):
+                seed = engine.curated_evergreen_story_seeds(case["slot"])[0]
+                source = {
+                    "source_id": case["source_id"],
+                    "title": "Verified authoritative reference for " + case["slot"],
+                    "url": case["url"],
+                    "publisher_domain": case["domain"],
+                    "article_page_verified": True,
+                    "article_page_kind": "article",
+                    "evidence_text": case["evidence_text"],
+                }
+                with (
+                    patch.object(
+                        generator,
+                        "validate_and_enrich_plan",
+                        side_effect=lambda plan, src=source: (plan, [src]),
+                    ),
+                    patch.object(
+                        engine,
+                        "build_evergreen_reference_story_group",
+                        side_effect=AssertionError("curated plans must bypass generic AI topic relevance grouping"),
+                    ),
+                    patch.object(
+                        engine,
+                        "make_plan",
+                        side_effect=AssertionError("curated plans must not call the AI story planner"),
+                    ),
+                ):
+                    plan, group = generator.build_curated_deterministic_plan_from_references(
+                        case["slot"],
+                        "2026-12-04",
+                        seed,
+                        [source],
+                    )
+                self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
+                self.assertEqual(group["selection_mode"], "curated_exact_host_source")
+                self.assertEqual(group["sources"], [source])
+                self.assertTrue(_is_evergreen_reference_plan(plan))
+                self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+                self.assertEqual(engine.validate_creative_plan(plan), [])
+                self.assertEqual(
+                    [record["sentence_number"] for record in plan["narration_evidence"]],
+                    [2, 3, 4],
+                )
+                self.assertTrue(all(
+                    record["quote"].casefold() in source["evidence_text"].casefold()
+                    for record in plan["narration_evidence"]
+                ))
+
+    def test_curated_deterministic_source_group_rejects_unapproved_publisher(self):
+        seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        source = {
+            "source_id": "UNAPPROVED",
+            "title": "Unapproved violin article",
+            "url": "https://example.com/violin-soundpost",
+            "publisher_domain": "example.com",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "evidence_text": (
+                "A readable article body about violin soundpost construction, plate vibration "
+                "and instrument acoustics with enough explanatory content."
+            ),
+        }
+        with self.assertRaisesRegex(
+            generator.GlobalDirectorBatchError,
+            "exactly one direct, readable article",
+        ):
+            generator.build_curated_deterministic_source_group(
+                "music-secrets", seed, [source]
+            )
+
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
             "group_id": "DJAY_TRACKSENSE",
