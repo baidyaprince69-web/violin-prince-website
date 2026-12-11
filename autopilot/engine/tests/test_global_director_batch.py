@@ -16,7 +16,8 @@ sys.path.insert(0, str(ENGINE))
 
 import run as engine  # noqa: E402
 import global_director_batch as generator  # noqa: E402
-from master_creative_director import DIRECTOR_CONTRACT_VERSION  # noqa: E402
+from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
+from master_creative_director import DIRECTOR_CONTRACT_VERSION, require_valid_director_plan  # noqa: E402
 from slot_registry import SLOT_CATALOG, load_daily_batch  # noqa: E402
 
 
@@ -39,6 +40,79 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
+
+    def test_deterministic_director_fallback_passes_procedural_contract_without_new_facts(self):
+        plan = {
+            "title": "A Melody's Hidden Contour",
+            "topic": "How melodic contour shapes the rise and fall of a phrase",
+            "hook": "Why do melodies have different shapes?",
+            "core_claim": "Melodic contour describes the relative rise and fall of pitches in a melody.",
+            "narration_script": (
+                "Why do melodies have different shapes? "
+                "Melodic contour describes the relative rise and fall of pitches. "
+                "A melody can move upward, downward, or repeat a pitch. "
+                "Those movements create a shape listeners can recognize."
+            ),
+            "target_duration_seconds": 24,
+            "cover_payoff": "Use an original short violin phrase that visibly rises and then falls.",
+            "scenes": [
+                {"caption": "A melodic line begins", "visual_mode": "macro_illustration"},
+                {"caption": "Pitch movement creates a contour", "visual_mode": "melody_map"},
+                {"caption": "Hear the shape in a violin phrase", "visual_mode": "cover_performance"},
+            ],
+        }
+        source_context = {
+            "title": plan["title"],
+            "topic": plan["topic"],
+            "core_claim": plan["core_claim"],
+            "hook": plan["hook"],
+            "narration_script": plan["narration_script"],
+            "target_duration_seconds": 24,
+        }
+
+        director = generator.build_deterministic_director_fallback(
+            plan,
+            source_context=source_context,
+            fallback_reason="HTTP 429 anonymous provider pool temporarily paused",
+        )
+        require_valid_director_plan(director)
+
+        self.assertEqual(director["render_mode"], "procedural_2d")
+        self.assertEqual(director["story_understanding"]["central_truth"], plan["core_claim"])
+        self.assertEqual(director["storyboard"]["duration_seconds"], 24)
+        self.assertEqual(len(director["storyboard"]["shots"]), 6)
+        self.assertEqual(
+            director["_director_provider"]["provider"],
+            "deterministic_procedural_fallback",
+        )
+        self.assertTrue(all(
+            shot["narration_cue"] in engine.narration_sentences(plan["narration_script"])
+            for shot in director["storyboard"]["shots"]
+        ))
+        self.assertEqual(
+            sum(1 for shot in director["storyboard"]["shots"] if shot["character_action"]["visible"]),
+            3,
+        )
+        self.assertEqual(
+            director["storyboard"]["shots"][-1]["transition_to_next"],
+            "none",
+        )
+
+    def test_deterministic_director_fallback_rejects_missing_story_beats(self):
+        with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "four validated narration"):
+            generator.build_deterministic_director_fallback(
+                {"narration_script": "A sentence. Only two."},
+                source_context={},
+                fallback_reason="HTTP 429",
+            )
+
+    def test_director_fallback_only_handles_transient_provider_availability_failures(self):
+        self.assertTrue(generator._is_transient_director_provider_failure(
+            FreeLLMAPIError("All FreeLLMAPI Director model candidates failed safely: HTTP 429 provider free limits.")
+        ))
+        self.assertFalse(generator._is_transient_director_provider_failure(
+            FreeLLMAPIError("Director response failed the shared v3 schema.")
+        ))
 
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
