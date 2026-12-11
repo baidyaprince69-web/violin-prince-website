@@ -1012,6 +1012,28 @@
           "source_eligibility": "direct_publisher_article",
           "link_type": "publisher_article",
           "source_id": "SRC_6E1093ED907ACF59"
+        },
+        {
+          "title": "4.3: Melody",
+          "summary": "Humanities LibreTexts section explaining melodic contour, stepwise or conjunct motion, and disjunct leaps.",
+          "evidence_text": "Melody is one of the most basic elements of music. A note is a sound with a particular pitch and duration. String a series of notes together, one after the other, and you have a melody. As the melody progresses, the pitches may go up or down slowly or quickly. Such a line gives the contour or shape of the melodic line. A melody that rises and falls slowly, with only small pitch changes between one note and the next, is conjunct. One may also speak of such a melody in terms of step-wise or scalar motion, since most of the intervals in the melody are half or whole steps or are part of a scale. A melody that rises and falls quickly, with large intervals between one note and the next, is a disjunct melody. One may also speak of leaps in the melody.",
+          "publisher_name": "Humanities LibreTexts",
+          "publisher_home": "https://human.libretexts.org",
+          "publisher_domain": "human.libretexts.org",
+          "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+          "date": "",
+          "source": "",
+          "published_at_utc": "",
+          "publication_date_source": "",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "source_url_original": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+          "publisher_resolution_status": "direct_publisher_url",
+          "publisher_resolution_error": "",
+          "source_eligibility": "direct_publisher_article",
+          "link_type": "publisher_article",
+          "source_id": "SRC_LIBRETEXTS_MELODY_903",
+          "license": "CC BY 3.0"
         }
       ],
       "timeline": [
@@ -1041,24 +1063,28 @@
         "group_id": "EVERGREEN_104FC0ADDEBA",
         "topic_hint": "How melodic contour gives a melody its shape through rising and falling pitches",
         "publisher_families": [
+          "libretexts.org",
           "umasscreate.net"
         ],
-        "independent_publisher_count": 1,
+        "independent_publisher_count": 2,
         "source_ids": [
-          "SRC_6E1093ED907ACF59"
+          "SRC_6E1093ED907ACF59",
+          "SRC_LIBRETEXTS_MELODY_903"
         ],
         "verified_source_ids": [
-          "SRC_6E1093ED907ACF59"
+          "SRC_6E1093ED907ACF59",
+          "SRC_LIBRETEXTS_MELODY_903"
         ]
       },
       "narration_script": "Why does melody trace a musical shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
       "source_reference_hints": [
-        "SRC_6E1093ED907ACF59"
+        "SRC_6E1093ED907ACF59",
+        "SRC_LIBRETEXTS_MELODY_903"
       ],
       "source_resolution": {
         "status": "seed_sources_resolved",
-        "seed_direct_source_count": 1,
-        "note": "Only direct publisher articles with readable evidence can enter the final package. Discovery-only links are search leads, not citations."
+        "seed_direct_source_count": 2,
+        "note": "Two independently hosted direct publisher articles with readable evidence support the melody explainer; discovery-only leads remain excluded."
       },
       "creative_direction_version": "music-facts-premium-editorial-2d-v3",
       "channel_fit": {
