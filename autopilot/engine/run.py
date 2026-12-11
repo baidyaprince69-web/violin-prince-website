@@ -3174,27 +3174,23 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "title": "4.3: Melody - Humanities LibreTexts",
                     "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
                 },
-                {
-                    "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
-                    "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
-                },
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["human.libretexts.org"],
-                "reference_attribution": "Catherine Schmidt-Jones, Understanding Basic Music Theory, 4.3: Melody, Humanities LibreTexts (CC BY 3.0).",
+                "allowed_publisher_domains": ["fundamentalsofmusictheory.umasscreate.net"],
+                "reference_attribution": "Fundamentals of Theory (An Introduction), Unit 14: Melody, course resources for Music 110, UMassCreate.",
                 "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
-                "hook": "Why can two melodies have different shapes?",
+                "hook": "Why do melodies have different recognizable shapes?",
                 "narration_sentences": [
-                    "Why can two melodies have different shapes?",
-                    "Melodic contour describes the shape created by changing pitches.",
-                    "A melody's pitches may rise or fall as the notes progress.",
-                    "Listeners can describe that shape with simple words."
+                    "Why do melodies have different recognizable shapes?",
+                    "Contour is the relative up-and-down motion of a recognizable melody.",
+                    "Stepwise motion can be ascending or descending.",
+                    "A melody can preserve its original contour while changing other features."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "the contour or shape of the melodic line"},
-                    {"sentence_number": 3, "quote": "pitches may go up or down slowly or quickly"},
-                    {"sentence_number": 4, "quote": "describe the shape of a melody verbally"}
+                    {"sentence_number": 2, "quote": "the relative up-and-down motion"},
+                    {"sentence_number": 3, "quote": "the direction of this motion as ascending or descending"},
+                    {"sentence_number": 4, "quote": "preserving their contour but changing other features"}
                 ],
                 "scenes": [
                     {
