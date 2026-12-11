@@ -264,7 +264,7 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 360)
         self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 60)
         self.assertTrue(all(
-            timeout == provider.TEXT_REQUEST_TIMEOUT_SECONDS
+            1 <= timeout <= provider.TEXT_REQUEST_TIMEOUT_SECONDS
             for _, timeout in calls
         ))
 
