@@ -123,7 +123,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T14:49:56.005009+00:00",
+  "progress_updated_at": "2026-12-11T14:49:58.917750+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -132,11 +132,13 @@
   "verified_story_group_count": 0,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -464,9 +466,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: The curated authoritative article is missing a stable source ID or URL."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: The curated authoritative article is missing a stable source ID or URL."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "9a0fc68e6600074e14205f99f12f3363f458dc872ed12ad9f064d177bce2834c"
+  "batch_sha256": "248f447ed738a49edec8b9b3d0980430e1d89fd64682e24e237fc1f943690fcb"
 }
