@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T11:37:32.980187+00:00",
+  "progress_updated_at": "2026-12-11T11:37:34.721027+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -67,13 +67,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -496,6 +498,11 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for melody-stories: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
