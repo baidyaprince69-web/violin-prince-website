@@ -926,7 +926,7 @@
         "#Violin"
       ],
       "narration_sentences": [
-        "Why does melody trace a shape?",
+        "Why does melody trace a musical shape?",
         "Melody is a succession of pitches.",
         "Each pitch repeats, moves by step, or skips ahead.",
         "Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
@@ -1051,7 +1051,7 @@
           "SRC_6E1093ED907ACF59"
         ]
       },
-      "narration_script": "Why does melody trace a shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+      "narration_script": "Why does melody trace a musical shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
       "source_reference_hints": [
         "SRC_6E1093ED907ACF59"
       ],
