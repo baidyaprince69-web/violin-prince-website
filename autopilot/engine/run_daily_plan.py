@@ -263,8 +263,8 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
     evergreen_reference_mode = _is_evergreen_reference_plan(plan)
     if declares_evergreen and not evergreen_reference_mode:
         raise engine.PipelineError(
-            "Evergreen source mode requires both evidence_mode='evergreen_reference' and an approved AI-original or curated-deterministic content_origin. "
-            "content_origin='ai_original_evergreen_explainer'."
+            "Evergreen source mode requires both evidence_mode='evergreen_reference' and a supported content_origin "
+            "(ai_original_evergreen_explainer or curated_deterministic_evergreen_explainer)."
         )
     minimum_publishers = 1 if evergreen_reference_mode else 2
     raw_sources = plan.get("sources")
