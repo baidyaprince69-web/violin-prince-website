@@ -3170,6 +3170,10 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "title": "Melodic Motion",
                     "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
                 },
+                {
+                    "title": "4.3: Melody - Humanities LibreTexts",
+                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
+                },
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
