@@ -478,8 +478,9 @@ def build_curated_deterministic_evergreen_plan(
         dict(item) for item in source_group.get("sources", [])
         if isinstance(item, dict)
         and approved_publisher(item)
+        and engine.is_direct_publisher_article(item)
         and item.get("article_page_verified") is True
-        and engine._evergreen_reference_eligibility(item)[0]
+        and len(str(item.get("evidence_text") or "").strip()) >= 120
         and engine._is_authoritative_evergreen_reference(item.get("publisher_domain") or item.get("url", ""))
     ]
     if len(sources) != 1:
