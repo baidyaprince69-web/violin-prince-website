@@ -557,7 +557,7 @@ def build_curated_deterministic_evergreen_plan(
         "publish_metadata": {
             "title": title,
             "description": (
-                str(plan.get("description") or "")
+                str(specification.get("reference_attribution") or source.get("title") or "")
                 + " "
                 + str(source.get("url") or "")
             ),
