@@ -23,11 +23,11 @@
       "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
       "narration_sentences": [
         "Why does the violin hide a wooden soundpost?",
-        "A typical post is a spruce cylinder fitted between the plates.",
+        "A typical post is a spruce cylinder very carefully fitted between the plates.",
         "Friction keeps the soundpost in place.",
         "That allows small adjustments to position and tightness."
       ],
-      "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness.",
+      "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -237,7 +237,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_ED8344ED75586208",
@@ -298,7 +298,7 @@
             "musical payoff"
           ],
           "key_revelations": [
-            "A typical post is a spruce cylinder fitted between the plates.",
+            "A typical post is a spruce cylinder very carefully fitted between the plates.",
             "Friction keeps the soundpost in place.",
             "That allows small adjustments to position and tightness."
           ]
@@ -320,12 +320,12 @@
           "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
         },
         "storyboard": {
-          "duration_seconds": 24.0,
+          "duration_seconds": 24,
           "shots": [
             {
               "id": "fallback-shot-01",
-              "start_seconds": 0.0,
-              "end_seconds": 4.0,
+              "start_seconds": 0,
+              "end_seconds": 4,
               "purpose": "hook",
               "visual_subject": "The opening question in one moving musical line",
               "setting": "A dark concert stage with deep negative space and one warm focal light.",
@@ -352,18 +352,18 @@
                     "kind": "light_streak",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 34.0,
+                    "size": 34,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "opening-pulse",
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.5,
-                    "size": 42.0,
+                    "size": 42,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -376,7 +376,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -389,8 +389,8 @@
             },
             {
               "id": "fallback-shot-02",
-              "start_seconds": 4.0,
-              "end_seconds": 8.0,
+              "start_seconds": 4,
+              "end_seconds": 8,
               "purpose": "context",
               "visual_subject": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading",
               "setting": "An abstract close-up environment built around a single amber motion path.",
@@ -417,7 +417,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.44,
-                    "size": 56.0,
+                    "size": 56,
                     "color": "#B86F45",
                     "motion": "sway",
                     "depth_plane": "midground",
@@ -428,7 +428,7 @@
                     "kind": "spark",
                     "x": 0.73,
                     "y": 0.32,
-                    "size": 18.0,
+                    "size": 18,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -441,21 +441,21 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
                 }
               },
               "transition_to_next": "whip_pan",
-              "narration_cue": "A typical post is a spruce cylinder fitted between the plates.",
+              "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
             {
               "id": "fallback-shot-03",
-              "start_seconds": 8.0,
-              "end_seconds": 12.0,
+              "start_seconds": 8,
+              "end_seconds": 12,
               "purpose": "reveal",
               "visual_subject": "FRICTION HOLDS THE POST — the central mechanism",
               "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
@@ -482,7 +482,7 @@
                     "kind": "comet",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 30.0,
+                    "size": 30,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
@@ -493,7 +493,7 @@
                     "kind": "orb",
                     "x": 0.68,
                     "y": 0.48,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -506,21 +506,21 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
                 }
               },
               "transition_to_next": "dissolve",
-              "narration_cue": "A typical post is a spruce cylinder fitted between the plates.",
+              "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
             {
               "id": "fallback-shot-04",
-              "start_seconds": 12.0,
-              "end_seconds": 16.0,
+              "start_seconds": 12,
+              "end_seconds": 16,
               "purpose": "explanation",
               "visual_subject": "FRICTION HOLDS THE POST — the wider relationship",
               "setting": "A layered night-city environment with separated foreground and background movement.",
@@ -547,7 +547,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 72.0,
+                    "size": 72,
                     "color": "#B86F45",
                     "motion": "orbit",
                     "depth_plane": "midground",
@@ -558,7 +558,7 @@
                     "kind": "particle",
                     "x": 0.82,
                     "y": 0.26,
-                    "size": 12.0,
+                    "size": 12,
                     "color": "#E7D6B5",
                     "motion": "drift",
                     "depth_plane": "background",
@@ -571,7 +571,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -584,8 +584,8 @@
             },
             {
               "id": "fallback-shot-05",
-              "start_seconds": 16.0,
-              "end_seconds": 20.0,
+              "start_seconds": 16,
+              "end_seconds": 20,
               "purpose": "payoff",
               "visual_subject": "HEAR THE BODY RESPOND — an illustrated violin payoff",
               "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
@@ -612,7 +612,7 @@
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.46,
-                    "size": 52.0,
+                    "size": 52,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -623,7 +623,7 @@
                     "kind": "light_streak",
                     "x": 0.2,
                     "y": 0.66,
-                    "size": 28.0,
+                    "size": 28,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -636,7 +636,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -649,8 +649,8 @@
             },
             {
               "id": "fallback-shot-06",
-              "start_seconds": 20.0,
-              "end_seconds": 24.0,
+              "start_seconds": 20,
+              "end_seconds": 24,
               "purpose": "ending",
               "visual_subject": "The complete idea resolves into one final musical image",
               "setting": "An abstract final stage where the approved story beats resolve into one composition.",
@@ -677,7 +677,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 66.0,
+                    "size": 66,
                     "color": "#B86F45",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -688,7 +688,7 @@
                     "kind": "spark",
                     "x": 0.78,
                     "y": 0.3,
-                    "size": 16.0,
+                    "size": 16,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -701,7 +701,7 @@
                 "gesture": "violin_performance",
                 "expression": "happy",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -748,7 +748,7 @@
           "slot_id": "music-secrets",
           "title": "The Violin's Hidden Soundpost",
           "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
-          "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness."
+          "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness."
         }
       }
     },

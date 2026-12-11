@@ -3059,7 +3059,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "hook": "Why does the violin hide a wooden soundpost?",
                 "narration_sentences": [
                     "Why does the violin hide a wooden soundpost?",
-                    "A typical post is a spruce cylinder fitted between the plates.",
+                    "A typical post is a spruce cylinder very carefully fitted between the plates.",
                     "Friction keeps the soundpost in place.",
                     "That allows small adjustments to position and tightness."
                 ],
