@@ -17,6 +17,7 @@ import run as engine  # noqa: E402
 from scheduled_story_builder import (  # noqa: E402
     SLOT_STORY_TYPES,
     _empty_batch,
+    _performance_recording_path,
     build_scheduled_batch,
 )
 
@@ -44,6 +45,28 @@ class ScheduledStoryBuilderTests(unittest.TestCase):
             encoding="utf-8",
         )
         return path
+
+    def test_creator_recording_default_uses_runner_temp_not_public_repo_assets(self):
+        runner_temp = self.root / "runner-temp"
+        with patch.dict(os.environ, {
+            "RUNNER_TEMP": str(runner_temp),
+            "VIOLIN_RECORDING_PATH": "",
+        }, clear=True):
+            resolved = _performance_recording_path()
+
+        self.assertEqual(
+            resolved,
+            runner_temp / "violin-prince-private-audio" / "violin-performance.wav",
+        )
+        self.assertFalse(resolved.is_relative_to(ENGINE))
+
+    def test_explicit_creator_recording_path_overrides_private_temp_default(self):
+        private_take = self.root / "private-workspace" / "creator-take.wav"
+        with patch.dict(os.environ, {
+            "RUNNER_TEMP": str(self.root / "runner-temp"),
+            "VIOLIN_RECORDING_PATH": str(private_take),
+        }, clear=True):
+            self.assertEqual(_performance_recording_path(), private_take)
 
     def test_empty_batch_has_exactly_the_four_canonical_blocked_slots(self):
         batch = _empty_batch("2026-11-24")
