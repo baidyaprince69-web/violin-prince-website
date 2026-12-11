@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-9-after-pr215",
+  "request_id": "daily-batch-2026-12-12-attempt-10-after-pr216",
   "production_date": "2026-12-12",
   "requested_at_ist": "2026-12-11T19:04:46+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after PR #215 source-quotation fix merged and post-merge CI passed.",
-  "attempt": 9,
-  "retry_reason": "Retry only blocked slots after PR #215 corrected Music Secrets evidence to three exact quotations from the opening, bounded publisher excerpt: the spruce-cylinder description, friction-held position, and small adjustments to position and tightness. All quotations must remain exact, within 25 quoted words total, and tied to the directly verified Euphonics article. The source-backed curated narration is preferred before any AI rewrite; exact source, narration and creative checks remain mandatory. Preserve the two previously ready slots. Real Performance still requires the actual creator-recorded PCM violin take. Preparation only; no rendering, upload or publishing."
+  "source": "Creator NEXT recovery after PR #216 direct curated-source path merged; supersede stale attempt-9 educational plans and rebuild verified educational slots.",
+  "attempt": 10,
+  "retry_reason": "Rebuild the superseded Music Secrets, Production Tech and Melody Stories packages on current main using the reviewed exact-host deterministic source path. Enforce four narration sentences, exactly 35 spoken tokens, exact source evidence for sentences 2–4, a maximum of 25 quoted words total, and matching Master Director narration bindings. Real Performance remains creator-recording-only until the actual PCM violin take is supplied. Preparation only; no rendering, upload or publishing."
 }

@@ -1159,5 +1159,28 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             )
 
 
+
+    def test_all_curated_evergreen_seeds_meet_exact_35_word_four_sentence_contract(self):
+        """Keep reviewed deterministic narration aligned with the voice calibration."""
+        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+            with self.subTest(slot_id=slot_id):
+                seeds = engine.curated_evergreen_story_seeds(slot_id)
+                self.assertTrue(seeds, f"{slot_id} must have a reviewed curated seed")
+                specification = seeds[0]["deterministic_fallback"]
+                sentences = specification["narration_sentences"]
+                self.assertEqual(len(sentences), 4)
+                script = " ".join(sentences)
+                self.assertEqual(
+                    engine.narration_word_count(script),
+                    35,
+                    f"{slot_id} deterministic narration must contain exactly 35 spoken tokens",
+                )
+                self.assertEqual(
+                    engine.narration_validation_error(script),
+                    "",
+                    f"{slot_id} deterministic narration must satisfy the four-beat voice contract",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
