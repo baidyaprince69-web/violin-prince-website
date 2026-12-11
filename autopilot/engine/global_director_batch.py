@@ -510,7 +510,7 @@ def build_curated_deterministic_evergreen_plan(
     source_id = str(source.get("source_id") or "").strip()
     evidence_text = re.sub(r"\s+", " ", str(source.get("evidence_text") or "")).strip()
     if not source_id or len(evidence_text) < 120:
-        raise GlobalDirectorBatchError("The curated melody reference has no stable source ID or readable article body.")
+        raise GlobalDirectorBatchError("The curated reference has no stable source ID or readable article body for the selected slot.")
 
     evidence = []
     quoted_words = 0
@@ -524,13 +524,13 @@ def build_curated_deterministic_evergreen_plan(
         quote = re.sub(r"\s+", " ", str(record.get("quote") or "")).strip()
         if sentence_number not in (2, 3, 4) or len(quote) < 28 or quote.casefold() not in evidence_text.casefold():
             raise GlobalDirectorBatchError(
-                "A curated melody quotation is not an exact, sufficiently long substring of the verified article body."
+                "A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
             )
         quoted_words += engine.narration_word_count(quote)
         evidence.append({"sentence_number": sentence_number, "source_id": source_id, "quote": quote})
     if [item["sentence_number"] for item in evidence] != [2, 3, 4] or quoted_words > 25:
         raise GlobalDirectorBatchError(
-            "The curated melody fallback must cite each factual sentence and stay within 25 quoted words."
+            "The curated fallback must cite each factual sentence and stay within 25 quoted words."
         )
 
     sentences = [
@@ -542,7 +542,7 @@ def build_curated_deterministic_evergreen_plan(
     narration = " ".join(sentences)
     narration_issue = engine.narration_validation_error(narration)
     if narration_issue:
-        raise GlobalDirectorBatchError("The curated melody narration failed delivery validation: " + narration_issue)
+        raise GlobalDirectorBatchError("The curated narration failed delivery validation: " + narration_issue)
 
     title = str(seed.get("title") or "").strip()
     topic = str(seed.get("topic") or "").strip()

@@ -3053,20 +3053,20 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["phys.unsw.edu.au"],
-                "reference_attribution": "University of New South Wales, Violin acoustics: an introduction.",
-                "core_claim": "The violin soundpost connects the flexible front plate with the stiffer back plate, supports the belly, and couples their vibrations.",
-                "hook": "Why does a violin hide a wooden soundpost?",
+                "allowed_publisher_domains": ["euphonics.org"],
+                "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
+                "core_claim": "The soundpost is a spruce cylinder that sits against the violin's top and back plates; friction holds it in position, while contact with the plates helps couple their vibrations.",
+                "hook": "Why does the violin hide a wooden soundpost?",
                 "narration_sentences": [
-                    "Why does a violin hide a wooden soundpost?",
-                    "A small post links the violin's flexible belly plate.",
-                    "It also couples vibrations between the violin's plates.",
-                    "That support helps prevent the belly from collapsing."
+                    "Why does the violin hide a wooden soundpost?",
+                    "A typical post is a spruce cylinder fitted between the plates.",
+                    "It stays in position through friction rather than being fixed.",
+                    "Its contact with the plates helps couple their vibrations."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "a small post connecting the relatively flexible belly plate"},
-                    {"sentence_number": 3, "quote": "it also couples the vibrations of the plates"},
-                    {"sentence_number": 4, "quote": "helps prevent the belly from collapsing"}
+                    {"sentence_number": 2, "quote": "A typical soundpost is a cylinder of spruce"},
+                    {"sentence_number": 3, "quote": "but held in place by friction"},
+                    {"sentence_number": 4, "quote": "mechanics of coupling between the post and the plate"}
                 ],
                 "scenes": [
                     {

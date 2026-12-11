@@ -24,10 +24,10 @@
         "#ViolinRecording"
       ],
       "narration_sentences": [
-        "Why does sampling rate limit recordings?",
-        "Nyquist requires sampling at least twice the highest frequency present.",
-        "For 8,000 hertz content, that means sampling 16,000 times per second.",
-        "So half the sampling rate sets the highest representable frequency."
+        "Why does sampling rate limit recording frequencies?",
+        "Nyquist requires a rate twice the highest frequency present.",
+        "For 8,000 hertz content, sample at 16,000 hertz.",
+        "Half the sample rate determines the highest representable frequency."
       ],
       "narrative_style": "documentary",
       "cover_payoff": "The intended payoff insert shows an original Violin Prince violin phrase performed while animated sample dots are plotted along its waveform at a rate at least twice the highest frequency shown, visually demonstrating the Nyquist limit as the phrase sounds.",
@@ -177,7 +177,7 @@
           "SRC_D01911AB1496F0A2"
         ]
       },
-      "narration_script": "Why does sampling rate limit recordings? Nyquist requires sampling at least twice the highest frequency present. For 8,000 hertz content, that means sampling 16,000 times per second. So half the sampling rate sets the highest representable frequency.",
+      "narration_script": "Why does sampling rate limit recording frequencies? Nyquist requires a rate twice the highest frequency present. For 8,000 hertz content, sample at 16,000 hertz. Half the sample rate determines the highest representable frequency.",
       "source_reference_hints": [
         "SRC_60036DF1A1EBC17B",
         "SRC_D01911AB1496F0A2"
@@ -205,84 +205,69 @@
       "narration_evidence": [
         {
           "sentence_number": 2,
-          "sentence": "Nyquist requires sampling at least twice the highest frequency present.",
-          "source_id": "SRC_60036DF1A1EBC17B",
-          "publisher_name": "sites.music.columbia.edu",
-          "publisher_domain": "sites.music.columbia.edu",
-          "quote": "The answer to this question is given by the Nyquist sampling theorem, which states that to well represent a signal, the sampling rate (or sampling frequency—not to be confused with the frequency content of the sound) needs to be at least twice the highest frequency contained in the sound of the signal.",
-          "matched_terms": [
-            "frequency",
-            "highest",
-            "least",
-            "nyquist",
-            "sampling",
-            "twice"
-          ],
-          "claim_terms": [
-            "frequency",
-            "highest",
-            "least",
-            "nyquist",
-            "present",
-            "require",
-            "sampling",
-            "twice"
-          ],
-          "coverage": 0.75
-        },
-        {
-          "sentence_number": 3,
-          "sentence": "For 8,000 hertz content, that means sampling 16,000 times per second.",
-          "source_id": "SRC_60036DF1A1EBC17B",
-          "publisher_name": "sites.music.columbia.edu",
-          "publisher_domain": "sites.music.columbia.edu",
-          "quote": "But for our current purposes, just remember that since the human ear only responds to sounds up to about 20,000 Hz, we need to sample sounds at least 40,000 times a second, or at a rate of 40,000 Hz, to represent these sounds for human consumption.",
-          "matched_terms": [
-            "000",
-            "content",
-            "for",
-            "hertz",
-            "per",
-            "sampling",
-            "second",
-            "time"
-          ],
-          "claim_terms": [
-            "000",
-            "content",
-            "for",
-            "hertz",
-            "mean",
-            "per",
-            "sampling",
-            "second",
-            "time"
-          ],
-          "coverage": 0.889
-        },
-        {
-          "sentence_number": 4,
-          "sentence": "So half the sampling rate sets the highest representable frequency.",
+          "sentence": "Nyquist requires a rate twice the highest frequency present.",
           "source_id": "SRC_D01911AB1496F0A2",
           "publisher_name": "cs.cmu.edu",
           "publisher_domain": "cs.cmu.edu",
-          "quote": "Once we fix a sampling rate \\(f_s\\) , the theorem gives special significance to the frequency \\(f_s / 2\\) .",
+          "quote": "or equivalently \\(f_s > 2f_{\\max}\\)",
           "matched_terms": [
             "frequency",
             "highest",
+            "twice"
+          ],
+          "claim_terms": [
+            "frequency",
+            "highest",
+            "nyquist",
             "rate",
-            "sampling"
+            "twice"
+          ],
+          "coverage": 0.6
+        },
+        {
+          "sentence_number": 3,
+          "sentence": "For 8,000 hertz content, sample at 16,000 hertz.",
+          "source_id": "SRC_60036DF1A1EBC17B",
+          "publisher_name": "sites.music.columbia.edu",
+          "publisher_domain": "sites.music.columbia.edu",
+          "quote": "frequencies up to 8,000 Hz. If this were the case, we would need to sample the sound at a rate of 16,000 Hz",
+          "matched_terms": [
+            "000",
+            "hertz",
+            "rate",
+            "sample"
+          ],
+          "claim_terms": [
+            "000",
+            "content",
+            "hertz",
+            "rate",
+            "sample"
+          ],
+          "coverage": 0.8
+        },
+        {
+          "sentence_number": 4,
+          "sentence": "Half the sample rate determines the highest representable frequency.",
+          "source_id": "SRC_D01911AB1496F0A2",
+          "publisher_name": "cs.cmu.edu",
+          "publisher_domain": "cs.cmu.edu",
+          "quote": "the frequency \\(f_s / 2\\) . We call it the Nyquist frequency : the highest frequency that can be unambiguously represented",
+          "matched_terms": [
+            "frequency",
+            "highest",
+            "nyquist",
+            "representable"
           ],
           "claim_terms": [
             "frequency",
             "half",
             "highest",
-            "rate",
             "representable",
-            "sampling",
-            "sets"
+            "sample",
+            "rate"
           ],
-          "coverage": 0.571
+          "coverage": 0.667
         }
       ],
       "timeline_evidence": [],
@@ -402,7 +387,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_60036DF1A1EBC17B",
@@ -495,12 +480,12 @@
           "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
         },
         "storyboard": {
-          "duration_seconds": 24.0,
+          "duration_seconds": 24,
           "shots": [
             {
               "id": "fallback-shot-01",
-              "start_seconds": 0.0,
-              "end_seconds": 4.0,
+              "start_seconds": 0,
+              "end_seconds": 4,
               "purpose": "hook",
               "visual_subject": "The opening question in one moving musical line",
               "setting": "A dark concert stage with deep negative space and one warm focal light.",
@@ -527,18 +512,18 @@
                     "kind": "light_streak",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 34.0,
+                    "size": 34,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "opening-pulse",
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.5,
-                    "size": 42.0,
+                    "size": 42,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -551,7 +536,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -564,8 +549,8 @@
             },
             {
               "id": "fallback-shot-02",
-              "start_seconds": 4.0,
-              "end_seconds": 8.0,
+              "start_seconds": 4,
+              "end_seconds": 8,
               "purpose": "context",
               "visual_subject": "Why does sampling rate limit recordings? — a close visual reading",
               "setting": "An abstract close-up environment built around a single amber motion path.",
@@ -592,7 +577,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.44,
-                    "size": 56.0,
+                    "size": 56,
                     "color": "#B86F45",
                     "motion": "sway",
                     "depth_plane": "midground",
@@ -603,7 +588,7 @@
                     "kind": "spark",
                     "x": 0.73,
                     "y": 0.32,
-                    "size": 18.0,
+                    "size": 18,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -616,7 +601,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -629,8 +614,8 @@
             },
             {
               "id": "fallback-shot-03",
-              "start_seconds": 8.0,
-              "end_seconds": 12.0,
+              "start_seconds": 8,
+              "end_seconds": 12,
               "purpose": "reveal",
               "visual_subject": "At least twice the highest frequency — the central mechanism",
               "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
@@ -657,7 +642,7 @@
                     "kind": "comet",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 30.0,
+                    "size": 30,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
@@ -668,7 +653,7 @@
                     "kind": "orb",
                     "x": 0.68,
                     "y": 0.48,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -681,7 +666,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -694,8 +679,8 @@
             },
             {
               "id": "fallback-shot-04",
-              "start_seconds": 12.0,
-              "end_seconds": 16.0,
+              "start_seconds": 12,
+              "end_seconds": 16,
               "purpose": "explanation",
               "visual_subject": "At least twice the highest frequency — the wider relationship",
               "setting": "A layered night-city environment with separated foreground and background movement.",
@@ -722,7 +707,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 72.0,
+                    "size": 72,
                     "color": "#B86F45",
                     "motion": "orbit",
                     "depth_plane": "midground",
@@ -733,7 +718,7 @@
                     "kind": "particle",
                     "x": 0.82,
                     "y": 0.26,
-                    "size": 12.0,
+                    "size": 12,
                     "color": "#E7D6B5",
                     "motion": "drift",
                     "depth_plane": "background",
@@ -746,7 +731,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -759,8 +744,8 @@
             },
             {
               "id": "fallback-shot-05",
-              "start_seconds": 16.0,
-              "end_seconds": 20.0,
+              "start_seconds": 16,
+              "end_seconds": 20,
               "purpose": "payoff",
               "visual_subject": "Hear the limit in a violin phrase — an illustrated violin payoff",
               "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
@@ -787,7 +772,7 @@
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.46,
-                    "size": 52.0,
+                    "size": 52,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -798,7 +783,7 @@
                     "kind": "light_streak",
                     "x": 0.2,
                     "y": 0.66,
-                    "size": 28.0,
+                    "size": 28,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -811,7 +796,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -824,8 +809,8 @@
             },
             {
               "id": "fallback-shot-06",
-              "start_seconds": 20.0,
-              "end_seconds": 24.0,
+              "start_seconds": 20,
+              "end_seconds": 24,
               "purpose": "ending",
               "visual_subject": "The complete idea resolves into one final musical image",
               "setting": "An abstract final stage where the approved story beats resolve into one composition.",
@@ -852,7 +837,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 66.0,
+                    "size": 66,
                     "color": "#B86F45",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -863,7 +848,7 @@
                     "kind": "spark",
                     "x": 0.78,
                     "y": 0.3,
-                    "size": 16.0,
+                    "size": 16,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -876,7 +861,7 @@
                 "gesture": "violin_performance",
                 "expression": "happy",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -941,7 +926,7 @@
         "#Violin"
       ],
       "narration_sentences": [
-        "Why does melody trace a shape?",
+        "Why does melody trace a musical shape?",
         "Melody is a succession of pitches.",
         "Each pitch repeats, moves by step, or skips ahead.",
         "Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
@@ -1027,6 +1012,28 @@
           "source_eligibility": "direct_publisher_article",
           "link_type": "publisher_article",
           "source_id": "SRC_6E1093ED907ACF59"
+        },
+        {
+          "title": "4.3: Melody",
+          "summary": "Humanities LibreTexts section explaining melodic contour, stepwise or conjunct motion, and disjunct leaps.",
+          "evidence_text": "Melody is one of the most basic elements of music. A note is a sound with a particular pitch and duration. String a series of notes together, one after the other, and you have a melody. As the melody progresses, the pitches may go up or down slowly or quickly. Such a line gives the contour or shape of the melodic line. A melody that rises and falls slowly, with only small pitch changes between one note and the next, is conjunct. One may also speak of such a melody in terms of step-wise or scalar motion, since most of the intervals in the melody are half or whole steps or are part of a scale. A melody that rises and falls quickly, with large intervals between one note and the next, is a disjunct melody. One may also speak of leaps in the melody.",
+          "publisher_name": "Humanities LibreTexts",
+          "publisher_home": "https://human.libretexts.org",
+          "publisher_domain": "human.libretexts.org",
+          "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+          "date": "",
+          "source": "",
+          "published_at_utc": "",
+          "publication_date_source": "",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "source_url_original": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+          "publisher_resolution_status": "direct_publisher_url",
+          "publisher_resolution_error": "",
+          "source_eligibility": "direct_publisher_article",
+          "link_type": "publisher_article",
+          "source_id": "SRC_LIBRETEXTS_MELODY_903",
+          "license": "CC BY 3.0"
         }
       ],
       "timeline": [
@@ -1056,24 +1063,28 @@
         "group_id": "EVERGREEN_104FC0ADDEBA",
         "topic_hint": "How melodic contour gives a melody its shape through rising and falling pitches",
         "publisher_families": [
+          "libretexts.org",
           "umasscreate.net"
         ],
-        "independent_publisher_count": 1,
+        "independent_publisher_count": 2,
         "source_ids": [
-          "SRC_6E1093ED907ACF59"
+          "SRC_6E1093ED907ACF59",
+          "SRC_LIBRETEXTS_MELODY_903"
         ],
         "verified_source_ids": [
-          "SRC_6E1093ED907ACF59"
+          "SRC_6E1093ED907ACF59",
+          "SRC_LIBRETEXTS_MELODY_903"
         ]
       },
-      "narration_script": "Why does melody trace a shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+      "narration_script": "Why does melody trace a musical shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
       "source_reference_hints": [
-        "SRC_6E1093ED907ACF59"
+        "SRC_6E1093ED907ACF59",
+        "SRC_LIBRETEXTS_MELODY_903"
       ],
       "source_resolution": {
         "status": "seed_sources_resolved",
-        "seed_direct_source_count": 1,
-        "note": "Only direct publisher articles with readable evidence can enter the final package. Discovery-only links are search leads, not citations."
+        "seed_direct_source_count": 2,
+        "note": "Two independently hosted direct publisher articles with readable evidence support the melody explainer; discovery-only leads remain excluded."
       },
       "creative_direction_version": "music-facts-premium-editorial-2d-v3",
       "channel_fit": {
@@ -1108,7 +1119,7 @@
             "pitche",
             "succession"
           ],
-          "coverage": 1.0
+          "coverage": 1
         },
         {
           "sentence_number": 3,
@@ -1165,7 +1176,7 @@
             "second",
             "stepwise"
           ],
-          "coverage": 1.0
+          "coverage": 1
         }
       ],
       "timeline_evidence": [],
@@ -1201,7 +1212,7 @@
               "pitche",
               "succession"
             ],
-            "coverage": 1.0
+            "coverage": 1
           },
           {
             "sentence_number": 3,
@@ -1258,7 +1269,7 @@
               "second",
               "stepwise"
             ],
-            "coverage": 1.0
+            "coverage": 1
           }
         ],
         "checked_at": "2026-12-11T12:28:22.053788+00:00",
@@ -1278,7 +1289,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_6E1093ED907ACF59",
@@ -1360,7 +1371,7 @@
           "composition_language": "Simple, with a focus on negative space to let the melody shine"
         },
         "storyboard": {
-          "duration_seconds": 45.0,
+          "duration_seconds": 45,
           "shots": [
             {
               "id": "shot-01",
@@ -1392,7 +1403,7 @@
                     "kind": "music_note",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#3498db",
                     "motion": "float",
                     "depth_plane": "midground",
@@ -1443,7 +1454,7 @@
                     "kind": "light_streak",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 48.0,
+                    "size": 48,
                     "color": "#f1c40f",
                     "motion": "travel_left",
                     "depth_plane": "midground",
@@ -1507,7 +1518,7 @@
                     "kind": "light_streak",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#e74c3c",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -1604,12 +1615,12 @@
           "music_mood": "Beautiful, with a focus on showcasing the melody",
           "music_sync_cues": [
             {
-              "time_seconds": 10.0,
+              "time_seconds": 10,
               "event": "melody starts",
               "reason": "to introduce the melody"
             },
             {
-              "time_seconds": 30.0,
+              "time_seconds": 30,
               "event": "final payoff",
               "reason": "to conclude the video"
             }
