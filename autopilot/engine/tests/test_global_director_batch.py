@@ -17,6 +17,7 @@ sys.path.insert(0, str(ENGINE))
 import run as engine  # noqa: E402
 import global_director_batch as generator  # noqa: E402
 from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
+from run_daily_plan import _is_evergreen_reference_plan  # noqa: E402
 from master_creative_director import DIRECTOR_CONTRACT_VERSION, require_valid_director_plan  # noqa: E402
 from slot_registry import SLOT_CATALOG, load_daily_batch  # noqa: E402
 
@@ -112,6 +113,71 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         ))
         self.assertFalse(generator._is_transient_director_provider_failure(
             FreeLLMAPIError("Director response failed the shared v3 schema.")
+        ))
+
+    def test_curated_melody_fallback_uses_verified_libretexts_quotes_within_word_budget(self):
+        seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
+        source = {
+            "source_id": "LIBRETEXTS_MELODY",
+            "title": "4.3: Melody — Understanding Basic Music Theory",
+            "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+            "publisher_domain": "human.libretexts.org",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "evidence_text": (
+                "Such a line gives the contour or shape of the melodic line. "
+                "As the melody progresses, the pitches may go up or down slowly or quickly. "
+                "You can also describe the shape of a melody verbally."
+            ),
+        }
+        source_group = {
+            "group_id": "EVERGREEN_LIBRETEXTS_MELODY",
+            "topic_hint": seed["topic"],
+            "publisher_families": ["libretexts.org"],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        with patch.object(generator, "validate_and_enrich_plan", side_effect=lambda plan: (plan, [source])):
+            plan = generator.build_curated_deterministic_evergreen_plan(
+                "melody-stories", "2026-12-04", seed, source_group
+            )
+        self.assertTrue(_is_evergreen_reference_plan(plan))
+        self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
+        self.assertEqual(plan["source_group"]["group_id"], source_group["group_id"])
+        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertEqual(engine.validate_creative_plan(plan), [])
+        self.assertEqual(len(plan["narration_evidence"]), 3)
+        self.assertTrue(all(
+            item["quote"].casefold() in source["evidence_text"].casefold()
+            for item in plan["narration_evidence"]
+        ))
+        quoted_words = sum(engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"])
+        self.assertLessEqual(quoted_words, 25)
+
+    def test_curated_melody_fallback_refuses_unverified_or_non_libretexts_sources(self):
+        seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
+        bad_group = {
+            "group_id": "UNVERIFIED",
+            "publisher_families": ["example.com"],
+            "sources": [{
+                "source_id": "BAD",
+                "publisher_domain": "example.com",
+                "evidence_text": "The contour or shape of the melodic line.",
+                "article_page_verified": False,
+            }],
+        }
+        with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "exactly one directly verified authoritative LibreTexts"):
+            generator.build_curated_deterministic_evergreen_plan(
+                "melody-stories", "2026-12-04", seed, bad_group
+            )
+
+    def test_curated_deterministic_fallback_only_handles_editorial_skip_or_outage(self):
+        seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
+        self.assertTrue(generator._can_use_curated_deterministic_seed_fallback(
+            seed, engine.PipelineError("Editorial agent skipped: no suitable story.")
+        ))
+        self.assertFalse(generator._can_use_curated_deterministic_seed_fallback(
+            seed, engine.PipelineError("Narration sentence quote did not match the source.")
         ))
 
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
