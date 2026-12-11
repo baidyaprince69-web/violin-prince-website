@@ -7,7 +7,7 @@
       "production_date": "2026-12-12",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Superseded for a clean preparation-only rebuild under the merged direct-curated source path; revalidate the narration and sentence-to-source evidence mapping before human approval."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: The curated authoritative article is missing a stable source ID or URL."
     },
     {
       "production_date": "2026-12-12",
