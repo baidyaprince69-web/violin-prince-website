@@ -301,8 +301,10 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         generate.assert_called_once_with(self._payload())
 
     def test_run_ai_forwards_an_explicit_timeout(self):
-        with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True), \\
-             patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate:
+        with (
+            patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True),
+            patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate,
+        ):
             result = engine.ai("text-generation", self._payload(), timeout=75)
         self.assertEqual(result, {"response": '{"ok":true}'})
         generate.assert_called_once_with(self._payload(), timeout_seconds=75)
