@@ -136,7 +136,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T15:04:41.245152+00:00",
+  "progress_updated_at": "2026-12-11T15:04:44.680410+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 59,
   "evergreen_ai_story_count": 0,
@@ -149,13 +149,16 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "melody-stories"
+  ],
   "research_items": [
     {
       "title": "Creating Drones: Atmospheric Sound Design",
@@ -580,9 +583,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_6E1093ED907ACF59: host=fundamentalsofmusictheory.umasscreate.net, approved=False, direct=True, verified=True, readable=True, authoritative=True | SRC_6976A3C13B235EE0: host=human.libretexts.org, approved=True, direct=False, verified=False, readable=False, authoritative=True | SRC"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "1747bb6ff5f3dc745f82ba4696833b0e77c9203bd22110ee9a7964f159befe5f"
+  "batch_sha256": "63b743cefa070a72a97145f7bc065e1084838c884bea32d2a91c1efff9a04ab2"
 }
