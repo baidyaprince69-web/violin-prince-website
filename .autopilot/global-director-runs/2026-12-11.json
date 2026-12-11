@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T00:20:50.091406+00:00",
+  "progress_updated_at": "2026-12-11T00:23:50.997267+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -65,12 +65,14 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -443,9 +445,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired."
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 1 minute. Add keys"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "9d58a8cd00115f38c591f8051575625328415c632dbb2d7c086e2a23c41290e5"
+  "batch_sha256": "43f7a0869fb3be43d3c8f13251308ac5a42807dbb4edd1ed0682b4b7bed52089"
 }
