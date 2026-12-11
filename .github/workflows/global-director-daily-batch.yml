@@ -116,6 +116,7 @@ jobs:
           FREELLMAPI_RUNTIME_FILE: ${{ runner.temp }}/freellmapi-runtime.json
           FREELLMAPI_CONFIG_FILE: ${{ runner.temp }}/freellmapi-config.json
           FREELLMAPI_API_KEY_FILE: ${{ runner.temp }}/freellmapi-api-key.txt
+          VIOLIN_RECORDING_PATH: ${{ runner.temp }}/violin-prince-private-audio/violin-performance.wav
           PRODUCTION_DATE: ${{ steps.production_date.outputs.value }}
         run: |
           set -euo pipefail
@@ -173,3 +174,5 @@ jobs:
           rm -f "${RUNNER_TEMP}/freellmapi-config.json"
           rm -f "${RUNNER_TEMP}/freellmapi-runtime.json"
           rm -f "${RUNNER_TEMP}/freellmapi-api-key.txt"
+          rm -f "${RUNNER_TEMP}/violin-prince-private-audio/violin-performance.wav"
+          rmdir "${RUNNER_TEMP}/violin-prince-private-audio" >/dev/null 2>&1 || true
