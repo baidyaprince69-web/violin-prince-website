@@ -36,6 +36,20 @@ class GlobalDirectorWorkflowContractTests(unittest.TestCase):
         self.assertIn("AUTOPILOT_TEXT_PROVIDER: freellmapi", workflow)
         self.assertIn("MASTER_DIRECTOR_PROVIDER: freellmapi", workflow)
 
+    def test_creator_audio_is_only_resolved_from_runner_temp_not_public_assets(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn(
+            "VIOLIN_RECORDING_PATH: ${{ runner.temp }}/violin-prince-private-audio/violin-performance.wav",
+            workflow,
+        )
+        self.assertIn(
+            'rm -f "${RUNNER_TEMP}/violin-prince-private-audio/violin-performance.wav"',
+            workflow,
+        )
+        ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("/autopilot/engine/assets/violin-performance.wav", ignore)
+        self.assertNotIn("autopilot/engine/assets/violin-performance.wav", workflow)
+
     def test_existing_publishing_workflow_remains_a_separate_file(self):
         self.assertTrue(PUBLISH_WORKFLOW.is_file())
         publishing = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
