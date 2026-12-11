@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-7-after-pr213",
+  "request_id": "daily-batch-2026-12-12-attempt-8-after-pr214",
   "production_date": "2026-12-12",
-  "requested_at_ist": "2026-12-11T18:20:25+05:30",
+  "requested_at_ist": "2026-12-11T18:37:48+05:30",
   "requested_by": "creator",
   "source": "Creator NEXT recovery after PR #213 merged; post-merge main CI passed 45/45 and the updated soundpost source and saved batch contract are now on main.",
-  "attempt": 7,
+  "attempt": 8,
   "retry_reason": "Retry only the blocked slots in the 2026-12-12 four-slot batch after attempt 6, using merged PRs #207, #208, #209, #210, #211 and #213 plus all earlier fixes #196, #198, #200, #202, #204 and #206. The text planner remains anonymous/free-first with bounded direct free fallbacks. Master Director transient outages use the deterministic six-shot procedural fallback subject to the same Master Director v3 contract. Curated deterministic educational plans are now available for all three non-performance categories: music-secrets uses the dedicated Euphonics soundpost article with three exact quotations totalling 23 words; production-tech uses the Columbia University sampling source; melody-stories uses independent UMass and Humanities LibreTexts article sources. All source pages must be directly re-fetched and pass exact quotation, narration, source-family, story-coherence, date and creative checks. Saved ready plans have four narration sentences at exactly 35 words and at least two direct publisher sources. Current-news stories still require two independent readable publisher families. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading or publishing."
 }
