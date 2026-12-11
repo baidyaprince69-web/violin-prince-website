@@ -3051,6 +3051,48 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
                 },
             ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "University of New South Wales, Violin acoustics: an introduction.",
+                "core_claim": "The violin soundpost connects the flexible front plate with the stiffer back plate, supports the belly, and couples their vibrations.",
+                "hook": "Why does a violin hide a wooden soundpost?",
+                "narration_sentences": [
+                    "Why does a violin hide a wooden soundpost?",
+                    "A small post links the violin's flexible belly plate.",
+                    "It also couples vibrations between the violin's plates.",
+                    "That support helps prevent the belly from collapsing."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "a small post connecting the relatively flexible belly plate"},
+                    {"sentence_number": 3, "quote": "it also couples the vibrations of the plates"},
+                    {"sentence_number": 4, "quote": "helps prevent the belly from collapsing"}
+                ],
+                "scenes": [
+                    {
+                        "id": "soundpost-hook",
+                        "caption": "THE VIOLIN'S HIDDEN SUPPORT",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a violin body in a precise cutaway view. Highlight the small soundpost between the front and back plates with a restrained copper glow. Show accurate instrument geometry without dimensions, fabricated measurements, labels, text panels or a real product photograph. Warm walnut shadows, copper light and ivory details.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "soundpost-coupling",
+                        "caption": "ONE POST, TWO PLATES",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration showing a violin's flexible front plate, internal soundpost and stiffer back plate as three clearly separated but connected wooden structures. Use two abstract vibration paths to communicate coupling only; no unsupported values, numeric labels, fabricated measurements or fake engineering interface. Premium 2D linework, deep walnut and copper.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "soundpost-payoff",
+                        "caption": "HEAR THE BODY RESPOND",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm pulse across the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take."
+            }
         },
     ],
     "production-tech": [
@@ -3073,6 +3115,48 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
                 },
             ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["sites.music.columbia.edu"],
+                "reference_attribution": "Columbia University, Music and Computers, Section 2.3: Sampling Theory.",
+                "core_claim": "For a band-limited signal, accurate digital representation requires a sampling rate of at least twice its highest frequency.",
+                "hook": "How often should audio take a snapshot?",
+                "narration_sentences": [
+                    "How often should audio take a snapshot?",
+                    "Sampling turns a continuous waveform into digital samples.",
+                    "The sampling rate must be at least twice the highest frequency.",
+                    "This rule is the Nyquist sampling theorem."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "sample a continuous waveform to represent it digitally"},
+                    {"sentence_number": 3, "quote": "at least twice the highest frequency"},
+                    {"sentence_number": 4, "quote": "the Nyquist sampling theorem"}
+                ],
+                "scenes": [
+                    {
+                        "id": "sampling-hook",
+                        "caption": "HOW OFTEN IS SOUND SAMPLED?",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration contrasting a smooth continuous sound wave with a sequence of discrete sample markers. Keep the relationship conceptual and unnumbered; do not invent sample rates, axes, measurements or a real software interface. Deep walnut background, copper waveform and warm ivory details.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "nyquist-sampling",
+                        "caption": "SAMPLES MUST CAPTURE THE WAVE",
+                        "image_prompt": "Vertical 9:16 cinematic technical illustration of a smooth waveform and evenly spaced sample points, followed by a clean conceptual frequency comparison representing the Nyquist rule. No numeric sample rate, fabricated spectrum, false measured plot, software UI or brand logo. Elegant premium 2D design with copper, walnut and ivory.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "sampling-payoff",
+                        "caption": "FROM SOUND TO DIGITAL MUSIC",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow while an abstract waveform resolves into discrete sample points beside the instrument. Clearly conceptual artwork, not an actual audio-processing demonstration or recorded creator take. No text box, lyrics, notation, software UI, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince violin-performance insert while an abstract waveform resolves into sample points, demonstrating the sound-to-digital idea without claiming a real creator recording or processing test."
+            }
         },
     ],
     "melody-stories": [
@@ -3088,7 +3172,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 },
                 {
                     "title": "4.3: Melody — Understanding Basic Music Theory",
-                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
                 },
                 {
                     "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
@@ -3097,6 +3181,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["human.libretexts.org"],
+                "reference_attribution": "Catherine Schmidt-Jones, Understanding Basic Music Theory, 4.3: Melody, Humanities LibreTexts (CC BY 3.0).",
                 "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
                 "hook": "Why can two melodies have different shapes?",
                 "narration_sentences": [

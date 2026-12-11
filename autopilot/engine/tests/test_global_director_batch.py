@@ -166,9 +166,28 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "article_page_verified": False,
             }],
         }
-        with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "exactly one directly verified authoritative LibreTexts"):
+        with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "exactly one directly verified authoritative source"):
             generator.build_curated_deterministic_evergreen_plan(
                 "melody-stories", "2026-12-04", seed, bad_group
+            )
+
+    def test_curated_deterministic_fallback_refuses_an_unapproved_publisher_domain(self):
+        seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        seed["deterministic_fallback"] = dict(seed["deterministic_fallback"])
+        seed["deterministic_fallback"]["allowed_publisher_domains"] = ["example.com"]
+        source = {
+            "source_id": "BAD",
+            "url": "https://example.com/violin-soundpost",
+            "publisher_domain": "example.com",
+            "article_page_verified": True,
+            "evidence_text": (
+                "A readable article body about violin soundpost construction, plate vibration and instrument acoustics."
+            ),
+        }
+        with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "exactly one directly verified authoritative source"):
+            generator.build_curated_deterministic_evergreen_plan(
+                "music-secrets", "2026-12-04", seed,
+                {"group_id": "BAD", "sources": [source]},
             )
 
     def test_curated_deterministic_fallback_only_handles_editorial_skip_or_outage(self):
@@ -179,6 +198,69 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(generator._can_use_curated_deterministic_seed_fallback(
             seed, engine.PipelineError("Narration sentence quote did not match the source.")
         ))
+
+    def test_soundpost_and_sampling_curated_fallbacks_validate_against_one_authoritative_article(self):
+        cases = [
+            {
+                "slot": "music-secrets",
+                "source_id": "UNSW_SOUNDPOST",
+                "domain": "phys.unsw.edu.au",
+                "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                "evidence_text": (
+                    "The soundpost is a small post connecting the relatively flexible belly plate "
+                    "of the violin to the much stiffer back plate. It also couples the vibrations "
+                    "of the plates and helps prevent the belly from collapsing under pressure."
+                ),
+            },
+            {
+                "slot": "production-tech",
+                "source_id": "COLUMBIA_SAMPLING",
+                "domain": "sites.music.columbia.edu",
+                "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+                "evidence_text": (
+                    "We sample a continuous waveform to represent it digitally. The Nyquist sampling "
+                    "theorem says the sampling rate needs to be at least twice the highest frequency "
+                    "contained in the signal for an accurate representation."
+                ),
+            },
+        ]
+        for case in cases:
+            with self.subTest(slot=case["slot"]):
+                seed = engine.curated_evergreen_story_seeds(case["slot"])[0]
+                source = {
+                    "source_id": case["source_id"],
+                    "title": "Verified authoritative reference for " + case["slot"],
+                    "url": case["url"],
+                    "publisher_domain": case["domain"],
+                    "article_page_verified": True,
+                    "article_page_kind": "article",
+                    "evidence_text": case["evidence_text"],
+                }
+                group = {
+                    "group_id": "EVERGREEN_" + case["slot"].upper(),
+                    "topic_hint": seed["topic"],
+                    "publisher_families": [engine.publisher_family_domain(case["domain"])],
+                    "independent_publisher_count": 1,
+                    "sources": [source],
+                }
+                with patch.object(generator, "validate_and_enrich_plan", side_effect=lambda plan, src=source: (plan, [src])):
+                    plan = generator.build_curated_deterministic_evergreen_plan(
+                        case["slot"], "2026-12-04", seed, group
+                    )
+                self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
+                self.assertTrue(_is_evergreen_reference_plan(plan))
+                self.assertEqual(plan["source_group"]["group_id"], group["group_id"])
+                self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+                self.assertEqual(engine.validate_creative_plan(plan), [])
+                self.assertEqual([item["sentence_number"] for item in plan["narration_evidence"]], [2, 3, 4])
+                self.assertTrue(all(
+                    item["quote"].casefold() in source["evidence_text"].casefold()
+                    for item in plan["narration_evidence"]
+                ))
+                quoted_words = sum(
+                    engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"]
+                )
+                self.assertLessEqual(quoted_words, 25)
 
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
