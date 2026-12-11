@@ -19,7 +19,7 @@
       "production_date": "2026-12-12",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; overall Director time budget expired"
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 10 minutes."
     },
     {
       "production_date": "2026-12-12",
