@@ -55,9 +55,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "the sampling rate needs to be at least twice the highest frequency contained in the signal "
                 "for an accurate representation of the original waveform."
             ),
-            "human.libretexts.org": (
-                "Such a line gives the contour or shape of the melodic line. As the melody progresses, "
-                "the pitches may go up or down slowly or quickly. You can also describe the shape of a melody verbally."
+            "fundamentalsofmusictheory.umasscreate.net": (
+                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "We can further describe the direction of this motion as ascending or descending. "
+                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
             ),
         }
         source_by_url = {}
@@ -268,25 +269,25 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             FreeLLMAPIError("Director response failed the shared v3 schema.")
         ))
 
-    def test_curated_melody_fallback_uses_verified_libretexts_quotes_within_word_budget(self):
+    def test_curated_melody_fallback_uses_verified_umasscreate_quotes_within_word_budget(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         source = {
-            "source_id": "LIBRETEXTS_MELODY",
-            "title": "4.3: Melody — Understanding Basic Music Theory",
-            "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
-            "publisher_domain": "human.libretexts.org",
+            "source_id": "UMASSCREATE_MELODY",
+            "title": "Melodic Motion",
+            "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
             "article_page_verified": True,
             "article_page_kind": "article",
             "evidence_text": (
-                "Such a line gives the contour or shape of the melodic line. "
-                "As the melody progresses, the pitches may go up or down slowly or quickly. "
-                "You can also describe the shape of a melody verbally."
+                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "We can further describe the direction of this motion as ascending or descending. "
+                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
             ),
         }
         source_group = {
-            "group_id": "EVERGREEN_LIBRETEXTS_MELODY",
+            "group_id": "EVERGREEN_UMASSCREATE_MELODY",
             "topic_hint": seed["topic"],
-            "publisher_families": ["libretexts.org"],
+            "publisher_families": ["umasscreate.net"],
             "independent_publisher_count": 1,
             "sources": [source],
         }
@@ -307,7 +308,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         quoted_words = sum(engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"])
         self.assertLessEqual(quoted_words, 25)
 
-    def test_curated_melody_fallback_refuses_unverified_or_non_libretexts_sources(self):
+    def test_curated_melody_fallback_refuses_unverified_or_unapproved_sources(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         bad_group = {
             "group_id": "UNVERIFIED",
@@ -429,24 +430,29 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             self.assertEqual(lead["url"], reference["url"])
             self.assertTrue(lead["publisher_domain"])
 
-    def test_libretexts_seed_title_matches_the_verified_chapter_heading(self):
+    def test_umasscreate_melody_seed_matches_its_verified_unit_heading(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         reference = next(
             item for item in seed["reference_urls"]
-            if engine._normalized_publisher_domain(item["url"]) == "human.libretexts.org"
+            if engine._normalized_publisher_domain(item["url"]) == "fundamentalsofmusictheory.umasscreate.net"
         )
-        self.assertEqual(reference["title"], "4.3: Melody - Humanities LibreTexts")
+        self.assertEqual(reference["title"], "Melodic Motion")
+        self.assertEqual(
+            seed["deterministic_fallback"]["allowed_publisher_domains"],
+            ["fundamentalsofmusictheory.umasscreate.net"],
+        )
         html = (
-            "<html><head><title>4.3: Melody - Humanities LibreTexts</title>"
+            "<html><head><title>Fundamentals of Theory (An Introduction)</title>"
             "<meta property='og:type' content='article'></head>"
-            "<body><h1>4.3: Melody</h1><p>Melody is one of the most basic elements of music. "
-            "A note is a sound with a particular pitch and duration. A series of notes forms a melody.</p></body></html>"
+            "<body><h1>Melody</h1><h2>Melodic Contour</h2><h3>Melodic Motion</h3>"
+            "<p>Melodic contour is the relative up-and-down motion of a melody. "
+            "The direction of this motion can be ascending or descending.</p></body></html>"
         )
         metadata = engine.extract_article_page_metadata(html)
+        self.assertIn("Melodic Motion", metadata["visible_headings"])
         self.assertTrue(
             engine._article_page_verified({"title": reference["title"]}, reference["url"], html, metadata)
         )
-
 
     def test_verified_curated_seed_is_used_before_ai_narration_rewrite(self):
         seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
