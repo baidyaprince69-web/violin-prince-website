@@ -458,7 +458,7 @@ def build_curated_reference_leads(seed: dict[str, Any]) -> list[dict[str, Any]]:
         stable_identity = stable_url or (
             engine._normalized_publisher_domain(url)
             + "|"
-            + re.sub(r"\\s+", " ", title.casefold()).strip()
+            + re.sub(r"\s+", " ", title.casefold()).strip()
         )
         digest = hashlib.sha256(stable_identity.encode("utf-8")).hexdigest()[:16].upper()
         leads.append({
