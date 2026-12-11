@@ -1013,13 +1013,15 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(
                 engine,
                 "curated_evergreen_story_seeds",
-                side_effect=lambda slot_id, recent_topics=None: [{
-                    "story_type": generator.SLOT_STORY_TYPES[slot_id][0],
-                    "topic": f"generic test concept for {slot_id}",
-                    "title": f"Generic test explainer for {slot_id}",
-                    "description": f"research query for {slot_id}",
-                    "evidence_mode": "evergreen_reference",
-                }],
+                side_effect=lambda slot_id, recent_topics=None: (
+                    [] if slot_id == "real-performance" else [{
+                        "story_type": generator.SLOT_STORY_TYPES[slot_id][0],
+                        "topic": f"generic test concept for {slot_id}",
+                        "title": f"Generic test explainer for {slot_id}",
+                        "description": f"research query for {slot_id}",
+                        "evidence_mode": "evergreen_reference",
+                    }]
+                ),
             ),
             patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
             patch.object(engine, "research_story_sources", return_value=[]),
