@@ -474,18 +474,36 @@ def build_curated_deterministic_evergreen_plan(
         )
         return any(host == domain or host.endswith("." + domain) for domain in allowed_domains)
 
-    sources = [
-        dict(item) for item in source_group.get("sources", [])
-        if isinstance(item, dict)
-        and approved_publisher(item)
-        and engine.is_direct_publisher_article(item)
-        and item.get("article_page_verified") is True
-        and len(str(item.get("evidence_text") or "").strip()) >= 120
-        and engine._is_authoritative_evergreen_reference(item.get("publisher_domain") or item.get("url", ""))
-    ]
+    sources: list[dict[str, Any]] = []
+    source_diagnostics: list[str] = []
+    for candidate in source_group.get("sources", []):
+        if not isinstance(candidate, dict):
+            source_diagnostics.append("non_object_source")
+            continue
+        domain_value = candidate.get("publisher_domain") or candidate.get("url", "")
+        normalized_domain = engine._normalized_publisher_domain(domain_value)
+        approved = approved_publisher(candidate)
+        direct = engine.is_direct_publisher_article(candidate)
+        verified = candidate.get("article_page_verified") is True
+        readable = len(str(candidate.get("evidence_text") or "").strip()) >= 120
+        authoritative = engine._is_authoritative_evergreen_reference(domain_value)
+        if approved and direct and verified and readable and authoritative:
+            sources.append(dict(candidate))
+        else:
+            source_diagnostics.append(
+                str(candidate.get("source_id") or candidate.get("title") or "source")[:60]
+                + ": domain=" + normalized_domain
+                + ", approved=" + str(approved)
+                + ", direct=" + str(direct)
+                + ", verified=" + str(verified)
+                + ", readable=" + str(readable)
+                + ", authoritative=" + str(authoritative)
+            )
     if len(sources) != 1:
         raise GlobalDirectorBatchError(
-            "The curated deterministic fallback requires exactly one directly verified authoritative source from its approved publisher domain."
+            "The curated deterministic fallback requires exactly one directly verified authoritative source "
+            "from its approved publisher domain; source diagnostics: "
+            + " | ".join(source_diagnostics[:4])[:900]
         )
     source = sources[0]
     source_id = str(source.get("source_id") or "").strip()
