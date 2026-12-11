@@ -203,13 +203,14 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         cases = [
             {
                 "slot": "music-secrets",
-                "source_id": "UNSW_SOUNDPOST",
-                "domain": "phys.unsw.edu.au",
-                "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                "source_id": "EUPHONICS_SOUNDPOST",
+                "domain": "euphonics.org",
+                "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
                 "evidence_text": (
-                    "The soundpost is a small post connecting the relatively flexible belly plate "
-                    "of the violin to the much stiffer back plate. It also couples the vibrations "
-                    "of the plates and helps prevent the belly from collapsing under pressure."
+                    "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
+                    "The post is not fixed into position, but held in place by friction. "
+                    "The soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. "
+                    "These factors are relevant to the mechanics of coupling between the post and the plate."
                 ),
             },
             {
@@ -261,6 +262,8 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"]
                 )
                 self.assertLessEqual(quoted_words, 25)
+                if case["slot"] == "music-secrets":
+                    self.assertEqual(quoted_words, 24)
 
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
