@@ -7,7 +7,7 @@
       "production_date": "2026-12-12",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: A curated melody quotation is not an exact, sufficiently long substring of the verified article body."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How the violin soundpost couples vibrations between front and back plates: Story quality gate blocked: narration evidence repair did not pass: Narration rewrite did not pass the flexible format check: the opening hook has 12 words; 4–10 are recommended"
     },
     {
       "story_type": "music_technology",
