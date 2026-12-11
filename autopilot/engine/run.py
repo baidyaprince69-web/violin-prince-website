@@ -3855,10 +3855,7 @@ def ai(model, payload, timeout=None):
             if timeout is None:
                 response = generate_text_completion(payload)
             else:
-                if timeout is None:
-            response = generate_text_completion(payload)
-        else:
-            response = generate_text_completion(payload, timeout_seconds=int(timeout))
+                response = generate_text_completion(payload, timeout_seconds=int(timeout))
         except (FreeLLMAPIError, TypeError, ValueError) as exc:
             raise PipelineError("FreeLLMAPI text planning failed: " + str(exc)[:1000]) from exc
         return {"response": response}
@@ -3872,12 +3869,13 @@ def ai(model, payload, timeout=None):
             CopilotTextProviderError,
             generate_text_completion,
         )
-        response = generate_text_completion(payload, timeout_seconds=int(timeout))
+        if timeout is None:
+            response = generate_text_completion(payload)
+        else:
+            response = generate_text_completion(payload, timeout_seconds=int(timeout))
     except (CopilotTextProviderError, TypeError, ValueError) as exc:
         raise PipelineError("Isolated Copilot text planning failed: " + str(exc)[:1000]) from exc
     return {"response": response}
-
-
 def all_researched_topics():
     """Return topics reserved by ready plans or actual public-upload records."""
     repository_root = Path(__file__).resolve().parents[2]
