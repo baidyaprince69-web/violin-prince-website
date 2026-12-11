@@ -42,6 +42,158 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def test_curated_seeds_bind_directly_and_skip_ai_grouping(self):
+        approved_bodies = {
+            "euphonics.org": (
+                "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
+                "The post is not fixed into position, but held in place by friction. "
+                "This allows for small adjustments in position and tightness, and makers set great store by such adjustments."
+            ),
+            "sites.music.columbia.edu": (
+                "We sample a continuous waveform to represent it digitally. The Nyquist sampling theorem says "
+                "the sampling rate needs to be at least twice the highest frequency contained in the signal "
+                "for an accurate representation of the original waveform."
+            ),
+            "human.libretexts.org": (
+                "Such a line gives the contour or shape of the melodic line. As the melody progresses, "
+                "the pitches may go up or down slowly or quickly. You can also describe the shape of a melody verbally."
+            ),
+        }
+        source_by_url = {}
+        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+            seed = engine.curated_evergreen_story_seeds(slot_id)[0]
+            allowed_domain = seed["deterministic_fallback"]["allowed_publisher_domains"][0]
+            matching_reference = next(
+                item for item in seed["reference_urls"]
+                if engine._normalized_publisher_domain(item["url"]) == allowed_domain
+            )
+            source_by_url[matching_reference["url"]] = {
+                "source_id": "FIXTURE_" + slot_id.upper(),
+                "title": matching_reference["title"],
+                "url": matching_reference["url"],
+                "publisher_domain": allowed_domain,
+                "article_page_verified": True,
+                "article_page_kind": "article",
+                "link_type": "publisher_article",
+                "evidence_text": approved_bodies[allowed_domain],
+            }
+
+        def enrich_references(leads):
+            return [
+                dict(source_by_url[item["url"]])
+                for item in leads
+                if item["url"] in source_by_url
+            ]
+
+        def forbidden_model(*args, **kwargs):
+            raise AssertionError("curated source plans must not invoke the AI planner")
+
+        def fixture_director(plan, *, production_date, slot_id):
+            return {
+                "schema_version": 2,
+                "render_mode": "procedural_2d",
+                "_director_provider": {
+                    "provider": "freellmapi",
+                    "contract_version": DIRECTOR_CONTRACT_VERSION,
+                    "routed_via": "kilo",
+                },
+                "storyboard": {
+                    "duration_seconds": 24,
+                    "shots": [{"id": f"{slot_id}-shot-{index}"} for index in range(8)],
+                },
+            }
+
+        def validate_fixture_plan(plan):
+            # The builder has already enforced exact quote substrings and the
+            # source allowlist. This fixture represents the normal re-fetch
+            # validator returning the same verified source from its test input.
+            return plan, list(plan.get("sources") or [])
+
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=[]),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
+            patch.object(
+                engine,
+                "generate_evergreen_story_seed",
+                side_effect=AssertionError("the reviewed curated seeds should be selected first"),
+            ),
+            patch.object(engine, "enrich_source_evidence", side_effect=enrich_references),
+            patch.object(engine, "research_story_sources", return_value=[]),
+            patch.object(
+                engine,
+                "build_evergreen_reference_story_group",
+                side_effect=AssertionError("curated educational slots must bypass generic AI topic grouping"),
+            ),
+            patch.object(engine, "make_plan", side_effect=forbidden_model),
+            patch.object(generator, "_build_ready_plan", side_effect=forbidden_model),
+            patch.object(generator, "validate_and_enrich_plan", side_effect=validate_fixture_plan),
+            patch.object(generator, "_director_for_plan", side_effect=fixture_director),
+            patch.object(
+                generator,
+                "_performance_recording_path",
+                return_value=self.root / "missing-creator-take.wav",
+            ),
+        ):
+            result = generator.build_global_director_batch(
+                self.root,
+                production_date="2026-12-04",
+                now=self.now,
+                dry_run=True,
+            )
+
+        plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
+        educational = [
+            item for item in plans
+            if item["slot_id"] in ("music-secrets", "production-tech", "melody-stories")
+        ]
+        self.assertEqual(result["ready_slots"], 3)
+        self.assertEqual(result["blocked_slots"], ["real-performance"])
+        self.assertEqual(len(educational), 3)
+        self.assertTrue(all(item["slot_status"] == "ready" for item in educational))
+        self.assertTrue(all(
+            item["content_origin"] == "curated_deterministic_evergreen_explainer"
+            for item in educational
+        ))
+        self.assertTrue(all(
+            item["source_group"]["selection_mode"] == "curated_exact_host_source"
+            for item in educational
+        ))
+        self.assertEqual(
+            {item["slot_id"] for item in educational},
+            {"music-secrets", "production-tech", "melody-stories"},
+        )
+        ledger = json.loads(
+            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(ledger["curated_deterministic_story_count"], 3)
+        self.assertEqual(ledger["evergreen_ai_story_count"], 0)
+        self.assertFalse(ledger["rendered"])
+        self.assertFalse(ledger["published"])
+
+    def test_curated_source_group_rejects_unapproved_or_unreadable_sources(self):
+        seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        unapproved = {
+            "source_id": "UNAPPROVED",
+            "title": "Unapproved violin article",
+            "url": "https://example.com/violin-soundpost",
+            "publisher_domain": "example.com",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "link_type": "publisher_article",
+            "evidence_text": (
+                "A readable article body about violin soundpost construction, plate vibration "
+                "and instrument acoustics with enough explanatory content to pass a length check."
+            ),
+        }
+        with self.assertRaisesRegex(
+            generator.GlobalDirectorBatchError,
+            "exactly one direct, readable article",
+        ):
+            generator.build_curated_deterministic_source_group(
+                "music-secrets", seed, [unapproved]
+            )
+
     def test_deterministic_director_fallback_passes_procedural_contract_without_new_facts(self):
         plan = {
             "title": "A Melody's Hidden Contour",
