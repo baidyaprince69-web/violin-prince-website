@@ -156,7 +156,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             for item in educational
         ))
         self.assertTrue(all(
-            item["source_group"]["selection_mode"] == "curated_exact_host_source"
+            str(item["source_group"]["group_id"]).startswith("CURATED_")
             for item in educational
         ))
         self.assertEqual(
