@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T08:59:41.501561+00:00",
+  "progress_updated_at": "2026-12-11T08:59:42.993469+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -24,13 +24,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -400,9 +402,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; overall Director time budget expired"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "24d34f1a9cbf38861dcb53a3b469d16512133d3e4af57117cc2487508ca41fb3"
+  "batch_sha256": "a944cf945e98bdfeecb3dd137b716ff611c199554f2b66570913750cad9a8beb"
 }
