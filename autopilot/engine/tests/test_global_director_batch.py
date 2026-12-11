@@ -56,9 +56,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "for an accurate representation of the original waveform."
             ),
             "fundamentalsofmusictheory.umasscreate.net": (
-                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; "
+                "it can move by step to the next pitch; or it could skip to the next pitch. "
+                "When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
                 "We can further describe the direction of this motion as ascending or descending. "
-                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
+                "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
         }
         source_by_url = {}
@@ -269,7 +271,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             FreeLLMAPIError("Director response failed the shared v3 schema.")
         ))
 
-    def test_curated_melody_fallback_uses_verified_umasscreate_quotes_within_word_budget(self):
+    def test_curated_melody_fallback_uses_early_verified_umasscreate_quotes_within_word_budget(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         source = {
             "source_id": "UMASSCREATE_MELODY",
@@ -279,9 +281,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "article_page_verified": True,
             "article_page_kind": "article",
             "evidence_text": (
-                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; "
+                "it can move by step to the next pitch; or it could skip to the next pitch. "
+                "When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
                 "We can further describe the direction of this motion as ascending or descending. "
-                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
+                "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
         }
         source_group = {
@@ -445,14 +449,30 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "<html><head><title>Fundamentals of Theory (An Introduction)</title>"
             "<meta property='og:type' content='article'></head>"
             "<body><h1>Melody</h1><h2>Melodic Contour</h2><h3>Melodic Motion</h3>"
-            "<p>Melodic contour is the relative up-and-down motion of a melody. "
-            "The direction of this motion can be ascending or descending.</p></body></html>"
+            "<p>Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; "
+            "it can move by step to the next pitch; or it could skip to the next pitch.</p>"
+            "<p>When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
+            "We can further describe the direction of this motion as ascending or descending.</p>"
+            "<p>When notes move by an interval larger than a second, we call this DISJUNCT MOTION.</p>"
+            "</body></html>"
         )
         metadata = engine.extract_article_page_metadata(html)
         self.assertIn("Melodic Motion", metadata["visible_headings"])
         self.assertTrue(
             engine._article_page_verified({"title": reference["title"]}, reference["url"], html, metadata)
         )
+        parser = engine.ParagraphExtractor()
+        parser.feed(html)
+        evidence_excerpt = " ".join(parser.paragraphs[:14])[:2200]
+        expected_quotes = [
+            "it can repeat the previous pitch",
+            "the direction of this motion as ascending or descending",
+            "we call this DISJUNCT MOTION",
+        ]
+        self.assertTrue(all(
+            quote.casefold() in evidence_excerpt.casefold()
+            for quote in expected_quotes
+        ))
 
     def test_verified_curated_seed_is_used_before_ai_narration_rewrite(self):
         seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
