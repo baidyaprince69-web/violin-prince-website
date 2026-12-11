@@ -134,7 +134,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 13,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-11T17:09:02.269917+00:00",
+  "progress_updated_at": "2026-12-11T17:09:04.009673+00:00",
   "research_item_count": 48,
   "eligible_research_item_count": 48,
   "evergreen_ai_story_count": 0,
@@ -146,10 +146,12 @@
     "CURATED_F0A30305A0CE"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -477,6 +479,14 @@
       "status": "ready",
       "title": "The Violin's Hidden Soundpost",
       "source_group_id": "CURATED_27A56A36F5B4",
+      "source_count": 1,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "How Digital Audio Captures Sound",
+      "source_group_id": "CURATED_F0A30305A0CE",
       "source_count": 1,
       "preserved_existing_plan": true
     }
