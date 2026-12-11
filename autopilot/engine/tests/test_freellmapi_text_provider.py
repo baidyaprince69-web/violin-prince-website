@@ -261,10 +261,10 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
 
         self.assertEqual(json.loads(result), {"ok": True})
         self.assertEqual([model for model, _ in calls], candidates)
-        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 180)
-        self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 30)
+        self.assertEqual(provider.TEXT_TOTAL_TIMEOUT_SECONDS, 360)
+        self.assertEqual(provider.TEXT_REQUEST_TIMEOUT_SECONDS, 60)
         self.assertTrue(all(
-            1 <= timeout <= provider.TEXT_REQUEST_TIMEOUT_SECONDS
+            timeout == provider.TEXT_REQUEST_TIMEOUT_SECONDS
             for _, timeout in calls
         ))
 
