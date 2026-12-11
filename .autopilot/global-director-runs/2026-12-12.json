@@ -136,21 +136,24 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T15:01:29.047219+00:00",
+  "progress_updated_at": "2026-12-11T15:04:41.245152+00:00",
   "research_item_count": 53,
-  "eligible_research_item_count": 56,
+  "eligible_research_item_count": 59,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
-  "verified_story_group_count": 1,
+  "verified_story_group_count": 2,
   "selected_story_group_ids": [
-    "CURATED_27A56A36F5B4"
+    "CURATED_27A56A36F5B4",
+    "CURATED_F0A30305A0CE"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -489,6 +492,24 @@
       "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
       "publisher_domain": "repository.cam.ac.uk",
       "published_at": ""
+    },
+    {
+      "title": "7.1 The Nyquist-Shannon sampling theorem",
+      "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+      "publisher_domain": "cs.cmu.edu",
+      "published_at": ""
+    },
+    {
+      "title": "Section 2.3: Sampling Theory",
+      "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+      "publisher_domain": "sites.music.columbia.edu",
+      "published_at": ""
+    },
+    {
+      "title": "3.2 Sampling and quantisation",
+      "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
+      "publisher_domain": "open.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -510,6 +531,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_F0A30305A0CE",
+      "topic_hint": "How digital audio sampling sets the highest frequency a recording can represent",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_60036DF1A1EBC17B"
+      ],
+      "publisher_families": [
+        "columbia.edu"
+      ],
+      "sources": [
+        {
+          "title": "Section 2.3: Sampling Theory",
+          "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+          "publisher_domain": "sites.music.columbia.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -526,9 +566,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "How Digital Audio Captures Sound",
+      "source_group_id": "CURATED_F0A30305A0CE",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "de4e8c875ce29b9af83e88022fa7ee79f0e3c41382cc3f734fe679394007d74f"
+  "batch_sha256": "1747bb6ff5f3dc745f82ba4696833b0e77c9203bd22110ee9a7964f159befe5f"
 }
