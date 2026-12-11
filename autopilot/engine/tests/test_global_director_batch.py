@@ -173,6 +173,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
     def test_curated_deterministic_fallback_refuses_an_unapproved_publisher_domain(self):
         seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        seed["deterministic_fallback"] = dict(seed["deterministic_fallback"])
         seed["deterministic_fallback"]["allowed_publisher_domains"] = ["example.com"]
         source = {
             "source_id": "BAD",
