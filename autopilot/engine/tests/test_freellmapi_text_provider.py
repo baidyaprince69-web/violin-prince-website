@@ -15,7 +15,7 @@ from freellmapi_director_provider import FreeLLMAPIError  # noqa: E402
 
 
 class FreeLLMAPITextProviderTests(unittest.TestCase):
-    def test_text_route_order_uses_four_live_direct_free_models_before_auto(self):
+    def test_text_route_order_prefers_aggregated_free_pool_before_direct_fallbacks(self):
         model_ids = [
             "meta/muse-ember-1.1:free",
             "recursive/flint-v1.1:free",
@@ -27,11 +27,11 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertEqual(
             provider._model_candidates(model_ids, text_planning=True),
             [
+                "kilo-auto/free",
                 "meta/muse-ember-1.1:free",
                 "recursive/flint-v1.1:free",
                 "reflection/beam-contributor",
                 "liquid/lfm-3-1.7b:free",
-                "kilo-auto/free",
                 "auto",
             ],
         )
