@@ -292,11 +292,22 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         runtime.assert_not_called()
 
     def test_run_ai_dispatches_to_freellmapi_without_checking_copilot_credentials(self):
-        with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True), \
-             patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate:
+        with (
+            patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True),
+            patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate,
+        ):
             result = engine.ai("text-generation", self._payload())
         self.assertEqual(result, {"response": '{"ok":true}'})
-        generate.assert_called_once()
+        generate.assert_called_once_with(self._payload())
+
+    def test_run_ai_forwards_an_explicit_timeout(self):
+        with (
+            patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True),
+            patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate,
+        ):
+            result = engine.ai("text-generation", self._payload(), timeout=75)
+        self.assertEqual(result, {"response": '{"ok":true}'})
+        generate.assert_called_once_with(self._payload(), timeout_seconds=75)
 
     def test_run_ai_rejects_unknown_provider_instead_of_falling_back(self):
         with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "unknown"}, clear=True):
