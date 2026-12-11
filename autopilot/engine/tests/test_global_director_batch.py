@@ -56,9 +56,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "for an accurate representation of the original waveform."
             ),
             "fundamentalsofmusictheory.umasscreate.net": (
-                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; "
+                "it can move by step to the next pitch; or it could skip to the next pitch. "
+                "When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
                 "We can further describe the direction of this motion as ascending or descending. "
-                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
+                "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
         }
         source_by_url = {}
@@ -269,7 +271,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             FreeLLMAPIError("Director response failed the shared v3 schema.")
         ))
 
-    def test_curated_melody_fallback_uses_verified_umasscreate_quotes_within_word_budget(self):
+    def test_curated_melody_fallback_uses_early_verified_umasscreate_quotes_within_word_budget(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         source = {
             "source_id": "UMASSCREATE_MELODY",
@@ -279,9 +281,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "article_page_verified": True,
             "article_page_kind": "article",
             "evidence_text": (
-                "MELODIC CONTOUR is the relative up-and-down motion of a melody. "
+                "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; "
+                "it can move by step to the next pitch; or it could skip to the next pitch. "
+                "When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
                 "We can further describe the direction of this motion as ascending or descending. "
-                "Composers often bring back pieces of a melody, preserving their contour but changing other features."
+                "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
         }
         source_group = {
