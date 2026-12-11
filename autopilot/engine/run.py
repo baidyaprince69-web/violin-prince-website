@@ -4564,7 +4564,7 @@ def make_plan(
         # Gemma 4 supports this parameter; disabling reasoning keeps the response
         # focused on the machine-readable plan expected by the renderer.
         "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
-        "max_completion_tokens": 1800,
+        "max_completion_tokens": 3200,
         "temperature": 0.35
     })
 
