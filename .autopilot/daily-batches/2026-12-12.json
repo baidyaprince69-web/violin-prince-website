@@ -7,7 +7,7 @@
       "production_date": "2026-12-12",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: Local FreeLLMAPI request failed: timed out"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired."
     },
     {
       "production_date": "2026-12-12",
