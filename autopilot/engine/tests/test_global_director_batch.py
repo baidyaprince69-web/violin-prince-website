@@ -42,6 +42,115 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def _run_curated_deterministic_batch(self, recording_path=None):
+        approved_bodies = {
+            "phys.unsw.edu.au": (
+                "The soundpost is a small post connecting the relatively flexible belly plate "
+                "of the violin to the much stiffer back plate. It also couples the vibrations "
+                "of the plates and helps prevent the belly from collapsing under pressure."
+            ),
+            "sites.music.columbia.edu": (
+                "We sample a continuous waveform to represent it digitally. The Nyquist sampling "
+                "theorem says the sampling rate needs to be at least twice the highest frequency "
+                "contained in the signal for an accurate representation."
+            ),
+            "human.libretexts.org": (
+                "Such a line gives the contour or shape of the melodic line. "
+                "As the melody progresses, the pitches may go up or down slowly or quickly. "
+                "You can also describe the shape of a melody verbally."
+            ),
+        }
+        source_by_url = {}
+        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+            seed = engine.curated_evergreen_story_seeds(slot_id)[0]
+            for index, reference in enumerate(seed.get("reference_urls", []), start=1):
+                url = str(reference.get("url") or "")
+                domain = engine._normalized_publisher_domain(url)
+                body = approved_bodies.get(
+                    domain,
+                    "This university reference contains a readable educational article about musical acoustics, "
+                    "music technology and the relevant mechanism in the subject area.",
+                )
+                source_by_url[url] = {
+                    "source_id": f"CURATED_{slot_id}_{index}",
+                    "title": str(reference.get("title") or "Verified educational reference"),
+                    "url": url,
+                    "publisher_domain": domain,
+                    "article_page_verified": True,
+                    "article_page_kind": "article",
+                    "link_type": "publisher_article",
+                    "evidence_text": body,
+                }
+
+        reference_batches = []
+
+        def enrich_references(leads):
+            reference_batches.append(list(leads))
+            return [
+                dict(source_by_url[str(item.get("url") or "")])
+                for item in leads
+                if str(item.get("url") or "") in source_by_url
+            ]
+
+        def director_plan(plan, *, production_date, slot_id):
+            return {
+                "schema_version": 2,
+                "render_mode": "procedural_2d",
+                "_director_provider": {
+                    "provider": "freellmapi",
+                    "contract_version": DIRECTOR_CONTRACT_VERSION,
+                    "routed_via": "kilo",
+                },
+                "storyboard": {
+                    "duration_seconds": 24,
+                    "shots": [{"id": f"{slot_id}-shot-{i}"} for i in range(8)],
+                },
+            }
+
+        def missing_model_seed(*args, **kwargs):
+            raise engine.PipelineError("The free text model is unavailable in this test.")
+
+        seed_generator = None
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=[]),
+            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
+            patch.object(engine, "generate_evergreen_story_seed", side_effect=missing_model_seed) as seed_generator,
+            patch.object(engine, "enrich_source_evidence", side_effect=enrich_references),
+            patch.object(engine, "research_story_sources", return_value=[]),
+            patch.object(
+                engine,
+                "build_evergreen_reference_story_group",
+                side_effect=AssertionError("curated educational seeds must bypass generic AI topic grouping"),
+            ),
+            patch.object(
+                engine,
+                "make_plan",
+                side_effect=AssertionError("curated educational seeds must bypass the AI story planner"),
+            ),
+            patch.object(
+                generator,
+                "_build_ready_plan",
+                side_effect=AssertionError("curated educational seeds must use their reviewed deterministic plan"),
+            ),
+            patch.object(generator, "_director_for_plan", side_effect=director_plan),
+            patch.object(generator, "_performance_recording_path", return_value=(
+                recording_path or (self.root / "missing-creator-take.wav")
+            )),
+        ):
+            result = generator.build_global_director_batch(
+                self.root,
+                production_date="2026-12-04",
+                now=self.now,
+                dry_run=True,
+            )
+
+        plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
+        ledger = json.loads(
+            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
+        )
+        return result, plans, ledger, reference_batches, seed_generator.call_count
+
     def test_deterministic_director_fallback_passes_procedural_contract_without_new_facts(self):
         plan = {
             "title": "A Melody's Hidden Contour",
@@ -846,285 +955,63 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["published"])
 
     def test_curated_reference_fallback_survives_free_model_seed_skip(self):
-        missing_recording = self.root / "missing-creator-take.wav"
-        reference_batches = []
-        created_groups = []
-
-        def enrich_references(leads):
-            reference_batches.append(leads)
-            return [
-                {
-                    "title": str(leads[0]["title"]),
-                    "url": str(leads[0]["url"]),
-                    "publisher_domain": "university-a.edu",
-                    "source_id": f"REF_A_{len(reference_batches)}",
-                    "article_page_verified": True,
-                    "article_page_kind": "article_title_matched",
-                    "link_type": "publisher_article",
-                    "evidence_text": (
-                        "This independently verified educational article explains the musical "
-                        "mechanism, its physical properties, and the relevant evidence in detail."
-                    ),
-                },
-                {
-                    "title": str(leads[1]["title"]),
-                    "url": str(leads[1]["url"]),
-                    "publisher_domain": "university-b.edu",
-                    "source_id": f"REF_B_{len(reference_batches)}",
-                    "article_page_verified": True,
-                    "article_page_kind": "article_title_matched",
-                    "link_type": "publisher_article",
-                    "evidence_text": (
-                        "A second independent university reference describes the same mechanism "
-                        "and provides a separate explanation grounded in its own educational material."
-                    ),
-                },
-            ]
-
-        def make_group(topic, research_items, *, as_of=None):
-            group_id = f"CURATED_{len(created_groups) + 1}"
-            group = {
-                "group_id": group_id,
-                "topic_hint": topic,
-                "evidence_mode": "evergreen_reference",
-                "source_ids": [item["source_id"] for item in research_items],
-                "publisher_families": ["university-a.edu", "university-b.edu"],
-                "independent_publisher_count": 2,
-                "sources": research_items,
-            }
-            created_groups.append(group)
-            return group
-
-        def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now,
-                       evidence_mode="news", allowed_story_types_override=None):
-            group = story_groups[0]
-            return {
-                "production_date": production_date,
-                "slot_id": slot_id,
-                "slot_status": "ready",
-                "story_type": (allowed_story_types_override or generator.SLOT_STORY_TYPES[slot_id])[0],
-                "title": f"AI original {slot_id}",
-                "topic": f"distinct curated topic for {slot_id}",
-                "narration_script": "A validated four sentence narration for this original explainer.",
-                "source_group": {"group_id": group["group_id"]},
-                "sources": research_items,
-                "evidence_mode": evidence_mode,
-                "content_origin": "ai_original_evergreen_explainer",
-            }
-
-        def director_plan(plan, *, production_date, slot_id):
-            return {
-                "schema_version": 2,
-                "render_mode": "procedural_2d",
-                "_director_provider": {
-                    "provider": "freellmapi",
-                    "contract_version": DIRECTOR_CONTRACT_VERSION,
-                    "routed_via": "kilo",
-                },
-                "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
-            }
-
-        with (
-            patch.object(engine, "all_researched_topics", return_value=[]),
-            patch.object(engine, "research", return_value=[]),
-            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
-            patch.object(engine, "generate_evergreen_story_seed",
-                         side_effect=engine.PipelineError("All free concept models declined or failed.")),
-            patch.object(engine, "enrich_source_evidence", side_effect=enrich_references),
-            patch.object(engine, "research_story_sources", return_value=[]),
-            patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
-            patch.object(generator, "_build_ready_plan", side_effect=build_plan),
-            patch.object(generator, "_director_for_plan", side_effect=director_plan),
-            patch.object(generator, "_performance_recording_path", return_value=missing_recording),
-        ):
-            result = generator.build_global_director_batch(
-                self.root, production_date="2026-12-04", now=self.now, dry_run=True
-            )
-
+        result, plans, ledger, reference_batches, seed_call_count = self._run_curated_deterministic_batch()
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(result["blocked_slots"], ["real-performance"])
         self.assertEqual(len(reference_batches), 3)
-        self.assertTrue(all(len(batch) >= 2 for batch in reference_batches))
-        self.assertEqual(len(created_groups), 3)
-        self.assertTrue(all(group["independent_publisher_count"] == 2 for group in created_groups))
-        ledger = json.loads(
-            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
+        self.assertEqual(seed_call_count, 0)
+        self.assertTrue(all(batch for batch in reference_batches))
+        self.assertEqual(
+            {plan["slot_id"] for plan in plans if plan.get("slot_status") == "ready"},
+            {"music-secrets", "production-tech", "melody-stories"},
         )
-        self.assertEqual(ledger["evergreen_ai_story_count"], 3)
+        self.assertTrue(all(
+            plan["content_origin"] == "curated_deterministic_evergreen_explainer"
+            for plan in plans if plan.get("slot_status") == "ready"
+        ))
+        self.assertEqual(ledger["curated_deterministic_story_count"], 3)
+        self.assertEqual(ledger["evergreen_ai_story_count"], 0)
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
 
     def test_current_news_empty_uses_curated_evergreen_explainers_before_ai_seed_generation(self):
-        recording = self.root / "missing-creator-take.wav"
-
-        def seed(slot_id, allowed_types, recent_topics=None):
-            return {
-                "story_type": allowed_types[0],
-                "topic": f"original evergreen concept for {slot_id}",
-                "title": f"An original music explainer for {slot_id}",
-                "description": f"authoritative reference query for {slot_id}",
-                "evidence_mode": "evergreen_reference",
-            }
-
-        def make_group(topic, research_items, *, as_of=None):
-            return {
-                "group_id": "EVERGREEN_" + topic.split()[-1].upper(),
-                "topic_hint": topic,
-                "evidence_mode": "evergreen_reference",
-                "source_ids": ["REF_A", "REF_B"],
-                "publisher_families": ["mit.edu", "physicsworld.com"],
-                "independent_publisher_count": 2,
-                "sources": [],
-            }
-
-        def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now,
-                       evidence_mode="news", allowed_story_types_override=None):
-            group = story_groups[0]
-            return {
-                "production_date": production_date,
-                "slot_id": slot_id,
-                "slot_status": "ready",
-                "title": f"AI original {slot_id}",
-                "topic": f"distinct AI original topic {slot_id}",
-                "narration_script": "A validated four sentence narration for this original explainer.",
-                "source_group": {"group_id": group["group_id"]},
-                "sources": [],
-                "evidence_mode": evidence_mode,
-                "content_origin": "ai_original_evergreen_explainer",
-            }
-
-        def director_plan(plan, *, production_date, slot_id):
-            return {
-                "schema_version": 2,
-                "render_mode": "procedural_2d",
-                "_director_provider": {
-                    "provider": "freellmapi",
-                    "contract_version": DIRECTOR_CONTRACT_VERSION,
-                    "routed_via": "kilo",
-                },
-                "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
-            }
-
-        with (
-            patch.object(engine, "all_researched_topics", return_value=[]),
-            patch.object(engine, "research", return_value=[]),
-            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
-            patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
-            patch.object(engine, "research_story_sources", return_value=[]),
-            patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
-            patch.object(generator, "_build_ready_plan", side_effect=build_plan),
-            patch.object(generator, "_director_for_plan", side_effect=director_plan),
-            patch.object(generator, "_performance_recording_path", return_value=recording),
-        ):
-            result = generator.build_global_director_batch(
-                self.root, production_date="2026-12-04", now=self.now, dry_run=True
-            )
-
+        result, plans, ledger, _reference_batches, seed_call_count = self._run_curated_deterministic_batch()
         self.assertEqual(result["ready_slots"], 3)
         self.assertEqual(len(result["blocked_slots"]), 1)
-        self.assertEqual(seed_generator.call_count, 0)
-        plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
-        evergreen = [item for item in plans if item.get("slot_status") == "ready"]
-        self.assertEqual(len(evergreen), 3)
-        self.assertTrue(all(item["evidence_mode"] == "evergreen_reference" for item in evergreen))
-        self.assertTrue(all(item["content_origin"] == "ai_original_evergreen_explainer" for item in evergreen))
+        self.assertEqual(seed_call_count, 0)
+        educational = [item for item in plans if item["slot_id"] != "real-performance"]
+        self.assertEqual(len(educational), 3)
+        self.assertTrue(all(item["slot_status"] == "ready" for item in educational))
+        self.assertTrue(all(
+            item["content_origin"] == "curated_deterministic_evergreen_explainer"
+            for item in educational
+        ))
+        self.assertEqual(ledger["curated_deterministic_story_count"], 3)
+        self.assertEqual(ledger["evergreen_ai_story_count"], 0)
         performance = next(item for item in plans if item["slot_id"] == "real-performance")
         self.assertEqual(performance["slot_status"], "blocked")
         self.assertIn("creator-recording-only", performance["blocked_reason"])
-        ledger = json.loads(
-            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
-        )
-        self.assertEqual(ledger["evergreen_ai_story_count"], 3)
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
-
 
     def test_real_performance_evergreen_story_requires_actual_creator_recording(self):
-        recording = self.root / "creator-performance.wav"
-        recording.write_bytes(b"creator PCM recording fixture")
-
-        def seed(slot_id, allowed_types, recent_topics=None):
-            return {
-                "story_type": allowed_types[0],
-                "topic": f"evergreen technique concept for {slot_id}",
-                "title": f"An original technique explainer for {slot_id}",
-                "description": f"verified technique research query for {slot_id}",
-                "evidence_mode": "evergreen_reference",
-            }
-
-        def make_group(topic, research_items, *, as_of=None):
-            suffix = topic.split()[-1].upper()
-            return {
-                "group_id": "EVERGREEN_" + suffix,
-                "topic_hint": topic,
-                "evidence_mode": "evergreen_reference",
-                "source_ids": ["REF_A_" + suffix, "REF_B_" + suffix],
-                "publisher_families": ["mit.edu", "physicsworld.com"],
-                "independent_publisher_count": 2,
-                "sources": [],
-            }
-
-        def build_plan(slot_id, production_date, research_items, story_groups, recent_topics, now,
-                       evidence_mode="news", allowed_story_types_override=None):
-            allowed = tuple(allowed_story_types_override or generator.SLOT_STORY_TYPES[slot_id])
-            return {
-                "production_date": production_date,
-                "slot_id": slot_id,
-                "slot_status": "ready",
-                "story_type": allowed[0],
-                "title": f"AI original {slot_id}",
-                "topic": f"distinct AI original topic {slot_id}",
-                "narration_script": "A validated four sentence narration for this original explainer.",
-                "source_group": {"group_id": story_groups[0]["group_id"]},
-                "sources": [],
-                "evidence_mode": evidence_mode,
-                "content_origin": "ai_original_evergreen_explainer",
-            }
-
-        def director_plan(plan, *, production_date, slot_id):
-            return {
-                "schema_version": 2,
-                "render_mode": "procedural_2d",
-                "_director_provider": {
-                    "provider": "freellmapi",
-                    "contract_version": DIRECTOR_CONTRACT_VERSION,
-                    "routed_via": "kilo",
-                },
-                "storyboard": {"duration_seconds": 32, "shots": [{"id": f"shot-{i}"} for i in range(8)]},
-            }
-
-        with (
-            patch.object(engine, "all_researched_topics", return_value=[]),
-            patch.object(engine, "research", return_value=[]),
-            patch.object(engine, "discover_source_first_story_groups", return_value=[]),
-            patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
-            patch.object(engine, "research_story_sources", return_value=[]),
-            patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
-            patch.object(engine, "_validate_creator_violin_recording", return_value={"duration_seconds": 24}),
-            patch.object(generator, "_performance_recording_path", return_value=recording),
-            patch.object(generator, "_build_ready_plan", side_effect=build_plan),
-            patch.object(generator, "_director_for_plan", side_effect=director_plan),
-        ):
-            result = generator.build_global_director_batch(
-                self.root, production_date="2026-12-04", now=self.now, dry_run=True
-            )
-
-        self.assertEqual(result["ready_slots"], 4)
-        self.assertEqual(result["blocked_slots"], [])
-        self.assertEqual(seed_generator.call_count, 1)
-        plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
-        performance = next(item for item in plans if item["slot_id"] == "real-performance")
-        self.assertEqual(performance["slot_status"], "ready")
-        self.assertEqual(performance["story_type"], "violin_cover_breakdown")
-        self.assertEqual(performance["evidence_mode"], "evergreen_reference")
-        self.assertEqual(performance["content_origin"], "ai_original_evergreen_explainer")
-        ledger = json.loads(
-            (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
+        invalid_recording = self.root / "invalid-creator-take.wav"
+        invalid_recording.write_bytes(b"not a PCM WAV recording")
+        result, plans, ledger, _reference_batches, seed_call_count = self._run_curated_deterministic_batch(
+            recording_path=invalid_recording
         )
-        self.assertEqual(ledger["evergreen_ai_story_count"], 4)
+        self.assertEqual(result["ready_slots"], 3)
+        self.assertEqual(result["blocked_slots"], ["real-performance"])
+        self.assertEqual(seed_call_count, 0)
+        performance = next(item for item in plans if item["slot_id"] == "real-performance")
+        self.assertEqual(performance["slot_status"], "blocked")
+        self.assertTrue(str(performance["blocked_reason"]).strip())
+        educational = [item for item in plans if item["slot_id"] != "real-performance"]
+        self.assertTrue(all(item["slot_status"] == "ready" for item in educational))
+        self.assertEqual(ledger["curated_deterministic_story_count"], 3)
+        self.assertEqual(ledger["evergreen_ai_story_count"], 0)
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
-
 
     def test_master_director_plan_is_bound_to_story_and_renderer_labels_batch_origin(self):
         from procedural_daily_renderer import _validated_batch_director_plan
