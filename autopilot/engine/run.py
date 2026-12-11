@@ -3034,7 +3034,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
     "music-secrets": [
         {
             "story_type": "violin_physics",
-            "topic": "How the violin soundpost couples vibrations between its front and back plates",
+            "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
             "title": "The Violin's Hidden Soundpost",
             "description": "violin soundpost vibration couples front back plates acoustic physics",
             "reference_urls": [
@@ -3055,18 +3055,18 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "content_origin": "curated_deterministic_evergreen_explainer",
                 "allowed_publisher_domains": ["euphonics.org"],
                 "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
-                "core_claim": "The soundpost is a spruce cylinder that sits against the violin's top and back plates; friction holds it in position, while contact with the plates helps couple their vibrations.",
+                "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
                 "hook": "Why does the violin hide a wooden soundpost?",
                 "narration_sentences": [
                     "Why does the violin hide a wooden soundpost?",
                     "A typical post is a spruce cylinder fitted between the plates.",
-                    "It stays in position through friction rather than being fixed.",
-                    "Its contact with the plates helps couple their vibrations."
+                    "Friction keeps the soundpost in place.",
+                    "That allows small adjustments to position and tightness."
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "A typical soundpost is a cylinder of spruce"},
                     {"sentence_number": 3, "quote": "but held in place by friction"},
-                    {"sentence_number": 4, "quote": "mechanics of coupling between the post and the plate"}
+                    {"sentence_number": 4, "quote": "This allows for small adjustments in position and tightness"}
                 ],
                 "scenes": [
                     {
@@ -3078,8 +3078,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     },
                     {
                         "id": "soundpost-coupling",
-                        "caption": "ONE POST, TWO PLATES",
-                        "image_prompt": "Vertical 9:16 technical editorial illustration showing a violin's flexible front plate, internal soundpost and stiffer back plate as three clearly separated but connected wooden structures. Use two abstract vibration paths to communicate coupling only; no unsupported values, numeric labels, fabricated measurements or fake engineering interface. Premium 2D linework, deep walnut and copper.",
+                        "caption": "FRICTION HOLDS THE POST",
+                        "image_prompt": "Vertical 9:16 premium technical editorial illustration showing a spruce soundpost fitted snugly between a violin's top and back plates. Visually communicate friction-held contact and the possibility of small positional adjustments. Keep the violin geometry plausible; no glue, tools, unsupported vibration paths, measurements or labels. Deep walnut, copper light and ivory details.",
                         "visual_mode": "mechanism_illustration",
                         "narration_sentence_indexes": [2]
                     },
