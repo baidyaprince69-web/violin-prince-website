@@ -304,6 +304,28 @@ class MasterCreativeDirectorTests(unittest.TestCase):
                 "content_origin": "source_verified_current_story",
             })
 
+    def test_request_accepts_curated_deterministic_evergreen_reference(self):
+        request = build_director_request({
+            "topic": "How melodic contour gives a melody its shape",
+            "title": "The Shape Hidden Inside a Melody",
+            "hook": "Why can two melodies have different shapes?",
+            "narration_script": (
+                "Why can two melodies have different shapes? "
+                "Melodic contour describes the shape created by changing pitches. "
+                "A melody's pitches may rise or fall as the notes progress. "
+                "Listeners can describe that shape with simple words."
+            ),
+            "verified_sources": [{
+                "source_id": "LIBRETEXTS_MELODY",
+                "publisher_domain": "human.libretexts.org",
+                "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+            }],
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "curated_deterministic_evergreen_explainer",
+            "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
+        })
+        self.assertIn('"content_origin":"curated_deterministic_evergreen_explainer"', request["user"])
+
     def test_music_video_request_uses_measured_audio_without_requiring_narration_or_sources(self):
         request = build_director_request(
             {

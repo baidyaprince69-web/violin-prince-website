@@ -424,16 +424,22 @@ def build_director_request(
     content_origin = str(story_context.get("content_origin") or "").strip()
     declares_evergreen = (
         evidence_mode == "evergreen_reference"
-        or content_origin == "ai_original_evergreen_explainer"
+        or content_origin in {
+            "ai_original_evergreen_explainer",
+            "curated_deterministic_evergreen_explainer",
+        }
     )
     evergreen_reference_mode = (
         evidence_mode == "evergreen_reference"
-        and content_origin == "ai_original_evergreen_explainer"
+        and content_origin in {
+            "ai_original_evergreen_explainer",
+            "curated_deterministic_evergreen_explainer",
+        }
     )
     if declares_evergreen and not evergreen_reference_mode:
         raise DirectorPlanError(
-            "Evergreen Director context requires both evidence_mode='evergreen_reference' "
-            "and content_origin='ai_original_evergreen_explainer'."
+            "Evergreen Director context requires both evidence_mode='evergreen_reference' and a supported content_origin "
+            "(ai_original_evergreen_explainer or curated_deterministic_evergreen_explainer)."
         )
     minimum_sources = 1 if evergreen_reference_mode else 2
     if not narration:

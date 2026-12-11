@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -429,6 +430,150 @@ def build_deterministic_director_fallback(
     return director
 
 
+def _can_use_curated_deterministic_seed_fallback(seed: dict[str, Any], error: BaseException) -> bool:
+    """Permit the reviewed local melody story only for an explicit skip or provider outage."""
+    if not isinstance(seed, dict) or not isinstance(seed.get("deterministic_fallback"), dict):
+        return False
+    message = str(error).casefold()
+    if "editorial agent skipped" in message:
+        return True
+    return _is_transient_director_provider_failure(error) or (
+        "text-planning model candidates failed safely" in message
+        and any(marker in message for marker in ("http 429", "timed out", "time budget expired"))
+    )
+
+
+def build_curated_deterministic_evergreen_plan(
+    slot_id: str,
+    production_date: str,
+    seed: dict[str, Any],
+    source_group: dict[str, Any],
+) -> dict[str, Any]:
+    """Build the reviewed melody explainer from one verified LibreTexts article."""
+    specification = seed.get("deterministic_fallback") if isinstance(seed, dict) else None
+    if (
+        slot_id != "melody-stories"
+        or not isinstance(specification, dict)
+        or specification.get("content_origin") != "curated_deterministic_evergreen_explainer"
+    ):
+        raise GlobalDirectorBatchError("No approved deterministic editorial fallback exists for this seed.")
+
+    sources = [
+        dict(item) for item in source_group.get("sources", [])
+        if isinstance(item, dict)
+        and str(item.get("publisher_domain") or "").casefold().endswith("libretexts.org")
+        and item.get("article_page_verified") is True
+        and engine._evergreen_reference_eligibility(item)[0]
+        and engine._is_authoritative_evergreen_reference(item.get("publisher_domain") or item.get("url", ""))
+    ]
+    if len(sources) != 1:
+        raise GlobalDirectorBatchError(
+            "The curated melody fallback requires exactly one directly verified authoritative LibreTexts reference."
+        )
+    source = sources[0]
+    source_id = str(source.get("source_id") or "").strip()
+    evidence_text = re.sub(r"\s+", " ", str(source.get("evidence_text") or "")).strip()
+    if not source_id or len(evidence_text) < 120:
+        raise GlobalDirectorBatchError("The curated melody reference has no stable source ID or readable article body.")
+
+    evidence = []
+    quoted_words = 0
+    for record in specification.get("narration_evidence", []):
+        if not isinstance(record, dict):
+            raise GlobalDirectorBatchError("The curated melody fallback contains an invalid evidence record.")
+        try:
+            sentence_number = int(record.get("sentence_number"))
+        except (TypeError, ValueError) as exc:
+            raise GlobalDirectorBatchError("The curated melody evidence has an invalid sentence number.") from exc
+        quote = re.sub(r"\s+", " ", str(record.get("quote") or "")).strip()
+        if sentence_number not in (2, 3, 4) or len(quote) < 28 or quote.casefold() not in evidence_text.casefold():
+            raise GlobalDirectorBatchError(
+                "A curated melody quotation is not an exact, sufficiently long substring of the verified article body."
+            )
+        quoted_words += engine.narration_word_count(quote)
+        evidence.append({"sentence_number": sentence_number, "source_id": source_id, "quote": quote})
+    if [item["sentence_number"] for item in evidence] != [2, 3, 4] or quoted_words > 25:
+        raise GlobalDirectorBatchError(
+            "The curated melody fallback must cite each factual sentence and stay within 25 quoted words."
+        )
+
+    sentences = [
+        re.sub(r"\s+", " ", str(value or "")).strip()
+        for value in specification.get("narration_sentences", [])
+    ]
+    if len(sentences) != 4:
+        raise GlobalDirectorBatchError("The curated melody fallback requires exactly four narration sentences.")
+    narration = " ".join(sentences)
+    narration_issue = engine.narration_validation_error(narration)
+    if narration_issue:
+        raise GlobalDirectorBatchError("The curated melody narration failed delivery validation: " + narration_issue)
+
+    title = str(seed.get("title") or "").strip()
+    topic = str(seed.get("topic") or "").strip()
+    plan = {
+        "production_date": production_date,
+        "slot_id": slot_id,
+        "slot_status": "ready",
+        "story_type": str(seed.get("story_type") or ""),
+        "topic": topic,
+        "title": title,
+        "core_claim": str(specification.get("core_claim") or "").strip(),
+        "hook": str(specification.get("hook") or sentences[0]),
+        "description": (
+            "An original Violin Prince music-theory explainer based on Catherine Schmidt-Jones, "
+            "Understanding Basic Music Theory, section 4.3, Humanities LibreTexts (CC BY 3.0)."
+        ),
+        "hashtags": ["#Violin", "#Melody", "#MusicTheory", "#ViolinPrince"],
+        "narrative_style": "documentary",
+        "cover_payoff": str(specification.get("cover_payoff") or ""),
+        "narration_sentences": sentences,
+        "narration_script": narration,
+        "narration_evidence": evidence,
+        "sources": [source],
+        "evidence_mode": "evergreen_reference",
+        "content_origin": "curated_deterministic_evergreen_explainer",
+        "story_plan_provider": "curated_deterministic_reference_fallback",
+        "target_duration_seconds": 24,
+        "timeline": [],
+        "scenes": [dict(item) for item in specification.get("scenes", []) if isinstance(item, dict)],
+        "publish_metadata": {
+            "title": title,
+            "description": (
+                "A visual guide to melodic contour: how a melody's pitches rise and fall. "
+                "Reference: Catherine Schmidt-Jones, Understanding Basic Music Theory, 4.3: Melody, "
+                "Humanities LibreTexts (CC BY 3.0). " + str(source.get("url") or "")
+            ),
+            "tags": ["melodic contour", "melody", "music theory", "violin", "Violin Prince"],
+            "category_id": "10",
+            "default_language": "en",
+            "privacy_status": "public",
+            "made_for_kids": False,
+        },
+    }
+    verified_plan, verified_sources = validate_and_enrich_plan(plan)
+    verified_plan["source_group"] = {
+        "group_id": str(source_group.get("group_id") or ""),
+        "topic_hint": str(source_group.get("topic_hint") or topic),
+        "publisher_families": list(source_group.get("publisher_families") or []),
+        "independent_publisher_count": int(source_group.get("independent_publisher_count") or 1),
+        "source_ids": [str(item.get("source_id") or "") for item in verified_sources],
+        "verified_source_ids": [str(item.get("source_id") or "") for item in verified_sources],
+    }
+    verified_plan["sources"] = verified_sources
+    verified_plan["production_date"] = production_date
+    verified_plan["slot_id"] = slot_id
+    verified_plan["slot_status"] = "ready"
+    verified_plan["content_origin"] = "curated_deterministic_evergreen_explainer"
+    verified_plan["story_plan_provider"] = "curated_deterministic_reference_fallback"
+    creative_issues = engine.validate_creative_plan(verified_plan)
+    if creative_issues:
+        raise GlobalDirectorBatchError(
+            "Curated deterministic melody plan failed the approved Violin Prince creative checks: "
+            + " ".join(creative_issues)
+        )
+    return verified_plan
+
+
 def _director_for_plan(
     plan: dict[str, Any],
     *,
@@ -840,7 +985,13 @@ def build_global_director_batch(
             "research_item_count": len(raw_research),
             "eligible_research_item_count": len(research_items),
             "evergreen_ai_story_count": sum(
-                1 for item in slot_results if item.get("evidence_mode") == "evergreen_reference"
+                1 for item in slot_results
+                if item.get("evidence_mode") == "evergreen_reference"
+                and item.get("content_origin") == "ai_original_evergreen_explainer"
+            ),
+            "curated_deterministic_story_count": sum(
+                1 for item in slot_results
+                if item.get("content_origin") == "curated_deterministic_evergreen_explainer"
             ),
             "current_news_discovery_note": discovery_error,
             "verified_story_group_count": len(story_groups),
@@ -1003,16 +1154,37 @@ def build_global_director_batch(
                             as_of=now,
                         )
 
-                    plan = _build_ready_plan(
-                        slot_id,
-                        production_date,
-                        expanded_references,
-                        [evergreen_group],
-                        recent_topics,
-                        now,
-                        evidence_mode="evergreen_reference",
-                        allowed_story_types_override=(str(seed["story_type"]),),
-                    )
+                    try:
+                        plan = _build_ready_plan(
+                            slot_id,
+                            production_date,
+                            expanded_references,
+                            [evergreen_group],
+                            recent_topics,
+                            now,
+                            evidence_mode="evergreen_reference",
+                            allowed_story_types_override=(str(seed["story_type"]),),
+                        )
+                    except Exception as planner_error:
+                        if not _can_use_curated_deterministic_seed_fallback(seed, planner_error):
+                            raise
+                        fallback_sources = [
+                            item for item in expanded_references
+                            if isinstance(item, dict)
+                            and str(item.get("publisher_domain") or "").casefold().endswith("libretexts.org")
+                            and item.get("article_page_verified") is True
+                        ]
+                        fallback_group = engine.build_evergreen_reference_story_group(
+                            seed["topic"], fallback_sources, as_of=now
+                        )
+                        plan = build_curated_deterministic_evergreen_plan(
+                            slot_id, production_date, seed, fallback_group
+                        )
+                        evergreen_group = fallback_group
+                        engine.log(
+                            "The curated melody-contour narration fallback passed the same exact-quote, "
+                            "publisher-page, date, story-coherence and channel-format checks."
+                        )
                     available_groups = [evergreen_group]
                     story_groups.append(evergreen_group)
                     history_groups.append(history_group_record(evergreen_group))
@@ -1027,8 +1199,13 @@ def build_global_director_batch(
                             for existing in research_items
                         )
                     )
+                    origin_label = (
+                        "curated deterministic evergreen explainer"
+                        if plan.get("content_origin") == "curated_deterministic_evergreen_explainer"
+                        else "source-verified AI-original evergreen explainer"
+                    )
                     engine.log(
-                        f"Using source-verified AI-original evergreen explainer for {slot_id}: "
+                        f"Using {origin_label} for {slot_id}: "
                         f"{seed['topic']} ({len(evergreen_group.get('sources', []))} verified reference page(s))"
                     )
                     return plan
@@ -1153,6 +1330,11 @@ def build_global_director_batch(
         "evergreen_ai_story_count": sum(
             1 for item in slot_results
             if item.get("evidence_mode") == "evergreen_reference"
+            and item.get("content_origin") == "ai_original_evergreen_explainer"
+        ),
+        "curated_deterministic_story_count": sum(
+            1 for item in slot_results
+            if item.get("content_origin") == "curated_deterministic_evergreen_explainer"
         ),
         "current_news_discovery_note": discovery_error,
         "verified_story_group_count": len(story_groups),
