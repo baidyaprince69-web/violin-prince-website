@@ -292,8 +292,10 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         runtime.assert_not_called()
 
     def test_run_ai_dispatches_to_freellmapi_without_checking_copilot_credentials(self):
-        with patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True), \
-             patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate:
+        with (
+            patch.dict("os.environ", {"AUTOPILOT_TEXT_PROVIDER": "freellmapi"}, clear=True),
+            patch.object(provider, "generate_text_completion", return_value='{"ok":true}') as generate,
+        ):
             result = engine.ai("text-generation", self._payload())
         self.assertEqual(result, {"response": '{"ok":true}'})
         generate.assert_called_once_with(self._payload())
