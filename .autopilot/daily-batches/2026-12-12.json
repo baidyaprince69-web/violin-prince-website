@@ -6,8 +6,739 @@
     {
       "production_date": "2026-12-12",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: The curated authoritative article is missing a stable source ID or URL."
+      "slot_status": "ready",
+      "story_type": "violin_physics",
+      "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+      "title": "The Violin's Hidden Soundpost",
+      "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+      "hook": "Why does the violin hide a wooden soundpost?",
+      "description": "An original Violin Prince educational music explainer based on Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+      "hashtags": [
+        "#Violin",
+        "#Melody",
+        "#MusicTheory",
+        "#ViolinPrince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+      "narration_sentences": [
+        "Why does the violin hide a wooden soundpost?",
+        "A typical post is a spruce cylinder very carefully fitted between the plates.",
+        "Friction keeps the soundpost in place.",
+        "That allows small adjustments to position and tightness."
+      ],
+      "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "A typical soundpost is a cylinder of spruce",
+          "publisher_domain": "euphonics.org"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "but held in place by friction",
+          "publisher_domain": "euphonics.org"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "This allows for small adjustments in position and tightness",
+          "publisher_domain": "euphonics.org"
+        }
+      ],
+      "sources": [
+        {
+          "title": "7.6 Tonal adjustment in the violin: the soundpost",
+          "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "source_id": "SRC_ED8344ED75586208",
+          "publisher_domain": "euphonics.org",
+          "source_feed": "curated evergreen reference",
+          "link_type": "publisher_article",
+          "source_url_original": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "publisher_url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "evidence_text": "After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done by Myles Nadarajah as part of his PhD project [1]. It has also benefited greatly from discussions with Joseph Curtin, Luca Jost, Evan Davis and Robin Langley. First, we need to be clear about what the soundpost is, and where it can be found. A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool. The violin maker cuts the length and the angles on the ends of the post very carefully, so that it sits snugly against the two plates at the desired position. Figures 1 and 2 give an impression of the normal position, roughly in line with the middle of the treble bridge foot but a few millimetres towards the tailpiece. The post is not fixed into position, but held in place by friction. This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument. We have already said a little about the role of the soundpost, back in Chapter 5. Figure 3 is a repeat of Fig. 3 from section 5.1, and it shows the main acoustical effect of the soundpost in schematic form. The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. The main component of this oscillatory force is in the plane of bowing, so (at least for the two middle strings) it is a lateral force, as indicated in the figure. If the violin body was as symmetrical as it looks from the outside, this lateral force would produce antisymmetric motion of the violin top, indicated schematically by the red line in the left-hand plot. This antisymmetric motion would not create any change in volume of the body, and so it would not generate any monopole sound radiation. The result is that, at low frequency when the wavelength of sound is long compared to the violin body, the sound radiation would not be very strong. But the violin is not symmetrical whe",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "publisher_resolution_status": "direct_publisher_url"
+        }
+      ],
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "story_plan_provider": "curated_deterministic_reference_fallback",
+      "target_duration_seconds": 24,
+      "timeline": [],
+      "scenes": [
+        {
+          "id": "soundpost-hook",
+          "caption": "THE VIOLIN'S HIDDEN SUPPORT",
+          "image_prompt": "Vertical 9:16 premium editorial illustration of a violin body in a precise cutaway view. Highlight the small soundpost between the front and back plates with a restrained copper glow. Show accurate instrument geometry without dimensions, fabricated measurements, labels, text panels or a real product photograph. Warm walnut shadows, copper light and ivory details.",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "_original_scene_index": 0,
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very ca"
+        },
+        {
+          "id": "soundpost-coupling",
+          "caption": "FRICTION HOLDS THE POST",
+          "image_prompt": "Vertical 9:16 premium technical editorial illustration showing a spruce soundpost fitted snugly between a violin's top and back plates. Visually communicate friction-held contact and the possibility of small positional adjustments. Keep the violin geometry plausible; no glue, tools, unsupported vibration paths, measurements or labels. Deep walnut, copper light and ivory details.",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "_original_scene_index": 1,
+          "graphic_label": "THE DETAIL 1",
+          "graphic_detail": "Friction keeps the soundpost in place."
+        },
+        {
+          "id": "soundpost-payoff",
+          "caption": "HEAR THE BODY RESPOND",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm pulse across the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "_original_scene_index": 2,
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "That allows small adjustments to position and tightness."
+        }
+      ],
+      "publish_metadata": {
+        "title": "The Violin's Hidden Soundpost",
+        "description": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+        "tags": [
+          "melodic contour",
+          "melody",
+          "music theory",
+          "violin",
+          "Violin Prince"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "story_coherence": {
+        "status": "passed",
+        "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+        "topic_terms": [
+          "adjustment",
+          "allow",
+          "back",
+          "between",
+          "cylinder",
+          "fitted",
+          "friction",
+          "hold",
+          "place",
+          "plate",
+          "position",
+          "small",
+          "soundpost",
+          "spruce",
+          "tightnes",
+          "top",
+          "violin"
+        ],
+        "cited_sources": [
+          {
+            "source_id": "SRC_ED8344ED75586208",
+            "matching_topic_terms": [
+              "adjustment",
+              "allow",
+              "back",
+              "cylinder",
+              "friction",
+              "place",
+              "plate",
+              "position",
+              "small",
+              "soundpost",
+              "spruce",
+              "tightnes",
+              "top",
+              "violin"
+            ],
+            "minimum_overlap": 2
+          }
+        ],
+        "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+      },
+      "source_group": {
+        "group_id": "CURATED_27A56A36F5B4",
+        "topic_hint": "How friction holds the violin soundpost between the plates and allows small adjustments",
+        "publisher_families": [
+          "euphonics.org"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_ED8344ED75586208"
+        ],
+        "verified_source_ids": [
+          "SRC_ED8344ED75586208"
+        ]
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "A typical soundpost is a cylinder of spruce",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "but held in place by friction",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "This allows for small adjustments in position and tightness",
+            "publisher_domain": "euphonics.org"
+          }
+        ],
+        "checked_at": "2026-12-11T14:57:32.269959+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "euphonics.org"
+        ],
+        "publisher_families": [
+          "euphonics.org"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-11T14:57:32.269892Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_ED8344ED75586208",
+              "publisher_domain": "euphonics.org",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-11",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": false,
+        "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+      },
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-11",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "violin_physics",
+        "visual_modes": [
+          "macro_illustration",
+          "mechanism_illustration",
+          "cover_performance"
+        ],
+        "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "visual_reference": null,
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+          "viewer_question": "Why does the violin hide a wooden soundpost?",
+          "emotional_arc": [
+            "curiosity",
+            "recognition",
+            "discovery",
+            "musical payoff"
+          ],
+          "key_revelations": [
+            "A typical post is a spruce cylinder very carefully fitted between the plates.",
+            "Friction keeps the soundpost in place.",
+            "That allows small adjustments to position and tightness."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Violin's Hidden Soundpost",
+          "visual_metaphor": "Three approved story beats become a single moving signal path, then resolve in an original illustrated Violin Prince performance.",
+          "creative_rationale": "The editorial plan supplies the verified facts and scene concepts; this deterministic direction adds only camera, depth and motion language for the approved beats.",
+          "art_direction": "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, warm ivory highlights and an unchanged approved Violin Prince performance rig.",
+          "palette": {
+            "dominant": "#211A18",
+            "secondary": "#B86F45",
+            "accent": "#E7D6B5",
+            "harmony": "temperature_contrast",
+            "reasoning": "Near-black walnut provides a quiet stage, copper marks the moving musical idea, and warm ivory keeps essential details legible.",
+            "contrast_strategy": "Reserve copper for moving focal elements; keep typography in warm ivory over dark negative space without cards or backing panels."
+          },
+          "lighting_plan": "Low-key walnut stage lighting, warm focal illumination and restrained atmospheric depth.",
+          "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
+        },
+        "storyboard": {
+          "duration_seconds": 24.0,
+          "shots": [
+            {
+              "id": "fallback-shot-01",
+              "start_seconds": 0.0,
+              "end_seconds": 4.0,
+              "purpose": "hook",
+              "visual_subject": "The opening question in one moving musical line",
+              "setting": "A dark concert stage with deep negative space and one warm focal light.",
+              "visual_description": "A single copper line enters a dark stage and begins a measured, clearly visible movement. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "audience-level three-quarter view",
+                "movement": "dolly_in",
+                "focus": "The opening question in one moving musical line"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "opening-line",
+                    "kind": "light_streak",
+                    "x": 0.18,
+                    "y": 0.54,
+                    "size": 34.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "opening-pulse",
+                    "kind": "orb",
+                    "x": 0.52,
+                    "y": 0.5,
+                    "size": 42.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Why does the violin hide a wooden soundpost?",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            },
+            {
+              "id": "fallback-shot-02",
+              "start_seconds": 4.0,
+              "end_seconds": 8.0,
+              "purpose": "context",
+              "visual_subject": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading",
+              "setting": "An abstract close-up environment built around a single amber motion path.",
+              "visual_description": "A close macro composition isolates the first approved story beat as a small moving signal. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "precise close technical view",
+                "movement": "truck_left",
+                "focus": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "macro-ring",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.44,
+                    "size": 56.0,
+                    "color": "#B86F45",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.3
+                  },
+                  {
+                    "id": "macro-spark",
+                    "kind": "spark",
+                    "x": 0.73,
+                    "y": 0.32,
+                    "size": 18.0,
+                    "color": "#E7D6B5",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 1.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            },
+            {
+              "id": "fallback-shot-03",
+              "start_seconds": 8.0,
+              "end_seconds": 12.0,
+              "purpose": "reveal",
+              "visual_subject": "FRICTION HOLDS THE POST — the central mechanism",
+              "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
+              "visual_description": "A central signal travels through a layered abstract environment to reveal the second approved story beat. Approved beat: FRICTION HOLDS THE POST.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "precise close technical view",
+                "movement": "orbit",
+                "focus": "FRICTION HOLDS THE POST — the central mechanism"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "mechanism-path",
+                    "kind": "comet",
+                    "x": 0.18,
+                    "y": 0.54,
+                    "size": 30.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.7
+                  },
+                  {
+                    "id": "mechanism-node",
+                    "kind": "orb",
+                    "x": 0.68,
+                    "y": 0.48,
+                    "size": 24.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            },
+            {
+              "id": "fallback-shot-04",
+              "start_seconds": 12.0,
+              "end_seconds": 16.0,
+              "purpose": "explanation",
+              "visual_subject": "FRICTION HOLDS THE POST — the wider relationship",
+              "setting": "A layered night-city environment with separated foreground and background movement.",
+              "visual_description": "A wider overhead view connects the moving elements without adding measurements or unsupported labels. Approved beat: FRICTION HOLDS THE POST.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "overhead editorial view",
+                "movement": "pan",
+                "focus": "FRICTION HOLDS THE POST — the wider relationship"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "city_night",
+                "objects": [
+                  {
+                    "id": "wide-orbit",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 72.0,
+                    "color": "#B86F45",
+                    "motion": "orbit",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "wide-particle",
+                    "kind": "particle",
+                    "x": 0.82,
+                    "y": 0.26,
+                    "size": 12.0,
+                    "color": "#E7D6B5",
+                    "motion": "drift",
+                    "depth_plane": "background",
+                    "period_seconds": 3.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "Friction keeps the soundpost in place.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            },
+            {
+              "id": "fallback-shot-05",
+              "start_seconds": 16.0,
+              "end_seconds": 20.0,
+              "purpose": "payoff",
+              "visual_subject": "HEAR THE BODY RESPOND — an illustrated violin payoff",
+              "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
+              "visual_description": "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage. Approved beat: HEAR THE BODY RESPOND.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "audience-level three-quarter view",
+                "movement": "tracking",
+                "focus": "HEAR THE BODY RESPOND — an illustrated violin payoff"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "payoff-glow",
+                    "kind": "orb",
+                    "x": 0.52,
+                    "y": 0.46,
+                    "size": 52.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.9
+                  },
+                  {
+                    "id": "payoff-trail",
+                    "kind": "light_streak",
+                    "x": 0.2,
+                    "y": 0.66,
+                    "size": 28.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "That allows small adjustments to position and tightness.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            },
+            {
+              "id": "fallback-shot-06",
+              "start_seconds": 20.0,
+              "end_seconds": 24.0,
+              "purpose": "ending",
+              "visual_subject": "The complete idea resolves into one final musical image",
+              "setting": "An abstract final stage where the approved story beats resolve into one composition.",
+              "visual_description": "The final wide composition brings the three approved story beats together and lets the movement settle. Approved beat: HEAR THE BODY RESPOND.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "audience-level three-quarter view",
+                "movement": "dolly_out",
+                "focus": "The complete idea resolves into one final musical image"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "ending-ring",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 66.0,
+                    "color": "#B86F45",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "ending-spark",
+                    "kind": "spark",
+                    "x": 0.78,
+                    "y": 0.3,
+                    "size": 16.0,
+                    "color": "#E7D6B5",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 1.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "none",
+              "narration_cue": "That allows small adjustments to position and tightness.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": []
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Six purposeful beats: hook, two explanatory angles, a reveal, the violin payoff and a final resolution.",
+          "transition_language": "Use restrained match cuts, one motivated whip pan and short dissolves only where the visual path continues.",
+          "typography": "Short, readable on-video typography placed directly over negative space; no cards, panels or text boxes.",
+          "sound_design": "Keep the approved narration clear; keep any original or cleared violin illustration bed secondary.",
+          "music_mood": "Curious and warm, gradually opening into a musical payoff.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 6.72,
+              "event": "Reveal the second approved scene beat.",
+              "reason": "Editorial target aligned to the narration; not a measured beat claim."
+            },
+            {
+              "time_seconds": 17.28,
+              "event": "Resolve the illustrated violin payoff.",
+              "reason": "Editorial target aligned to the final narration phrase; not a measured beat claim."
+            }
+          ],
+          "final_payoff": "Resolve the verified core claim into the final approved cover-performance beat, then let the full-body Violin Prince silhouette hold the final frame."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "deterministic_procedural_fallback",
+          "model_selection": "local_storyboard_template_v1",
+          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: Local FreeLLMAPI request failed: timed out",
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "none",
+          "cost_policy": "no_inference_request"
+        },
+        "production_binding": {
+          "production_date": "2026-12-12",
+          "slot_id": "music-secrets",
+          "title": "The Violin's Hidden Soundpost",
+          "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+          "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness."
+        }
+      }
     },
     {
       "production_date": "2026-12-12",
