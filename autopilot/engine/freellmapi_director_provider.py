@@ -80,10 +80,10 @@ def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> l
         if value not in {REQUIRED_KILO_MODEL, "auto"}
     ]
     if text_planning:
-        # Try the aggregated zero-price Kilo pool first. It can route across
-        # the live anonymous catalogue; pinned direct models remain bounded
-        # fallbacks when the shared pool is unavailable.
-        return [REQUIRED_KILO_MODEL, *direct[:4], "auto"]
+        # Try the aggregated zero-price Kilo pool first. Keep only two pinned
+        # direct fallbacks so each route receives a useful share of the shared
+        # deadline; the aggregated route already covers the live free catalogue.
+        return [REQUIRED_KILO_MODEL, *direct[:2], "auto"]
     # Keep the Director's established route order and bounded fallback list.
     return [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
 
