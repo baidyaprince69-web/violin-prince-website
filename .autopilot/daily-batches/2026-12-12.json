@@ -1472,7 +1472,7 @@
       "production_date": "2026-12-12",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_6E1093ED907ACF59: host=fundamentalsofmusictheory.umasscreate.net, approved=False, direct=True, verified=True, readable=True, authoritative=True | SRC_6976A3C13B235EE0: host=human.libretexts.org, approved=True, direct=False, verified=False, readable=False, authoritative=True | SRC"
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
     },
     {
       "production_date": "2026-12-12",

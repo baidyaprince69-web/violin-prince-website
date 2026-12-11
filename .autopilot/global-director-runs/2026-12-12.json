@@ -134,7 +134,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 13,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-11T17:09:04.009673+00:00",
+  "progress_updated_at": "2026-12-11T17:09:07.156810+00:00",
   "research_item_count": 48,
   "eligible_research_item_count": 48,
   "evergreen_ai_story_count": 0,
@@ -147,13 +147,16 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "melody-stories"
+  ],
   "research_items": [
     {
       "title": "Creating Drones: Atmospheric Sound Design",
@@ -489,9 +492,14 @@
       "source_group_id": "CURATED_F0A30305A0CE",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "63b743cefa070a72a97145f7bc065e1084838c884bea32d2a91c1efff9a04ab2"
+  "batch_sha256": "d18c922f3f489b8d99d191fef6cf62c857c170a8f475c3b427e7c2a07f0fea26"
 }
