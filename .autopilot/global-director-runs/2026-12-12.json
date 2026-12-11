@@ -110,7 +110,7 @@
       "batch_sha256": "23cec6ec5c534ce8263b110d7075204b2e51547dc8cf09106bf73f01b0f32643"
     }
   ],
-  "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
+  "recovery_reason": "Rebuild superseded educational slot plans with the merged direct-curated source path; preserve the creator-recording-only Real Performance gate.",
   "existing_topic_count": 13,
   "excluded_recent_topic_count": 14,
   "progress_updated_at": "2026-12-11T13:40:41.514162+00:00",
@@ -471,7 +471,7 @@
   "slots": [
     {
       "slot_id": "music-secrets",
-      "status": "ready",
+      "status": "superseded",
       "title": "The Violin's Hidden Soundpost",
       "source_group_id": "EVERGREEN_37EEEC8E3A56",
       "source_count": 1,
@@ -481,23 +481,26 @@
       "director_provider": "deterministic_procedural_fallback",
       "director_model": null,
       "director_route": null,
-      "director_fallback": true
+      "director_fallback": true,
+      "superseded_reason": "Superseded for a clean preparation-only rebuild under the merged direct-curated source path; revalidate the narration and sentence-to-source evidence mapping before human approval."
     },
     {
       "slot_id": "production-tech",
-      "status": "ready",
+      "status": "superseded",
       "title": "Sampling Rate Sets a Recording's Highest Frequency",
       "source_group_id": "EVERGREEN_208E4C43DA13",
       "source_count": 2,
-      "preserved_existing_plan": true
+      "preserved_existing_plan": true,
+      "superseded_reason": "Superseded for a clean preparation-only rebuild under the merged direct-curated source path; the previous plan exceeded the 25-word quotation cap and its Master Director narration snapshot diverged."
     },
     {
       "slot_id": "melody-stories",
-      "status": "ready",
+      "status": "superseded",
       "title": "Why Melodies Trace Shapes",
       "source_group_id": "EVERGREEN_104FC0ADDEBA",
       "source_count": 2,
-      "preserved_existing_plan": true
+      "preserved_existing_plan": true,
+      "superseded_reason": "Superseded for a clean preparation-only rebuild under the merged direct-curated source path; the previous plan exceeded the 25-word quotation cap and its Master Director narration snapshot diverged."
     },
     {
       "slot_id": "real-performance",
@@ -509,5 +512,2430 @@
   "published": false,
   "batch_sha256": "2561f3039503ef05aa20d2fdc9c1bee9c99417166ba7f25f5d5972c049657773",
   "completed_at": "2026-12-11T13:40:43.155810+00:00",
-  "checkpoint_commit_errors": []
+  "checkpoint_commit_errors": [],
+  "superseded_plan_archive": {
+    "attempt_number": 9,
+    "reason": "Attempt 9 plans retained for audit; educational slots are being rebuilt under the merged direct-curated source and exact evidence contracts.",
+    "plans": [
+      {
+        "production_date": "2026-12-12",
+        "slot_id": "music-secrets",
+        "slot_status": "ready",
+        "story_type": "violin_physics",
+        "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+        "title": "The Violin's Hidden Soundpost",
+        "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+        "hook": "Why does the violin hide a wooden soundpost?",
+        "description": "An original Violin Prince educational music explainer based on Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+        "hashtags": [
+          "#Violin",
+          "#Melody",
+          "#MusicTheory",
+          "#ViolinPrince"
+        ],
+        "narrative_style": "documentary",
+        "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+        "narration_sentences": [
+          "Why does the violin hide a wooden soundpost?",
+          "A typical post is a spruce cylinder very carefully fitted between the plates.",
+          "Friction keeps the soundpost in place.",
+          "That allows small adjustments to position and tightness."
+        ],
+        "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness.",
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "A typical soundpost is a cylinder of spruce",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "but held in place by friction",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "This allows for small adjustments in position and tightness",
+            "publisher_domain": "euphonics.org"
+          }
+        ],
+        "sources": [
+          {
+            "title": "7.6 Tonal adjustment in the violin: the soundpost",
+            "summary": "",
+            "evidence_text": "After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done by Myles Nadarajah as part of his PhD project [1]. It has also benefited greatly from discussions with Joseph Curtin, Luca Jost, Evan Davis and Robin Langley. First, we need to be clear about what the soundpost is, and where it can be found. A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool. The violin maker cuts the length and the angles on the ends of the post very carefully, so that it sits snugly against the two plates at the desired position. Figures 1 and 2 give an impression of the normal position, roughly in line with the middle of the treble bridge foot but a few millimetres towards the tailpiece. The post is not fixed into position, but held in place by friction. This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument. We have already said a little about the role of the soundpost, back in Chapter 5. Figure 3 is a repeat of Fig. 3 from section 5.1, and it shows the main acoustical effect of the soundpost in schematic form. The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. The main component of this oscillatory force is in the plane of bowing, so (at least for the two middle strings) it is a lateral force, as indicated in the figure. If the violin body was as symmetrical as it looks from the outside, this lateral force would produce antisymmetric motion of the violin top, indicated schematically by the red line in the left-hand plot. This antisymmetric motion would not create any change in volume of the body, and so it would not generate any monopole sound radiation. The result is that, at low frequency when the wavelength of sound is long compared to the violin body, the sound radiation would not be very strong. But the violin is not symmetrical whe",
+            "publisher_name": "",
+            "publisher_home": "",
+            "publisher_domain": "euphonics.org",
+            "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+            "date": "",
+            "source": "",
+            "published_at_utc": "",
+            "publication_date_source": "",
+            "article_page_verified": true,
+            "article_page_kind": "article_title_matched",
+            "source_url_original": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+            "publisher_resolution_status": "direct_publisher_url",
+            "source_eligibility": "direct_publisher_article",
+            "link_type": "publisher_article",
+            "source_id": "SRC_ED8344ED75586208",
+            "publisher_family": "euphonics.org",
+            "evergreen_reference_eligible": true,
+            "evidence_mode": "evergreen_reference",
+            "reference_age_hours": null,
+            "reference_publication_date": "",
+            "publisher_url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/"
+          }
+        ],
+        "evidence_mode": "evergreen_reference",
+        "content_origin": "curated_deterministic_evergreen_explainer",
+        "story_plan_provider": "curated_deterministic_reference_fallback",
+        "target_duration_seconds": 24,
+        "timeline": [],
+        "scenes": [
+          {
+            "id": "soundpost-hook",
+            "caption": "THE VIOLIN'S HIDDEN SUPPORT",
+            "image_prompt": "Vertical 9:16 premium editorial illustration of a violin body in a precise cutaway view. Highlight the small soundpost between the front and back plates with a restrained copper glow. Show accurate instrument geometry without dimensions, fabricated measurements, labels, text panels or a real product photograph. Warm walnut shadows, copper light and ivory details.",
+            "visual_mode": "macro_illustration",
+            "narration_sentence_indexes": [
+              0,
+              1
+            ],
+            "_original_scene_index": 0,
+            "graphic_label": "THE HOOK",
+            "graphic_detail": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder fitted "
+          },
+          {
+            "id": "soundpost-coupling",
+            "caption": "FRICTION HOLDS THE POST",
+            "image_prompt": "Vertical 9:16 premium technical editorial illustration showing a spruce soundpost fitted snugly between a violin's top and back plates. Visually communicate friction-held contact and the possibility of small positional adjustments. Keep the violin geometry plausible; no glue, tools, unsupported vibration paths, measurements or labels. Deep walnut, copper light and ivory details.",
+            "visual_mode": "mechanism_illustration",
+            "narration_sentence_indexes": [
+              2
+            ],
+            "_original_scene_index": 1,
+            "graphic_label": "THE DETAIL 1",
+            "graphic_detail": "Friction keeps the soundpost in place."
+          },
+          {
+            "id": "soundpost-payoff",
+            "caption": "HEAR THE BODY RESPOND",
+            "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm pulse across the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+            "visual_mode": "cover_performance",
+            "narration_sentence_indexes": [
+              3
+            ],
+            "_original_scene_index": 2,
+            "graphic_label": "THE PAYOFF",
+            "graphic_detail": "That allows small adjustments to position and tightness."
+          }
+        ],
+        "publish_metadata": {
+          "title": "The Violin's Hidden Soundpost",
+          "description": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "tags": [
+            "melodic contour",
+            "melody",
+            "music theory",
+            "violin",
+            "Violin Prince"
+          ],
+          "category_id": "10",
+          "default_language": "en",
+          "privacy_status": "public",
+          "made_for_kids": false
+        },
+        "story_coherence": {
+          "status": "passed",
+          "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+          "topic_terms": [
+            "adjustment",
+            "allow",
+            "back",
+            "between",
+            "cylinder",
+            "fitted",
+            "friction",
+            "hold",
+            "place",
+            "plate",
+            "position",
+            "small",
+            "soundpost",
+            "spruce",
+            "tightnes",
+            "top",
+            "violin"
+          ],
+          "cited_sources": [
+            {
+              "source_id": "SRC_ED8344ED75586208",
+              "matching_topic_terms": [
+                "adjustment",
+                "allow",
+                "back",
+                "cylinder",
+                "friction",
+                "place",
+                "plate",
+                "position",
+                "small",
+                "soundpost",
+                "spruce",
+                "tightnes",
+                "top",
+                "violin"
+              ],
+              "minimum_overlap": 2
+            }
+          ],
+          "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+        },
+        "source_group": {
+          "group_id": "EVERGREEN_37EEEC8E3A56",
+          "topic_hint": "How friction holds the violin soundpost between the plates and allows small adjustments",
+          "publisher_families": [
+            "euphonics.org"
+          ],
+          "independent_publisher_count": 1,
+          "source_ids": [
+            "SRC_ED8344ED75586208"
+          ],
+          "verified_source_ids": [
+            "SRC_ED8344ED75586208"
+          ]
+        },
+        "quality_control": {
+          "schema_version": 1,
+          "status": "passed",
+          "narration_evidence_status": "passed",
+          "narration_claim_sentence_count": 3,
+          "narration_evidence": [
+            {
+              "sentence_number": 2,
+              "source_id": "SRC_ED8344ED75586208",
+              "quote": "A typical soundpost is a cylinder of spruce",
+              "publisher_domain": "euphonics.org"
+            },
+            {
+              "sentence_number": 3,
+              "source_id": "SRC_ED8344ED75586208",
+              "quote": "but held in place by friction",
+              "publisher_domain": "euphonics.org"
+            },
+            {
+              "sentence_number": 4,
+              "source_id": "SRC_ED8344ED75586208",
+              "quote": "This allows for small adjustments in position and tightness",
+              "publisher_domain": "euphonics.org"
+            }
+          ],
+          "checked_at": "2026-12-11T13:37:11.096769+00:00",
+          "minimum_independent_publishers": 1,
+          "verified_source_count": 1,
+          "publisher_domains": [
+            "euphonics.org"
+          ],
+          "publisher_families": [
+            "euphonics.org"
+          ],
+          "independent_publisher_count": 1,
+          "freshness": {
+            "status": "not_required_for_evergreen_reference",
+            "as_of_utc": "2026-12-11T13:37:11.096723Z",
+            "preferred_hours": null,
+            "maximum_age_hours": null,
+            "preferred_source_count": 0,
+            "acceptable_older_source_count": 0,
+            "oldest_verified_source_age_hours": 0,
+            "verified_sources": [
+              {
+                "source_id": "SRC_ED8344ED75586208",
+                "publisher_domain": "euphonics.org",
+                "published_at_utc": "",
+                "publication_precision": "unknown",
+                "age_hours": null,
+                "freshness_status": "unknown",
+                "freshness_eligible": false
+              }
+            ],
+            "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+          },
+          "timeline_event_count": 0,
+          "timeline_events_have_verified_sources": true,
+          "direct_publisher_article_links": true,
+          "date_check": {
+            "status": "passed",
+            "checked_on": "2026-12-11",
+            "dates_found_in_story": [],
+            "issues": []
+          },
+          "human_review_required": false,
+          "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+        },
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-11",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "channel_fit": {
+          "version": "music-facts-premium-editorial-2d-v3",
+          "status": "passed",
+          "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+          "story_type": "violin_physics",
+          "visual_modes": [
+            "macro_illustration",
+            "mechanism_illustration",
+            "cover_performance"
+          ],
+          "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+          "biography_flags": [],
+          "issues": []
+        },
+        "visual_reference": null,
+        "director_origin": "unattended_global_director",
+        "master_director_plan": {
+          "schema_version": 2,
+          "render_mode": "procedural_2d",
+          "story_understanding": {
+            "central_truth": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+            "viewer_question": "Why does the violin hide a wooden soundpost?",
+            "emotional_arc": [
+              "curiosity",
+              "recognition",
+              "discovery",
+              "musical payoff"
+            ],
+            "key_revelations": [
+              "A typical post is a spruce cylinder very carefully fitted between the plates.",
+              "Friction keeps the soundpost in place.",
+              "That allows small adjustments to position and tightness."
+            ]
+          },
+          "visual_concept": {
+            "concept_name": "The Violin's Hidden Soundpost",
+            "visual_metaphor": "Three approved story beats become a single moving signal path, then resolve in an original illustrated Violin Prince performance.",
+            "creative_rationale": "The editorial plan supplies the verified facts and scene concepts; this deterministic direction adds only camera, depth and motion language for the approved beats.",
+            "art_direction": "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, warm ivory highlights and an unchanged approved Violin Prince performance rig.",
+            "palette": {
+              "dominant": "#211A18",
+              "secondary": "#B86F45",
+              "accent": "#E7D6B5",
+              "harmony": "temperature_contrast",
+              "reasoning": "Near-black walnut provides a quiet stage, copper marks the moving musical idea, and warm ivory keeps essential details legible.",
+              "contrast_strategy": "Reserve copper for moving focal elements; keep typography in warm ivory over dark negative space without cards or backing panels."
+            },
+            "lighting_plan": "Low-key walnut stage lighting, warm focal illumination and restrained atmospheric depth.",
+            "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
+          },
+          "storyboard": {
+            "duration_seconds": 24,
+            "shots": [
+              {
+                "id": "fallback-shot-01",
+                "start_seconds": 0,
+                "end_seconds": 4,
+                "purpose": "hook",
+                "visual_subject": "The opening question in one moving musical line",
+                "setting": "A dark concert stage with deep negative space and one warm focal light.",
+                "visual_description": "A single copper line enters a dark stage and begins a measured, clearly visible movement. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "dolly_in",
+                  "focus": "The opening question in one moving musical line"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "concert_stage",
+                  "objects": [
+                    {
+                      "id": "opening-line",
+                      "kind": "light_streak",
+                      "x": 0.18,
+                      "y": 0.54,
+                      "size": 34,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "midground",
+                      "period_seconds": 2
+                    },
+                    {
+                      "id": "opening-pulse",
+                      "kind": "orb",
+                      "x": 0.52,
+                      "y": 0.5,
+                      "size": 42,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "foreground",
+                      "period_seconds": 1.6
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "match_cut",
+                "narration_cue": "Why does the violin hide a wooden soundpost?",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-02",
+                "start_seconds": 4,
+                "end_seconds": 8,
+                "purpose": "context",
+                "visual_subject": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading",
+                "setting": "An abstract close-up environment built around a single amber motion path.",
+                "visual_description": "A close macro composition isolates the first approved story beat as a small moving signal. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "macro",
+                  "angle": "precise close technical view",
+                  "movement": "truck_left",
+                  "focus": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "macro-ring",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.44,
+                      "size": 56,
+                      "color": "#B86F45",
+                      "motion": "sway",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.3
+                    },
+                    {
+                      "id": "macro-spark",
+                      "kind": "spark",
+                      "x": 0.73,
+                      "y": 0.32,
+                      "size": 18,
+                      "color": "#E7D6B5",
+                      "motion": "flicker",
+                      "depth_plane": "background",
+                      "period_seconds": 1.8
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "whip_pan",
+                "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-03",
+                "start_seconds": 8,
+                "end_seconds": 12,
+                "purpose": "reveal",
+                "visual_subject": "FRICTION HOLDS THE POST — the central mechanism",
+                "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
+                "visual_description": "A central signal travels through a layered abstract environment to reveal the second approved story beat. Approved beat: FRICTION HOLDS THE POST.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "medium",
+                  "angle": "precise close technical view",
+                  "movement": "orbit",
+                  "focus": "FRICTION HOLDS THE POST — the central mechanism"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "laboratory",
+                  "objects": [
+                    {
+                      "id": "mechanism-path",
+                      "kind": "comet",
+                      "x": 0.18,
+                      "y": 0.54,
+                      "size": 30,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.7
+                    },
+                    {
+                      "id": "mechanism-node",
+                      "kind": "orb",
+                      "x": 0.68,
+                      "y": 0.48,
+                      "size": 24,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "foreground",
+                      "period_seconds": 2.2
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "dissolve",
+                "narration_cue": "A typical post is a spruce cylinder very carefully fitted between the plates.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-04",
+                "start_seconds": 12,
+                "end_seconds": 16,
+                "purpose": "explanation",
+                "visual_subject": "FRICTION HOLDS THE POST — the wider relationship",
+                "setting": "A layered night-city environment with separated foreground and background movement.",
+                "visual_description": "A wider overhead view connects the moving elements without adding measurements or unsupported labels. Approved beat: FRICTION HOLDS THE POST.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "overhead",
+                  "angle": "overhead editorial view",
+                  "movement": "pan",
+                  "focus": "FRICTION HOLDS THE POST — the wider relationship"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "city_night",
+                  "objects": [
+                    {
+                      "id": "wide-orbit",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 72,
+                      "color": "#B86F45",
+                      "motion": "orbit",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.8
+                    },
+                    {
+                      "id": "wide-particle",
+                      "kind": "particle",
+                      "x": 0.82,
+                      "y": 0.26,
+                      "size": 12,
+                      "color": "#E7D6B5",
+                      "motion": "drift",
+                      "depth_plane": "background",
+                      "period_seconds": 3.2
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "light_transition",
+                "narration_cue": "Friction keeps the soundpost in place.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-05",
+                "start_seconds": 16,
+                "end_seconds": 20,
+                "purpose": "payoff",
+                "visual_subject": "HEAR THE BODY RESPOND — an illustrated violin payoff",
+                "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
+                "visual_description": "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage. Approved beat: HEAR THE BODY RESPOND.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "medium",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "tracking",
+                  "focus": "HEAR THE BODY RESPOND — an illustrated violin payoff"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "concert_stage",
+                  "objects": [
+                    {
+                      "id": "payoff-glow",
+                      "kind": "orb",
+                      "x": 0.52,
+                      "y": 0.46,
+                      "size": 52,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.9
+                    },
+                    {
+                      "id": "payoff-trail",
+                      "kind": "light_streak",
+                      "x": 0.2,
+                      "y": 0.66,
+                      "size": 28,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "foreground",
+                      "period_seconds": 2.4
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "cut",
+                "narration_cue": "That allows small adjustments to position and tightness.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-06",
+                "start_seconds": 20,
+                "end_seconds": 24,
+                "purpose": "ending",
+                "visual_subject": "The complete idea resolves into one final musical image",
+                "setting": "An abstract final stage where the approved story beats resolve into one composition.",
+                "visual_description": "The final wide composition brings the three approved story beats together and lets the movement settle. Approved beat: HEAR THE BODY RESPOND.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "dolly_out",
+                  "focus": "The complete idea resolves into one final musical image"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "ending-ring",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 66,
+                      "color": "#B86F45",
+                      "motion": "pulse",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.6
+                    },
+                    {
+                      "id": "ending-spark",
+                      "kind": "spark",
+                      "x": 0.78,
+                      "y": 0.3,
+                      "size": 16,
+                      "color": "#E7D6B5",
+                      "motion": "flicker",
+                      "depth_plane": "background",
+                      "period_seconds": 1.5
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "happy",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "none",
+                "narration_cue": "That allows small adjustments to position and tightness.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              }
+            ]
+          },
+          "edit_direction": {
+            "pacing": "Six purposeful beats: hook, two explanatory angles, a reveal, the violin payoff and a final resolution.",
+            "transition_language": "Use restrained match cuts, one motivated whip pan and short dissolves only where the visual path continues.",
+            "typography": "Short, readable on-video typography placed directly over negative space; no cards, panels or text boxes.",
+            "sound_design": "Keep the approved narration clear; keep any original or cleared violin illustration bed secondary.",
+            "music_mood": "Curious and warm, gradually opening into a musical payoff.",
+            "music_sync_cues": [
+              {
+                "time_seconds": 6.72,
+                "event": "Reveal the second approved scene beat.",
+                "reason": "Editorial target aligned to the narration; not a measured beat claim."
+              },
+              {
+                "time_seconds": 17.28,
+                "event": "Resolve the illustrated violin payoff.",
+                "reason": "Editorial target aligned to the final narration phrase; not a measured beat claim."
+              }
+            ],
+            "final_payoff": "Resolve the verified core claim into the final approved cover-performance beat, then let the full-body Violin Prince silhouette hold the final frame."
+          },
+          "presenter_mode": "violin_prince",
+          "_director_provider": {
+            "provider": "deterministic_procedural_fallback",
+            "model_selection": "local_storyboard_template_v1",
+            "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: Director response failed the shared v3 schema: Master Creative Director contract failed: storyboard.shots[0].graphic_data.items must contain 2 to 4 entries.",
+            "contract_version": "violin-prince-master-director-v3",
+            "tool_access": "none",
+            "cost_policy": "no_inference_request"
+          },
+          "production_binding": {
+            "production_date": "2026-12-12",
+            "slot_id": "music-secrets",
+            "title": "The Violin's Hidden Soundpost",
+            "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+            "narration_script": "Why does the violin hide a wooden soundpost? A typical post is a spruce cylinder very carefully fitted between the plates. Friction keeps the soundpost in place. That allows small adjustments to position and tightness."
+          }
+        }
+      },
+      {
+        "story_type": "music_technology",
+        "topic": "How digital audio sampling sets the highest frequency a recording can represent",
+        "title": "Sampling Rate Sets a Recording's Highest Frequency",
+        "core_claim": "To represent a sound digitally, the sampling rate must be at least twice the highest frequency it contains, so the Nyquist frequency is half the sampling rate.",
+        "hook": "Why does sampling rate limit recordings?",
+        "description": "The Nyquist sampling theorem explains why a digital recording needs a sampling rate at least twice the highest frequency present. With content up to 8,000 Hz, that means 16,000 samples per second, and half the sampling rate becomes the highest representable frequency.",
+        "hashtags": [
+          "#ViolinPrince",
+          "#MusicTechnology",
+          "#SamplingRate",
+          "#Nyquist",
+          "#ViolinRecording"
+        ],
+        "narration_sentences": [
+          "Why does sampling rate limit recording frequencies?",
+          "Nyquist requires a rate twice the highest frequency present.",
+          "For 8,000 hertz content, sample at 16,000 hertz.",
+          "Half the sample rate determines the highest representable frequency."
+        ],
+        "narrative_style": "documentary",
+        "cover_payoff": "The intended payoff insert shows an original Violin Prince violin phrase performed while animated sample dots are plotted along its waveform at a rate at least twice the highest frequency shown, visually demonstrating the Nyquist limit as the phrase sounds.",
+        "scenes": [
+          {
+            "caption": "Why does sampling rate limit recordings?",
+            "image_prompt": "Premium tactile high-detail 2D editorial illustration, macro view of a violin string and bow hair against a midnight navy background, a smooth antique gold sound wave flowing beside the string with evenly spaced muted teal sample dots, warm ivory highlights, highly detailed painted forms, confident contour linework, layered shading, textured wood and metal, believable violin construction, clear silhouette, cinematic lighting, controlled depth, no readable text, no logos, no watermark",
+            "graphic_label": "Sampling rate limit",
+            "graphic_detail": "A continuous waveform is sampled digitally; the sampling rate must be at least twice…",
+            "visual_mode": "macro_illustration",
+            "graphic_data": {
+              "type": "arch_heights",
+              "items": [
+                {
+                  "value": 8000,
+                  "display": "8,000 Hz",
+                  "label": "Highest frequency present"
+                },
+                {
+                  "value": 16000,
+                  "display": "16,000 Hz",
+                  "label": "Minimum sampling rate"
+                }
+              ]
+            },
+            "_original_scene_index": 0,
+            "_legacy_asset_filename": "scene-1.jpg",
+            "id": "why-does-sampling-rate-limit-rec-38c9d3a7",
+            "narration_sentence_indexes": [
+              0,
+              1
+            ]
+          },
+          {
+            "caption": "At least twice the highest frequency",
+            "image_prompt": "Premium tactile high-detail 2D editorial illustration, mechanism view of a waveform transforming into discrete digital sample points on a midnight navy panel, muted teal waveform line, antique gold measurement arcs, warm ivory sample markers, highly detailed painted forms, confident contour linework, layered shading, textured materials, clear silhouettes, cinematic lighting, controlled depth, no readable text, no logos, no watermark",
+            "graphic_label": "Nyquist frequency is half the sa",
+            "graphic_detail": "For content up to 8,000 Hz, sampling at 16,000 Hz means 16,000 samples per second; half…",
+            "visual_mode": "waveform",
+            "graphic_data": {
+              "type": "process_flow",
+              "labels": [
+                "Highest frequency present",
+                "Sample at least twice that frequency",
+                "Nyquist frequency equals half the sampling rate"
+              ]
+            },
+            "_original_scene_index": 1,
+            "_legacy_asset_filename": "scene-2.jpg",
+            "id": "at-least-twice-the-highest-frequ-8dff4e91",
+            "narration_sentence_indexes": [
+              2
+            ]
+          },
+          {
+            "caption": "Hear the limit in a violin phrase",
+            "image_prompt": "Premium tactile high-detail 2D editorial illustration, side view of hands performing on a violin with bow in motion, believable violin construction, warm ivory and antique gold wood tones against a midnight navy background, muted teal waveform with sample dots flowing from the strings, highly detailed painted forms, confident contour linework, layered shading, textured materials, clear silhouette, cinematic lighting, controlled depth, no readable text, no logos, no watermark, no portrait",
+            "graphic_label": "Violin phrase, sampled",
+            "graphic_detail": "An original violin phrase is performed while sample points are plotted along its…",
+            "visual_mode": "cover_performance",
+            "_original_scene_index": 2,
+            "_legacy_asset_filename": "scene-3.jpg",
+            "id": "hear-the-limit-in-a-violin-phras-c918e1ef",
+            "narration_sentence_indexes": [
+              3
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "title": "Section 2.3: Sampling Theory",
+            "summary": "",
+            "evidence_text": "So now we know that we need to sample a continuous waveform to represent it digitally. We also know that the faster we sample it, the better. But this is still a little vague. How often do we need to sample a waveform in order to achieve a good representation of it? The answer to this question is given by the Nyquist sampling theorem, which states that to well represent a signal, the sampling rate (or sampling frequency—not to be confused with the frequency content of the sound) needs to be at least twice the highest frequency contained in the sound of the signal. For example, look back at our time-frequency picture in Figure 2.3 from Section 2.1. It looks like it only contains frequencies up to 8,000 Hz. If this were the case, we would need to sample the sound at a rate of 16,000 Hz (16 kHz) in order to accurately reproduce the sound. That is, we would need to take sound bites (bytes?!) 16,000 times a second. In the next chapter, when we talk about representing sounds in the frequency domain (as a combination of various amplitude levels of frequency components, which change over time) rather than in the time domain (as a numerical list of sample values of amplitudes), we’ll learn a lot more about the ramifications of the Nyquist theorem for digital sound. But for our current purposes, just remember that since the human ear only responds to sounds up to about 20,000 Hz, we need to sample sounds at least 40,000 times a second, or at a rate of 40,000 Hz, to represent these sounds for human consumption. You may be wondering why we even need to represent sonic frequencies that high (when the piano, for instance, only goes up to the high 4,000 Hz range). The answer is timbral, particularly spectral. Remember that we saw in Section 1.4 that those higher frequencies fill out the descriptive sonic information. Just to review: we measure frequency in cycles per second (cps) or Hertz (Hz). The frequency range of human hearing is usually given as 20 Hz to 20,000 Hz, meaning that we can hear sounds in that range. Knowing that, if we decide that the highest frequency we’re interested in is 20 kHz, then according to the Nyquist theorem, we need a sampling rate of at least twi",
+            "publisher_name": "",
+            "publisher_home": "",
+            "publisher_domain": "sites.music.columbia.edu",
+            "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+            "date": "",
+            "source": "",
+            "published_at_utc": "",
+            "publication_date_source": "",
+            "article_page_verified": true,
+            "article_page_kind": "article_title_matched",
+            "source_url_original": "https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php",
+            "publisher_resolution_status": "direct_publisher_url",
+            "publisher_resolution_error": "",
+            "source_eligibility": "direct_publisher_article",
+            "link_type": "publisher_article",
+            "source_id": "SRC_60036DF1A1EBC17B"
+          },
+          {
+            "title": "7.1 The Nyquist-Shannon sampling theorem",
+            "summary": "",
+            "evidence_text": "The conditions for perfect reconstruction are captured by one of the most important results in all of digital signal processing. If a signal \\(x(t)\\) contains no frequency content above \\(f_{\\max}\\) Hz, then it can be perfectly reconstructed from its samples \\(x[n] = x(n/f_s)\\) , provided that The theorem is named after Harry Nyquist and Claude Shannon, who developed these ideas in different contexts in 1928 and 1948 respectively. Nyquist is also the namesake of the pyquist library, and the nyquist programming language designed by Roger Dannenberg (the original designer of this course). Once we fix a sampling rate \\(f_s\\) , the theorem gives special significance to the frequency \\(f_s / 2\\) . We call it the Nyquist frequency : the highest frequency that can be unambiguously represented in a signal sampled at \\(f_s\\) . We can build intuition for the theorem directly from the copied-spectrum picture. Suppose \\(x(t)\\) is bandlimited , containing no frequencies above \\(f_{\\max}\\) , so its spectrum occupies the band \\([-f_{\\max}, f_{\\max}]\\) . We call this central, un-shifted copy of the spectrum the baseband . Remember from Chapter 6 that a real signalâs spectrum is symmetric, so the baseband includes both positive frequencies up to \\(f_{\\max}\\) and their negative-frequency mirror images down to \\(-f_{\\max}\\) . Sampling copies this baseband around every multiple of \\(f_s\\) , and whether the copies stay out of each otherâs way depends entirely on \\(f_s\\) : Fig. 36 Why the factor of two. Top: when \\(f_s > 2f_{\\max}\\) , the shifted copies stay clear of the baseband, which can then be cleanly isolated and the signal perfectly reconstructed. Bottom: when \\(f_s < 2f_{\\max}\\) , adjacent copies overlap the baseband, corrupting it. # The factor of two comes directly from those negative frequencies. Each copy occupies a full bandwidth of \\(f_s\\) , spanning \\([-f_s/2, f_s/2]\\) , because it has to hold the basebandâs positive content and its negative-frequency mirror. For neighboring copies not to overlap, that entire width must fit, which requires \\(f_{\\max} < f_s/2\\) , or equivalently \\(f_s > 2f_{\\max}\\) . When this holds, there is a gap between the baseband and its nei",
+            "publisher_name": "",
+            "publisher_home": "",
+            "publisher_domain": "cs.cmu.edu",
+            "url": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+            "date": "",
+            "source": "",
+            "published_at_utc": "",
+            "publication_date_source": "",
+            "article_page_verified": true,
+            "article_page_kind": "article_title_matched",
+            "source_url_original": "https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+            "publisher_resolution_status": "direct_publisher_url",
+            "publisher_resolution_error": "",
+            "source_eligibility": "direct_publisher_article",
+            "link_type": "publisher_article",
+            "source_id": "SRC_D01911AB1496F0A2"
+          }
+        ],
+        "timeline": [
+          {
+            "scene": 1,
+            "start_seconds": 0,
+            "end_seconds": 6
+          },
+          {
+            "scene": 2,
+            "start_seconds": 6,
+            "end_seconds": 15
+          },
+          {
+            "scene": 3,
+            "start_seconds": 15,
+            "end_seconds": 22
+          }
+        ],
+        "story_group_id": "EVERGREEN_208E4C43DA13",
+        "evidence_mode": "evergreen_reference",
+        "content_origin": "ai_original_evergreen_explainer",
+        "source_group": {
+          "group_id": "EVERGREEN_208E4C43DA13",
+          "topic_hint": "How digital audio sampling sets the highest frequency a recording can represent",
+          "publisher_families": [
+            "cmu.edu",
+            "columbia.edu"
+          ],
+          "independent_publisher_count": 2,
+          "source_ids": [
+            "SRC_60036DF1A1EBC17B",
+            "SRC_D01911AB1496F0A2"
+          ],
+          "verified_source_ids": [
+            "SRC_60036DF1A1EBC17B",
+            "SRC_D01911AB1496F0A2"
+          ]
+        },
+        "narration_script": "Why does sampling rate limit recording frequencies? Nyquist requires a rate twice the highest frequency present. For 8,000 hertz content, sample at 16,000 hertz. Half the sample rate determines the highest representable frequency.",
+        "source_reference_hints": [
+          "SRC_60036DF1A1EBC17B",
+          "SRC_D01911AB1496F0A2"
+        ],
+        "source_resolution": {
+          "status": "seed_sources_resolved",
+          "seed_direct_source_count": 2,
+          "note": "Only direct publisher articles with readable evidence can enter the final package. Discovery-only links are search leads, not citations."
+        },
+        "creative_direction_version": "music-facts-premium-editorial-2d-v3",
+        "channel_fit": {
+          "version": "music-facts-premium-editorial-2d-v3",
+          "status": "passed",
+          "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+          "story_type": "music_technology",
+          "visual_modes": [
+            "macro_illustration",
+            "waveform",
+            "cover_performance"
+          ],
+          "cover_payoff": "The intended payoff insert shows an original Violin Prince violin phrase performed while animated sample dots are plotted along its waveform at a rate at least twice the highest frequency shown, visually demonstrating the Nyquist limit as the phrase sounds.",
+          "biography_flags": [],
+          "issues": []
+        },
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "sentence": "Nyquist requires a rate twice the highest frequency present.",
+            "source_id": "SRC_D01911AB1496F0A2",
+            "publisher_name": "cs.cmu.edu",
+            "publisher_domain": "cs.cmu.edu",
+            "quote": "or equivalently \\(f_s > 2f_{\\max}\\)",
+            "matched_terms": [
+              "frequency",
+              "highest",
+              "twice"
+            ],
+            "claim_terms": [
+              "frequency",
+              "highest",
+              "nyquist",
+              "rate",
+              "twice"
+            ],
+            "coverage": 0.6
+          },
+          {
+            "sentence_number": 3,
+            "sentence": "For 8,000 hertz content, sample at 16,000 hertz.",
+            "source_id": "SRC_60036DF1A1EBC17B",
+            "publisher_name": "sites.music.columbia.edu",
+            "publisher_domain": "sites.music.columbia.edu",
+            "quote": "frequencies up to 8,000 Hz. If this were the case, we would need to sample the sound at a rate of 16,000 Hz",
+            "matched_terms": [
+              "000",
+              "hertz",
+              "rate",
+              "sample"
+            ],
+            "claim_terms": [
+              "000",
+              "content",
+              "hertz",
+              "rate",
+              "sample"
+            ],
+            "coverage": 0.8
+          },
+          {
+            "sentence_number": 4,
+            "sentence": "Half the sample rate determines the highest representable frequency.",
+            "source_id": "SRC_D01911AB1496F0A2",
+            "publisher_name": "cs.cmu.edu",
+            "publisher_domain": "cs.cmu.edu",
+            "quote": "the frequency \\(f_s / 2\\) . We call it the Nyquist frequency : the highest frequency that can be unambiguously represented",
+            "matched_terms": [
+              "frequency",
+              "highest",
+              "nyquist",
+              "representable"
+            ],
+            "claim_terms": [
+              "frequency",
+              "half",
+              "highest",
+              "representable",
+              "sample",
+              "rate"
+            ],
+            "coverage": 0.667
+          }
+        ],
+        "timeline_evidence": [],
+        "production_date": "2026-12-12",
+        "slot_id": "production-tech",
+        "slot_status": "ready",
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-11",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "quality_control": {
+          "schema_version": 1,
+          "status": "passed",
+          "narration_evidence_status": "passed",
+          "narration_claim_sentence_count": 3,
+          "narration_evidence": [
+            {
+              "sentence_number": 2,
+              "sentence": "Nyquist requires sampling at least twice the highest frequency present.",
+              "source_id": "SRC_60036DF1A1EBC17B",
+              "publisher_name": "sites.music.columbia.edu",
+              "publisher_domain": "sites.music.columbia.edu",
+              "quote": "The answer to this question is given by the Nyquist sampling theorem, which states that to well represent a signal, the sampling rate (or sampling frequency—not to be confused with the frequency content of the sound) needs to be at least twice the highest frequency contained in the sound of the signal.",
+              "matched_terms": [
+                "frequency",
+                "highest",
+                "least",
+                "nyquist",
+                "sampling",
+                "twice"
+              ],
+              "claim_terms": [
+                "frequency",
+                "highest",
+                "least",
+                "nyquist",
+                "present",
+                "require",
+                "sampling",
+                "twice"
+              ],
+              "coverage": 0.75
+            },
+            {
+              "sentence_number": 3,
+              "sentence": "For 8,000 hertz content, that means sampling 16,000 times per second.",
+              "source_id": "SRC_60036DF1A1EBC17B",
+              "publisher_name": "sites.music.columbia.edu",
+              "publisher_domain": "sites.music.columbia.edu",
+              "quote": "But for our current purposes, just remember that since the human ear only responds to sounds up to about 20,000 Hz, we need to sample sounds at least 40,000 times a second, or at a rate of 40,000 Hz, to represent these sounds for human consumption.",
+              "matched_terms": [
+                "000",
+                "content",
+                "for",
+                "hertz",
+                "per",
+                "sampling",
+                "second",
+                "time"
+              ],
+              "claim_terms": [
+                "000",
+                "content",
+                "for",
+                "hertz",
+                "mean",
+                "per",
+                "sampling",
+                "second",
+                "time"
+              ],
+              "coverage": 0.889
+            },
+            {
+              "sentence_number": 4,
+              "sentence": "So half the sampling rate sets the highest representable frequency.",
+              "source_id": "SRC_D01911AB1496F0A2",
+              "publisher_name": "cs.cmu.edu",
+              "publisher_domain": "cs.cmu.edu",
+              "quote": "Once we fix a sampling rate \\(f_s\\) , the theorem gives special significance to the frequency \\(f_s / 2\\) .",
+              "matched_terms": [
+                "frequency",
+                "highest",
+                "rate",
+                "sampling"
+              ],
+              "claim_terms": [
+                "frequency",
+                "half",
+                "highest",
+                "rate",
+                "representable",
+                "sampling",
+                "sets"
+              ],
+              "coverage": 0.571
+            }
+          ],
+          "checked_at": "2026-12-11T12:22:52.891674+00:00",
+          "minimum_independent_publishers": 1,
+          "verified_source_count": 2,
+          "publisher_domains": [
+            "cs.cmu.edu",
+            "sites.music.columbia.edu"
+          ],
+          "publisher_families": [
+            "cmu.edu",
+            "columbia.edu"
+          ],
+          "independent_publisher_count": 2,
+          "freshness": {
+            "status": "not_required_for_evergreen_reference",
+            "as_of_utc": "2026-12-11T12:15:32.727801Z",
+            "preferred_hours": null,
+            "maximum_age_hours": null,
+            "preferred_source_count": 0,
+            "acceptable_older_source_count": 0,
+            "oldest_verified_source_age_hours": 0,
+            "verified_sources": [
+              {
+                "source_id": "SRC_60036DF1A1EBC17B",
+                "publisher_domain": "sites.music.columbia.edu",
+                "published_at_utc": "",
+                "publication_precision": "unknown",
+                "age_hours": null,
+                "freshness_status": "unknown",
+                "freshness_eligible": false
+              },
+              {
+                "source_id": "SRC_D01911AB1496F0A2",
+                "publisher_domain": "cs.cmu.edu",
+                "published_at_utc": "",
+                "publication_precision": "unknown",
+                "age_hours": null,
+                "freshness_status": "unknown",
+                "freshness_eligible": false
+              }
+            ],
+            "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+          },
+          "timeline_event_count": 0,
+          "timeline_events_have_verified_sources": true,
+          "direct_publisher_article_links": true,
+          "date_check": {
+            "status": "passed",
+            "checked_on": "2026-12-11",
+            "dates_found_in_story": [],
+            "issues": []
+          },
+          "human_review_required": true,
+          "human_review_status": "awaiting_approval"
+        },
+        "publish_metadata": {
+          "title": "Sampling Rate Sets a Recording's Highest Frequency",
+          "description": "The Nyquist sampling theorem explains why a digital recording needs a sampling rate at least twice the highest frequency present. With content up to 8,000 Hz, that means 16,000 samples per second, and half the sampling rate becomes the highest representable frequency.\n\nSources:\nSection 2.3: Sampling Theory: https://sites.music.columbia.edu/cmc/MusicAndComputers/chapter2/02_03.php\n7.1 The Nyquist-Shannon sampling theorem: https://www.cs.cmu.edu/~15322/book/ch07/01.html",
+          "tags": [
+            "How",
+            "digital",
+            "audio",
+            "sampling",
+            "sets",
+            "the",
+            "highest",
+            "frequency",
+            "music_technology",
+            "Violin Prince",
+            "Violin",
+            "Music"
+          ],
+          "category_id": "10",
+          "default_language": "en",
+          "privacy_status": "public",
+          "made_for_kids": false
+        },
+        "director_origin": "unattended_global_director",
+        "master_director_plan": {
+          "schema_version": 2,
+          "render_mode": "procedural_2d",
+          "story_understanding": {
+            "central_truth": "To represent a sound digitally, the sampling rate must be at least twice the highest frequency it contains, so the Nyquist frequency is half the sampling rate.",
+            "viewer_question": "Why does sampling rate limit recordings?",
+            "emotional_arc": [
+              "curiosity",
+              "recognition",
+              "discovery",
+              "musical payoff"
+            ],
+            "key_revelations": [
+              "Nyquist requires sampling at least twice the highest frequency present.",
+              "For 8,000 hertz content, that means sampling 16,000 times per second.",
+              "So half the sampling rate sets the highest representable frequency."
+            ]
+          },
+          "visual_concept": {
+            "concept_name": "Sampling Rate Sets a Recording's Highest Frequency",
+            "visual_metaphor": "Three approved story beats become a single moving signal path, then resolve in an original illustrated Violin Prince performance.",
+            "creative_rationale": "The editorial plan supplies the verified facts and scene concepts; this deterministic direction adds only camera, depth and motion language for the approved beats.",
+            "art_direction": "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, warm ivory highlights and an unchanged approved Violin Prince performance rig.",
+            "palette": {
+              "dominant": "#211A18",
+              "secondary": "#B86F45",
+              "accent": "#E7D6B5",
+              "harmony": "temperature_contrast",
+              "reasoning": "Near-black walnut provides a quiet stage, copper marks the moving musical idea, and warm ivory keeps essential details legible.",
+              "contrast_strategy": "Reserve copper for moving focal elements; keep typography in warm ivory over dark negative space without cards or backing panels."
+            },
+            "lighting_plan": "Low-key walnut stage lighting, warm focal illumination and restrained atmospheric depth.",
+            "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
+          },
+          "storyboard": {
+            "duration_seconds": 24,
+            "shots": [
+              {
+                "id": "fallback-shot-01",
+                "start_seconds": 0,
+                "end_seconds": 4,
+                "purpose": "hook",
+                "visual_subject": "The opening question in one moving musical line",
+                "setting": "A dark concert stage with deep negative space and one warm focal light.",
+                "visual_description": "A single copper line enters a dark stage and begins a measured, clearly visible movement. Approved beat: Why does sampling rate limit recordings?.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "dolly_in",
+                  "focus": "The opening question in one moving musical line"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "concert_stage",
+                  "objects": [
+                    {
+                      "id": "opening-line",
+                      "kind": "light_streak",
+                      "x": 0.18,
+                      "y": 0.54,
+                      "size": 34,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "midground",
+                      "period_seconds": 2
+                    },
+                    {
+                      "id": "opening-pulse",
+                      "kind": "orb",
+                      "x": 0.52,
+                      "y": 0.5,
+                      "size": 42,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "foreground",
+                      "period_seconds": 1.6
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "match_cut",
+                "narration_cue": "Why does sampling rate limit recordings?",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-02",
+                "start_seconds": 4,
+                "end_seconds": 8,
+                "purpose": "context",
+                "visual_subject": "Why does sampling rate limit recordings? — a close visual reading",
+                "setting": "An abstract close-up environment built around a single amber motion path.",
+                "visual_description": "A close macro composition isolates the first approved story beat as a small moving signal. Approved beat: Why does sampling rate limit recordings?.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "macro",
+                  "angle": "precise close technical view",
+                  "movement": "truck_left",
+                  "focus": "Why does sampling rate limit recordings? — a close visual reading"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "macro-ring",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.44,
+                      "size": 56,
+                      "color": "#B86F45",
+                      "motion": "sway",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.3
+                    },
+                    {
+                      "id": "macro-spark",
+                      "kind": "spark",
+                      "x": 0.73,
+                      "y": 0.32,
+                      "size": 18,
+                      "color": "#E7D6B5",
+                      "motion": "flicker",
+                      "depth_plane": "background",
+                      "period_seconds": 1.8
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "whip_pan",
+                "narration_cue": "Nyquist requires sampling at least twice the highest frequency present.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-03",
+                "start_seconds": 8,
+                "end_seconds": 12,
+                "purpose": "reveal",
+                "visual_subject": "At least twice the highest frequency — the central mechanism",
+                "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
+                "visual_description": "A central signal travels through a layered abstract environment to reveal the second approved story beat. Approved beat: At least twice the highest frequency.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "medium",
+                  "angle": "precise close technical view",
+                  "movement": "orbit",
+                  "focus": "At least twice the highest frequency — the central mechanism"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "laboratory",
+                  "objects": [
+                    {
+                      "id": "mechanism-path",
+                      "kind": "comet",
+                      "x": 0.18,
+                      "y": 0.54,
+                      "size": 30,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.7
+                    },
+                    {
+                      "id": "mechanism-node",
+                      "kind": "orb",
+                      "x": 0.68,
+                      "y": 0.48,
+                      "size": 24,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "foreground",
+                      "period_seconds": 2.2
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "dissolve",
+                "narration_cue": "Nyquist requires sampling at least twice the highest frequency present.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-04",
+                "start_seconds": 12,
+                "end_seconds": 16,
+                "purpose": "explanation",
+                "visual_subject": "At least twice the highest frequency — the wider relationship",
+                "setting": "A layered night-city environment with separated foreground and background movement.",
+                "visual_description": "A wider overhead view connects the moving elements without adding measurements or unsupported labels. Approved beat: At least twice the highest frequency.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "overhead",
+                  "angle": "overhead editorial view",
+                  "movement": "pan",
+                  "focus": "At least twice the highest frequency — the wider relationship"
+                },
+                "animation": {
+                  "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "city_night",
+                  "objects": [
+                    {
+                      "id": "wide-orbit",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 72,
+                      "color": "#B86F45",
+                      "motion": "orbit",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.8
+                    },
+                    {
+                      "id": "wide-particle",
+                      "kind": "particle",
+                      "x": 0.82,
+                      "y": 0.26,
+                      "size": 12,
+                      "color": "#E7D6B5",
+                      "motion": "drift",
+                      "depth_plane": "background",
+                      "period_seconds": 3.2
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "light_transition",
+                "narration_cue": "For 8,000 hertz content, that means sampling 16,000 times per second.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-05",
+                "start_seconds": 16,
+                "end_seconds": 20,
+                "purpose": "payoff",
+                "visual_subject": "Hear the limit in a violin phrase — an illustrated violin payoff",
+                "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
+                "visual_description": "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage. Approved beat: Hear the limit in a violin phrase.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "medium",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "tracking",
+                  "focus": "Hear the limit in a violin phrase — an illustrated violin payoff"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "concert_stage",
+                  "objects": [
+                    {
+                      "id": "payoff-glow",
+                      "kind": "orb",
+                      "x": 0.52,
+                      "y": 0.46,
+                      "size": 52,
+                      "color": "#E7D6B5",
+                      "motion": "pulse",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.9
+                    },
+                    {
+                      "id": "payoff-trail",
+                      "kind": "light_streak",
+                      "x": 0.2,
+                      "y": 0.66,
+                      "size": 28,
+                      "color": "#B86F45",
+                      "motion": "travel_right",
+                      "depth_plane": "foreground",
+                      "period_seconds": 2.4
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "cut",
+                "narration_cue": "So half the sampling rate sets the highest representable frequency.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              },
+              {
+                "id": "fallback-shot-06",
+                "start_seconds": 20,
+                "end_seconds": 24,
+                "purpose": "ending",
+                "visual_subject": "The complete idea resolves into one final musical image",
+                "setting": "An abstract final stage where the approved story beats resolve into one composition.",
+                "visual_description": "The final wide composition brings the three approved story beats together and lets the movement settle. Approved beat: Hear the limit in a violin phrase.",
+                "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "audience-level three-quarter view",
+                  "movement": "dolly_out",
+                  "focus": "The complete idea resolves into one final musical image"
+                },
+                "animation": {
+                  "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                  "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                  "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                  "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                  "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "ending-ring",
+                      "kind": "ring",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 66,
+                      "color": "#B86F45",
+                      "motion": "pulse",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.6
+                    },
+                    {
+                      "id": "ending-spark",
+                      "kind": "spark",
+                      "x": 0.78,
+                      "y": 0.3,
+                      "size": 16,
+                      "color": "#E7D6B5",
+                      "motion": "flicker",
+                      "depth_plane": "background",
+                      "period_seconds": 1.5
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "happy",
+                  "loop": true,
+                  "cycle_duration_seconds": 2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.12
+                  }
+                },
+                "transition_to_next": "none",
+                "narration_cue": "So half the sampling rate sets the highest representable frequency.",
+                "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+                "sound_effects": []
+              }
+            ]
+          },
+          "edit_direction": {
+            "pacing": "Six purposeful beats: hook, two explanatory angles, a reveal, the violin payoff and a final resolution.",
+            "transition_language": "Use restrained match cuts, one motivated whip pan and short dissolves only where the visual path continues.",
+            "typography": "Short, readable on-video typography placed directly over negative space; no cards, panels or text boxes.",
+            "sound_design": "Keep the approved narration clear; keep any original or cleared violin illustration bed secondary.",
+            "music_mood": "Curious and warm, gradually opening into a musical payoff.",
+            "music_sync_cues": [
+              {
+                "time_seconds": 6.72,
+                "event": "Reveal the second approved scene beat.",
+                "reason": "Editorial target aligned to the narration; not a measured beat claim."
+              },
+              {
+                "time_seconds": 17.28,
+                "event": "Resolve the illustrated violin payoff.",
+                "reason": "Editorial target aligned to the final narration phrase; not a measured beat claim."
+              }
+            ],
+            "final_payoff": "Resolve the verified core claim into the final approved cover-performance beat, then let the full-body Violin Prince silhouette hold the final frame."
+          },
+          "presenter_mode": "violin_prince",
+          "_director_provider": {
+            "provider": "deterministic_procedural_fallback",
+            "model_selection": "local_storyboard_template_v1",
+            "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: response remained truncated after the same-model expanded-token retry; auto: FreeLLMAPI request time budget expired.",
+            "contract_version": "violin-prince-master-director-v3",
+            "tool_access": "none",
+            "cost_policy": "no_inference_request"
+          },
+          "production_binding": {
+            "production_date": "2026-12-12",
+            "slot_id": "production-tech",
+            "title": "Sampling Rate Sets a Recording's Highest Frequency",
+            "topic": "How digital audio sampling sets the highest frequency a recording can represent",
+            "narration_script": "Why does sampling rate limit recordings? Nyquist requires sampling at least twice the highest frequency present. For 8,000 hertz content, that means sampling 16,000 times per second. So half the sampling rate sets the highest representable frequency."
+          }
+        }
+      },
+      {
+        "story_type": "melody_and_composition",
+        "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
+        "title": "Why Melodies Trace Shapes",
+        "core_claim": "Melodic contour is shaped by whether each successive pitch repeats the previous pitch, moves by step, or skips to a larger interval.",
+        "hook": "Why does melody trace a shape?",
+        "description": "Melodic contour comes from how each pitch moves: it can repeat, move by step, or skip. Stepwise motion is a major or minor second, while larger intervals are disjunct leaps, demonstrated in an original violin phrase.",
+        "hashtags": [
+          "#ViolinPrince",
+          "#MusicTheory",
+          "#Melody",
+          "#Violin"
+        ],
+        "narration_sentences": [
+          "Why does melody trace a musical shape?",
+          "Melody is a succession of pitches.",
+          "Each pitch repeats, moves by step, or skips ahead.",
+          "Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
+        ],
+        "narrative_style": "documentary",
+        "cover_payoff": "An original Violin Prince violin phrase plays the same pitch twice, steps up by a second, then leaps by a larger interval, so the contour is heard as repeat, step, and skip.",
+        "scenes": [
+          {
+            "caption": "Melody is a succession of pitches",
+            "image_prompt": "Premium 2D editorial illustration, macro view of violin strings and bow hair in midnight navy, muted teal, antique gold and warm ivory, highly detailed painted forms, confident contour linework, layered shading, textured materials, believable violin construction, clear silhouettes, an abstract gold contour ribbon rising above the strings, no text, no logos, no notation",
+            "graphic_label": "Melodic contour",
+            "graphic_detail": "Melody is a succession of pitches moving up or down.",
+            "visual_mode": "macro_illustration",
+            "graphic_data": {
+              "type": "process_flow",
+              "labels": [
+                "Repeat previous pitch",
+                "Move by step",
+                "Skip to next pitch"
+              ]
+            },
+            "_original_scene_index": 0,
+            "_legacy_asset_filename": "scene-1.jpg",
+            "id": "melody-is-a-succession-of-pitche-4e8a6aca",
+            "narration_sentence_indexes": [
+              0,
+              1
+            ]
+          },
+          {
+            "caption": "Repeat, step, or skip",
+            "image_prompt": "Premium 2D editorial illustration, melody map with abstract ivory pitch dots connected by a gold contour line on a midnight navy background, flat segment for repeat, small rise for step, larger jump for skip, muted teal accents, highly detailed painted forms, confident contour linework, layered shading, textured materials, clear silhouettes, no readable text, no logos, no copyrighted notation",
+            "graphic_label": "Repeat · Step · Skip",
+            "graphic_detail": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+            "visual_mode": "melody_map",
+            "graphic_data": {
+              "type": "process_flow",
+              "labels": [
+                "Repeat",
+                "Step by major or minor second",
+                "Skip by larger interval"
+              ]
+            },
+            "_original_scene_index": 1,
+            "_legacy_asset_filename": "scene-2.jpg",
+            "id": "repeat-step-or-skip-cd72d2cb",
+            "narration_sentence_indexes": [
+              2
+            ]
+          },
+          {
+            "caption": "Hear the contour on violin",
+            "image_prompt": "Premium 2D editorial illustration, close view of hands playing a violin with bow, midnight navy, muted teal, antique gold and warm ivory palette, highly detailed painted forms, confident contour linework, layered shading, textured materials, believable violin construction, clear silhouettes, abstract gold contour ribbon echoing the bow movement, no face portrait, no text, no logos, no notation",
+            "graphic_label": "Violin Prince phrase",
+            "graphic_detail": "Original violin phrase repeats a pitch, steps by a second, then leaps by a larger…",
+            "visual_mode": "cover_performance",
+            "_original_scene_index": 2,
+            "_legacy_asset_filename": "scene-3.jpg",
+            "id": "hear-the-contour-on-violin-1bc9bb57",
+            "narration_sentence_indexes": [
+              3
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "title": "Melodic Motion",
+            "summary": "",
+            "evidence_text": "This unit will provide analytical strategies for describing aspects of melody including melodic motion, melodic contour, and non-chord tones. We will also investigate the notion of musical phrases. Melody is a succession of pitches. Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch. REPEATED notes are identical pitches that occur in succession. They may have either the same or different rhythmic values. Conjunct (Stepwise) When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION . In Western tonal music, this means movement by the interval of a major or minor second. We can further describe the direction of this motion as ascending or descending. Thus, we can describe the succession of Fs3 to G3 as ascending stepwise motion. Similarly, we can describe the succession of A3 to G3 as descending stepwise motion. Repeated notes are considered part of conjunct motion. When notes move by an interval larger than a second, we call this DISJUNCT MOTION . We often describe this interval as a skip or a leap. As with conjunct motion, we can also further describe the direction of the skip as ascending or descending. One special type of disjunct motion is arpeggiation, which (as we say in Unit 13) is the process of horizontally unfolding the pitches of a chord. In the following example ( W. A. Mozart, Eine Kleine Nachtmusik, mm. 1-4), note how the instruments arpeggiate one chord in the first two measures then another chord in the next two. One special type of disjunct motion is arpeggiation , which (as we say in Unit 13) is the process of horizontally unfolding the pitches of a chord. In the following example ( the 1st violin part to W. A. Mozart, Eine Kleine Nachtmusik, mm. 1-4), note how the melody arpeggiates one chord in the first two measures then another chord in the next two. MELODIC CONTOUR is the relative up-and-down motion of a melody. The contour of any melody is determined by the shape of its repeated, conjunct, disjunct, ascending, or descending motion. Most melodies are made up of a combination of most of all of these typ",
+            "publisher_name": "",
+            "publisher_home": "",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+            "date": "",
+            "source": "",
+            "published_at_utc": "",
+            "publication_date_source": "",
+            "article_page_verified": true,
+            "article_page_kind": "article_title_matched",
+            "source_url_original": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+            "publisher_resolution_status": "direct_publisher_url",
+            "publisher_resolution_error": "",
+            "source_eligibility": "direct_publisher_article",
+            "link_type": "publisher_article",
+            "source_id": "SRC_6E1093ED907ACF59"
+          },
+          {
+            "title": "4.3: Melody",
+            "summary": "Humanities LibreTexts section explaining melodic contour, stepwise or conjunct motion, and disjunct leaps.",
+            "evidence_text": "Melody is one of the most basic elements of music. A note is a sound with a particular pitch and duration. String a series of notes together, one after the other, and you have a melody. As the melody progresses, the pitches may go up or down slowly or quickly. Such a line gives the contour or shape of the melodic line. A melody that rises and falls slowly, with only small pitch changes between one note and the next, is conjunct. One may also speak of such a melody in terms of step-wise or scalar motion, since most of the intervals in the melody are half or whole steps or are part of a scale. A melody that rises and falls quickly, with large intervals between one note and the next, is a disjunct melody. One may also speak of leaps in the melody.",
+            "publisher_name": "Humanities LibreTexts",
+            "publisher_home": "https://human.libretexts.org",
+            "publisher_domain": "human.libretexts.org",
+            "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+            "date": "",
+            "source": "",
+            "published_at_utc": "",
+            "publication_date_source": "",
+            "article_page_verified": true,
+            "article_page_kind": "article_title_matched",
+            "source_url_original": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04:_Defintions/4.03:_Melody",
+            "publisher_resolution_status": "direct_publisher_url",
+            "publisher_resolution_error": "",
+            "source_eligibility": "direct_publisher_article",
+            "link_type": "publisher_article",
+            "source_id": "SRC_LIBRETEXTS_MELODY_903",
+            "license": "CC BY 3.0"
+          }
+        ],
+        "timeline": [
+          {
+            "event": "0-7s",
+            "date": "",
+            "status": "unknown",
+            "source_ids": []
+          },
+          {
+            "event": "7-15s",
+            "date": "",
+            "status": "unknown",
+            "source_ids": []
+          },
+          {
+            "event": "15-24s",
+            "date": "",
+            "status": "unknown",
+            "source_ids": []
+          }
+        ],
+        "story_group_id": "EVERGREEN_104FC0ADDEBA",
+        "evidence_mode": "evergreen_reference",
+        "content_origin": "ai_original_evergreen_explainer",
+        "source_group": {
+          "group_id": "EVERGREEN_104FC0ADDEBA",
+          "topic_hint": "How melodic contour gives a melody its shape through rising and falling pitches",
+          "publisher_families": [
+            "libretexts.org",
+            "umasscreate.net"
+          ],
+          "independent_publisher_count": 2,
+          "source_ids": [
+            "SRC_6E1093ED907ACF59",
+            "SRC_LIBRETEXTS_MELODY_903"
+          ],
+          "verified_source_ids": [
+            "SRC_6E1093ED907ACF59",
+            "SRC_LIBRETEXTS_MELODY_903"
+          ]
+        },
+        "narration_script": "Why does melody trace a musical shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+        "source_reference_hints": [
+          "SRC_6E1093ED907ACF59",
+          "SRC_LIBRETEXTS_MELODY_903"
+        ],
+        "source_resolution": {
+          "status": "seed_sources_resolved",
+          "seed_direct_source_count": 2,
+          "note": "Two independently hosted direct publisher articles with readable evidence support the melody explainer; discovery-only leads remain excluded."
+        },
+        "creative_direction_version": "music-facts-premium-editorial-2d-v3",
+        "channel_fit": {
+          "version": "music-facts-premium-editorial-2d-v3",
+          "status": "passed",
+          "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+          "story_type": "melody_and_composition",
+          "visual_modes": [
+            "macro_illustration",
+            "melody_map",
+            "cover_performance"
+          ],
+          "cover_payoff": "An original Violin Prince violin phrase plays the same pitch twice, steps up by a second, then leaps by a larger interval, so the contour is heard as repeat, step, and skip.",
+          "biography_flags": [],
+          "issues": []
+        },
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "sentence": "Melody is a succession of pitches.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "Melody is a succession of pitches.",
+            "matched_terms": [
+              "melody",
+              "pitche",
+              "succession"
+            ],
+            "claim_terms": [
+              "melody",
+              "pitche",
+              "succession"
+            ],
+            "coverage": 1
+          },
+          {
+            "sentence_number": 3,
+            "sentence": "Each pitch repeats, moves by step, or skips ahead.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch.",
+            "matched_terms": [
+              "each",
+              "move",
+              "pitch",
+              "repeat",
+              "skip",
+              "step"
+            ],
+            "claim_terms": [
+              "ahead",
+              "each",
+              "move",
+              "pitch",
+              "repeat",
+              "skip",
+              "step"
+            ],
+            "coverage": 0.857
+          },
+          {
+            "sentence_number": 4,
+            "sentence": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "When notes move by an interval larger than a second, we call this DISJUNCT MOTION .",
+            "matched_terms": [
+              "disjunct",
+              "interval",
+              "larger",
+              "leap",
+              "major",
+              "minor",
+              "motion",
+              "second",
+              "stepwise"
+            ],
+            "claim_terms": [
+              "disjunct",
+              "interval",
+              "larger",
+              "leap",
+              "major",
+              "minor",
+              "motion",
+              "second",
+              "stepwise"
+            ],
+            "coverage": 1
+          }
+        ],
+        "timeline_evidence": [],
+        "production_date": "2026-12-12",
+        "slot_id": "melody-stories",
+        "slot_status": "ready",
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-11",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "quality_control": {
+          "schema_version": 1,
+          "status": "passed",
+          "narration_evidence_status": "passed",
+          "narration_claim_sentence_count": 3,
+          "narration_evidence": [
+            {
+              "sentence_number": 2,
+              "sentence": "Melody is a succession of pitches.",
+              "source_id": "SRC_6E1093ED907ACF59",
+              "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+              "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+              "quote": "Melody is a succession of pitches.",
+              "matched_terms": [
+                "melody",
+                "pitche",
+                "succession"
+              ],
+              "claim_terms": [
+                "melody",
+                "pitche",
+                "succession"
+              ],
+              "coverage": 1
+            },
+            {
+              "sentence_number": 3,
+              "sentence": "Each pitch repeats, moves by step, or skips ahead.",
+              "source_id": "SRC_6E1093ED907ACF59",
+              "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+              "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+              "quote": "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch.",
+              "matched_terms": [
+                "each",
+                "move",
+                "pitch",
+                "repeat",
+                "skip",
+                "step"
+              ],
+              "claim_terms": [
+                "ahead",
+                "each",
+                "move",
+                "pitch",
+                "repeat",
+                "skip",
+                "step"
+              ],
+              "coverage": 0.857
+            },
+            {
+              "sentence_number": 4,
+              "sentence": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+              "source_id": "SRC_6E1093ED907ACF59",
+              "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+              "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+              "quote": "When notes move by an interval larger than a second, we call this DISJUNCT MOTION .",
+              "matched_terms": [
+                "disjunct",
+                "interval",
+                "larger",
+                "leap",
+                "major",
+                "minor",
+                "motion",
+                "second",
+                "stepwise"
+              ],
+              "claim_terms": [
+                "disjunct",
+                "interval",
+                "larger",
+                "leap",
+                "major",
+                "minor",
+                "motion",
+                "second",
+                "stepwise"
+              ],
+              "coverage": 1
+            }
+          ],
+          "checked_at": "2026-12-11T12:28:22.053788+00:00",
+          "minimum_independent_publishers": 1,
+          "verified_source_count": 1,
+          "publisher_domains": [
+            "fundamentalsofmusictheory.umasscreate.net"
+          ],
+          "publisher_families": [
+            "umasscreate.net"
+          ],
+          "independent_publisher_count": 1,
+          "freshness": {
+            "status": "not_required_for_evergreen_reference",
+            "as_of_utc": "2026-12-11T12:15:32.727801Z",
+            "preferred_hours": null,
+            "maximum_age_hours": null,
+            "preferred_source_count": 0,
+            "acceptable_older_source_count": 0,
+            "oldest_verified_source_age_hours": 0,
+            "verified_sources": [
+              {
+                "source_id": "SRC_6E1093ED907ACF59",
+                "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+                "published_at_utc": "",
+                "publication_precision": "unknown",
+                "age_hours": null,
+                "freshness_status": "unknown",
+                "freshness_eligible": false
+              }
+            ],
+            "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+          },
+          "timeline_event_count": 0,
+          "timeline_events_have_verified_sources": false,
+          "direct_publisher_article_links": true,
+          "date_check": {
+            "status": "passed",
+            "checked_on": "2026-12-11",
+            "dates_found_in_story": [],
+            "issues": []
+          },
+          "human_review_required": true,
+          "human_review_status": "awaiting_approval"
+        },
+        "publish_metadata": {
+          "title": "Why Melodies Trace Shapes",
+          "description": "Melodic contour comes from how each pitch moves: it can repeat, move by step, or skip. Stepwise motion is a major or minor second, while larger intervals are disjunct leaps, demonstrated in an original violin phrase.\n\nSources:\nMelodic Motion: https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "tags": [
+            "How",
+            "melodic",
+            "contour",
+            "gives",
+            "melody",
+            "its",
+            "shape",
+            "through",
+            "melody_and_composition",
+            "Violin Prince",
+            "Violin",
+            "Music"
+          ],
+          "category_id": "10",
+          "default_language": "en",
+          "privacy_status": "public",
+          "made_for_kids": false
+        },
+        "director_origin": "unattended_global_director",
+        "master_director_plan": {
+          "schema_version": 2,
+          "render_mode": "procedural_2d",
+          "story_understanding": {
+            "central_truth": "Melodic contour gives a melody its shape through rising and falling pitches",
+            "viewer_question": "Why does melody trace a shape?",
+            "emotional_arc": [
+              "curiosity",
+              "understanding",
+              "appreciation"
+            ],
+            "key_revelations": [
+              "Melody is a succession of pitches",
+              "Pitches can repeat, move by step, or skip ahead"
+            ]
+          },
+          "visual_concept": {
+            "concept_name": "Melodic Contour",
+            "visual_metaphor": "A winding path of pitches",
+            "creative_rationale": "To illustrate the concept of melodic contour, we will use a visual representation of a winding path that rises and falls, symbolizing the ups and downs of pitches in a melody.",
+            "art_direction": "Minimalist, with a focus on lines and curves to represent the melody",
+            "palette": {
+              "dominant": "#3498db",
+              "secondary": "#f1c40f",
+              "accent": "#e74c3c",
+              "harmony": "analogous",
+              "reasoning": "The dominant blue represents the melody, while the secondary orange and accent red represent the rising and falling pitches",
+              "contrast_strategy": "High contrast between the dominant and accent colors to emphasize the ups and downs of the melody"
+            },
+            "lighting_plan": "Soft, natural light to emphasize the winding path",
+            "composition_language": "Simple, with a focus on negative space to let the melody shine"
+          },
+          "storyboard": {
+            "duration_seconds": 45,
+            "shots": [
+              {
+                "id": "shot-01",
+                "start_seconds": 0,
+                "end_seconds": 5,
+                "purpose": "hook",
+                "visual_subject": "A single pitch on a staff",
+                "setting": "Abstract environment",
+                "visual_description": "A single pitch on a staff, with a cursor hovering above it",
+                "composition": "Centered, with plenty of negative space",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "straight on",
+                  "movement": "locked_off",
+                  "focus": "on the pitch"
+                },
+                "animation": {
+                  "subject_action": "cursor hovering",
+                  "environment_motion": "",
+                  "graphic_action": "",
+                  "depth_motion": "",
+                  "motion_rationale": "To introduce the concept of a single pitch"
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "pitch-01",
+                      "kind": "music_note",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 24,
+                      "color": "#3498db",
+                      "motion": "float",
+                      "depth_plane": "midground",
+                      "period_seconds": 1.2
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": false,
+                  "gesture": "",
+                  "expression": "",
+                  "loop": false,
+                  "cycle_duration_seconds": 0,
+                  "root_motion": {}
+                },
+                "transition_to_next": "cut",
+                "narration_cue": "Why does melody trace a shape?",
+                "music_cue": "editorial target",
+                "sound_effects": []
+              },
+              {
+                "id": "shot-02",
+                "start_seconds": 5,
+                "end_seconds": 15,
+                "purpose": "context",
+                "visual_subject": "A melody with rising and falling pitches",
+                "setting": "Abstract environment",
+                "visual_description": "A melody with rising and falling pitches, represented as a winding path",
+                "composition": "Centered, with plenty of negative space",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "straight on",
+                  "movement": "pan",
+                  "focus": "on the melody"
+                },
+                "animation": {
+                  "subject_action": "melody moving",
+                  "environment_motion": "",
+                  "graphic_action": "",
+                  "depth_motion": "",
+                  "motion_rationale": "To illustrate the concept of melodic contour"
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "melody-01",
+                      "kind": "light_streak",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 48,
+                      "color": "#f1c40f",
+                      "motion": "travel_left",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.5
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2.2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.25
+                  }
+                },
+                "graphic_data": {
+                  "type": "process_flow",
+                  "title": "Melodic Contour",
+                  "detail": "Rising and falling pitches",
+                  "items": [
+                    "repeat",
+                    "stepwise motion",
+                    "disjunct motion"
+                  ]
+                },
+                "transition_to_next": "cut",
+                "narration_cue": "Melody is a succession of pitches",
+                "music_cue": "editorial target",
+                "sound_effects": []
+              },
+              {
+                "id": "shot-03",
+                "start_seconds": 15,
+                "end_seconds": 30,
+                "purpose": "explanation",
+                "visual_subject": "A close-up of the melody, with arrows indicating rising and falling pitches",
+                "setting": "Abstract environment",
+                "visual_description": "A close-up of the melody, with arrows indicating rising and falling pitches",
+                "composition": "Centered, with plenty of negative space",
+                "camera": {
+                  "shot_size": "close_up",
+                  "angle": "straight on",
+                  "movement": "zoom_in",
+                  "focus": "on the melody"
+                },
+                "animation": {
+                  "subject_action": "arrows moving",
+                  "environment_motion": "",
+                  "graphic_action": "",
+                  "depth_motion": "",
+                  "motion_rationale": "To explain the concept of melodic contour"
+                },
+                "procedural_scene": {
+                  "environment": "abstract",
+                  "objects": [
+                    {
+                      "id": "arrow-01",
+                      "kind": "light_streak",
+                      "x": 0.5,
+                      "y": 0.5,
+                      "size": 24,
+                      "color": "#e74c3c",
+                      "motion": "travel_right",
+                      "depth_plane": "foreground",
+                      "period_seconds": 1.5
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "happy",
+                  "loop": true,
+                  "cycle_duration_seconds": 2.2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.25
+                  }
+                },
+                "graphic_data": {
+                  "type": "comparison",
+                  "title": "Melodic Contour",
+                  "detail": "Rising and falling pitches",
+                  "items": [
+                    "conjunct motion",
+                    "disjunct motion"
+                  ]
+                },
+                "transition_to_next": "cut",
+                "narration_cue": "Pitches can repeat, move by step, or skip ahead",
+                "music_cue": "editorial target",
+                "sound_effects": []
+              },
+              {
+                "id": "shot-04",
+                "start_seconds": 30,
+                "end_seconds": 45,
+                "purpose": "payoff",
+                "visual_subject": "The Violin Prince performing the melody",
+                "setting": "Concert stage",
+                "visual_description": "The Violin Prince performing the melody, with a beautiful background",
+                "composition": "Centered, with plenty of negative space",
+                "camera": {
+                  "shot_size": "wide",
+                  "angle": "straight on",
+                  "movement": "locked_off",
+                  "focus": "on the Violin Prince"
+                },
+                "animation": {
+                  "subject_action": "Violin Prince performing",
+                  "environment_motion": "",
+                  "graphic_action": "",
+                  "depth_motion": "",
+                  "motion_rationale": "To conclude the video with a beautiful performance"
+                },
+                "procedural_scene": {
+                  "environment": "concert_stage",
+                  "objects": [
+                    {
+                      "id": "ambient-particle",
+                      "kind": "particle",
+                      "x": 0.52,
+                      "y": 0.46,
+                      "size": 28,
+                      "color": "#e74c3c",
+                      "motion": "float",
+                      "depth_plane": "midground",
+                      "period_seconds": 2.4
+                    }
+                  ]
+                },
+                "character_action": {
+                  "visible": true,
+                  "gesture": "violin_performance",
+                  "expression": "focused",
+                  "loop": true,
+                  "cycle_duration_seconds": 2.2,
+                  "root_motion": {
+                    "type": "sway",
+                    "intensity": 0.25
+                  }
+                },
+                "transition_to_next": "none",
+                "narration_cue": "Follow the current narration beat.",
+                "music_cue": "final payoff",
+                "sound_effects": []
+              }
+            ]
+          },
+          "edit_direction": {
+            "pacing": "Moderate, with a mix of fast and slow cuts",
+            "transition_language": "Simple, with a focus on cuts and occasional pans",
+            "typography": "Clean, with a focus on readability",
+            "sound_design": "Minimal, with a focus on the music and narration",
+            "music_mood": "Beautiful, with a focus on showcasing the melody",
+            "music_sync_cues": [
+              {
+                "time_seconds": 10,
+                "event": "melody starts",
+                "reason": "to introduce the melody"
+              },
+              {
+                "time_seconds": 30,
+                "event": "final payoff",
+                "reason": "to conclude the video"
+              }
+            ],
+            "final_payoff": "The Violin Prince performing the melody, with a beautiful background"
+          },
+          "presenter_mode": "violin_prince",
+          "_director_provider": {
+            "provider": "freellmapi",
+            "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+            "model": "auto",
+            "routed_via": "ovh/Meta-Llama-3_3-70B-Instruct",
+            "fallback_attempts": null,
+            "fallback_trail": null,
+            "attempts": [
+              {
+                "model": "kilo-auto/free",
+                "status": "truncated",
+                "max_tokens": 5200,
+                "routed_via": "kilo/kilo-auto/free"
+              },
+              {
+                "model": "kilo-auto/free",
+                "status": "truncated",
+                "max_tokens": 8000,
+                "routed_via": "kilo/kilo-auto/free"
+              },
+              {
+                "model": "meta/muse-ember-1.1:free",
+                "status": "http_error",
+                "http_status": 429,
+                "routed_via": null
+              },
+              {
+                "model": "auto",
+                "status": "truncated",
+                "max_tokens": 5200,
+                "routed_via": "ovh/Qwen3.6-27B"
+              },
+              {
+                "model": "auto",
+                "status": "accepted",
+                "routed_via": "ovh/Meta-Llama-3_3-70B-Instruct"
+              }
+            ],
+            "contract_version": "violin-prince-master-director-v3",
+            "tool_access": "disabled",
+            "cost_policy": "anonymous-keyless-providers-only"
+          },
+          "production_binding": {
+            "production_date": "2026-12-12",
+            "slot_id": "melody-stories",
+            "title": "Why Melodies Trace Shapes",
+            "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
+            "narration_script": "Why does melody trace a shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
+          }
+        }
+      }
+    ]
+  }
 }
