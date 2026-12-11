@@ -209,8 +209,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "evidence_text": (
                     "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
                     "The post is not fixed into position, but held in place by friction. "
-                    "The soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. "
-                    "These factors are relevant to the mechanics of coupling between the post and the plate."
+                    "This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument."
                 ),
             },
             {
@@ -278,8 +277,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "evidence_text": (
                 "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
                 "The post is not fixed into position, but held in place by friction. "
-                "The soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. "
-                "These factors are relevant to the mechanics of coupling between the post and the plate."
+                "This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument."
             ),
         }
         group = {
@@ -306,6 +304,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(selected_group["group_id"], group["group_id"])
         self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
         self.assertEqual(plan["narration_sentences"][0], "Why does the violin hide a wooden soundpost?")
+        self.assertEqual(plan["narration_sentences"][3], "That allows small adjustments to position and tightness.")
         self.assertEqual(engine.narration_word_count(plan["narration_sentences"][0]), 8)
         self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
         self.assertEqual(engine.validate_creative_plan(plan), [])
