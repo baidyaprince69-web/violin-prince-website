@@ -493,6 +493,7 @@ def build_curated_deterministic_evergreen_plan(
             source_diagnostics.append(
                 str(candidate.get("source_id") or candidate.get("title") or "source")[:60]
                 + ": domain=" + normalized_domain
+                + ", allowlist=" + ",".join(sorted(allowed_domains))
                 + ", approved=" + str(approved)
                 + ", direct=" + str(direct)
                 + ", verified=" + str(verified)
