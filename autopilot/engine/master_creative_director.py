@@ -438,8 +438,8 @@ def build_director_request(
     )
     if declares_evergreen and not evergreen_reference_mode:
         raise DirectorPlanError(
-            "Evergreen Director context requires both evidence_mode='evergreen_reference' and an approved AI-original or curated-deterministic content_origin "
-            "and content_origin='ai_original_evergreen_explainer'."
+            "Evergreen Director context requires both evidence_mode='evergreen_reference' and a supported content_origin "
+            "(ai_original_evergreen_explainer or curated_deterministic_evergreen_explainer)."
         )
     minimum_sources = 1 if evergreen_reference_mode else 2
     if not narration:
