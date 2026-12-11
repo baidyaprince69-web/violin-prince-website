@@ -102,7 +102,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 13,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-11T13:13:21.104135+00:00",
+  "progress_updated_at": "2026-12-11T13:13:22.655741+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -114,9 +114,12 @@
     "EVERGREEN_208E4C43DA13"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
-  "ready_slots": [],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -446,6 +449,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Source-verified AI narration failed and the curated deterministic plan was also rejected: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Sampling Rate Sets a Recording's Highest Frequency",
+      "source_group_id": "EVERGREEN_208E4C43DA13",
+      "source_count": 2,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
