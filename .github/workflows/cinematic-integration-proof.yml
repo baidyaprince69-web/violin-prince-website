@@ -1569,4 +1569,4 @@ jobs:
             work/full-body-rig/cinematic-composition-report.json
             work/full-body-rig/cinematic-composition/pose-range-qa/pose-range-visual-qa.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
