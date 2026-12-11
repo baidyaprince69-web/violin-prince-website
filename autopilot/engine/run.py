@@ -19,7 +19,7 @@ try:
     from .seo_intelligence.storage import load_learning_signals
     from .creative_direction import (
         CHANNEL_BRIEF, CREATIVE_DIRECTION_VERSION, VISUAL_MODE_PROMPTS,
-        channel_fit_report, validate_creative_plan,
+        channel_fit_report, repair_cover_payoff_scene, validate_creative_plan,
     )
     from .motion_graphics import make_motion_graphic_frames, make_ambient_glow_frames
     from .visual_reference import (
@@ -31,7 +31,7 @@ except ImportError:  # Direct script execution from the engine directory.
     from seo_intelligence.storage import load_learning_signals
     from creative_direction import (
         CHANNEL_BRIEF, CREATIVE_DIRECTION_VERSION, VISUAL_MODE_PROMPTS,
-        channel_fit_report, validate_creative_plan,
+        channel_fit_report, repair_cover_payoff_scene, validate_creative_plan,
     )
     from motion_graphics import make_motion_graphic_frames, make_ambient_glow_frames
     from visual_reference import (
@@ -3343,6 +3343,17 @@ def prepare_story_with_source_recovery(
                         "Story quality gate blocked: selected topic matches a previously researched subject."
                     )
             creative_issues = validate_creative_plan(plan)
+            if creative_issues and repair_cover_payoff_scene(plan):
+                log(
+                    "Applied the narrow Scene 3 cover-performance format repair; "
+                    "topic, narration, sources and factual evidence were left unchanged."
+                )
+                creative_issues = validate_creative_plan(plan)
+                plan["creative_format_repair"] = {
+                    "status": "applied",
+                    "rule": "final_scene_cover_performance",
+                    "narration_or_evidence_changed": False,
+                }
             if creative_issues:
                 raise PipelineError(
                     "Story quality gate blocked: approved Violin Prince format check failed: "

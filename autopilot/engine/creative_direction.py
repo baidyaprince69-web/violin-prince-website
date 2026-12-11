@@ -163,6 +163,52 @@ def validate_creative_plan(plan: dict[str, Any]) -> list[str]:
     return issues
 
 
+def repair_cover_payoff_scene(plan: dict[str, Any]) -> bool:
+    """Repair only a missing final cover-performance visual when every other gate passes.
+
+    This is a deterministic format repair, not a fact or narration rewrite. It
+    preserves the topic, narration, sources, captions and cover-payoff concept.
+    """
+    if not isinstance(plan, dict):
+        return False
+    scenes = plan.get("scenes")
+    if not isinstance(scenes, list) or not 2 <= len(scenes) <= 4:
+        return False
+
+    expected_issue = (
+        f"Scene {len(scenes)} must deliver the musical payoff through a cover_performance insert."
+    )
+    if validate_creative_plan(plan) != [expected_issue]:
+        return False
+
+    cover_payoff = str(plan.get("cover_payoff") or "").strip()
+    if len(cover_payoff) < 20 or not isinstance(scenes[-1], dict):
+        return False
+
+    # Validate the proposed result before mutating the caller's plan. Requiring
+    # the whole plan to pass prevents this narrow repair from hiding any other
+    # editorial problem, including loss of visual-mode diversity.
+    candidate = dict(plan)
+    candidate_scenes = [dict(scene) if isinstance(scene, dict) else scene for scene in scenes]
+    candidate["scenes"] = candidate_scenes
+    final_scene = candidate_scenes[-1]
+    final_scene["visual_mode"] = "cover_performance"
+    final_scene["image_prompt"] = (
+        "Illustrated Violin Prince cover-performance payoff: show a complete violin and bow "
+        "on a cinematic diagonal, with accurate playable hands and a clear expressive bow gesture "
+        "that visually demonstrates this idea: "
+        + cover_payoff[:180]
+        + ". Original stylized 2D artwork only; do not imply footage of a recorded creator take, "
+        "and do not reproduce a known melody, lyric, recording or performer likeness."
+    )
+    if validate_creative_plan(candidate):
+        return False
+
+    scenes[-1]["visual_mode"] = final_scene["visual_mode"]
+    scenes[-1]["image_prompt"] = final_scene["image_prompt"]
+    return True
+
+
 def channel_fit_report(plan: dict[str, Any]) -> dict[str, Any]:
     """Create a machine-readable record of the channel-format review."""
     scenes = plan.get("scenes") if isinstance(plan.get("scenes"), list) else []
