@@ -30,8 +30,6 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
                 "kilo-auto/free",
                 "meta/muse-ember-1.1:free",
                 "recursive/flint-v1.1:free",
-                "reflection/beam-contributor",
-                "liquid/lfm-3-1.7b:free",
                 "auto",
             ],
         )
@@ -100,6 +98,58 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
         self.assertEqual(posted["max_tokens"], 650)
         self.assertIn("submit_corrections", posted["messages"][0]["content"])
         self.assertIn("additionalProperties", posted["messages"][0]["content"])
+
+    def test_story_planner_reserves_output_tokens_for_three_scene_plan(self):
+        item = {
+            "title": "An introduction to digital audio sampling",
+            "url": "https://example.com/audio-sampling",
+            "publisher_domain": "example.com",
+            "evidence_text": "A readable article about digital audio sampling and frequency representation.",
+        }
+        with patch.object(
+            engine, "ai", return_value={"response": '{"skip":true}'}
+        ) as request:
+            with self.assertRaisesRegex(engine.PipelineError, "Editorial agent skipped"):
+                engine.make_plan(
+                    [item],
+                    allowed_story_types=("music_technology",),
+                    evidence_mode="evergreen_reference",
+                )
+        self.assertEqual(request.call_args.args[1]["max_completion_tokens"], 3200)
+
+    def test_text_completion_expands_story_plan_budget_after_truncation(self):
+        calls = []
+
+        def response(base, key, payload, timeout):
+            calls.append(payload["max_tokens"])
+            if len(calls) == 1:
+                return (
+                    200,
+                    {"choices": [{
+                        "finish_reason": "length",
+                        "message": {"content": '{"incomplete":'},
+                    }]},
+                    {"x-routed-via": "kilo/sample/free-model"},
+                )
+            return (
+                200,
+                {"choices": [{
+                    "finish_reason": "stop",
+                    "message": {"content": '{"ok":true}'},
+                }]},
+                {"x-routed-via": "kilo/sample/free-model"},
+            )
+
+        with patch.object(provider, "_load_runtime", return_value=(
+            "http://127.0.0.1:3001", ["kilo-auto/free"], "temporary-local-key"
+        )), patch.object(provider, "_post_chat_completion", side_effect=response):
+            result = provider.generate_text_completion({
+                "messages": [{"role": "user", "content": "Return one JSON object only."}],
+                "max_completion_tokens": 3200,
+            })
+
+        self.assertEqual(json.loads(result), {"ok": True})
+        self.assertEqual(calls, [3200, 6400])
 
     def test_retries_transient_502_once_before_accepting_same_free_route(self):
         calls = []
