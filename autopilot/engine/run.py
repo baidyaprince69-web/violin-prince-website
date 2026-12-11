@@ -3162,9 +3162,9 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
     "melody-stories": [
         {
             "story_type": "melody_and_composition",
-            "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
-            "title": "The Shape Hidden Inside a Melody",
-            "description": "melodic contour melody shape ascending descending music theory",
+            "topic": "How melodic motion moves between repeated, stepwise, and skipped pitches",
+            "title": "The Three Ways a Melody Moves",
+            "description": "melodic motion repeated pitches stepwise movement skipped intervals music theory",
             "reference_urls": [
                 {
                     "title": "Melodic Motion",
@@ -3179,43 +3179,43 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "content_origin": "curated_deterministic_evergreen_explainer",
                 "allowed_publisher_domains": ["fundamentalsofmusictheory.umasscreate.net"],
                 "reference_attribution": "Fundamentals of Theory (An Introduction), Unit 14: Melody, course resources for Music 110, UMassCreate.",
-                "core_claim": "Melodic contour describes the recognizable shape created by the rise and fall of pitches in a melody.",
-                "hook": "Why do melodies have different recognizable shapes?",
+                "core_claim": "A melody is a succession of pitches; a pitch can repeat, move by step, or skip, and stepwise or skipped motion can move in ascending or descending directions.",
+                "hook": "How can a melody move from one pitch to another?",
                 "narration_sentences": [
-                    "Why do melodies have different recognizable shapes?",
-                    "Contour is the relative up-and-down motion of a recognizable melody.",
-                    "Stepwise motion can be ascending or descending.",
-                    "A melody can preserve its original contour while changing other features."
+                    "How can a melody move from one pitch to another?",
+                    "A pitch may repeat the previous pitch.",
+                    "Stepwise motion may move in ascending or descending directions.",
+                    "Skipping larger intervals is called disjunct motion in melodies."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "the relative up-and-down motion"},
+                    {"sentence_number": 2, "quote": "it can repeat the previous pitch"},
                     {"sentence_number": 3, "quote": "the direction of this motion as ascending or descending"},
-                    {"sentence_number": 4, "quote": "preserving their contour but changing other features"}
+                    {"sentence_number": 4, "quote": "we call this DISJUNCT MOTION"}
                 ],
                 "scenes": [
                     {
-                        "id": "contour-hook",
-                        "caption": "ONE MELODY, MANY SHAPES",
-                        "image_prompt": "Vertical 9:16 premium editorial illustration. A single abstract amber line curves upward and downward through deep negative space, visualizing melodic contour without showing a real song, quoted notation, lyrics, numbers or a recognisable composition. Warm walnut shadows, copper light, restrained ivory accents.",
+                        "id": "motion-hook",
+                        "caption": "ONE PITCH, THREE MOVES",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration. One glowing pitch point branches into three visual paths: a repeated point at the same height, a small step to a neighboring level, and a larger skip to a distant level. Pure abstract motion graphics, not musical notation; no note names, staff lines, lyrics, numbers, copied melody or labels. Warm walnut shadows, copper light and restrained ivory accents.",
                         "visual_mode": "macro_illustration",
                         "narration_sentence_indexes": [0, 1]
                     },
                     {
-                        "id": "pitch-direction",
-                        "caption": "PITCH CAN RISE OR FALL",
-                        "image_prompt": "Vertical 9:16 cinematic editorial music-theory visualization. Three distinct abstract lines show rising, falling and gently changing pitch direction as visual metaphors only; no note names, measured values, quoted notation or copied melody. Clear depth, premium 2D linework, dark walnut, copper and warm ivory.",
+                        "id": "stepwise-motion",
+                        "caption": "STEP OR SKIP",
+                        "image_prompt": "Vertical 9:16 cinematic editorial music-theory visualization. Show two separate abstract pitch paths: a sequence of small ascending and descending moves, then a contrasting larger interval leap. Each point glows subtly as the path moves; no notation, note names, measurements, lyrics, copied song or labels. Premium 2D linework with warm copper and ivory against dark walnut.",
                         "visual_mode": "melody_map",
                         "narration_sentence_indexes": [2]
                     },
                     {
-                        "id": "violin-contour-payoff",
-                        "caption": "HEAR THE SHAPE",
-                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist and bow on a cinematic diagonal, with an original abstract rising-then-falling contour line moving beside the instrument. Keep this clearly illustrative, not a claim of live recorded footage. No text box, lyrics, notation, logo or watermark.",
+                        "id": "motion-cover-payoff",
+                        "caption": "HEAR THE MOVEMENT",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist and complete violin and bow on a cinematic diagonal. An original sequence of repeated, stepwise and skipped abstract pitch points travels beside the instrument, clearly functioning as an illustration rather than recorded performance footage. No text boxes, lyrics, notation, logo or watermark.",
                         "visual_mode": "cover_performance",
                         "narration_sentence_indexes": [3]
                     }
                 ],
-                "cover_payoff": "Use an illustrated violin-performance insert with an abstract rising-then-falling contour beside the instrument, clearly distinguishing the visual metaphor from an actual creator recording."
+                "cover_payoff": "Use an illustrated violin-performance insert with three original abstract pitch paths—repeated, stepwise and skipped—resolving beside the instrument, clearly distinguishing the artwork from an actual creator recording."
             }
         },
     ],
