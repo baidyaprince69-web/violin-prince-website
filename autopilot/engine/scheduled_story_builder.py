@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -76,10 +77,13 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def _performance_recording_path() -> Path:
+    """Resolve creator audio only from an explicit private path or runner temp."""
     configured = os.environ.get("VIOLIN_RECORDING_PATH", "").strip()
     if configured:
         return Path(configured).expanduser()
-    return ENGINE_DIR / "assets" / "violin-performance.wav"
+    runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
+    private_root = Path(runner_temp).expanduser() if runner_temp else Path(tempfile.gettempdir())
+    return private_root / "violin-prince-private-audio" / "violin-performance.wav"
 
 
 def _build_ready_plan(

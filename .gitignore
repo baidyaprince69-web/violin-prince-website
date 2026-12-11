@@ -1,0 +1,4 @@
+# Creator recordings must never enter the public repository.
+# The production workflow reads only from RUNNER_TEMP or an explicitly private path.
+/autopilot/engine/assets/violin-performance.wav
+/private-creator-audio/

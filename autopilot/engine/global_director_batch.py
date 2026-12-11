@@ -1449,7 +1449,8 @@ def build_global_director_batch(
                 recording = _performance_recording_path()
                 if not recording.is_file():
                     raise GlobalDirectorBatchError(
-                        "Real Performance remains creator-recording-only. Add the actual PCM violin take; "
+                        "Real Performance remains creator-recording-only. No private PCM violin WAV is present at "
+                        "VIOLIN_RECORDING_PATH; never commit the take to the public repository. "
                         "AI-generated narration or artwork cannot substitute for your performance."
                     )
                 engine._validate_creator_violin_recording(recording)
