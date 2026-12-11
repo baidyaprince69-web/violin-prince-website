@@ -23,8 +23,12 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 import run as engine  # noqa: E402
-from freellmapi_director_provider import generate_director_plan  # noqa: E402
-from master_creative_director import DIRECTOR_CONTRACT_VERSION  # noqa: E402
+from freellmapi_director_provider import FreeLLMAPIError, generate_director_plan  # noqa: E402
+from master_creative_director import (
+    DIRECTOR_CONTRACT_VERSION,
+    normalize_director_plan,
+    require_valid_director_plan,
+)  # noqa: E402
 from run_daily_plan import validate_and_enrich_plan  # noqa: E402
 from scheduled_story_builder import SLOT_STORY_TYPES, _build_ready_plan, _performance_recording_path  # noqa: E402
 from slot_registry import SLOT_CATALOG, SlotContractError, load_daily_batch  # noqa: E402
@@ -163,6 +167,268 @@ def _commit_paths(root: Path, paths: list[Path], message: str, *, dry_run: bool)
     )
 
 
+def _is_transient_director_provider_failure(error: BaseException) -> bool:
+    """Allow a local storyboard fallback only for provider availability failures."""
+    message = str(error).casefold()
+    return any(marker in message for marker in (
+        "http 429",
+        "http 502",
+        "http 503",
+        "http 504",
+        "timed out",
+        "request time budget expired",
+        "overall director time budget expired",
+        "local freellmapi request failed",
+        "provider free limits",
+    ))
+
+
+def build_deterministic_director_fallback(
+    plan: dict[str, Any],
+    *,
+    source_context: dict[str, Any],
+    fallback_reason: str,
+) -> dict[str, Any]:
+    """Build a story-bound procedural storyboard when anonymous inference is unavailable.
+
+    The verified editorial plan remains the factual authority. This fallback only
+    directs its already approved three scene beats into a small moving storyboard;
+    it does not write facts, narration, research, quotes, measurements or dates.
+    """
+    if not isinstance(plan, dict) or not isinstance(source_context, dict):
+        raise GlobalDirectorBatchError("Deterministic Director fallback requires a verified story plan.")
+    sentences = engine.narration_sentences(plan.get("narration_script", ""))
+    scenes = plan.get("scenes")
+    if len(sentences) != 4 or not isinstance(scenes, list) or len(scenes) != 3:
+        raise GlobalDirectorBatchError(
+            "Deterministic Director fallback requires four validated narration sentences and three approved scene beats."
+        )
+    if not str(plan.get("core_claim") or "").strip():
+        raise GlobalDirectorBatchError(
+            "Deterministic Director fallback requires the editorial plan's verified core_claim."
+        )
+
+    title = str(plan.get("title") or plan.get("topic") or "Violin Prince music explainer").strip()
+    topic = str(plan.get("topic") or title).strip()
+    hook = str(plan.get("hook") or sentences[0]).strip()
+    core_claim = str(plan.get("core_claim") or "").strip()
+    duration_value = source_context.get("target_duration_seconds") or plan.get("target_duration_seconds") or 24
+    try:
+        duration = float(duration_value)
+    except (TypeError, ValueError):
+        duration = 24.0
+    duration = min(36.0, max(20.0, duration))
+    segment = duration / 6.0
+
+    scene_captions = [
+        str(scene.get("caption") or f"Story beat {index + 1}").strip()
+        for index, scene in enumerate(scenes)
+    ]
+    if any(not value for value in scene_captions):
+        raise GlobalDirectorBatchError("Deterministic Director fallback found an empty approved scene caption.")
+
+    palette = {
+        "dominant": "#211A18",
+        "secondary": "#B86F45",
+        "accent": "#E7D6B5",
+        "harmony": "temperature_contrast",
+        "reasoning": (
+            "Near-black walnut provides a quiet stage, copper marks the moving musical idea, "
+            "and warm ivory keeps essential details legible."
+        ),
+        "contrast_strategy": (
+            "Reserve copper for moving focal elements; keep typography in warm ivory over "
+            "dark negative space without cards or backing panels."
+        ),
+    }
+    environments = ("concert_stage", "abstract", "laboratory", "city_night", "concert_stage", "abstract")
+    sizes = ("wide", "macro", "medium", "overhead", "medium", "wide")
+    camera_moves = ("dolly_in", "truck_left", "orbit", "pan", "tracking", "dolly_out")
+    transitions = ("match_cut", "whip_pan", "dissolve", "light_transition", "cut", "none")
+    purposes = ("hook", "context", "reveal", "explanation", "payoff", "ending")
+    visual_subjects = (
+        "The opening question in one moving musical line",
+        scene_captions[0] + " — a close visual reading",
+        scene_captions[1] + " — the central mechanism",
+        scene_captions[1] + " — the wider relationship",
+        scene_captions[2] + " — an illustrated violin payoff",
+        "The complete idea resolves into one final musical image",
+    )
+    visual_descriptions = (
+        "A single copper line enters a dark stage and begins a measured, clearly visible movement.",
+        "A close macro composition isolates the first approved story beat as a small moving signal.",
+        "A central signal travels through a layered abstract environment to reveal the second approved story beat.",
+        "A wider overhead view connects the moving elements without adding measurements or unsupported labels.",
+        "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage.",
+        "The final wide composition brings the three approved story beats together and lets the movement settle.",
+    )
+    settings = (
+        "A dark concert stage with deep negative space and one warm focal light.",
+        "An abstract close-up environment built around a single amber motion path.",
+        "A precise laboratory-like space used only as a conceptual visual metaphor.",
+        "A layered night-city environment with separated foreground and background movement.",
+        "A warm concert-stage environment reserved for the illustrated violin payoff.",
+        "An abstract final stage where the approved story beats resolve into one composition.",
+    )
+    narration_map = (0, 1, 1, 2, 3, 3)
+    object_sets = (
+        [
+            {"id": "opening-line", "kind": "light_streak", "x": 0.18, "y": 0.54, "size": 34, "color": "#B86F45", "motion": "travel_right", "depth_plane": "midground", "period_seconds": 2.0},
+            {"id": "opening-pulse", "kind": "orb", "x": 0.52, "y": 0.5, "size": 42, "color": "#E7D6B5", "motion": "pulse", "depth_plane": "foreground", "period_seconds": 1.6},
+        ],
+        [
+            {"id": "macro-ring", "kind": "ring", "x": 0.5, "y": 0.44, "size": 56, "color": "#B86F45", "motion": "sway", "depth_plane": "midground", "period_seconds": 1.3},
+            {"id": "macro-spark", "kind": "spark", "x": 0.73, "y": 0.32, "size": 18, "color": "#E7D6B5", "motion": "flicker", "depth_plane": "background", "period_seconds": 1.8},
+        ],
+        [
+            {"id": "mechanism-path", "kind": "comet", "x": 0.18, "y": 0.54, "size": 30, "color": "#B86F45", "motion": "travel_right", "depth_plane": "midground", "period_seconds": 1.7},
+            {"id": "mechanism-node", "kind": "orb", "x": 0.68, "y": 0.48, "size": 24, "color": "#E7D6B5", "motion": "pulse", "depth_plane": "foreground", "period_seconds": 2.2},
+        ],
+        [
+            {"id": "wide-orbit", "kind": "ring", "x": 0.5, "y": 0.5, "size": 72, "color": "#B86F45", "motion": "orbit", "depth_plane": "midground", "period_seconds": 2.8},
+            {"id": "wide-particle", "kind": "particle", "x": 0.82, "y": 0.26, "size": 12, "color": "#E7D6B5", "motion": "drift", "depth_plane": "background", "period_seconds": 3.2},
+        ],
+        [
+            {"id": "payoff-glow", "kind": "orb", "x": 0.52, "y": 0.46, "size": 52, "color": "#E7D6B5", "motion": "pulse", "depth_plane": "midground", "period_seconds": 1.9},
+            {"id": "payoff-trail", "kind": "light_streak", "x": 0.2, "y": 0.66, "size": 28, "color": "#B86F45", "motion": "travel_right", "depth_plane": "foreground", "period_seconds": 2.4},
+        ],
+        [
+            {"id": "ending-ring", "kind": "ring", "x": 0.5, "y": 0.5, "size": 66, "color": "#B86F45", "motion": "pulse", "depth_plane": "midground", "period_seconds": 2.6},
+            {"id": "ending-spark", "kind": "spark", "x": 0.78, "y": 0.3, "size": 16, "color": "#E7D6B5", "motion": "flicker", "depth_plane": "background", "period_seconds": 1.5},
+        ],
+    )
+
+    shots: list[dict[str, Any]] = []
+    for index in range(6):
+        start = round(index * segment, 3)
+        end = round((index + 1) * segment, 3)
+        visible = index in {0, 4, 5}
+        shot_scene_index = 0 if index < 2 else 1 if index < 4 else 2
+        shot = {
+            "id": f"fallback-shot-{index + 1:02d}",
+            "start_seconds": start,
+            "end_seconds": end,
+            "purpose": purposes[index],
+            "visual_subject": visual_subjects[index],
+            "setting": settings[index],
+            "visual_description": visual_descriptions[index] + " Approved beat: " + scene_captions[shot_scene_index] + ".",
+            "composition": (
+                "Keep one focal movement in the central safe area, the whole frame readable on a phone, "
+                "and genuine negative space around the subject; no subtitle cards or opaque backing panels."
+            ),
+            "camera": {
+                "shot_size": sizes[index],
+                "angle": (
+                    "audience-level three-quarter view" if index in {0, 4, 5}
+                    else "precise close technical view" if index in {1, 2}
+                    else "overhead editorial view"
+                ),
+                "movement": camera_moves[index],
+                "focus": visual_subjects[index],
+            },
+            "animation": {
+                "subject_action": (
+                    "The full-body Violin Prince performer sustains a restrained, looping violin phrase."
+                    if visible else
+                    "The story's focal signal travels and responds in a measured sequence."
+                ),
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": (
+                    "The movement directs attention to the approved story beat without adding new factual claims."
+                ),
+            },
+            "procedural_scene": {
+                "environment": environments[index],
+                "objects": [dict(item) for item in object_sets[index]],
+            },
+            "character_action": {
+                "visible": visible,
+                "gesture": "violin_performance",
+                "expression": "focused" if index != 5 else "happy",
+                "loop": True,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {"type": "sway", "intensity": 0.12},
+            },
+            "transition_to_next": transitions[index],
+            "narration_cue": sentences[narration_map[index]],
+            "music_cue": (
+                "Editorial synchronization target: align the approved narration beat and scene reveal; "
+                "no unmeasured beat time is claimed."
+            ),
+            "sound_effects": [],
+        }
+        shots.append(shot)
+
+    director = {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+            "central_truth": core_claim,
+            "viewer_question": hook,
+            "emotional_arc": ["curiosity", "recognition", "discovery", "musical payoff"],
+            "key_revelations": sentences[1:],
+        },
+        "visual_concept": {
+            "concept_name": title,
+            "visual_metaphor": (
+                "Three approved story beats become a single moving signal path, "
+                "then resolve in an original illustrated Violin Prince performance."
+            ),
+            "creative_rationale": (
+                "The editorial plan supplies the verified facts and scene concepts; this deterministic "
+                "direction adds only camera, depth and motion language for the approved beats."
+            ),
+            "art_direction": (
+                "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, "
+                "warm ivory highlights and an unchanged approved Violin Prince performance rig."
+            ),
+            "palette": palette,
+            "lighting_plan": "Low-key walnut stage lighting, warm focal illumination and restrained atmospheric depth.",
+            "composition_language": "One focal subject, varied scale, layered parallax and generous negative space.",
+        },
+        "storyboard": {
+            "duration_seconds": round(duration, 3),
+            "shots": shots,
+        },
+        "edit_direction": {
+            "pacing": "Six purposeful beats: hook, two explanatory angles, a reveal, the violin payoff and a final resolution.",
+            "transition_language": "Use restrained match cuts, one motivated whip pan and short dissolves only where the visual path continues.",
+            "typography": "Short, readable on-video typography placed directly over negative space; no cards, panels or text boxes.",
+            "sound_design": "Keep the approved narration clear; keep any original or cleared violin illustration bed secondary.",
+            "music_mood": "Curious and warm, gradually opening into a musical payoff.",
+            "music_sync_cues": [
+                {
+                    "time_seconds": round(duration * 0.28, 3),
+                    "event": "Reveal the second approved scene beat.",
+                    "reason": "Editorial target aligned to the narration; not a measured beat claim.",
+                },
+                {
+                    "time_seconds": round(duration * 0.72, 3),
+                    "event": "Resolve the illustrated violin payoff.",
+                    "reason": "Editorial target aligned to the final narration phrase; not a measured beat claim.",
+                },
+            ],
+            "final_payoff": (
+                "Resolve the verified core claim into the final approved cover-performance beat, "
+                "then let the full-body Violin Prince silhouette hold the final frame."
+            ),
+        },
+    }
+    director = normalize_director_plan(director, story_context=source_context)
+    require_valid_director_plan(director)
+    director["_director_provider"] = {
+        "provider": "deterministic_procedural_fallback",
+        "model_selection": "local_storyboard_template_v1",
+        "fallback_reason": str(fallback_reason).strip()[:700],
+        "contract_version": DIRECTOR_CONTRACT_VERSION,
+        "tool_access": "none",
+        "cost_policy": "no_inference_request",
+    }
+    return director
+
+
 def _director_for_plan(
     plan: dict[str, Any],
     *,
@@ -183,14 +449,39 @@ def _director_for_plan(
         "slot_id": slot_id,
         "content_category": SLOT_CATALOG[slot_id],
     }
-    director = generate_director_plan(source_context)
+    try:
+        director = generate_director_plan(source_context)
+    except FreeLLMAPIError as exc:
+        if not _is_transient_director_provider_failure(exc):
+            raise
+        director = build_deterministic_director_fallback(
+            verified_plan,
+            source_context=source_context,
+            fallback_reason=str(exc),
+        )
+        engine.log(
+            "Master Director inference was unavailable; using the local story-bound procedural fallback "
+            "after the editorial, source, narration, quote and creative checks passed: "
+            + str(exc)[:220]
+        )
     if director.get("render_mode") != "procedural_2d":
         raise GlobalDirectorBatchError(
             "Master Director must return render_mode='procedural_2d'; static-image plans are not accepted."
         )
     provider = director.get("_director_provider")
-    if not isinstance(provider, dict) or provider.get("provider") != "freellmapi":
+    if not isinstance(provider, dict) or provider.get("provider") not in {
+        "freellmapi",
+        "deterministic_procedural_fallback",
+    }:
         raise GlobalDirectorBatchError("Master Director provider provenance is missing or unexpected.")
+    if (
+        provider.get("provider") == "deterministic_procedural_fallback"
+        and (
+            provider.get("model_selection") != "local_storyboard_template_v1"
+            or not str(provider.get("fallback_reason") or "").strip()
+        )
+    ):
+        raise GlobalDirectorBatchError("Deterministic Master Director fallback provenance is incomplete.")
     if str(provider.get("contract_version") or "") != DIRECTOR_CONTRACT_VERSION:
         raise GlobalDirectorBatchError("Master Director contract version does not match the renderer.")
 
@@ -821,8 +1112,10 @@ def build_global_director_batch(
                 "evidence_mode": evidence_mode,
                 "content_origin": plan.get("content_origin", "source_verified_current_story"),
                 "director_shot_count": len(director.get("storyboard", {}).get("shots") or []),
+                "director_provider": (director.get("_director_provider") or {}).get("provider"),
                 "director_model": (director.get("_director_provider") or {}).get("model"),
                 "director_route": (director.get("_director_provider") or {}).get("routed_via"),
+                "director_fallback": (director.get("_director_provider") or {}).get("provider") == "deterministic_procedural_fallback",
             })
         except Exception as exc:
             reason = str(exc).strip() or exc.__class__.__name__
