@@ -110,5 +110,374 @@
       "batch_sha256": "23cec6ec5c534ce8263b110d7075204b2e51547dc8cf09106bf73f01b0f32643"
     }
   ],
-  "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained."
+  "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
+  "existing_topic_count": 13,
+  "excluded_recent_topic_count": 14,
+  "progress_updated_at": "2026-12-11T13:40:36.408329+00:00",
+  "research_item_count": 48,
+  "eligible_research_item_count": 51,
+  "evergreen_ai_story_count": 0,
+  "curated_deterministic_story_count": 1,
+  "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
+  "verified_story_group_count": 1,
+  "selected_story_group_ids": [
+    "EVERGREEN_104FC0ADDEBA",
+    "EVERGREEN_208E4C43DA13",
+    "EVERGREEN_37EEEC8E3A56"
+  ],
+  "completed_slot_ids": [
+    "music-secrets"
+  ],
+  "ready_slots": [
+    "music-secrets"
+  ],
+  "blocked_slots": [],
+  "research_items": [
+    {
+      "title": "Creating Drones: Atmospheric Sound Design",
+      "url": "https://www.gearnews.com/creating-drones-synth/",
+      "publisher_domain": "gearnews.com",
+      "published_at": "Fri, 11 Dec 2026 07:00:00 GMT"
+    },
+    {
+      "title": "How Pull Became GTA VI’s Rusty Anchor Cover Band — LBB",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQckl6SVpoMlBWd2I5OWtBQzV4dGdIX1pLWUdUTjVrRml0UFNUVGd6a3BEWUtsb3I4QXdXTVY0aXc5Vzg4YkprUnpTSHNDRmRwdFF1SWpFbHhVY2FzTlVQZGR4cktWaXJ0WVRVZ2xtUXlfRENOTnB2WHZndGpxcC1jMTRYb2ZZWGJBelE?oc=5",
+      "publisher_domain": "lbbonline.com",
+      "published_at": "Thu, 10 Dec 2026 17:16:19 GMT"
+    },
+    {
+      "title": "Algoriddim’s djay Pro 6 Maps Song Structure On-Device",
+      "url": "https://www.attackmagazine.com/news/algoriddims-djay-pro-6-maps-song-structure-on-device/",
+      "publisher_domain": "attackmagazine.com",
+      "published_at": "Tue, 08 Dec 2026 21:14:19 GMT"
+    },
+    {
+      "title": "Custom Score, Custom Rights: Original Music is More Than Just Sound — LBB",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPRTM2cjNfRHVKaHNFS3d5RGduOXFNUEZWdGp5dllZWlNqSTJVenEzRG1GWFllWlBmbVZpZjRpVkZuUEFFS0EwdEp5ZXZ6Nmg0NkVIa0VTbzRwaDQ0SUMxN0dlY19NaDd6R1hrYnZpOTV3MTFmQ3BWN3RJWEJFMVVYb29oRXZmcDdyRXFHYVNYRlJpUVMtTkhFblZZVlJIN29feUxMSEpxUU9DX1E2NlE?oc=5",
+      "publisher_domain": "lbbonline.com",
+      "published_at": "Mon, 07 Dec 2026 16:31:28 GMT"
+    },
+    {
+      "title": "Sound - Helmholtz Resonator, Acoustics, Vibrations",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1DeWtjamVsR2QwU0tlQ2ktYzNNQnQ3Y19sQ2VYRTdYTXRTdGRPdHpMREpVakRXSTBNZ3g2dS1fQjJoUV9pNWdmMzhVUms0a0NjUVlvaEUxcUw5SXh0ejQzNDlsMkhPQVpHalVGTUx6alEzYmlldTJBQ1FvX0E?oc=5",
+      "publisher_domain": "britannica.com",
+      "published_at": "Sat, 05 Dec 2026 08:00:00 GMT"
+    },
+    {
+      "title": "“Jaco was unbelievable. He didn’t think like a traditional bass player. He heard melody, harmony and rhythm all at the same time”: Guitar genius Al Di Meola recalls his collaborations with Jaco Pastorius, Phil Collins, S",
+      "url": "https://www.musicradar.com/artists/jaco-was-unbelievable-he-didnt-think-like-a-traditional-bass-player-he-heard-melody-harmony-and-rhythm-all-at-the-same-time-guitar-genius-al-di-meola-recalls-his-collaborations-with-jaco-pastorius-phil-collins-steve-gadd-john-mclaughlin-and-more",
+      "publisher_domain": "musicradar.com",
+      "published_at": "Sat, 24 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Resonance across cultures and faiths: examining the violin music’s role in emotional, psychological, and spiritual well-being for sustainable societies",
+      "url": "https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2026.1799971/full",
+      "publisher_domain": "frontiersin.org",
+      "published_at": "Fri, 10 Apr 2026 11:33:34 GMT"
+    },
+    {
+      "title": "Reducing cognitive load in choral rehearsal: evidence-informed conducting pedagogies based on music perception theory",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1825435/full",
+      "publisher_domain": "frontiersin.org",
+      "published_at": "Thu, 28 May 2026 14:42:34 GMT"
+    },
+    {
+      "title": "Timbre perception in violins: spectral and formant influences of string materials in a controlled study | Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-025-23548-0",
+      "publisher_domain": "nature.com",
+      "published_at": "Thu, 13 Nov 2025 08:00:00 GMT"
+    },
+    {
+      "title": "New Study Designs Accessible String Instrument Learning for Blind and Low-Vision Musicians",
+      "url": "https://theviolinchannel.com/new-study-designs-accessible-string-instrument-learning-for-blind-and-low-vision-musicians/",
+      "publisher_domain": "theviolinchannel.com",
+      "published_at": "Wed, 05 Aug 2026 18:43:01 GMT"
+    },
+    {
+      "title": "Evaluative and emotional routes to audience intention in musical-theater singing: An integrated response architecture",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1870336/full",
+      "publisher_domain": "frontiersin.org",
+      "published_at": "Wed, 22 Jul 2026 12:53:33 GMT"
+    },
+    {
+      "title": "Two-day-old babies show brain signs of rhythm prediction, study finds",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBlRkZydHUyaGpZR3JuLUFwM25uaF90RzJXbjBDNzY4VDVYVVhqQ2h4OU5INXpXRlBZdC1UYXVsQUhqdzZaa1d3MF9WXy1YaUZVblZhMldWcWp0U296Nk5obzN5amtwLXpzNkE?oc=5",
+      "publisher_domain": "phys.org",
+      "published_at": "Thu, 05 Feb 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Best EQ plugins for music production 2026: our top picks for mixing, mastering and sound design",
+      "url": "https://routenote.com/blog/best-eq-plugins-2026/",
+      "publisher_domain": "routenote.com",
+      "published_at": "Fri, 13 Nov 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Elon’s ‘RENT’ featured immersive sound design made possible by student/mentor collaboration",
+      "url": "https://www.elon.edu/u/news/2026/02/17/elons-rent-featured-immersive-sound-design-made-possible-by-student-mentor-collaboration/",
+      "publisher_domain": "elon.edu",
+      "published_at": "Tue, 17 Feb 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Stencils are arrangement maps for Ableton Live based on tracks by Four Tet, Fred Again and more",
+      "url": "https://www.musicradar.com/music-tech/stuck-in-the-4-bar-loop-try-stencils-arrangement-templates-for-ableton-live-based-on-tracks-by-four-tet-fred-again-skrillex-and-more",
+      "publisher_domain": "musicradar.com",
+      "published_at": "Thu, 24 Sep 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Learn Laura Snowden’s Melody-Driven Arrangement of the Traditional Irish Folk Song “Carrickfergus”",
+      "url": "https://acousticguitar.com/learn-laura-snowdens-melody-driven-arrangement-of-the-traditional-irish-folk-song-carrickfergus/",
+      "publisher_domain": "acousticguitar.com",
+      "published_at": "Wed, 07 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "The Tonewood Myth: Does Wood Really Determine Electric Guitar Sound?",
+      "url": "https://intl.cloud.baidu.com/en/article/9136105",
+      "publisher_domain": "intl.cloud.baidu.com",
+      "published_at": "Fri, 09 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "‘Part of our biological toolkit’: newborn babies can anticipate rhythm in music, researchers find",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNYk5PZ0poSXJ3SUduaXQ5OXRYS1BpTzduVGgtVzZwVWVHMFM3VE52N3JnWHlxSkRQUUxmWjNnOHlULVhlQUR5UHVoeEdaQXJ6SHJxQ1k0cDJpTjNCNWw4b0o3eWRyVW5Sa0d4elJEYklxbUs3SVoxTkFkNnlqRVVhTU9qTEJpYWVkUXp0WXVacnVvSzVkeHNyY2ZpMTVSUHNfV190SjBfX3VVdXRzMmJN?oc=5",
+      "publisher_domain": "theguardian.com",
+      "published_at": "Thu, 05 Feb 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Video: Jacob Collier Explains The ‘Wiggly Wonder Of Music’ In His TED Talk",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQY21aSmVjd3FBUUI0cHhOYlF1b1J4NXhSX3g2emRYVFNMRmlJTU04RXNBeGdwVTZoN2o1MDhfV3l3RDVEZEw0RGVrLUIyUUZfVWcwd3RDZU43ZGZoUV9hY1FqeFBXbHBTaG1jMTBXSmFseEh2YkZUbzRmc0R5OTRKTV9HMXRZSFpOaVpxcWJnWU5EaVJYQ0JFR0dCX3dUcGd6UjBGMThXSmdtdDM0UHdKZDlPVQ?oc=5",
+      "publisher_domain": "thatericalper.com",
+      "published_at": "Tue, 29 Sep 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Decoding the evolution of melodic and harmonic structure of Western music through the lens of network science",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5rN3liU3pQRUpqdWR3dXUxcml4VWJTcGJCaWdxUTI3U1BIUEVzckN2QnV3MVhyNHVxTzNsT3g1aXhyNE1uaW12c2c3aVI0LXpsMzJXV0JjS0tXWFFMNGln?oc=5",
+      "publisher_domain": "nature.com",
+      "published_at": "Thu, 23 Apr 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Tokyo train station will play Godzilla theme song as new departure melody",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOUFBVMjZNV0MzSGV2STdHUmVxRFpaeWp3OUJKMkF0ZElHdTd2QzZNM01KY1Uxc04wbC1abXAxbi1WVnNQVHN3RWlPWjJ3eVZoaVNmYUFRTy0wcHpUY3hxU0ZLX2c2UGhsMko0T3ZzVjhvazNZRjZxb21rZmZzSGptMXM2WE1TNDNpYlhRMDhraG9vV1JIb3MwZzZ2MjktaDlxU1lUV0o0MHd5eFNo0gGyAUFVX3lxTE93THNZV25RU21tU1k5bjZfbmt3LVF2aHdmaTExa29DWDFoSW11V2FZbkZ0ZzBUaE5RYkM3bERKU3dmbm1NQ3FTSzc0SXRWVEE3Y3lRSjlzRlpidmludGVuUWdqYXhzQWp4QTg1TExRZ2prd003NjVGbGZ1TGZWRk16NlAyNGhjTUtibVhCS3h2ZnRoeDVsbnFFSDJiX09veXAzOTItaXVlNTE3UWJybHZOR2c?oc=5",
+      "publisher_domain": "soranews24.com",
+      "published_at": "Thu, 08 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "The rhythm, melody, and harmony touched my heart at RWCMD. Community Volunteers and new audiences.",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPTU14dzYzYl9sTUJSSFFRX3lsV2MyWFgxT1lyOGxMMjNvRUZ5NUtHREJGbE85WmotMlJnX1lIdnphSVVfRWdyMTZFTXVQazVaMHlpekQyV1JUa2ZJemJRaVlzUzZTVy1hZGlYcmFSemtBX3NISHdDUjNkQnZvV3gwSk5ScE5CbVdXVVdlR3p0QVlWc0hRZDhmckVRT2RENlJNN0c5S0hVXzRhNHdocE9WdWpjeXMxWU91WUtGaVFZZ3pWYjdMa0ZHNVphRWFwUQ?oc=5",
+      "publisher_domain": "getthechance.wales",
+      "published_at": "Mon, 01 Dec 2025 08:00:00 GMT"
+    },
+    {
+      "title": "Ellen Fullman presents the Long String Instrument with the JACK Quartet",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOOFRYNkRYS2lOdjVkYXMzVFppVHdSeVl0OVI4M0tJRGp4S1RuTGpZVU9hMGNfcDFKR293NG5DNzFaYVd0WDBPRWpDbVMwemVEbThxSVVqNnhKZmdIZ21zS3VjRklVT3FKemxlZlJ4VzkyemdSMjdPMnlNZ204ekRsc3JwTFVXMUwxVFhHdHhSbXhoWVZ2N1lGbjl4angyQWc5TlV6TGdXT3VTcXB6UXY2czF3?oc=5",
+      "publisher_domain": "pinaultcollection.com",
+      "published_at": "Thu, 25 Sep 2025 07:00:00 GMT"
+    },
+    {
+      "title": "Best DAWs for producers, songwriters, engineers and DJs right now",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOaVdTQ0dYb2JzZEVNd3REVnFkSDBnUkx0RXlCeVhRckFOYkE3NjV1V2RnODJ4NU9nTURmRXZaTTFnOXJvaXpCS3lzajVaNXM0elRiWkp5U2MxaWp5OWczVmhEazJ5d3JkTUlNeFdUNE5QQ2dJUGt2bG5WWnB2UHBiVFA3UmhrSDRTVVh6c2dPXzlaRm5XME5CRkNxVmlVYVE?oc=5",
+      "publisher_domain": "musictech.com",
+      "published_at": "Tue, 22 Sep 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Olivia Dean song accused of ripping melody from Bill Withers’ ‘Just the Two of Us’",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOWEZjZWpfeDF4N0xCdHZHWXdQQmdBMlFKUTVMTUhFNzFhdjUySEZodlZDai02XzVXWkEzdUVsRGtXTUdBZHg4c2pPNmY2Wmt3UVFnRk95aDdCN3ZXSjNKZm1iaVJ3MmZ0Rnh1OGZQTk5fUThkek01d3NWT3pHSmF5OVB5ZHRhM04zQURZRkVZMm5pM0dSbmNLaFEzVUFoMl9hbEJsNmVHeTlKNHhiOHA3b2pMLWFHeWZEcDRDYWV5bkVydW8?oc=5",
+      "publisher_domain": "pagesix.com",
+      "published_at": "Thu, 08 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Sound and vision: four recording studios with finely tuned design",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMElDWTJqblMwME84Z3prSzBRbDZtVURZR3huRmVrRFprVU1NdUdXTlVKa2JNNWpoWW91c2k4Z0FpVkoyWW5XN0IxaUZmWVVNenpKRzRMQmFPTjE0V1kxY2trRjdGUkNLYi1GMUNUU3M1dk1JLWQ1VDJwM1ltcGJrSFJQcWZFOVRxOWFJbEx6LTI?oc=5",
+      "publisher_domain": "thespaces.com",
+      "published_at": "Fri, 10 Apr 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Singapore Music School Launches Structured Beginner String Learning Method",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQl9WSHZkVU1SZ0w5ZEFTMWMzQjZDaDNlOU5wYTl0cUlLbmxyOTRwV085N2xjRVJfYjJuUUJWaDN5Z04tcVNncHBScWNoUV9VS2R4ZU9CNS1Sa3JBTjItNHhMWnNXZEJNOElGTzVxbnVtWElXd0lLY1A5R21USUxWcWJkSHRValByX2NEaVJnSGhEZ0FIYnJEYm1qd3Q0Vkg3dkxRWUtYaFZsN2Q4SjJUVXczVEFvbV9yNUJfME9wNU0?oc=5",
+      "publisher_domain": "dagangnews.com",
+      "published_at": "Fri, 12 Jun 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Music Commentary: Analyzing the Greatness of Brian Wilson’s “God Only Knows”",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNX3dYXzhiTGhIaXpIUU1mWUR2emNMQzdrLVBwNzJXSEVXUHI1Y0pLLWFYMzBoTGg5TFQ4R08wZDBLZzRLZzBCSDVnLWJNY0hyWFBKWk01cUoyY2ljSEhncnNINGhqalJPd1BRdDlYUGtEMUxzMWI3Y19PaUtJb1pOLWhVZzA4Y0dZUjdiTjdYeF9YNl9tQUNjQU1jMkJOMS1uU3J3?oc=5",
+      "publisher_domain": "artsfuse.org",
+      "published_at": "Sat, 05 Jul 2025 07:00:00 GMT"
+    },
+    {
+      "title": "MIT engineers’ virtual violin produces realistic sounds",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNTVByejJXMENxcXVTWnZ6Z2tUOW9QNUdOMHNwcUMxaDk3UHhkeHRXaUtEUVhXSGVqcFlqRzktSkRRLXY1RGN2VmhQU05zS0F0ZHZHemNxbDllMUhqS3gwNlpaaWlGSUI3b3duc0lna3MyTTJKR0hKNmFtMEE3QlQzQmY2M2FmMXJ4TWlXNTFR?oc=5",
+      "publisher_domain": "news.mit.edu",
+      "published_at": "Wed, 29 Apr 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Bumble bees show a surprising knack for rhythm",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOOW42cTVWcWdTbk8zaTdLMGpmYkZqOEpxZlZHU09YRVY1ODdaUXotX0JhSS05R0VDbmZHV3lxLV9SV3VlWnlrZ0VrRExmdnVncFBfQjFwS3E1dllVVjRPbUh2cjA2R1RtUjFKYjFLN2padHc2RzZnSGF4M0tVcF9mSXRoM3dwMWM?oc=5",
+      "publisher_domain": "science.org",
+      "published_at": "Thu, 02 Apr 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Algoriddim launches djay Pro 6 with new track analysis technology",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFAwWThCRksxVGF3SlJqd1lfMjFzSERJVVFwb1h0RTUzOFcwdHp6SVRXd1V5bnkweWtFZlhjUThoZERmVjdqSk0wVVJDWkhyc213TUFUeExyc2pFVzRQeFFZRng3QjZfbmRRUVVZMXJyeWk?oc=5",
+      "publisher_domain": "crackmagazine.net",
+      "published_at": "Tue, 01 Dec 2026 15:47:02 GMT"
+    },
+    {
+      "title": "Capturing and Analyzing Subtle Combination Tones Produced by Violins",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNRWl4SnpfU1BlUFowR3V5REtyVV9uQjNOR2c1aDI1NDlqOGdzd3BQNGdqWlRVX1pSaDBjR1FBSlVqTzFGZlczdHplbm52c2NtV0VHNVd6RXc4OU02SnBpWi1fOTNzRjBsUE0xeTZna2dlRkh6TEF0NGctTXI1Q0FrZFEtN2s4OHBQUGI1WkRWRHJ5dTlqX3pzbDRoTWZBWlJvN2tzbUk1UFdlRW1CRGRXcVY5TjA5ZkIxRVgydHQ0YWdYQQ?oc=5",
+      "publisher_domain": "publishing.aip.org",
+      "published_at": "Tue, 01 Nov 2022 07:00:00 GMT"
+    },
+    {
+      "title": "Capturing and analyzing subtle combination tones produced by violins",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9ZQ05RZGlIenR6NXpabW9MOWc4VVVXWndFb29lV3N2NC0ybEJHNjVWczFPdFFLdlBXSXNXalBRV01iSlpmZTN0X2ozdDRKWlF3NG1rX1JqVjFSUjg?oc=5",
+      "publisher_domain": "eurekalert.org",
+      "published_at": "Tue, 01 Nov 2022 07:00:00 GMT"
+    },
+    {
+      "title": "Leonardo da Vinci invented this musical instrument – and it sounds remarkable",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBNTE1tWFVXdFZGWXFCdmFpXzc2cjRQSTBtc2szSmhYWHFMZ0xWMGN3SmZlaFJkRWJnUHBzUjZWdkRDNUdlX1dRVmloYlhOVUhGMVN5UVVKbm5Ka0RsSm9tRVVYU05Kd3NJNzgyZE5xNlYxTVVaUWdiR20zNA?oc=5",
+      "publisher_domain": "classicfm.com",
+      "published_at": "Fri, 25 Jan 2019 08:00:00 GMT"
+    },
+    {
+      "title": "Exploring the behavior of a strung computational Stradivarius violin",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE55OGRrTGJZbEV6NHRhc2FnV1NCcnhMQVdZSlZnWGZIdWRPT2RUOVFPNDdZbnVrdEtnbXZEaDJPUTYxRHZUT3lTM0ViOEFqSEhqUXloN08yQlhveEpVUmQw?oc=5",
+      "publisher_domain": "nature.com",
+      "published_at": "Wed, 29 Apr 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Eastman School launches new major in music creation and technology",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOLW16eTkyT0Uwb2NCSFowYWluVEgyYlRfZHg2bERUMmtPSkRHdEstYWxrRGd5WGV3cHROTjR4N2tUZEQzakN0MGdldGp0WW5rc1g2R3ZZYks0d19SRk8ycVFtTE5FNUhKOEIxMFZnNTZ0ZUdOM2pNRlYwN0pLblFCcU5JM0kyN3BfaC1kVlBHeUNzZzVQOTlGekQyRGtvb1pyZDlZLTl2MA?oc=5",
+      "publisher_domain": "rochester.edu",
+      "published_at": "Fri, 08 May 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Sonic sustainability: fungi and silk in musical instruments",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMmVVVWc0elZibFoxSUN0QnYwdDc1eVh2S2w3UnczWnlpRi1jallTRjVtTFI3d24tb2xyRmZHTFI4NWhJXzBFbzRzU3BkemhqRWh6ZEpSM09RMjg5RWVDdzRYb1BOMXJhUEZHeERCNmNzMkNJZy1OMUdNY3NNci15WVZKVFFmZGVadVNOSE0waE1FS2toaFY1TDZB?oc=5",
+      "publisher_domain": "worldbiomarketinsights.com",
+      "published_at": "Wed, 30 Apr 2025 07:00:00 GMT"
+    },
+    {
+      "title": "Origins: AD;HD on Avicii, Funk and Finding His Sound",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1vZHd4bGZvMEV3YjRZaUVuTXNscmlnVEpjVDRGWmZJM05icDltRjcxU08xbEFpUWZIYVhPMm5MbnRacDh0UzhTc0hNbnhkSmR3RWJxTTZqRkpGcmNkTXpDMzFnWllaUGdEN2ZvWjRkTmtCdGMxNGNNOHlubmRDdw?oc=5",
+      "publisher_domain": "undrtone.co.uk",
+      "published_at": "Fri, 04 Dec 2026 06:43:53 GMT"
+    },
+    {
+      "title": "Using Artificial Intelligence in violin making",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQRUVlRzNIQW5vTHhrRUM4aWlxZEJoai1RNk1sXzZNa2RRMmdqNWpSaFl1dDFBZldROGlzWDBGWFdNZFlTNkxlc2ZKcEdDemtGVW5rSHpoWFU5OUVzbFNQRmliR283Q0pLdnJDR2d4UlI3R2NycnREbW9feTlfSnNLWVFLbWMyNmRzZEk2alhoNjRnb2hwclR6R0hn?oc=5",
+      "publisher_domain": "thestrad.com",
+      "published_at": "Fri, 10 Sep 2021 07:00:00 GMT"
+    },
+    {
+      "title": "Sound waves move objects in liquid",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE4tdTNGbTRyLVRvTmkwQ0lfZHJQQmFwZ3I1QjVoYkFUTGpLTGRQcXhPUEFSdUNTWjdTa3JsMUVGWF83Y3lGRDVENWgzbjBXYmpmbGZZZ296SW43OWY3SFhrbEM2S2poeHRyQnR4dnB1aw?oc=5",
+      "publisher_domain": "physicsworld.com",
+      "published_at": "Mon, 05 Aug 2024 07:00:00 GMT"
+    },
+    {
+      "title": "Morris Hayes - Free Music Production Masterclass - 22/02/27 - 26/03/27",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOSkNBQkhxQWRsVkw3aG13Q09lanVJU25ybGtsSVppR3R5aTVYUE1jZnZEZGlhYTh4eU4walBmMTdSc1Fwc0N5dENaWWNndWJyUUtJNFN4MG9pTnJ1SFd0ZlN0QmJIZEJHTzRPbVdac0lFY3JzS2k3d08tN3E2dUNSOHRpdk1val9mZ2VMcA?oc=5",
+      "publisher_domain": "thepiecehall.co.uk",
+      "published_at": "Mon, 23 Nov 2026 12:28:44 GMT"
+    },
+    {
+      "title": "Who Invented the Double Bass?",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5OQThjSG13LXpzSHlqcVJxS083U0xMU29XcTdST1V1R2lDcy1YaHF0dzVyVW55QUc3d0ZkWXU1ck40X2ZCdlBhMGRaT3NpYWoySl9hXzlNdHR5TzJKMm0yS1NZT09IUnB4SndnYVZn?oc=5",
+      "publisher_domain": "britannica.com",
+      "published_at": "Wed, 08 Jul 2026 14:55:45 GMT"
+    },
+    {
+      "title": "The 12 Best Studio Headphones In 2026",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQa01LM3FJWF9HcjZsOE81Y3pSejRzbTUtY1g4TVM4TDB2TFZvZTZTYzRKZWlnQmFRTkxOUU5OaFZ0NXZHRnRrbGwybkhKelMwLWhPZ3lSeEw5QkNEV29qSjRqODZGMlZoYkVLN2MwWW9oSFduVVZFS1hSQTVUOS1vTTdUZkZTM0NLQ2NzNklheHpQdw?oc=5",
+      "publisher_domain": "audiophileon.com",
+      "published_at": "Thu, 26 Nov 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Transforming acoustic waves with a chip",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPTGJUbG1mbUsxTDF6dHo3a1VmSTFtTG0wN0lVX0FMSWIyLTdCMi02ZHdMdW9TTjhuZDdqdEhGcUQzMkdPSVEwUDV2TWdST3N4VDJUUHN6SFZZdmdwSzRGS3JHaHBoZWo0ZnR1NnNjY0thV3ppVDNPLTNiSVZuSC1kUzNjYkl5cERqaEE?oc=5",
+      "publisher_domain": "news.vt.edu",
+      "published_at": "Mon, 08 Dec 2025 08:00:00 GMT"
+    },
+    {
+      "title": "This Is the Most Iconic Song Arrangement in the 'Bridgerton' Soundtrack",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE0yQU54TG45NkR5b2k5SzNUaHhJX1J2X1ZOS3E0Qy1TX2pDcl9ucW1RQlZ4R0hBOERxTHRnUElSRG1kTHJaYkg0cUZXN2t3Z2g3cTN2WjhIUlhQQkpzYkQ1UlBaREljcTllR3VBTzFyZ3RxT0gwQmR3VG1qcGF1UQ?oc=5",
+      "publisher_domain": "collider.com",
+      "published_at": "Wed, 28 Jan 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Acoustics - Early Experimentation",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5Hd2p2NDJQTGNVQVlralFybkNyTzJqWEpacFZ6QjRxSm1oMEt6X1hNMGdyazg2Qm1vX2ZDNlZZRDk3V2V2N0xFVVRQaHMyN00yUEtRX05oWTJpaXZuR2dZZzB2SHVGcHZjQVloN29RQWI2N0sx?oc=5",
+      "publisher_domain": "britannica.com",
+      "published_at": "Mon, 04 Apr 2016 08:01:34 GMT"
+    },
+    {
+      "title": "arrangement structure",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBUSVZKcFYzaHhKMGdaZl9vTHZhUW5qRmhzdVpuTng5aHNDam5SQzRqY0xsYUszU2dISmlJQk5nSDI4bjBsOGJrd29HNlpkdS0wRmtpZFRQeEFCeTBCVVhsS2FWTkx1Zkd4amQ4TVN3dTI?oc=5",
+      "publisher_domain": "cdm.link",
+      "published_at": "Tue, 02 Jun 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Music and the mind",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
+      "publisher_domain": "apa.org",
+      "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Violin acoustics: an introduction",
+      "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+      "publisher_domain": "phys.unsw.edu.au",
+      "published_at": ""
+    },
+    {
+      "title": "7.6 Tonal adjustment in the violin: the soundpost",
+      "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+      "publisher_domain": "euphonics.org",
+      "published_at": ""
+    },
+    {
+      "title": "The mechanics of the soundpost in the violin",
+      "url": "https://www.repository.cam.ac.uk/items/ff459c73-9ddc-4d96-b606-e34fbd43bc86",
+      "publisher_domain": "",
+      "published_at": ""
+    }
+  ],
+  "story_groups": [
+    {
+      "group_id": "EVERGREEN_37EEEC8E3A56",
+      "topic_hint": "How friction holds the violin soundpost between the plates and allows small adjustments",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_ED8344ED75586208"
+      ],
+      "publisher_families": [
+        "euphonics.org"
+      ],
+      "sources": [
+        {
+          "title": "7.6 Tonal adjustment in the violin: the soundpost",
+          "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "publisher_domain": "euphonics.org",
+          "published_at": ""
+        }
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "slot_id": "music-secrets",
+      "status": "ready",
+      "title": "The Violin's Hidden Soundpost",
+      "source_group_id": "EVERGREEN_37EEEC8E3A56",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
+    }
+  ],
+  "rendered": false,
+  "published": false,
+  "batch_sha256": "2561f3039503ef05aa20d2fdc9c1bee9c99417166ba7f25f5d5972c049657773"
 }
