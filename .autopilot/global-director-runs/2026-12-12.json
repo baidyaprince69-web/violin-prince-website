@@ -91,7 +91,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 13,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-11T12:58:09.307014+00:00",
+  "progress_updated_at": "2026-12-11T12:58:11.148229+00:00",
   "research_item_count": 35,
   "eligible_research_item_count": 35,
   "evergreen_ai_story_count": 0,
@@ -103,9 +103,12 @@
     "EVERGREEN_208E4C43DA13"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
-  "ready_slots": [],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -327,6 +330,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How the violin soundpost couples vibrations between front and back plates: Story quality gate blocked: narration evidence repair did not pass: Narration rewrite did not pass the flexible format check: the opening hook has 12 words; 4–10 are recommended"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Sampling Rate Sets a Recording's Highest Frequency",
+      "source_group_id": "EVERGREEN_208E4C43DA13",
+      "source_count": 2,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
