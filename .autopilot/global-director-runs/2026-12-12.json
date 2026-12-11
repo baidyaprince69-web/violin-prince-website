@@ -123,7 +123,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T14:49:58.917750+00:00",
+  "progress_updated_at": "2026-12-11T14:50:02.796383+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -133,12 +133,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -471,9 +473,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: The curated authoritative article is missing a stable source ID or URL."
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: Melodic Motion: host=fundamentalsofmusictheory.umasscreate.net, approved=False, direct=True, verified=True, readable=True, authoritative=True | 4.3: Melody — Understanding Basic Music Theory: host=human.libretexts.org, approved=True, direct=False, verified=False, readable=False, auth"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "248f447ed738a49edec8b9b3d0980430e1d89fd64682e24e237fc1f943690fcb"
+  "batch_sha256": "9c7d98ea665c810d4d36aea22ae9183067644c4ed9f92d8062a5787dc77c48d5"
 }

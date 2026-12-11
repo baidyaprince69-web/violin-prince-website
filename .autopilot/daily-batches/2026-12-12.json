@@ -19,7 +19,7 @@
       "production_date": "2026-12-12",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "Superseded for a clean preparation-only rebuild under the merged direct-curated source path; the previous plan exceeded the 25-word quotation cap and its Master Director narration snapshot diverged."
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: Melodic Motion: host=fundamentalsofmusictheory.umasscreate.net, approved=False, direct=True, verified=True, readable=True, authoritative=True | 4.3: Melody — Understanding Basic Music Theory: host=human.libretexts.org, approved=True, direct=False, verified=False, readable=False, auth"
     },
     {
       "production_date": "2026-12-12",
