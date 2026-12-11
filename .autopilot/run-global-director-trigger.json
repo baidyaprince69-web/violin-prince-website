@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-2-after-pr204",
+  "request_id": "daily-batch-2026-12-12-attempt-3-after-pr206",
   "production_date": "2026-12-12",
-  "requested_at_ist": "2026-12-11T15:31:00+05:30",
+  "requested_at_ist": "2026-12-11T16:20:08+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT retry after PR #204 merged; Master Director now has a four-minute shared keyless budget and 75-second per-request cap.",
-  "attempt": 2,
-  "retry_reason": "Retry only the blocked 2026-12-12 slots after attempt 1 using merged PR #196, PR #198, PR #200, PR #202, and PR #204. PR #196 preserves live-catalog-verified zero-priced anonymous Kilo routes. PR #198 continues fallback after malformed JSON-only planner responses. PR #200 provides a 360-second shared narration-planning budget with 60-second per-route cap. PR #202 ensures the narration caller actually uses that six-minute default. PR #204 gives the separate Master Creative Director a 240-second shared request budget and 75-second per-request cap. Preserve exact-date, topic-history, duplicate, source-page, narration, exact-quote, freshness, and story-coherence checks. Current-news stories require two independent readable publisher families. Evergreen explainers require a verified authoritative direct reference and sentence-level evidence. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
+  "source": "Creator NEXT retry after PR #206 merged; missing final cover-performance scene now has a narrow deterministic repair.",
+  "attempt": 3,
+  "retry_reason": "Retry the four blocked 2026-12-12 slots after attempt 2 using merged PRs #196, #198, #200, #202, #204, and #206. PR #206 repairs only the final Scene 3 cover_performance visual when that is the sole creative-direction issue and an adequate cover_payoff already exists; narration, topic, facts, citations, evidence, and all other creative gates remain unchanged. PR #196 preserves live-catalog-verified zero-priced anonymous Kilo routes. PR #198 continues fallback after malformed JSON-only planner responses. PR #200 provides a 360-second shared narration-planning budget with a 60-second per-route cap. PR #202 ensures the narration caller uses that default. PR #204 provides the separate Master Creative Director a 240-second shared budget with a 75-second per-request cap. Preserve exact-date, topic-history, duplicate, source-page, narration, exact-quote, freshness, and story-coherence checks. Current-news stories require two independent readable publisher families. Evergreen explainers require a verified authoritative direct reference and sentence-level evidence. Real Performance remains blocked unless the actual creator-recorded PCM violin take exists. Preparation only: no rendering, uploading, or publishing."
 }
