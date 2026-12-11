@@ -3172,7 +3172,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 },
                 {
                     "title": "4.3: Melody — Understanding Basic Music Theory",
-                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/04%3A_Defintions/4.03%3A_Melody",
+                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
                 },
                 {
                     "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
