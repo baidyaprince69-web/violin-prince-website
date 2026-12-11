@@ -19,7 +19,7 @@
       "production_date": "2026-12-12",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: No reference candidates were supplied."
     },
     {
       "production_date": "2026-12-12",

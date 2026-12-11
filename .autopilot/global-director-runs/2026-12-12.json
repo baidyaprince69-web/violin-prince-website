@@ -67,7 +67,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T12:07:28.712557+00:00",
+  "progress_updated_at": "2026-12-11T12:12:09.544739+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -77,12 +77,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -415,9 +417,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; auto: text response remained truncated"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: No reference candidates were supplied."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "18740d2dcaa5e35e04d290645194368242331743c8c26bf61f7c491c17f642dc"
+  "batch_sha256": "ae4a788157470acae11e8ad1baaf1d4f386fd9ce57c037f01aab5c079b26a277"
 }
