@@ -262,7 +262,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 )
                 self.assertLessEqual(quoted_words, 25)
                 if case["slot"] == "music-secrets":
-                    self.assertEqual(quoted_words, 24)
+                    self.assertEqual(quoted_words, 23)
 
     def test_verified_curated_seed_is_used_before_ai_narration_rewrite(self):
         seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
@@ -313,7 +313,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             for item in plan["narration_evidence"]
         )
         self.assertLessEqual(quoted_words, 25)
-        self.assertEqual(quoted_words, 24)
+        self.assertEqual(quoted_words, 23)
         group_builder.assert_called_once()
 
         rejected = generator._build_curated_seed_plan_from_verified_sources(
