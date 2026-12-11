@@ -3876,6 +3876,8 @@ def ai(model, payload, timeout=None):
     except (CopilotTextProviderError, TypeError, ValueError) as exc:
         raise PipelineError("Isolated Copilot text planning failed: " + str(exc)[:1000]) from exc
     return {"response": response}
+
+
 def all_researched_topics():
     """Return topics reserved by ready plans or actual public-upload records."""
     repository_root = Path(__file__).resolve().parents[2]
