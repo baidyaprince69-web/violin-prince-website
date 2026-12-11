@@ -443,6 +443,35 @@ def _can_use_curated_deterministic_seed_fallback(seed: dict[str, Any], error: Ba
     )
 
 
+def build_curated_reference_leads(seed: dict[str, Any]) -> list[dict[str, Any]]:
+    """Create stable, URL-derived source identities for reviewed reference URLs."""
+    references = seed.get("reference_urls", []) if isinstance(seed, dict) else []
+    leads: list[dict[str, Any]] = []
+    for reference in references:
+        if not isinstance(reference, dict):
+            continue
+        url = str(reference.get("url") or "").strip()
+        if not url.startswith(("https://", "http://")):
+            continue
+        title = str(reference.get("title") or "").strip()
+        stable_url = engine.source_key(url)
+        stable_identity = stable_url or (
+            engine._normalized_publisher_domain(url)
+            + "|"
+            + re.sub(r"\\s+", " ", title.casefold()).strip()
+        )
+        digest = hashlib.sha256(stable_identity.encode("utf-8")).hexdigest()[:16].upper()
+        leads.append({
+            "title": title,
+            "url": url,
+            "source_id": str(reference.get("source_id") or ("SRC_" + digest)),
+            "publisher_domain": engine._normalized_publisher_domain(url),
+            "source_feed": "curated evergreen reference",
+            "link_type": "discovery_lead",
+        })
+    return leads
+
+
 def build_curated_deterministic_source_group(
     slot_id: str,
     seed: dict[str, Any],
@@ -1311,17 +1340,7 @@ def build_global_director_batch(
             candidate_failures: list[str] = []
             for seed in seed_candidates:
                 try:
-                    reference_leads = [
-                        {
-                            "title": str(reference.get("title") or ""),
-                            "url": str(reference.get("url") or ""),
-                            "source_feed": "curated evergreen reference",
-                            "link_type": "discovery_lead",
-                        }
-                        for reference in seed.get("reference_urls", [])
-                        if isinstance(reference, dict)
-                        and str(reference.get("url") or "").startswith(("https://", "http://"))
-                    ]
+                    reference_leads = build_curated_reference_leads(seed)
                     if reference_leads:
                         expanded_references = engine.enrich_source_evidence(reference_leads)
                     else:
