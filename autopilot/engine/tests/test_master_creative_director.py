@@ -294,7 +294,7 @@ class MasterCreativeDirectorTests(unittest.TestCase):
             })
 
     def test_director_rejects_incomplete_evergreen_mode_markers(self):
-        with self.assertRaisesRegex(DirectorPlanError, "requires evidence_mode"):
+        with self.assertRaisesRegex(DirectorPlanError, "requires both evidence_mode"):
             build_director_request({
                 "topic": "How the violin soundpost transfers vibration",
                 "title": "The Violin's Hidden Soundpost",
