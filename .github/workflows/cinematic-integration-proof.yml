@@ -1480,7 +1480,7 @@ jobs:
             work/full-body-rig/audio/violin-prince-cc0-solo-violin.wav
             work/full-body-rig/audio/violin-prince-cc0-solo-violin.music-map.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
 
       - name: Fetch the separately approved Remotion compositor source
         run: |
