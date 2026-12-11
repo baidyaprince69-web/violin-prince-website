@@ -13,7 +13,7 @@
       "production_date": "2026-12-11",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; auto: FreeLLMAPI request time budget expired."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: text response remained truncated; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 10 minutes. Add ke"
     },
     {
       "production_date": "2026-12-11",
