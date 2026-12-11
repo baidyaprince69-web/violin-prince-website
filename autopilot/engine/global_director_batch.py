@@ -612,6 +612,59 @@ def build_curated_deterministic_evergreen_plan(
     return verified_plan
 
 
+def _build_curated_seed_plan_from_verified_sources(
+    slot_id: str,
+    production_date: str,
+    seed: dict[str, Any],
+    candidate_sources: list[dict[str, Any]],
+    *,
+    now: datetime,
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Use reviewed narration as soon as its allowlisted publisher article is verified.
+
+    This avoids asking an unreliable free model to rewrite facts that already
+    have an approved, quote-checked narration. The normal AI planner remains
+    available when the curated publisher article cannot be verified.
+    """
+    specification = seed.get("deterministic_fallback") if isinstance(seed, dict) else None
+    if not isinstance(specification, dict):
+        return None
+
+    allowed_domains = {
+        engine._normalized_publisher_domain(value)
+        for value in specification.get("allowed_publisher_domains", [])
+        if engine._normalized_publisher_domain(value)
+    }
+    if not allowed_domains:
+        return None
+
+    fallback_sources: list[dict[str, Any]] = []
+    for item in candidate_sources:
+        if not isinstance(item, dict) or item.get("article_page_verified") is not True:
+            continue
+        host = engine._normalized_publisher_domain(
+            item.get("publisher_domain") or item.get("url", "")
+        )
+        if any(host == domain or host.endswith("." + domain) for domain in allowed_domains):
+            fallback_sources.append(dict(item))
+
+    if not fallback_sources:
+        return None
+
+    fallback_group = engine.build_evergreen_reference_story_group(
+        str(seed.get("topic") or ""),
+        fallback_sources,
+        as_of=now,
+    )
+    plan = build_curated_deterministic_evergreen_plan(
+        slot_id,
+        production_date,
+        seed,
+        fallback_group,
+    )
+    return plan, fallback_group
+
+
 def _director_for_plan(
     plan: dict[str, Any],
     *,
@@ -1192,48 +1245,66 @@ def build_global_director_batch(
                             as_of=now,
                         )
 
+                    curated_result = None
+                    curated_error: Exception | None = None
                     try:
-                        plan = _build_ready_plan(
+                        curated_result = _build_curated_seed_plan_from_verified_sources(
                             slot_id,
                             production_date,
+                            seed,
                             expanded_references,
-                            [evergreen_group],
-                            recent_topics,
-                            now,
-                            evidence_mode="evergreen_reference",
-                            allowed_story_types_override=(str(seed["story_type"]),),
+                            now=now,
                         )
-                    except Exception as planner_error:
-                        if not _can_use_curated_deterministic_seed_fallback(seed, planner_error):
-                            raise
-                        fallback_domains = {
-                            engine._normalized_publisher_domain(value)
-                            for value in seed.get("deterministic_fallback", {}).get("allowed_publisher_domains", [])
-                            if engine._normalized_publisher_domain(value)
-                        }
-                        fallback_sources = [
-                            item for item in expanded_references
-                            if isinstance(item, dict)
-                            and item.get("article_page_verified") is True
-                            and any(
-                                (
-                                    engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")) == domain
-                                    or engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")).endswith("." + domain)
-                                )
-                                for domain in fallback_domains
-                            )
-                        ]
-                        fallback_group = engine.build_evergreen_reference_story_group(
-                            seed["topic"], fallback_sources, as_of=now
-                        )
-                        plan = build_curated_deterministic_evergreen_plan(
-                            slot_id, production_date, seed, fallback_group
-                        )
-                        evergreen_group = fallback_group
+                    except Exception as exc:
+                        curated_error = exc
                         engine.log(
-                            "The curated melody-contour narration fallback passed the same exact-quote, "
-                            "publisher-page, date, story-coherence and channel-format checks."
+                            "Pre-reviewed deterministic narration was not usable; trying the "
+                            "source-verified AI planner: " + str(exc)[:220]
                         )
+
+                    if curated_result is not None:
+                        plan, evergreen_group = curated_result
+                        engine.log(
+                            "Using the pre-reviewed deterministic editorial plan for "
+                            + slot_id
+                            + "; the approved narration, exact source quotations and creative checks "
+                            + "passed without an AI narration rewrite."
+                        )
+                    else:
+                        try:
+                            plan = _build_ready_plan(
+                                slot_id,
+                                production_date,
+                                expanded_references,
+                                [evergreen_group],
+                                recent_topics,
+                                now,
+                                evidence_mode="evergreen_reference",
+                                allowed_story_types_override=(str(seed["story_type"]),),
+                            )
+                        except Exception as planner_error:
+                            if not _can_use_curated_deterministic_seed_fallback(seed, planner_error):
+                                raise
+                            if curated_error is not None:
+                                raise GlobalDirectorBatchError(
+                                    "Source-verified AI narration failed and the curated deterministic "
+                                    "plan was also rejected: " + str(curated_error)[:420]
+                                ) from curated_error
+                            curated_result = _build_curated_seed_plan_from_verified_sources(
+                                slot_id,
+                                production_date,
+                                seed,
+                                expanded_references,
+                                now=now,
+                            )
+                            if curated_result is None:
+                                raise planner_error
+                            plan, evergreen_group = curated_result
+                            engine.log(
+                                "The curated deterministic plan passed the exact-quotation, "
+                                "publisher-page, narration and creative checks."
+                            )
+
                     available_groups = [evergreen_group]
                     story_groups.append(evergreen_group)
                     history_groups.append(history_group_record(evergreen_group))

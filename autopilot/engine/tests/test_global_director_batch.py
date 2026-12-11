@@ -265,6 +265,67 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 if case["slot"] == "music-secrets":
                     self.assertEqual(quoted_words, 23)
 
+    def test_verified_curated_seed_is_used_before_ai_narration_rewrite(self):
+        seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        source = {
+            "source_id": "EUPHONICS_SOUNDPOST",
+            "title": "7.6 Tonal adjustment in the violin: the soundpost",
+            "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+            "publisher_domain": "euphonics.org",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "link_type": "publisher_article",
+            "evidence_text": (
+                "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
+                "The post is not fixed into position, but held in place by friction. "
+                "The soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. "
+                "These factors are relevant to the mechanics of coupling between the post and the plate."
+            ),
+        }
+        group = {
+            "group_id": "VERIFIED_EUPHONICS_SOUNDPOST",
+            "topic_hint": seed["topic"],
+            "publisher_families": ["euphonics.org"],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        with (
+            patch.object(engine, "build_evergreen_reference_story_group", return_value=group) as group_builder,
+            patch.object(generator, "validate_and_enrich_plan", side_effect=lambda plan: (plan, [source])),
+        ):
+            result = generator._build_curated_seed_plan_from_verified_sources(
+                "music-secrets",
+                "2026-12-04",
+                seed,
+                [source],
+                now=self.now,
+            )
+
+        self.assertIsNotNone(result)
+        plan, selected_group = result
+        self.assertEqual(selected_group["group_id"], group["group_id"])
+        self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
+        self.assertEqual(plan["narration_sentences"][0], "Why does the violin hide a wooden soundpost?")
+        self.assertEqual(engine.narration_word_count(plan["narration_sentences"][0]), 8)
+        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertEqual(engine.validate_creative_plan(plan), [])
+        quoted_words = sum(
+            engine.narration_word_count(item["quote"])
+            for item in plan["narration_evidence"]
+        )
+        self.assertLessEqual(quoted_words, 25)
+        self.assertEqual(quoted_words, 23)
+        group_builder.assert_called_once()
+
+        rejected = generator._build_curated_seed_plan_from_verified_sources(
+            "music-secrets",
+            "2026-12-04",
+            seed,
+            [{**source, "publisher_domain": "example.com"}],
+            now=self.now,
+        )
+        self.assertIsNone(rejected)
+
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
             "group_id": "DJAY_TRACKSENSE",
