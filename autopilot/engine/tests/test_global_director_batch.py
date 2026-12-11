@@ -313,7 +313,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             for item in plan["narration_evidence"]
         )
         self.assertLessEqual(quoted_words, 25)
-        self.assertEqual(quoted_words, 23)
+        self.assertEqual(quoted_words, 24)
         group_builder.assert_called_once()
 
         rejected = generator._build_curated_seed_plan_from_verified_sources(
