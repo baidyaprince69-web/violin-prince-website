@@ -80,22 +80,25 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T12:26:52.305708+00:00",
+  "progress_updated_at": "2026-12-11T12:32:19.379364+00:00",
   "research_item_count": 52,
-  "eligible_research_item_count": 55,
-  "evergreen_ai_story_count": 1,
+  "eligible_research_item_count": 58,
+  "evergreen_ai_story_count": 2,
   "curated_deterministic_story_count": 0,
   "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
-  "verified_story_group_count": 1,
+  "verified_story_group_count": 2,
   "selected_story_group_ids": [
+    "EVERGREEN_104FC0ADDEBA",
     "EVERGREEN_208E4C43DA13"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [
     "music-secrets"
@@ -430,6 +433,24 @@
       "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
       "publisher_domain": "",
       "published_at": ""
+    },
+    {
+      "title": "Melodic Motion",
+      "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+      "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+      "published_at": ""
+    },
+    {
+      "title": "4.3: Melody — Understanding Basic Music Theory",
+      "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
+      "publisher_domain": "",
+      "published_at": ""
+    },
+    {
+      "title": "A generalized theory of musical contour: its application to melodic and rhythmic analysis of non-tonal music",
+      "url": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=31804",
+      "publisher_domain": "urresearch.rochester.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -459,6 +480,25 @@
           "published_at": ""
         }
       ]
+    },
+    {
+      "group_id": "EVERGREEN_104FC0ADDEBA",
+      "topic_hint": "How melodic contour gives a melody its shape through rising and falling pitches",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_6E1093ED907ACF59"
+      ],
+      "publisher_families": [
+        "umasscreate.net"
+      ],
+      "sources": [
+        {
+          "title": "Melodic Motion",
+          "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "published_at": ""
+        }
+      ]
     }
   ],
   "slots": [
@@ -480,9 +520,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "Why Melodies Trace Shapes",
+      "source_group_id": "EVERGREEN_104FC0ADDEBA",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "ai_original_evergreen_explainer",
+      "director_shot_count": 4,
+      "director_provider": "freellmapi",
+      "director_model": "auto",
+      "director_route": "ovh/Meta-Llama-3_3-70B-Instruct",
+      "director_fallback": false
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4b63c6cfca4cca538ec70865286717e9fdd5d9d204c337642a0e010a12307cb2"
+  "batch_sha256": "311a8566d84c3665f6cbe93ef50e707ebf0450db1c30bc4c6dc818323fd969a7"
 }

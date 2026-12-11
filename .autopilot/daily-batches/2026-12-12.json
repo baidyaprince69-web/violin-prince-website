@@ -928,10 +928,745 @@
       }
     },
     {
+      "story_type": "melody_and_composition",
+      "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
+      "title": "Why Melodies Trace Shapes",
+      "core_claim": "Melodic contour is shaped by whether each successive pitch repeats the previous pitch, moves by step, or skips to a larger interval.",
+      "hook": "Why does melody trace a shape?",
+      "description": "Melodic contour comes from how each pitch moves: it can repeat, move by step, or skip. Stepwise motion is a major or minor second, while larger intervals are disjunct leaps, demonstrated in an original violin phrase.",
+      "hashtags": [
+        "#ViolinPrince",
+        "#MusicTheory",
+        "#Melody",
+        "#Violin"
+      ],
+      "narration_sentences": [
+        "Why does melody trace a shape?",
+        "Melody is a succession of pitches.",
+        "Each pitch repeats, moves by step, or skips ahead.",
+        "Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "An original Violin Prince violin phrase plays the same pitch twice, steps up by a second, then leaps by a larger interval, so the contour is heard as repeat, step, and skip.",
+      "scenes": [
+        {
+          "caption": "Melody is a succession of pitches",
+          "image_prompt": "Premium 2D editorial illustration, macro view of violin strings and bow hair in midnight navy, muted teal, antique gold and warm ivory, highly detailed painted forms, confident contour linework, layered shading, textured materials, believable violin construction, clear silhouettes, an abstract gold contour ribbon rising above the strings, no text, no logos, no notation",
+          "graphic_label": "Melodic contour",
+          "graphic_detail": "Melody is a succession of pitches moving up or down.",
+          "visual_mode": "macro_illustration",
+          "graphic_data": {
+            "type": "process_flow",
+            "labels": [
+              "Repeat previous pitch",
+              "Move by step",
+              "Skip to next pitch"
+            ]
+          },
+          "_original_scene_index": 0,
+          "_legacy_asset_filename": "scene-1.jpg",
+          "id": "melody-is-a-succession-of-pitche-4e8a6aca",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "caption": "Repeat, step, or skip",
+          "image_prompt": "Premium 2D editorial illustration, melody map with abstract ivory pitch dots connected by a gold contour line on a midnight navy background, flat segment for repeat, small rise for step, larger jump for skip, muted teal accents, highly detailed painted forms, confident contour linework, layered shading, textured materials, clear silhouettes, no readable text, no logos, no copyrighted notation",
+          "graphic_label": "Repeat · Step · Skip",
+          "graphic_detail": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+          "visual_mode": "melody_map",
+          "graphic_data": {
+            "type": "process_flow",
+            "labels": [
+              "Repeat",
+              "Step by major or minor second",
+              "Skip by larger interval"
+            ]
+          },
+          "_original_scene_index": 1,
+          "_legacy_asset_filename": "scene-2.jpg",
+          "id": "repeat-step-or-skip-cd72d2cb",
+          "narration_sentence_indexes": [
+            2
+          ]
+        },
+        {
+          "caption": "Hear the contour on violin",
+          "image_prompt": "Premium 2D editorial illustration, close view of hands playing a violin with bow, midnight navy, muted teal, antique gold and warm ivory palette, highly detailed painted forms, confident contour linework, layered shading, textured materials, believable violin construction, clear silhouettes, abstract gold contour ribbon echoing the bow movement, no face portrait, no text, no logos, no notation",
+          "graphic_label": "Violin Prince phrase",
+          "graphic_detail": "Original violin phrase repeats a pitch, steps by a second, then leaps by a larger…",
+          "visual_mode": "cover_performance",
+          "_original_scene_index": 2,
+          "_legacy_asset_filename": "scene-3.jpg",
+          "id": "hear-the-contour-on-violin-1bc9bb57",
+          "narration_sentence_indexes": [
+            3
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Melodic Motion",
+          "summary": "",
+          "evidence_text": "This unit will provide analytical strategies for describing aspects of melody including melodic motion, melodic contour, and non-chord tones. We will also investigate the notion of musical phrases. Melody is a succession of pitches. Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch. REPEATED notes are identical pitches that occur in succession. They may have either the same or different rhythmic values. Conjunct (Stepwise) When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION . In Western tonal music, this means movement by the interval of a major or minor second. We can further describe the direction of this motion as ascending or descending. Thus, we can describe the succession of Fs3 to G3 as ascending stepwise motion. Similarly, we can describe the succession of A3 to G3 as descending stepwise motion. Repeated notes are considered part of conjunct motion. When notes move by an interval larger than a second, we call this DISJUNCT MOTION . We often describe this interval as a skip or a leap. As with conjunct motion, we can also further describe the direction of the skip as ascending or descending. One special type of disjunct motion is arpeggiation, which (as we say in Unit 13) is the process of horizontally unfolding the pitches of a chord. In the following example ( W. A. Mozart, Eine Kleine Nachtmusik, mm. 1-4), note how the instruments arpeggiate one chord in the first two measures then another chord in the next two. One special type of disjunct motion is arpeggiation , which (as we say in Unit 13) is the process of horizontally unfolding the pitches of a chord. In the following example ( the 1st violin part to W. A. Mozart, Eine Kleine Nachtmusik, mm. 1-4), note how the melody arpeggiates one chord in the first two measures then another chord in the next two. MELODIC CONTOUR is the relative up-and-down motion of a melody. The contour of any melody is determined by the shape of its repeated, conjunct, disjunct, ascending, or descending motion. Most melodies are made up of a combination of most of all of these typ",
+          "publisher_name": "",
+          "publisher_home": "",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "date": "",
+          "source": "",
+          "published_at_utc": "",
+          "publication_date_source": "",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "source_url_original": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "publisher_resolution_status": "direct_publisher_url",
+          "publisher_resolution_error": "",
+          "source_eligibility": "direct_publisher_article",
+          "link_type": "publisher_article",
+          "source_id": "SRC_6E1093ED907ACF59"
+        }
+      ],
+      "timeline": [
+        {
+          "event": "0-7s",
+          "date": "",
+          "status": "unknown",
+          "source_ids": []
+        },
+        {
+          "event": "7-15s",
+          "date": "",
+          "status": "unknown",
+          "source_ids": []
+        },
+        {
+          "event": "15-24s",
+          "date": "",
+          "status": "unknown",
+          "source_ids": []
+        }
+      ],
+      "story_group_id": "EVERGREEN_104FC0ADDEBA",
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "ai_original_evergreen_explainer",
+      "source_group": {
+        "group_id": "EVERGREEN_104FC0ADDEBA",
+        "topic_hint": "How melodic contour gives a melody its shape through rising and falling pitches",
+        "publisher_families": [
+          "umasscreate.net"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_6E1093ED907ACF59"
+        ],
+        "verified_source_ids": [
+          "SRC_6E1093ED907ACF59"
+        ]
+      },
+      "narration_script": "Why does melody trace a shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+      "source_reference_hints": [
+        "SRC_6E1093ED907ACF59"
+      ],
+      "source_resolution": {
+        "status": "seed_sources_resolved",
+        "seed_direct_source_count": 1,
+        "note": "Only direct publisher articles with readable evidence can enter the final package. Discovery-only links are search leads, not citations."
+      },
+      "creative_direction_version": "music-facts-premium-editorial-2d-v3",
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "melody_and_composition",
+        "visual_modes": [
+          "macro_illustration",
+          "melody_map",
+          "cover_performance"
+        ],
+        "cover_payoff": "An original Violin Prince violin phrase plays the same pitch twice, steps up by a second, then leaps by a larger interval, so the contour is heard as repeat, step, and skip.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "sentence": "Melody is a succession of pitches.",
+          "source_id": "SRC_6E1093ED907ACF59",
+          "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "quote": "Melody is a succession of pitches.",
+          "matched_terms": [
+            "melody",
+            "pitche",
+            "succession"
+          ],
+          "claim_terms": [
+            "melody",
+            "pitche",
+            "succession"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "sentence_number": 3,
+          "sentence": "Each pitch repeats, moves by step, or skips ahead.",
+          "source_id": "SRC_6E1093ED907ACF59",
+          "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "quote": "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch.",
+          "matched_terms": [
+            "each",
+            "move",
+            "pitch",
+            "repeat",
+            "skip",
+            "step"
+          ],
+          "claim_terms": [
+            "ahead",
+            "each",
+            "move",
+            "pitch",
+            "repeat",
+            "skip",
+            "step"
+          ],
+          "coverage": 0.857
+        },
+        {
+          "sentence_number": 4,
+          "sentence": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+          "source_id": "SRC_6E1093ED907ACF59",
+          "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "quote": "When notes move by an interval larger than a second, we call this DISJUNCT MOTION .",
+          "matched_terms": [
+            "disjunct",
+            "interval",
+            "larger",
+            "leap",
+            "major",
+            "minor",
+            "motion",
+            "second",
+            "stepwise"
+          ],
+          "claim_terms": [
+            "disjunct",
+            "interval",
+            "larger",
+            "leap",
+            "major",
+            "minor",
+            "motion",
+            "second",
+            "stepwise"
+          ],
+          "coverage": 1.0
+        }
+      ],
+      "timeline_evidence": [],
       "production_date": "2026-12-12",
       "slot_id": "melody-stories",
-      "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: No reference candidates were supplied."
+      "slot_status": "ready",
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-11",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "sentence": "Melody is a succession of pitches.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "Melody is a succession of pitches.",
+            "matched_terms": [
+              "melody",
+              "pitche",
+              "succession"
+            ],
+            "claim_terms": [
+              "melody",
+              "pitche",
+              "succession"
+            ],
+            "coverage": 1.0
+          },
+          {
+            "sentence_number": 3,
+            "sentence": "Each pitch repeats, moves by step, or skips ahead.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "Each pitch can move to another pitch in one of three ways: it can repeat the previous pitch; it can move by step to the next pitch; or it could skip to the next pitch.",
+            "matched_terms": [
+              "each",
+              "move",
+              "pitch",
+              "repeat",
+              "skip",
+              "step"
+            ],
+            "claim_terms": [
+              "ahead",
+              "each",
+              "move",
+              "pitch",
+              "repeat",
+              "skip",
+              "step"
+            ],
+            "coverage": 0.857
+          },
+          {
+            "sentence_number": 4,
+            "sentence": "Stepwise motion is a major or minor second; larger intervals are disjunct leaps.",
+            "source_id": "SRC_6E1093ED907ACF59",
+            "publisher_name": "fundamentalsofmusictheory.umasscreate.net",
+            "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+            "quote": "When notes move by an interval larger than a second, we call this DISJUNCT MOTION .",
+            "matched_terms": [
+              "disjunct",
+              "interval",
+              "larger",
+              "leap",
+              "major",
+              "minor",
+              "motion",
+              "second",
+              "stepwise"
+            ],
+            "claim_terms": [
+              "disjunct",
+              "interval",
+              "larger",
+              "leap",
+              "major",
+              "minor",
+              "motion",
+              "second",
+              "stepwise"
+            ],
+            "coverage": 1.0
+          }
+        ],
+        "checked_at": "2026-12-11T12:28:22.053788+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "fundamentalsofmusictheory.umasscreate.net"
+        ],
+        "publisher_families": [
+          "umasscreate.net"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-11T12:15:32.727801Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_6E1093ED907ACF59",
+              "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": false,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-11",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": true,
+        "human_review_status": "awaiting_approval"
+      },
+      "publish_metadata": {
+        "title": "Why Melodies Trace Shapes",
+        "description": "Melodic contour comes from how each pitch moves: it can repeat, move by step, or skip. Stepwise motion is a major or minor second, while larger intervals are disjunct leaps, demonstrated in an original violin phrase.\n\nSources:\nMelodic Motion: https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+        "tags": [
+          "How",
+          "melodic",
+          "contour",
+          "gives",
+          "melody",
+          "its",
+          "shape",
+          "through",
+          "melody_and_composition",
+          "Violin Prince",
+          "Violin",
+          "Music"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "Melodic contour gives a melody its shape through rising and falling pitches",
+          "viewer_question": "Why does melody trace a shape?",
+          "emotional_arc": [
+            "curiosity",
+            "understanding",
+            "appreciation"
+          ],
+          "key_revelations": [
+            "Melody is a succession of pitches",
+            "Pitches can repeat, move by step, or skip ahead"
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "Melodic Contour",
+          "visual_metaphor": "A winding path of pitches",
+          "creative_rationale": "To illustrate the concept of melodic contour, we will use a visual representation of a winding path that rises and falls, symbolizing the ups and downs of pitches in a melody.",
+          "art_direction": "Minimalist, with a focus on lines and curves to represent the melody",
+          "palette": {
+            "dominant": "#3498db",
+            "secondary": "#f1c40f",
+            "accent": "#e74c3c",
+            "harmony": "analogous",
+            "reasoning": "The dominant blue represents the melody, while the secondary orange and accent red represent the rising and falling pitches",
+            "contrast_strategy": "High contrast between the dominant and accent colors to emphasize the ups and downs of the melody"
+          },
+          "lighting_plan": "Soft, natural light to emphasize the winding path",
+          "composition_language": "Simple, with a focus on negative space to let the melody shine"
+        },
+        "storyboard": {
+          "duration_seconds": 45.0,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 5,
+              "purpose": "hook",
+              "visual_subject": "A single pitch on a staff",
+              "setting": "Abstract environment",
+              "visual_description": "A single pitch on a staff, with a cursor hovering above it",
+              "composition": "Centered, with plenty of negative space",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "straight on",
+                "movement": "locked_off",
+                "focus": "on the pitch"
+              },
+              "animation": {
+                "subject_action": "cursor hovering",
+                "environment_motion": "",
+                "graphic_action": "",
+                "depth_motion": "",
+                "motion_rationale": "To introduce the concept of a single pitch"
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "pitch-01",
+                    "kind": "music_note",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 24.0,
+                    "color": "#3498db",
+                    "motion": "float",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "",
+                "expression": "",
+                "loop": false,
+                "cycle_duration_seconds": 0,
+                "root_motion": {}
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Why does melody trace a shape?",
+              "music_cue": "editorial target",
+              "sound_effects": []
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 5,
+              "end_seconds": 15,
+              "purpose": "context",
+              "visual_subject": "A melody with rising and falling pitches",
+              "setting": "Abstract environment",
+              "visual_description": "A melody with rising and falling pitches, represented as a winding path",
+              "composition": "Centered, with plenty of negative space",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "straight on",
+                "movement": "pan",
+                "focus": "on the melody"
+              },
+              "animation": {
+                "subject_action": "melody moving",
+                "environment_motion": "",
+                "graphic_action": "",
+                "depth_motion": "",
+                "motion_rationale": "To illustrate the concept of melodic contour"
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "melody-01",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 48.0,
+                    "color": "#f1c40f",
+                    "motion": "travel_left",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Melodic Contour",
+                "detail": "Rising and falling pitches",
+                "items": [
+                  "repeat",
+                  "stepwise motion",
+                  "disjunct motion"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Melody is a succession of pitches",
+              "music_cue": "editorial target",
+              "sound_effects": []
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 15,
+              "end_seconds": 30,
+              "purpose": "explanation",
+              "visual_subject": "A close-up of the melody, with arrows indicating rising and falling pitches",
+              "setting": "Abstract environment",
+              "visual_description": "A close-up of the melody, with arrows indicating rising and falling pitches",
+              "composition": "Centered, with plenty of negative space",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "straight on",
+                "movement": "zoom_in",
+                "focus": "on the melody"
+              },
+              "animation": {
+                "subject_action": "arrows moving",
+                "environment_motion": "",
+                "graphic_action": "",
+                "depth_motion": "",
+                "motion_rationale": "To explain the concept of melodic contour"
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "arrow-01",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 24.0,
+                    "color": "#e74c3c",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.5
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 2.2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "graphic_data": {
+                "type": "comparison",
+                "title": "Melodic Contour",
+                "detail": "Rising and falling pitches",
+                "items": [
+                  "conjunct motion",
+                  "disjunct motion"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Pitches can repeat, move by step, or skip ahead",
+              "music_cue": "editorial target",
+              "sound_effects": []
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 30,
+              "end_seconds": 45,
+              "purpose": "payoff",
+              "visual_subject": "The Violin Prince performing the melody",
+              "setting": "Concert stage",
+              "visual_description": "The Violin Prince performing the melody, with a beautiful background",
+              "composition": "Centered, with plenty of negative space",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "straight on",
+                "movement": "locked_off",
+                "focus": "on the Violin Prince"
+              },
+              "animation": {
+                "subject_action": "Violin Prince performing",
+                "environment_motion": "",
+                "graphic_action": "",
+                "depth_motion": "",
+                "motion_rationale": "To conclude the video with a beautiful performance"
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "ambient-particle",
+                    "kind": "particle",
+                    "x": 0.52,
+                    "y": 0.46,
+                    "size": 28,
+                    "color": "#e74c3c",
+                    "motion": "float",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "transition_to_next": "none",
+              "narration_cue": "Follow the current narration beat.",
+              "music_cue": "final payoff",
+              "sound_effects": []
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Moderate, with a mix of fast and slow cuts",
+          "transition_language": "Simple, with a focus on cuts and occasional pans",
+          "typography": "Clean, with a focus on readability",
+          "sound_design": "Minimal, with a focus on the music and narration",
+          "music_mood": "Beautiful, with a focus on showcasing the melody",
+          "music_sync_cues": [
+            {
+              "time_seconds": 10.0,
+              "event": "melody starts",
+              "reason": "to introduce the melody"
+            },
+            {
+              "time_seconds": 30.0,
+              "event": "final payoff",
+              "reason": "to conclude the video"
+            }
+          ],
+          "final_payoff": "The Violin Prince performing the melody, with a beautiful background"
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "freellmapi",
+          "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+          "model": "auto",
+          "routed_via": "ovh/Meta-Llama-3_3-70B-Instruct",
+          "fallback_attempts": null,
+          "fallback_trail": null,
+          "attempts": [
+            {
+              "model": "kilo-auto/free",
+              "status": "truncated",
+              "max_tokens": 5200,
+              "routed_via": "kilo/kilo-auto/free"
+            },
+            {
+              "model": "kilo-auto/free",
+              "status": "truncated",
+              "max_tokens": 8000,
+              "routed_via": "kilo/kilo-auto/free"
+            },
+            {
+              "model": "meta/muse-ember-1.1:free",
+              "status": "http_error",
+              "http_status": 429,
+              "routed_via": null
+            },
+            {
+              "model": "auto",
+              "status": "truncated",
+              "max_tokens": 5200,
+              "routed_via": "ovh/Qwen3.6-27B"
+            },
+            {
+              "model": "auto",
+              "status": "accepted",
+              "routed_via": "ovh/Meta-Llama-3_3-70B-Instruct"
+            }
+          ],
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "disabled",
+          "cost_policy": "anonymous-keyless-providers-only"
+        },
+        "production_binding": {
+          "production_date": "2026-12-12",
+          "slot_id": "melody-stories",
+          "title": "Why Melodies Trace Shapes",
+          "topic": "How melodic contour gives a melody its shape through rising and falling pitches",
+          "narration_script": "Why does melody trace a shape? Melody is a succession of pitches. Each pitch repeats, moves by step, or skips ahead. Stepwise motion is a major or minor second; larger intervals are disjunct leaps."
+        }
+      }
     },
     {
       "production_date": "2026-12-12",
