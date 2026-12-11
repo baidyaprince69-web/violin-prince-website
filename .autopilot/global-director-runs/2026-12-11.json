@@ -67,7 +67,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T00:45:37.516690+00:00",
+  "progress_updated_at": "2026-12-11T00:45:39.035431+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -77,13 +77,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -433,6 +435,11 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for melody-stories: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: FreeLLMAPI request time budget expired.; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: text response remained truncated; liquid/lfm-3-1.7b:free: HTTP 429 2 keys are paused by provider free limits, and the first comes back in about 5 minutes. Add key"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. Add the actual PCM violin take; AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
