@@ -443,6 +443,109 @@ def _can_use_curated_deterministic_seed_fallback(seed: dict[str, Any], error: Ba
     )
 
 
+def build_curated_deterministic_source_group(
+    slot_id: str,
+    seed: dict[str, Any],
+    research_items: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Bind a curated plan directly to its approved, verified publisher page.
+
+    This deliberately avoids the AI-oriented topic relevance/grouping step:
+    the reviewed seed already fixes the topic, claim and narration. The normal
+    daily-plan validator re-fetches the page and enforces exact quote evidence.
+    """
+    specification = seed.get("deterministic_fallback") if isinstance(seed, dict) else None
+    allowed_story_types = set(SLOT_STORY_TYPES.get(slot_id, ()))
+    allowed_domains = {
+        engine._normalized_publisher_domain(value)
+        for value in (specification.get("allowed_publisher_domains", []) if isinstance(specification, dict) else [])
+        if engine._normalized_publisher_domain(value)
+    }
+    if (
+        not isinstance(specification, dict)
+        or specification.get("content_origin") != "curated_deterministic_evergreen_explainer"
+        or str(seed.get("story_type") or "") not in allowed_story_types
+        or not allowed_domains
+    ):
+        raise GlobalDirectorBatchError("No approved curated deterministic source contract exists for this slot.")
+
+    approved_sources: list[dict[str, Any]] = []
+    diagnostics: list[str] = []
+    for candidate in research_items:
+        if not isinstance(candidate, dict):
+            continue
+        domain = engine._normalized_publisher_domain(
+            candidate.get("publisher_domain") or candidate.get("url", "")
+        )
+        approved_host = any(domain == value or domain.endswith("." + value) for value in allowed_domains)
+        direct = engine.is_direct_publisher_article(candidate)
+        verified = candidate.get("article_page_verified") is True
+        readable = len(str(candidate.get("evidence_text") or "").strip()) >= 120
+        authoritative = engine._is_authoritative_evergreen_reference(
+            candidate.get("publisher_domain") or candidate.get("url", "")
+        )
+        if approved_host and direct and verified and readable and authoritative:
+            approved_sources.append(dict(candidate))
+        else:
+            diagnostics.append(
+                str(candidate.get("source_id") or candidate.get("title") or "source")[:48]
+                + ": host=" + domain
+                + ", approved=" + str(approved_host)
+                + ", direct=" + str(direct)
+                + ", verified=" + str(verified)
+                + ", readable=" + str(readable)
+                + ", authoritative=" + str(authoritative)
+            )
+
+    # The curated catalogue names one direct reference URL for its deterministic
+    # fallback. Require one matching host/article, rather than combining pages.
+    if len(approved_sources) != 1:
+        raise GlobalDirectorBatchError(
+            "Curated deterministic plan requires exactly one direct, readable article "
+            "from its approved authoritative publisher. Source diagnostics: "
+            + " | ".join(diagnostics[:5])[:900]
+        )
+
+    source = approved_sources[0]
+    source_id = str(source.get("source_id") or "").strip()
+    url = str(source.get("url") or "").strip()
+    if not source_id or not url:
+        raise GlobalDirectorBatchError("The curated authoritative article is missing a stable source ID or URL.")
+    family = engine.publisher_family_domain(
+        source.get("publisher_domain") or url
+    )
+    if not family:
+        raise GlobalDirectorBatchError("The curated authoritative article has no publisher-family identity.")
+    identity = hashlib.sha256(
+        (str(slot_id) + "|" + url).encode("utf-8")
+    ).hexdigest()[:12].upper()
+    return {
+        "group_id": "CURATED_" + identity,
+        "topic_hint": str(seed.get("topic") or seed.get("title") or ""),
+        "evidence_mode": "evergreen_reference",
+        "source_ids": [source_id],
+        "publisher_families": [family],
+        "independent_publisher_count": 1,
+        "sources": [source],
+        "evidence_characters": len(str(source.get("evidence_text") or "")),
+        "selection_mode": "curated_exact_host_source",
+    }
+
+
+def build_curated_deterministic_plan_from_references(
+    slot_id: str,
+    production_date: str,
+    seed: dict[str, Any],
+    research_items: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build a curated plan without calling the LLM story planner or topic grouper."""
+    group = build_curated_deterministic_source_group(slot_id, seed, research_items)
+    plan = build_curated_deterministic_evergreen_plan(
+        slot_id, production_date, seed, group
+    )
+    return plan, group
+
+
 def build_curated_deterministic_evergreen_plan(
     slot_id: str,
     production_date: str,
@@ -1161,38 +1264,27 @@ def build_global_director_batch(
                             max_phrases=4,
                         )
 
-                    try:
-                        evergreen_group = engine.build_evergreen_reference_story_group(
-                            seed["topic"],
-                            expanded_references,
-                            as_of=now,
-                        )
-                    except Exception as first_group_error:
-                        # A failed direct-page verification gets one bounded search
-                        # expansion. Already verified pages are retained and deduped.
-                        expanded = engine.research_story_sources(
+                    if isinstance(seed.get("deterministic_fallback"), dict):
+                        # These three educational concepts have pre-reviewed
+                        # narration, quote and scene specifications. Bind them
+                        # directly to their exact approved publisher page and
+                        # do not let an LLM relevance/grouping stage reject them.
+                        plan, evergreen_group = build_curated_deterministic_plan_from_references(
+                            slot_id,
+                            production_date,
                             seed,
                             expanded_references,
-                            max_phrases=2,
                         )
-                        seen_urls = {
-                            str(item.get("url") or "").strip()
-                            for item in expanded_references
-                            if isinstance(item, dict)
-                        }
-                        expanded_references.extend(
-                            item for item in expanded
-                            if isinstance(item, dict)
-                            and str(item.get("url") or "").strip()
-                            and str(item.get("url") or "").strip() not in seen_urls
+                        engine.log(
+                            f"Built curated {slot_id} explainer from its exact approved publisher page; "
+                            "normal re-fetch, quote, narration, date, story-coherence and creative gates passed."
                         )
+                    else:
                         evergreen_group = engine.build_evergreen_reference_story_group(
                             seed["topic"],
                             expanded_references,
                             as_of=now,
                         )
-
-                    try:
                         plan = _build_ready_plan(
                             slot_id,
                             production_date,
@@ -1202,37 +1294,6 @@ def build_global_director_batch(
                             now,
                             evidence_mode="evergreen_reference",
                             allowed_story_types_override=(str(seed["story_type"]),),
-                        )
-                    except Exception as planner_error:
-                        if not _can_use_curated_deterministic_seed_fallback(seed, planner_error):
-                            raise
-                        fallback_domains = {
-                            engine._normalized_publisher_domain(value)
-                            for value in seed.get("deterministic_fallback", {}).get("allowed_publisher_domains", [])
-                            if engine._normalized_publisher_domain(value)
-                        }
-                        fallback_sources = [
-                            item for item in expanded_references
-                            if isinstance(item, dict)
-                            and item.get("article_page_verified") is True
-                            and any(
-                                (
-                                    engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")) == domain
-                                    or engine._normalized_publisher_domain(item.get("publisher_domain") or item.get("url", "")).endswith("." + domain)
-                                )
-                                for domain in fallback_domains
-                            )
-                        ]
-                        fallback_group = engine.build_evergreen_reference_story_group(
-                            seed["topic"], fallback_sources, as_of=now
-                        )
-                        plan = build_curated_deterministic_evergreen_plan(
-                            slot_id, production_date, seed, fallback_group
-                        )
-                        evergreen_group = fallback_group
-                        engine.log(
-                            "The curated melody-contour narration fallback passed the same exact-quote, "
-                            "publisher-page, date, story-coherence and channel-format checks."
                         )
                     available_groups = [evergreen_group]
                     story_groups.append(evergreen_group)
