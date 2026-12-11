@@ -3838,7 +3838,7 @@ def require_approved_illustration_provider(approval_file=None):
         )
 
 
-def ai(model, payload, timeout=180):
+def ai(model, payload, timeout=None):
     """Use the explicitly selected text provider; image generation stays separately gated."""
     if "image" in str(model).lower() or "illustration" in str(model).lower():
         raise PipelineError(
@@ -3852,6 +3852,12 @@ def ai(model, payload, timeout=180):
                 FreeLLMAPIError,
                 generate_text_completion,
             )
+            if timeout is None:
+                response = generate_text_completion(payload)
+            else:
+                if timeout is None:
+            response = generate_text_completion(payload)
+        else:
             response = generate_text_completion(payload, timeout_seconds=int(timeout))
         except (FreeLLMAPIError, TypeError, ValueError) as exc:
             raise PipelineError("FreeLLMAPI text planning failed: " + str(exc)[:1000]) from exc
