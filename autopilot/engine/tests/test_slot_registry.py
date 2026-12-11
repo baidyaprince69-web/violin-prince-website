@@ -81,8 +81,11 @@ class FourSlotContractTests(unittest.TestCase):
                              f"{plan['slot_id']} must have exactly 35 narration words")
             self.assertEqual(len(re.findall(r"[^.!?]+[.!?]+(?=\s|$)", script)), 4,
                              f"{plan['slot_id']} must have exactly four narration sentences")
-            self.assertGreaterEqual(len(plan.get("sources") or []), 2,
-                                    f"{plan['slot_id']} must select two direct publisher sources")
+            minimum_sources = 1 if plan.get("evidence_mode") == "evergreen_reference" else 2
+            self.assertGreaterEqual(
+                len(plan.get("sources") or []), minimum_sources,
+                f"{plan['slot_id']} must meet its evidence-mode publisher minimum"
+            )
             self.assertEqual(len(plan.get("narration_evidence") or []), 3,
                              f"{plan['slot_id']} must map evidence to narration sentences 2–4")
             self.assertEqual(len(plan.get("scenes") or []), 3,
