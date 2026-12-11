@@ -13,7 +13,7 @@
       "production_date": "2026-12-12",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: HTTP 429 1 key is paused by provider free limits and comes back in about 2 minutes. Add keys from more p"
     },
     {
       "production_date": "2026-12-12",

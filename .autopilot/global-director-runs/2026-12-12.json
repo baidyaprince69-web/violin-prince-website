@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 9,
   "excluded_recent_topic_count": 9,
-  "progress_updated_at": "2026-12-11T08:48:35.463045+00:00",
+  "progress_updated_at": "2026-12-11T08:53:32.752340+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -20,11 +20,13 @@
   "verified_story_group_count": 0,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -352,9 +354,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: HTTP 429 1 key is paused by provider free limits and comes back in about 2 minutes. Add keys from more p"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: meta/muse-ember-1.1:free: text response remained truncated; recursive/flint-v1.1:free: FreeLLMAPI request time budget expired.; reflection/beam-contributor: FreeLLMAPI request time budget expired.; liquid/lfm-3-1.7b:free: HTTP 429 1 key is paused by provider free limits and comes back in about 2 minutes. Add keys from more p"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "498b7e8a2e10bbae698a72ece793484677d72e99b0a8f1a8b4533406b91b65fb"
+  "batch_sha256": "f23a76dd0fefa05914b25fa27b1f08afa689a36282049e5bc1f5f63cfb177bdc"
 }
