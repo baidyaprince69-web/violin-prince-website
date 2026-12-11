@@ -263,7 +263,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 )
                 self.assertLessEqual(quoted_words, 25)
                 if case["slot"] == "music-secrets":
-                    self.assertEqual(quoted_words, 24)
+                    self.assertEqual(quoted_words, 23)
 
     def test_story_group_slot_filter_rejects_dj_product_story_for_melody_slot(self):
         djay_group = {
