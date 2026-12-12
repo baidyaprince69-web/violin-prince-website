@@ -3099,76 +3099,58 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             }
         },
         {
-                "story_type": "violin_physics",
-                "topic": "How rosin makes the violin bow grip and release its string",
-                "title": "Why Violin Bows Need Rosin",
-                "description": "violin bow rosin static friction stick slip bowed string physics",
-                "reference_urls": [
-                        {
-                                "title": "Enhanced Tribological Modelling of Violin Rosin",
-                                "url": "https://link.springer.com/article/10.1007/s11249-025-02062-4"
-                        }
-                ],
-                "deterministic_fallback": {
-                        "content_origin": "curated_deterministic_evergreen_explainer",
-                        "allowed_publisher_domains": [
-                                "springer.com"
-                        ],
-                        "reference_attribution": "Jim Woodhouse and Paul Galluzzo, Enhanced Tribological Modelling of Violin Rosin, Tribology Letters 73 (2025).",
-                        "core_claim": "Rosin coats violin bow hairs to manipulate friction at the bow-string contact, where the bowed string produces stick-slip vibration.",
-                        "hook": "Why does a violin bow need rosin?",
-                        "narration_sentences": [
-                                "Why does a violin bow need rosin?",
-                                "Rosin coats the bow hairs to change friction against the string.",
-                                "A bowed violin string executes repeated stick-slip vibration.",
-                                "Researchers model the motion of a bowed violin string."
-                        ],
-                        "narration_evidence": [
-                                {
-                                        "sentence_number": 2,
-                                        "quote": "coating the hairs of the bow with rosin"
-                                },
-                                {
-                                        "sentence_number": 3,
-                                        "quote": "executes stick–slip vibration of one kind"
-                                },
-                                {
-                                        "sentence_number": 4,
-                                        "quote": "motion of a bowed violin string"
-                                }
-                        ],
-                        "scenes": [
-                                {
-                                        "id": "rosin-hook",
-                                        "caption": "WHY ROSIN MATTERS",
-                                        "image_prompt": "Vertical 9:16 premium editorial macro illustration of violin bow hair contacting a taut violin string, with a few subtle amber rosin particles around the contact area. Show a physically plausible bow-string relationship, not an instrument repair scene. No dimensions, measured data, labels, text panels, logos or watermark. Warm walnut shadows, restrained copper light and ivory detail.",
-                                        "visual_mode": "macro_illustration",
-                                        "narration_sentence_indexes": [
-                                                0,
-                                                1
-                                        ]
-                                },
-                                {
-                                        "id": "rosin-stick-slip",
-                                        "caption": "GRIP, THEN RELEASE",
-                                        "image_prompt": "Vertical 9:16 cinematic physics illustration showing a violin string being briefly gripped by moving bow hair, then releasing and returning toward equilibrium. Use two clean sequential positions of the same string to explain stick-slip motion; no fabricated measurements, force arrows with numeric values, equations or software UI. Premium copper-and-ivory linework on a dark walnut background.",
-                                        "visual_mode": "mechanism_illustration",
-                                        "narration_sentence_indexes": [
-                                                2
-                                        ]
-                                },
-                                {
-                                        "id": "rosin-performance-payoff",
-                                        "caption": "THE BOW SETS THE STRING IN MOTION",
-                                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow; a restrained amber accent highlights the bow-string contact. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
-                                        "visual_mode": "cover_performance",
-                                        "narration_sentence_indexes": [
-                                                3
-                                        ]
-                                }
-                        ],
-                        "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained amber highlight at the bow-string contact, clearly presented as artwork rather than an actual creator recording."
+            "story_type": "violin_physics",
+            "topic": "How the violin bridge transfers string vibration into audible sound",
+            "title": "Why Violins Need a Wooden Body",
+            "description": "violin bridge transfers string vibration wooden body acoustic sound",
+            "reference_urls": [
+                {
+                    "title": "How does a violin work?",
+                    "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
                 }
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics.",
+                "core_claim": "The strings alone make little sound; the bridge transfers their vibration to the violin body, which radiates sound into the surrounding air.",
+                "hook": "Why does a violin need its wooden body?",
+                "narration_sentences": [
+                    "Why does a violin need its wooden body?",
+                    "The strings themselves make very little noise.",
+                    "The bridge transfers string vibration into the violin body.",
+                    "Its wooden body turns that movement into the sound we hear."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "The strings themselves make hardly any noise"},
+                    {"sentence_number": 3, "quote": "The bridge transfers some of the energy of vibration"},
+                    {"sentence_number": 4, "quote": "vibration of the air around the instrument"}
+                ],
+                "scenes": [
+                    {
+                        "id": "violin-body-hook",
+                        "caption": "WHY THE BODY MATTERS",
+                        "image_prompt": "Vertical 9:16 premium editorial macro illustration of a violin with its strings, bridge and wooden body clearly visible. Suggest that the strings alone are quiet while the body is the acoustic radiator. Physically plausible instrument geometry; no labels, measurements, text panels, logos or watermark. Deep walnut shadows, restrained copper light and warm ivory detail.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "bridge-vibration-transfer",
+                        "caption": "STRING TO BRIDGE TO BODY",
+                        "image_prompt": "Vertical 9:16 cinematic technical illustration showing vibration moving from a violin string through the bridge into the wooden body. Keep the bridge-to-body contact physically plausible; use restrained abstract vibration traces without numeric values, fabricated measurements, equations, arrows with labels or software UI. Premium walnut, copper and ivory visual language.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "violin-body-performance-payoff",
+                        "caption": "THE BODY RELEASES THE SOUND",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle amber resonance accent around the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than an actual creator recording."
+            }
         },
     ],
     "production-tech": [
