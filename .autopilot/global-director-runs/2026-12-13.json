@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 15,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-12T12:59:03.498181+00:00",
+  "progress_updated_at": "2026-12-12T12:59:05.056986+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -39,13 +39,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -432,6 +434,11 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for melody-stories: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
