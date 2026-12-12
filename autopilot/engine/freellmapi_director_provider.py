@@ -84,8 +84,10 @@ def _model_candidates(model_ids: list[str], *, text_planning: bool = False) -> l
         # direct fallbacks so each route receives a useful share of the shared
         # deadline; the aggregated route already covers the live free catalogue.
         return [REQUIRED_KILO_MODEL, *direct[:2], "auto"]
-    # Keep the Director's established route order and bounded fallback list.
-    return [REQUIRED_KILO_MODEL, *direct[:1], "auto"]
+    # Try every live-catalog-verified zero-priced direct route before the
+    # gateway's final auto alias. The caller's single shared deadline still
+    # bounds the complete sequence, so extra fallbacks cannot extend a run.
+    return [REQUIRED_KILO_MODEL, *direct, "auto"]
 
 
 def _load_runtime(*, text_planning: bool = False) -> tuple[str, list[str], str]:
