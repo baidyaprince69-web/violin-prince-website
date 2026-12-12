@@ -106,7 +106,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 21,
   "excluded_recent_topic_count": 15,
-  "progress_updated_at": "2026-12-12T18:06:16.370168+00:00",
+  "progress_updated_at": "2026-12-12T18:06:17.801532+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
@@ -119,10 +119,12 @@
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -703,6 +705,14 @@
       "status": "ready",
       "title": "Why Soundpost Contact Affects Violin Tone",
       "source_group_id": "CURATED_27A56A36F5B4",
+      "source_count": 1,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
       "source_count": 1,
       "preserved_existing_plan": true
     }
