@@ -117,6 +117,14 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
         self.assertEqual(template["status"], "pending_creator_review")
         self.assertFalse(template["creator_approved"])
         self.assertEqual(template["bundle_sha256"], result["bundle_sha256"])
+        self.assertEqual(
+            template["quality_report_sha256"],
+            full_body_evidence_sha256(bundle / "full-body-performance-report.json"),
+        )
+        approval = json.loads((bundle / "production-approval.json").read_text(encoding="utf-8"))
+        self.assertEqual(approval["status"], "pending_creator_review")
+        self.assertFalse(approval["creator_approved"])
+        self.assertTrue(all(value is False for value in approval["review"].values()))
         self.assertTrue(all(value is False for value in template["review"].values()))
         self.assertEqual(report["premium_character_quality_gate"]["status"], "blocked_pending_visual_character_qa")
         self.assertTrue(report["premium_character_quality_gate"]["release_blockers"])
