@@ -615,7 +615,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(selected_group["group_id"], group["group_id"])
         self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
         self.assertEqual(plan["narration_sentences"][0], "Why does a violin hide a wooden soundpost?")
-        self.assertEqual(plan["narration_sentences"][3], "That allows small adjustments to position and tightness.")
+        self.assertEqual(plan["narration_sentences"][3], "That allows small adjustments to its position and tightness.")
         self.assertEqual(engine.narration_word_count(plan["narration_sentences"][0]), 8)
         self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
         self.assertEqual(engine.validate_creative_plan(plan), [])
