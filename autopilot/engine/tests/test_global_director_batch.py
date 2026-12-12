@@ -1266,5 +1266,47 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
 
 
+    def test_second_evergreen_fallbacks_use_direct_sources_and_exact_bounded_quotes(self):
+        music = engine.curated_evergreen_story_seeds("music-secrets")
+        production = engine.curated_evergreen_story_seeds("production-tech")
+        self.assertGreaterEqual(len(music), 2)
+        self.assertGreaterEqual(len(production), 2)
+
+        music_seed = music[1]
+        music_spec = music_seed["deterministic_fallback"]
+        self.assertEqual(
+            music_seed["reference_urls"][0]["url"],
+            "https://link.springer.com/article/10.1007/s11249-025-02062-4",
+        )
+        self.assertEqual(music_spec["allowed_publisher_domains"], ["springer.com"])
+        music_excerpt = (
+            "coating the hairs of the bow with rosin ... "
+            "executes stick–slip vibration of one kind ... "
+            "motion of a bowed violin string"
+        )
+        music_quotes = [item["quote"] for item in music_spec["narration_evidence"]]
+        self.assertTrue(all(quote in music_excerpt for quote in music_quotes))
+        self.assertEqual(engine.narration_word_count(" ".join(music_spec["narration_sentences"])), 35)
+        self.assertLessEqual(sum(engine.narration_word_count(q) for q in music_quotes), 25)
+
+        production_seed = production[1]
+        production_spec = production_seed["deterministic_fallback"]
+        self.assertEqual(
+            production_seed["reference_urls"][0]["url"],
+            "https://www.cs.cmu.edu/~15322/book/ch13/06.html",
+        )
+        self.assertEqual(production_spec["allowed_publisher_domains"], ["cs.cmu.edu"])
+        production_excerpt = (
+            "turning down the loud passages relative to the quiet ones ... "
+            "keeping a vocal at a consistent level within a mix ... "
+            "A compressor reduces this range"
+        )
+        production_quotes = [item["quote"] for item in production_spec["narration_evidence"]]
+        self.assertTrue(all(quote in production_excerpt for quote in production_quotes))
+        self.assertEqual(engine.narration_word_count(" ".join(production_spec["narration_sentences"])), 35)
+        self.assertLessEqual(sum(engine.narration_word_count(q) for q in production_quotes), 25)
+
+
+
 if __name__ == "__main__":
     unittest.main()

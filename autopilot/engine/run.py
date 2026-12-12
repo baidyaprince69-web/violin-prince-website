@@ -3105,36 +3105,36 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "description": "violin bow rosin static friction stick slip bowed string physics",
                 "reference_urls": [
                         {
-                                "title": "The Bowed String (Violin)",
-                                "url": "https://www.physics.mcgill.ca/~hilke/232/232.html"
+                                "title": "Enhanced Tribological Modelling of Violin Rosin",
+                                "url": "https://link.springer.com/article/10.1007/s11249-025-02062-4"
                         }
                 ],
                 "deterministic_fallback": {
                         "content_origin": "curated_deterministic_evergreen_explainer",
                         "allowed_publisher_domains": [
-                                "mcgill.ca"
+                                "springer.com"
                         ],
-                        "reference_attribution": "McGill University, PHYS 232: Heat and Waves, The Bowed String (Violin).",
-                        "core_claim": "Rosin on violin bow hair creates static friction that repeatedly grips and releases the string, sustaining its bowed vibration.",
-                        "hook": "How does rosin help a violin bow make sound?",
+                        "reference_attribution": "Jim Woodhouse and Paul Galluzzo, Enhanced Tribological Modelling of Violin Rosin, Tribology Letters 73 (2025).",
+                        "core_claim": "Rosin coats violin bow hairs to manipulate friction at the bow-string contact, where the bowed string produces stick-slip vibration.",
+                        "hook": "Why does a violin bow need rosin?",
                         "narration_sentences": [
-                                "How does rosin help a violin bow make sound?",
-                                "Rosin gives the bow hair a high level of grip.",
-                                "The string slips when tension overcomes that friction.",
-                                "It sticks again and keeps the string moving."
+                                "Why does a violin bow need rosin?",
+                                "Rosin coats the bow hairs to change friction against the string.",
+                                "A bowed violin string executes repeated stick-slip vibration.",
+                                "Researchers model the motion of a bowed violin string."
                         ],
                         "narration_evidence": [
                                 {
                                         "sentence_number": 2,
-                                        "quote": "high value of static friction"
+                                        "quote": "coating the hairs of the bow with rosin"
                                 },
                                 {
                                         "sentence_number": 3,
-                                        "quote": "restoring force due to the string tension is greater than the static friction"
+                                        "quote": "executes stick–slip vibration of one kind"
                                 },
                                 {
                                         "sentence_number": 4,
-                                        "quote": "is caught and \"sticks\" to the bow"
+                                        "quote": "motion of a bowed violin string"
                                 }
                         ],
                         "scenes": [
@@ -3252,25 +3252,25 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                         ],
                         "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 13.6: Dynamic Range Compression.",
                         "core_claim": "Audio compression reduces dynamic range by turning down loud passages relative to quieter passages, with threshold and ratio controlling the reduction.",
-                        "hook": "Why do music recordings use compression?",
+                        "hook": "Why do modern music recordings use compression?",
                         "narration_sentences": [
-                                "Why do music recordings use compression?",
-                                "Compression in music recordings turns down louder passages relative to quieter passages.",
-                                "Below its threshold, the signal passes through unchanged.",
-                                "Ratio controls how much input growth appears in output."
+                                "Why do modern music recordings use compression?",
+                                "A compressor turns down loud passages relative to quieter ones.",
+                                "It can keep a vocal at a consistent level within a mix.",
+                                "That reduces the recording's dynamic range."
                         ],
                         "narration_evidence": [
                                 {
                                         "sentence_number": 2,
-                                        "quote": "turning down the loud passages"
+                                        "quote": "turning down the loud passages relative to the quiet ones"
                                 },
                                 {
                                         "sentence_number": 3,
-                                        "quote": "below the threshold pass through unchanged"
+                                        "quote": "keeping a vocal at a consistent level within a mix"
                                 },
                                 {
                                         "sentence_number": 4,
-                                        "quote": "every R dB of increase in the input level produces only 1 dB"
+                                        "quote": "A compressor reduces this range"
                                 }
                         ],
                         "scenes": [
