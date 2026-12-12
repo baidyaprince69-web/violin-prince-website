@@ -3373,36 +3373,36 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "description": "music theory melodic sequence motive repeated interval patterns transposed pitch level",
                 "reference_urls": [
                         {
-                                "title": "Uniform Information Density in Music",
-                                "url": "https://mtosmt.org/issues/mto.19.25.2/mto.19.25.2.temperley.php"
+                                "title": "25. Diatonic Descending-fifth Sequences",
+                                "url": "https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/25-diatonic-descending-fifth-sequences/"
                         }
                 ],
                 "deterministic_fallback": {
                         "content_origin": "curated_deterministic_evergreen_explainer",
                         "allowed_publisher_domains": [
-                                "mtosmt.org"
+                                "geneseo.edu"
                         ],
-                        "reference_attribution": "David Temperley, Music Theory Online, Uniform Information Density in Music, Section 5.1.",
-                        "core_claim": "A musical sequence repeats an interval pattern at a shifted pitch level, often preserving the diatonic intervals within the pattern.",
-                        "hook": "Why does a melody repeat its shape at another pitch?",
+                        "reference_attribution": "Andre Mount, Fundamentals, Function, and Form, Chapter 25: Diatonic Descending-fifth Sequences, SUNY Geneseo.",
+                        "core_claim": "A musical sequence repeats a melodic or harmonic pattern at different but predictable pitch levels.",
+                        "hook": "Why does melody repeat at a new pitch level?",
                         "narration_sentences": [
-                                "Why does a melody repeat its shape at another pitch?",
-                                "A composer shifts an interval pattern along the scale.",
-                                "The pattern keeps its diatonic intervals through the shift.",
-                                "This repeated pattern is called a sequence."
+                                "Why does melody repeat at a new pitch level?",
+                                "A melodic pattern returns at higher or lower pitch levels.",
+                                "Each repetition shifts its familiar shape to another level.",
+                                "This repeated design is called a sequence."
                         ],
                         "narration_evidence": [
                                 {
                                         "sentence_number": 2,
-                                        "quote": "shifted along the diatonic scale"
+                                        "quote": "successively higher or lower pitch levels"
                                 },
                                 {
                                         "sentence_number": 3,
-                                        "quote": "preserves the diatonic intervals within the pattern"
+                                        "quote": "pitch level of each repetition"
                                 },
                                 {
                                         "sentence_number": 4,
-                                        "quote": "The term “sequence” is often used to describe such patterns"
+                                        "quote": "patterning is called a sequence"
                                 }
                         ],
                         "scenes": [
