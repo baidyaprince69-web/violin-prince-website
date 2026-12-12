@@ -3113,18 +3113,18 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "content_origin": "curated_deterministic_evergreen_explainer",
                 "allowed_publisher_domains": ["phys.unsw.edu.au"],
                 "reference_attribution": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics.",
-                "core_claim": "The strings alone make little sound; the bridge transfers their vibration to the violin body, which radiates sound into the surrounding air.",
+                "core_claim": "The string alone makes little sound; the violin's bridge and body transmit its vibrational energy into the air as sound.",
                 "hook": "Why does a violin need its wooden body?",
                 "narration_sentences": [
                     "Why does a violin need its wooden body?",
-                    "The strings themselves make very little noise.",
-                    "The bridge transfers string vibration into the violin body.",
-                    "Its wooden body turns that movement into the sound we hear."
+                    "A string on its own makes very little sound.",
+                    "The violin's bridge and body transfer its vibration.",
+                    "That energy reaches the surrounding air as audible sound waves."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "The strings themselves make hardly any noise"},
-                    {"sentence_number": 3, "quote": "The bridge transfers some of the energy of vibration"},
-                    {"sentence_number": 4, "quote": "vibration of the air around the instrument"}
+                    {"sentence_number": 2, "quote": "string on its own makes little sound"},
+                    {"sentence_number": 3, "quote": "bridge and body of the violin"},
+                    {"sentence_number": 4, "quote": "vibrational energy of the string into the air as sound"}
                 ],
                 "scenes": [
                     {
