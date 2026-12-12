@@ -479,7 +479,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             engine.narration_word_count(item["quote"])
             for item in plan["narration_evidence"]
         )
-        self.assertEqual(quoted_words, 24)
+        self.assertEqual(quoted_words, 23)
         self.assertLessEqual(quoted_words, 25)
 
 
@@ -1336,13 +1336,13 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         music_spec = music_seed["deterministic_fallback"]
         self.assertEqual(
             music_seed["reference_urls"][0]["url"],
-            "https://link.springer.com/article/10.1007/s11249-025-02062-4",
+            "https://www.phys.unsw.edu.au/jw/violintro.html",
         )
-        self.assertEqual(music_spec["allowed_publisher_domains"], ["springer.com"])
+        self.assertEqual(music_spec["allowed_publisher_domains"], ["phys.unsw.edu.au"])
         music_excerpt = (
-            "coating the hairs of the bow with rosin ... "
-            "executes stick–slip vibration of one kind ... "
-            "motion of a bowed violin string"
+            "The strings themselves make hardly any noise ... "
+            "The bridge transfers some of the energy of vibration ... "
+            "vibration of the air around the instrument"
         )
         music_quotes = [item["quote"] for item in music_spec["narration_evidence"]]
         self.assertTrue(all(quote in music_excerpt for quote in music_quotes))
