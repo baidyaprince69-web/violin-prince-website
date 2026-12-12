@@ -112,16 +112,18 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
             separation = json.loads(
                 (bundle / "separation-report.json").read_text(encoding="utf-8")
             )
+            approval = json.loads(
+                (bundle / "production-approval.json").read_text(encoding="utf-8")
+            )
+            current_quality_hash = full_body_evidence_sha256(
+                bundle / "full-body-performance-report.json"
+            )
 
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(template["status"], "pending_creator_review")
         self.assertFalse(template["creator_approved"])
         self.assertEqual(template["bundle_sha256"], result["bundle_sha256"])
-        self.assertEqual(
-            template["quality_report_sha256"],
-            full_body_evidence_sha256(bundle / "full-body-performance-report.json"),
-        )
-        approval = json.loads((bundle / "production-approval.json").read_text(encoding="utf-8"))
+        self.assertEqual(template["quality_report_sha256"], current_quality_hash)
         self.assertEqual(approval["status"], "pending_creator_review")
         self.assertFalse(approval["creator_approved"])
         self.assertTrue(all(value is False for value in approval["review"].values()))
@@ -152,6 +154,7 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
             separation = json.loads(
                 (bundle / "separation-report.json").read_text(encoding="utf-8")
             )
+            bundle_hash_after_finalize = rig_bundle_sha256(bundle)
 
         self.assertEqual(result["status"], "approved")
         self.assertEqual(report["premium_character_quality_gate"]["status"], "passed")
@@ -160,7 +163,7 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
         self.assertEqual(report["creator_visual_review"]["status"], "approved")
         self.assertEqual(separation["status"], "approved_for_production")
         self.assertFalse(separation["needs_visual_review"])
-        self.assertEqual(rig_bundle_sha256(bundle), result["bundle_sha256"])
+        self.assertEqual(bundle_hash_after_finalize, result["bundle_sha256"])
 
     def test_stale_asset_hash_cannot_unlock_full_body_quality_gate(self):
         with tempfile.TemporaryDirectory() as temporary:
