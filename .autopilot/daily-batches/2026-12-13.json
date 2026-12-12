@@ -13,7 +13,7 @@
       "production_date": "2026-12-13",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No distinct curated evergreen reference topic remains for production-tech."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
     },
     {
       "production_date": "2026-12-13",

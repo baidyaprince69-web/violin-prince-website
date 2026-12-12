@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 15,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-12T12:58:54.762921+00:00",
+  "progress_updated_at": "2026-12-12T12:59:01.576445+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -37,11 +37,13 @@
   "verified_story_group_count": 2,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -418,9 +420,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_EBC26A87BB409427: host=physics.mcgill.ca, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "20d0ca9ab1021f0cf1685abe9a3f38dc334360f6cfec43dc400d6d1b1c893dc1"
+  "batch_sha256": "4c9006a9e2cae3840b48c542fa4d355326e9dd29f46b8e5c07aea15e9f5c836e"
 }
