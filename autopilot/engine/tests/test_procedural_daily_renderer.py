@@ -190,10 +190,15 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             original = rig_bundle_sha256(root)
 
             report_path = root / "full-body-performance-report.json"
+            original_evidence = full_body_evidence_sha256(report_path)
             report = json.loads(report_path.read_text(encoding="utf-8"))
             report["premium_character_quality_gate"]["status"] = "passed"
             report["premium_character_quality_gate"]["release_blockers"] = []
+            report["creator_visual_review"] = {"status": "approved"}
+            report["visual_review_required"] = False
+            report["status"] = "creator_approved_full_body_performance_rig_ready_for_production"
             report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(full_body_evidence_sha256(report_path), original_evidence)
 
             separation_path = root / "separation-report.json"
             separation = json.loads(separation_path.read_text(encoding="utf-8"))
@@ -205,6 +210,10 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             separation["mean_confidence"] = {"body_mean": 0.50}
             separation_path.write_text(json.dumps(separation), encoding="utf-8")
             self.assertNotEqual(rig_bundle_sha256(root), original)
+
+            report["finger_segment_quality"] = {"chain_count": 3}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertNotEqual(full_body_evidence_sha256(report_path), original_evidence)
 
     def test_full_body_approval_requires_upper_body_and_head_review_fields(self):
         with tempfile.TemporaryDirectory() as temporary:
