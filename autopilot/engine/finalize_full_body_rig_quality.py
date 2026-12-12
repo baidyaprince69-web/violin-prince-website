@@ -185,6 +185,14 @@ def finalize_full_body_rig_quality(
     blockers = _structural_blockers(bundle, character, report)
     approval: dict[str, Any] | None = None
     approval_present = approval_path.is_file()
+    if not approval_present:
+        # Keep the approval path present in the review artifact, but non-authorizing.
+        # A later creator-reviewed record may replace this exact template.
+        approval_path.write_text(
+            json.dumps(template, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        approval_present = True
     if approval_present:
         try:
             approval = json.loads(approval_path.read_text(encoding="utf-8"))
