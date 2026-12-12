@@ -348,6 +348,47 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 {"group_id": "BAD", "sources": [source]},
             )
 
+    def test_curated_quote_rejection_reports_the_failed_quote_and_article_excerpt(self):
+        seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        seed = dict(seed)
+        specification = dict(seed["deterministic_fallback"])
+        evidence = [dict(item) for item in specification["narration_evidence"]]
+        evidence[0]["quote"] = "This unique quotation is deliberately absent from the article."
+        specification["narration_evidence"] = evidence
+        seed["deterministic_fallback"] = specification
+        body = (
+            "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
+            "The post is not fixed into position, but held in place by friction. "
+            "This allows for small adjustments in position and tightness, and makers set great store by such "
+            "adjustments when tweaking the sound and playing properties of the instrument."
+        )
+        source = {
+            "source_id": "EUPHONICS_SOUNDPOST_DIAGNOSTIC",
+            "title": "7.6 Tonal adjustment in the violin: the soundpost",
+            "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+            "publisher_domain": "euphonics.org",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "link_type": "publisher_article",
+            "evidence_text": body,
+        }
+        group = {
+            "group_id": "EVERGREEN_EUPHONICS_DIAGNOSTIC",
+            "topic_hint": seed["topic"],
+            "publisher_families": [engine.publisher_family_domain("euphonics.org")],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+
+        with self.assertRaisesRegex(
+            generator.GlobalDirectorBatchError,
+            "sentence=2.*This unique quotation.*evidence_excerpt=",
+        ):
+            generator.build_curated_deterministic_evergreen_plan(
+                "music-secrets", "2026-12-13", seed, group
+            )
+
+
     def test_curated_deterministic_fallback_only_handles_editorial_skip_or_outage(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         self.assertTrue(generator._can_use_curated_deterministic_seed_fallback(
