@@ -210,10 +210,10 @@ class DailyPlanEvidenceTests(unittest.TestCase):
         self.assertIn("EXPECTED_PLAN_SHA256:", workflow)
         self.assertIn("EXPECTED_NARRATION_SHA256:", workflow)
 
-    def test_narration_contract_accepts_a_flexible_word_range(self):
+    def test_narration_contract_matches_private_qwen3_exact_word_and_sentence_limits(self):
         script_35 = (
             "Could your room change your violin mix? "
-            "Audient adds RoomTune correction to its iD interfaces. "
+            "Audient adds RoomTune to its iD interfaces. "
             "It measures the room and adjusts the signal reaching monitors. "
             "Its DSP runs EQ, compression and reverb with no latency."
         )
@@ -221,7 +221,7 @@ class DailyPlanEvidenceTests(unittest.TestCase):
         self.assertEqual(daily.engine.narration_word_count(script_35), 35)
         self.assertEqual(daily.engine.narration_word_count(script_36), 36)
         self.assertEqual(daily.engine.narration_validation_error(script_35), "")
-        self.assertEqual(daily.engine.narration_validation_error(script_36), "")
+        self.assertIn("exactly 35", daily.engine.narration_validation_error(script_36))
 
     def test_presenter_workflow_flag_enables_daily_plans(self):
         plan = {"scenes": []}
@@ -416,7 +416,7 @@ class EvergreenSingleReferencePreflightTests(unittest.TestCase):
         script = (
             "Why does the violin sound change? "
             "The soundpost connects the violin's front and back plates. "
-            "It transfers vibrations through the wooden body of the instrument. "
+            "It transfers vibrations through the wooden violin body of the instrument. "
             "Its position influences the instrument's acoustic response and sound."
         )
         return {
