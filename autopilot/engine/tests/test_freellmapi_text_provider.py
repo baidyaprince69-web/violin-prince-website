@@ -33,10 +33,18 @@ class FreeLLMAPITextProviderTests(unittest.TestCase):
                 "auto",
             ],
         )
-        # The Master Director keeps its existing bounded route order.
+        # The Master Director also exhausts every catalog-verified direct route.
         self.assertEqual(
             provider._model_candidates(model_ids),
-            ["kilo-auto/free", "meta/muse-ember-1.1:free", "auto"],
+            [
+                "kilo-auto/free",
+                "meta/muse-ember-1.1:free",
+                "recursive/flint-v1.1:free",
+                "reflection/beam-contributor",
+                "liquid/lfm-3-1.7b:free",
+                "particle-ai/particle-1:free",
+                "auto",
+            ],
         )
 
     def _payload(self):

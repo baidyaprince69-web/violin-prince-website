@@ -122,12 +122,12 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             "finish_reason": "stop",
             "message": {"content": json.dumps(self._plan())},
         }]}, {"x-routed-via": "google/gemini-pro"})
-        calls, mocked = self._mock_request([response, response, response])
+        calls, mocked = self._mock_request([response, response, response, response])
         with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
              patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}):
             with self.assertRaisesRegex(FreeLLMAPIError, "All FreeLLMAPI Director model candidates"):
                 generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), 4)
 
     def test_refuses_provider_credentials_in_gateway_configuration(self):
         config = json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -143,6 +143,32 @@ class FreeLLMAPIProviderTests(unittest.TestCase):
             with self.assertRaisesRegex(FreeLLMAPIError, "loopback"):
                 generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
 
+
+    def test_director_tries_next_direct_free_model_after_rate_limit_and_empty_response(self):
+        plan_text = json.dumps(self._plan())
+        responses = [
+            (429, {"error": {"message": "rate limited"}}, {}),
+            (200, {"choices": [{
+                "finish_reason": "stop",
+                "message": {"content": ""},
+            }]}, {"x-routed-via": "kilo/example/model-a:free"}),
+            (200, {"choices": [{
+                "finish_reason": "stop",
+                "message": {"content": plan_text},
+            }]}, {"x-routed-via": "kilo/example/model-b:free"}),
+        ]
+        calls, mocked = self._mock_request(responses)
+        with patch.object(provider, "_post_chat_completion", side_effect=mocked), \
+             patch.object(provider, "build_director_request", return_value={"system": "system", "user": "user"}), \
+             patch.object(provider, "require_valid_director_plan", side_effect=lambda value: value):
+            result = generate_director_plan({"topic": "test", "title": "test", "narration_script": "test"})
+
+        self.assertEqual(
+            [call["model"] for call in calls],
+            ["kilo-auto/free", "example/model-a:free", "example/model-b:free"],
+        )
+        self.assertEqual(result["_director_provider"]["model"], "example/model-b:free")
+        self.assertEqual(result["_director_provider"]["routed_via"], "kilo/example/model-b:free")
 
     def test_director_uses_one_shared_deadline_across_all_fallback_models(self):
         responses = [
