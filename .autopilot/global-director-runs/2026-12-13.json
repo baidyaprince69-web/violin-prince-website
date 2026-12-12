@@ -41,18 +41,23 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 15,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-12T13:09:56.352501+00:00",
+  "progress_updated_at": "2026-12-12T13:13:50.702096+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 54,
+  "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 4,
-  "selected_story_group_ids": [],
-  "completed_slot_ids": [
-    "music-secrets"
+  "verified_story_group_count": 5,
+  "selected_story_group_ids": [
+    "CURATED_FED04DC7BD96"
   ],
-  "ready_slots": [],
+  "completed_slot_ids": [
+    "music-secrets",
+    "production-tech"
+  ],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -380,6 +385,12 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "13.6 Dynamic range compression",
+      "url": "https://www.cs.cmu.edu/~15322/book/ch13/06.html",
+      "publisher_domain": "cs.cmu.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -522,6 +533,25 @@
           "published_at": "Fri, 11 Dec 2026 11:14:45 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_FED04DC7BD96",
+      "topic_hint": "How audio compression reduces the gap between loud and quiet music passages",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_EE109EE1396883F9"
+      ],
+      "publisher_families": [
+        "cmu.edu"
+      ],
+      "sources": [
+        {
+          "title": "13.6 Dynamic range compression",
+          "url": "https://www.cs.cmu.edu/~15322/book/ch13/06.html",
+          "publisher_domain": "cs.cmu.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -529,9 +559,23 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_354C5B4D6C83AB1B: host=link.springer.com, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "7d35eb4903078d3bf72edc0d274dd5c8aff723428e131f713e42877c453e7586"
+  "batch_sha256": "ef3c42009e7c4f44a1d24079d99a322b61c89c1631d5a7407bf90a40a1b535b8"
 }
