@@ -6,7 +6,7 @@
     {
       "production_date": "2026-12-13",
       "slot_id": "music-secrets",
-      "slot_status": "ready",
+      "slot_status": "blocked",
       "story_type": "violin_physics",
       "topic": "Why violin makers fine-tune soundpost contact to alter tone and response",
       "title": "Why Soundpost Contact Affects Violin Tone",
@@ -734,7 +734,8 @@
           "topic": "Why violin makers fine-tune soundpost contact to alter tone and response",
           "narration_script": "Why do violin makers carefully adjust the hidden soundpost? A typical soundpost is a cylinder of spruce, fitted between plates. Friction keeps the post firmly in place. Careful adjustments can change sound and playing properties."
         }
-      }
+      },
+      "blocked_reason": "Previously ready narration is incompatible with the current private Qwen3 voice contract; the slot must be regenerated. the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-13",
@@ -1469,7 +1470,7 @@
     {
       "production_date": "2026-12-13",
       "slot_id": "melody-stories",
-      "slot_status": "ready",
+      "slot_status": "blocked",
       "story_type": "melody_and_composition",
       "topic": "How a short melodic idea becomes a sequence at another pitch level",
       "title": "How Melodies Build Musical Sequences",
@@ -2191,7 +2192,8 @@
           "topic": "How a short melodic idea becomes a sequence at another pitch level",
           "narration_script": "Why does melody repeat at a new pitch level? A melodic pattern returns at higher or lower pitch levels. Each repetition shifts its familiar shape to another level. This repeated design is called a sequence."
         }
-      }
+      },
+      "blocked_reason": "Previously ready narration is incompatible with the current private Qwen3 voice contract; the slot must be regenerated. the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-13",
