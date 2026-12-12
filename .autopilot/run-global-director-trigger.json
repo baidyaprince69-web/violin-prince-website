@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-6-with-evidence-diagnostics",
+  "request_id": "daily-batch-2026-12-12-attempt-7-euphonics-bass-response",
   "production_date": "2026-12-13",
-  "requested_at_ist": "2026-12-12T19:10:17.575+05:30",
+  "requested_at_ist": "2026-12-12T19:34:38.527+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #227",
-  "attempt": 6,
-  "retry_reason": "Retry only the blocked December 13 Music Secrets slot while preserving the already-ready Production Tech and Melody Stories plans. The approved UNSW violin-acoustics source and opening-summary quotations are now in main; PR #227 adds bounded failure diagnostics without weakening exact-substring verification. If any exact quote still fails, persist the sentence number, source ID, attempted quote, extracted evidence character count and first 420 characters of the verified publisher excerpt in the blocked reason so the source mismatch is immediately identifiable. Keep the Real Performance slot creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is present; do not substitute generated audio or imagery. Preserve the 35-word narration contract, exact publisher checks, minimum quote length, aggregate quote limit <=25 words, topic uniqueness, editorial quality and every visual, character and creator-approval gate. Prepare plans only; no rendering, upload or publishing."
+  "source": "Creator NEXT recovery after merged PR #228",
+  "attempt": 7,
+  "retry_reason": "Retry only the blocked December 13 slots. Keep the ready Production Tech and Melody Stories plans from the latest completed batch unchanged. Music Secrets now has a third evergreen candidate, 'How the violin soundpost supports low-frequency sound radiation and bass response', using the direct Euphonics soundpost article whose supporting passages are in the opening article paragraphs: 'force from a vibrating string acts on the body', 'low-frequency sound radiation will be stronger', and 'improve the bass response of the violin'. This third topic should be selected after the earlier soundpost-friction and UNSW bridge/body topics have been used. Preserve exact-substring evidence verification, the 35-word narration contract, aggregate quotation limit <=25 words, direct article verification, publisher authority, topic uniqueness, creative quality and all visual, character, and creator-approval gates. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is present; do not substitute generated audio or imagery. Prepare plans only; no rendering, upload or publishing."
 }
