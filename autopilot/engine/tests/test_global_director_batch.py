@@ -711,6 +711,164 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertIn("no run ledger", record["recovery_reason"])
 
 
+    def test_recovery_invalidates_stale_qwen3_ready_plans_but_preserves_compatible_slots(self):
+        batch_path = self._batch_path()
+        batch_path.parent.mkdir(parents=True)
+        stale_music_script = (
+            "Why do violin makers carefully adjust the hidden soundpost? "
+            "A typical soundpost is a cylinder of spruce, fitted between plates. "
+            "Friction keeps the post firmly in place. "
+            "Careful adjustments can change sound and playing properties."
+        )
+        compatible_tech_script = (
+            "Why do modern music recordings use compression? "
+            "A compressor turns down loud passages relative to quieter ones. "
+            "It can keep a vocal at a consistent level within a mix. "
+            "That reduces the recording's dynamic range."
+        )
+        plans = [
+            {
+                "production_date": "2026-12-04",
+                "slot_id": "music-secrets",
+                "slot_status": "ready",
+                "title": "Old soundpost plan",
+                "topic": "Old soundpost topic",
+                "narration_script": stale_music_script,
+                "narration_sentences": engine.narration_sentences(stale_music_script),
+                "source_group": {"group_id": "OLD_MUSIC_GROUP"},
+                "sources": [],
+            },
+            {
+                "production_date": "2026-12-04",
+                "slot_id": "production-tech",
+                "slot_status": "ready",
+                "title": "Existing compression plan",
+                "topic": "Existing compression topic",
+                "narration_script": compatible_tech_script,
+                "narration_sentences": engine.narration_sentences(compatible_tech_script),
+                "source_group": {"group_id": "VALID_TECH_GROUP"},
+                "sources": [],
+            },
+            {
+                "production_date": "2026-12-04",
+                "slot_id": "melody-stories",
+                "slot_status": "blocked",
+                "blocked_reason": "Previous melody plan did not pass.",
+            },
+            {
+                "production_date": "2026-12-04",
+                "slot_id": "real-performance",
+                "slot_status": "blocked",
+                "blocked_reason": "Creator recording not available.",
+            },
+        ]
+        batch_path.write_text(json.dumps({
+            "schema_version": 1,
+            "production_date": "2026-12-04",
+            "plans": plans,
+        }), encoding="utf-8")
+
+        ledger_path = self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json"
+        ledger_path.parent.mkdir(parents=True)
+        ledger_path.write_text(json.dumps({
+            "status": "completed_with_blocked_slots",
+            "attempt_number": 9,
+            "story_groups": [
+                {
+                    "group_id": "OLD_MUSIC_GROUP",
+                    "topic_hint": "Old violin soundpost story hint",
+                },
+                {
+                    "group_id": "VALID_TECH_GROUP",
+                    "topic_hint": "Existing audio compression story hint",
+                },
+            ],
+            "slots": [
+                {"slot_id": "music-secrets", "status": "ready", "source_group_id": "OLD_MUSIC_GROUP"},
+                {"slot_id": "production-tech", "status": "ready", "source_group_id": "VALID_TECH_GROUP"},
+            ],
+        }), encoding="utf-8")
+
+        fresh_group = {
+            "group_id": "FRESH_MUSIC_GROUP",
+            "topic_hint": "Fresh violin soundpost friction acoustics",
+            "sources": [],
+        }
+        fresh_script = (
+            "Why does violin wood shape tone? "
+            "The spruce soundpost links the violin's top and back plates. "
+            "Friction alone holds the spruce post securely between the plates. "
+            "Small adjustments can influence violin tone and playing response."
+        )
+        recent_topics_seen = []
+
+        def build_fresh_music(slot_id, production_date, research_items, story_groups, recent_topics, now):
+            recent_topics_seen.extend(recent_topics)
+            return {
+                "production_date": production_date,
+                "slot_id": slot_id,
+                "slot_status": "ready",
+                "title": "Freshly rebuilt soundpost plan",
+                "topic": "Fresh soundpost topic",
+                "core_claim": "A violin soundpost is held by friction and can be adjusted.",
+                "narration_script": fresh_script,
+                "narration_sentences": engine.narration_sentences(fresh_script),
+                "source_group": {"group_id": "FRESH_MUSIC_GROUP"},
+                "sources": [],
+            }
+
+        def fixture_director(plan, *, production_date, slot_id):
+            return {
+                "schema_version": 2,
+                "render_mode": "procedural_2d",
+                "_director_provider": {
+                    "provider": "freellmapi",
+                    "contract_version": DIRECTOR_CONTRACT_VERSION,
+                    "routed_via": "kilo",
+                },
+                "storyboard": {
+                    "duration_seconds": 24,
+                    "shots": [{"id": f"{slot_id}-shot-{index}"} for index in range(8)],
+                },
+            }
+
+        with (
+            patch.object(engine, "all_researched_topics", return_value=[]),
+            patch.object(engine, "research", return_value=[{"title": "Fresh violin soundpost research lead"}]),
+            patch.object(
+                engine, "discover_source_first_story_groups", return_value=[fresh_group]
+            ),
+            patch.object(generator, "_build_ready_plan", side_effect=build_fresh_music),
+            patch.object(generator, "_director_for_plan", side_effect=fixture_director),
+            patch.object(engine, "generate_evergreen_story_seed", side_effect=engine.PipelineError("No new melody seed available.")),
+            patch.object(engine, "curated_evergreen_story_seeds", return_value=[]),
+            patch.object(
+                generator, "_performance_recording_path",
+                return_value=self.root / "missing-creator-take.wav",
+            ),
+        ):
+            result = generator.build_global_director_batch(
+                self.root, production_date="2026-12-04", now=self.now, dry_run=True
+            )
+
+        self.assertEqual(result["status"], "completed_with_blocked_slots")
+        self.assertEqual(result["ready_slots"], 2)
+        self.assertEqual(result["blocked_slots"], ["melody-stories", "real-performance"])
+        self.assertNotIn("Old violin soundpost story hint", recent_topics_seen)
+        self.assertIn("Existing audio compression story hint", recent_topics_seen)
+        self.assertEqual(engine.narration_validation_error(fresh_script), "")
+        final_plans = {
+            item["slot_id"]: item
+            for item in load_daily_batch(batch_path, expected_date="2026-12-04")
+        }
+        self.assertEqual(final_plans["music-secrets"]["title"], "Freshly rebuilt soundpost plan")
+        self.assertEqual(final_plans["production-tech"]["title"], "Existing compression plan")
+        self.assertEqual(final_plans["production-tech"]["slot_status"], "ready")
+        self.assertEqual(
+            json.loads(ledger_path.read_text(encoding="utf-8"))["attempt_number"],
+            10,
+        )
+
     def test_retry_keeps_unselected_research_leads_but_excludes_verified_story_groups(self):
         batch_path = self._batch_path()
         batch_path.parent.mkdir(parents=True)
@@ -839,7 +997,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "slot_status": "ready",
             "title": "A previously completed violin explainer",
             "topic": "A distinct verified topic already completed",
-            "narration_script": "A short validated narration for this completed slot.",
+            "narration_script": "Why does violin wood shape tone? The spruce soundpost links the violin's top and back plates. Friction alone holds the spruce post securely between the plates. Small adjustments can influence violin tone and playing response.",
             "source_group": {"group_id": "PREVIOUSLY_READY_GROUP"},
             "sources": [],
         }
@@ -927,7 +1085,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "slot_status": "ready",
                 "title": f"Story for {slot_id}",
                 "topic": f"Independent verified topic {slot_id}",
-                "narration_script": "A validated four sentence narration for this story.",
+                "narration_script": "Why does violin wood shape tone? The spruce soundpost links the violin's top and back plates. Friction alone holds the spruce post securely between the plates. Small adjustments can influence violin tone and playing response.",
                 "source_group": {"group_id": group["group_id"]},
                 "sources": [],
             }

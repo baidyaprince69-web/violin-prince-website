@@ -1002,6 +1002,8 @@ def build_global_director_batch(
     existing_plans: list[dict[str, Any]] = []
     recovery_reason = ""
 
+    invalidated_slot_ids: set[str] = set()
+    invalidated_group_ids: set[str] = set()
     if batch_path.exists():
         try:
             existing_batch_payload = json.loads(batch_path.read_text(encoding="utf-8"))
@@ -1015,6 +1017,32 @@ def build_global_director_batch(
                 "ready_slots": 0,
                 "reason": "The existing batch failed its contract and was preserved for manual reconciliation: " + str(exc)[:500],
             }
+
+        # A ready marker is not permanent approval. Revalidate retained scripts
+        # whenever the voice contract changes, so old plans cannot bypass the
+        # current private Qwen3 constraints during blocked-slot recovery.
+        for existing_plan in existing_plans:
+            if existing_plan.get("slot_status", "ready") != "ready":
+                continue
+            narration_issue = engine.narration_validation_error(
+                str(existing_plan.get("narration_script") or "")
+            )
+            if not narration_issue:
+                continue
+            slot_id = str(existing_plan.get("slot_id") or "")
+            group_id = str(
+                (existing_plan.get("source_group") or {}).get("group_id") or ""
+            )
+            existing_plan["slot_status"] = "blocked"
+            existing_plan["blocked_reason"] = (
+                "Previously ready narration is incompatible with the current private Qwen3 voice contract; "
+                "the slot must be regenerated. " + narration_issue
+            )
+            invalidated_slot_ids.add(slot_id)
+            if group_id:
+                invalidated_group_ids.add(group_id)
+        if invalidated_slot_ids:
+            existing_batch_payload["plans"] = existing_plans
 
         ready_count = sum(1 for item in existing_plans if item.get("slot_status", "ready") == "ready")
         blocked_count = len(SLOT_CATALOG) - ready_count
@@ -1051,11 +1079,19 @@ def build_global_director_batch(
                     "production_date": production_date,
                     "reason": "The existing run ledger is not a completed or safely interrupted attempt; refusing to replace its batch.",
                 }
-            recovery_reason = (
-                "Retry only unfinished slots from an interrupted Global Director attempt; existing ready slots are retained."
-                if previous_status == "interrupted"
-                else "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained."
-            )
+            if invalidated_slot_ids:
+                invalidated_names = ", ".join(sorted(invalidated_slot_ids))
+                recovery_reason = (
+                    "Revalidate existing ready plans against the current private Qwen3 narration contract; "
+                    "preserve compatible ready slots and regenerate invalidated/blocked slots: "
+                    + invalidated_names + "."
+                )
+            else:
+                recovery_reason = (
+                    "Retry only unfinished slots from an interrupted Global Director attempt; existing compatible ready slots are retained."
+                    if previous_status == "interrupted"
+                    else "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained."
+                )
         elif ready_count:
             return {
                 "status": "existing_batch_preserved",
@@ -1067,6 +1103,8 @@ def build_global_director_batch(
             recovery_reason = "The existing batch contains no ready slots and has no run ledger; retrying its blocked slots with fresh research."
 
         batch = existing_batch_payload
+        if invalidated_slot_ids:
+            batch["plans"] = existing_plans
     else:
         if run_path.exists():
             return {
@@ -1134,6 +1172,7 @@ def build_global_director_batch(
             if isinstance(slot, dict)
             and str(slot.get("status") or "").casefold() in {"ready", "published"}
             and str(slot.get("source_group_id") or "").strip()
+            and str(slot.get("source_group_id") or "").strip() not in invalidated_group_ids
         }
         for group in previous_run_record.get("story_groups", []):
             if not isinstance(group, dict):
