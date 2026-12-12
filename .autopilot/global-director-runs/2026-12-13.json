@@ -52,7 +52,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 19,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-12T13:29:15.499222+00:00",
+  "progress_updated_at": "2026-12-12T13:29:17.151655+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -64,9 +64,12 @@
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
-  "ready_slots": [],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -543,6 +546,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
