@@ -423,6 +423,66 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     self.assertEqual(quoted_words, 23)
 
 
+    def test_unsw_violin_body_fallback_validates_with_exact_article_evidence(self):
+        first_seed = engine.curated_evergreen_story_seeds("music-secrets")[0]
+        seed = engine.curated_evergreen_story_seeds(
+            "music-secrets", [first_seed["topic"]]
+        )[0]
+        self.assertEqual(
+            seed["reference_urls"][0]["url"],
+            "https://www.phys.unsw.edu.au/jw/violintro.html",
+        )
+        self.assertEqual(
+            seed["deterministic_fallback"]["allowed_publisher_domains"],
+            ["phys.unsw.edu.au"],
+        )
+        source = {
+            "source_id": "UNSW_VIOLIN_ACOUSTICS",
+            "title": "How does a violin work?",
+            "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+            "publisher_domain": "phys.unsw.edu.au",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "link_type": "publisher_article",
+            "evidence_text": (
+                "The strings themselves make hardly any noise. "
+                "The bridge transfers some of the energy of vibration of the string "
+                "to the body of the violin. The body of the violin serves to transmit "
+                "the vibration of the bridge into vibration of the air around the instrument."
+            ),
+        }
+        group = {
+            "group_id": "EVERGREEN_MUSIC_SECRETS_UNSW",
+            "topic_hint": seed["topic"],
+            "publisher_families": [engine.publisher_family_domain(source["publisher_domain"])],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        with patch.object(
+            generator,
+            "validate_and_enrich_plan",
+            side_effect=lambda plan, src=source: (plan, [src]),
+        ):
+            plan = generator.build_curated_deterministic_evergreen_plan(
+                "music-secrets", "2026-12-13", seed, group
+            )
+
+        self.assertEqual(engine.narration_word_count(plan["narration_script"]), 35)
+        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertEqual(engine.validate_creative_plan(plan), [])
+        self.assertEqual([item["sentence_number"] for item in plan["narration_evidence"]], [2, 3, 4])
+        self.assertTrue(all(
+            item["quote"].casefold() in source["evidence_text"].casefold()
+            for item in plan["narration_evidence"]
+        ))
+        quoted_words = sum(
+            engine.narration_word_count(item["quote"])
+            for item in plan["narration_evidence"]
+        )
+        self.assertEqual(quoted_words, 24)
+        self.assertLessEqual(quoted_words, 25)
+
+
     def test_curated_reference_leads_receive_stable_source_ids(self):
         seed = engine.curated_evergreen_story_seeds("production-tech")[0]
         leads = generator.build_curated_reference_leads(seed)
