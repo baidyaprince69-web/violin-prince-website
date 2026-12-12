@@ -23,6 +23,11 @@ def valid_approval() -> dict:
         "test_evidence": {
             "workflow_run_id": 123456,
             "workflow_status": "success",
+            "preview_only": False,
+            "test_only_audio": False,
+            "approved_narration_present": True,
+            "production_ready": True,
+            "evidence_scope": "complete_production_sample",
             "director_shot_count": 8,
             "generated_video_asset_count": 8,
             "downloaded_video_asset_count": 8,
@@ -158,6 +163,49 @@ class AnimationProductionGateTests(unittest.TestCase):
             with self.assertRaisesRegex(daily.engine.PipelineError, "Genuine-animation production blocked"):
                 daily.run_daily_plan(Path("missing-plan.json"))
             own_voice.assert_not_called()
+
+
+    def test_preview_only_sample_cannot_unlock_production(self):
+        approval = valid_approval()
+        approval["test_evidence"]["preview_only"] = True
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "animation-production-approval.json"
+            path.write_text(json.dumps(approval), encoding="utf-8")
+            blockers = animation_production_blockers(path)
+        self.assertTrue(any("Preview-only animation evidence" in item for item in blockers))
+
+    def test_test_audio_cannot_unlock_production(self):
+        approval = valid_approval()
+        approval["test_evidence"]["test_only_audio"] = True
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "animation-production-approval.json"
+            path.write_text(json.dumps(approval), encoding="utf-8")
+            blockers = animation_production_blockers(path)
+        self.assertTrue(any("test-only audio" in item for item in blockers))
+
+    def test_missing_approved_narration_blocks_production(self):
+        approval = valid_approval()
+        approval["test_evidence"]["approved_narration_present"] = False
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "animation-production-approval.json"
+            path.write_text(json.dumps(approval), encoding="utf-8")
+            blockers = animation_production_blockers(path)
+        self.assertTrue(any("approved narration" in item for item in blockers))
+
+    def test_renderer_only_evidence_cannot_unlock_production(self):
+        approval = valid_approval()
+        approval["test_evidence"]["evidence_scope"] = "animation_renderer_and_motion_verification_only"
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "animation-production-approval.json"
+            path.write_text(json.dumps(approval), encoding="utf-8")
+            blockers = animation_production_blockers(path)
+        self.assertTrue(any("complete_production_sample" in item for item in blockers))
+
+    def test_committed_preview_approval_remains_blocked(self):
+        approval_path = Path(__file__).resolve().parents[1] / "animation-production-approval.json"
+        blockers = animation_production_blockers(approval_path)
+        self.assertTrue(blockers)
+        self.assertTrue(any("Preview-only animation evidence" in item for item in blockers))
 
     def test_low_motion_coverage_is_rejected(self):
         approval = valid_approval()
