@@ -1375,6 +1375,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             recent_topics=[existing[0]["topic"], existing[1]["topic"]],
         )[0]
         self.assertEqual(
+            seed["topic"],
+            "Why violin makers fine-tune soundpost contact to alter tone and response",
+        )
+        self.assertEqual(
             seed["reference_urls"][0]["url"],
             "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
         )
@@ -1383,7 +1387,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             ["euphonics.org"],
         )
         source = {
-            "source_id": "EUPHONICS_SOUNDPOST_BASS",
+            "source_id": "EUPHONICS_SOUNDPOST_OPENING",
             "title": "7.6 Tonal adjustment in the violin: the soundpost",
             "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
             "publisher_domain": "euphonics.org",
@@ -1395,22 +1399,16 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "we now turn to the other major resource of a tone adjuster: the soundpost. "
                 "First, we need to be clear about what the soundpost is, and where it can be found. "
                 "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
-                "The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. "
-                "The main component of this oscillatory force is in the plane of bowing, so it is a lateral force. "
-                "If the violin body was as symmetrical as it looks from the outside, this lateral force would produce "
-                "antisymmetric motion of the violin top. This antisymmetric motion would not create any change in "
-                "volume of the body, and so it would not generate any monopole sound radiation. The result is that, "
-                "at low frequency when the wavelength of sound is long compared to the violin body, the sound "
-                "radiation would not be very strong. But the violin is not symmetrical when we look at the inside: "
-                "both the bassbar and the soundpost disturb the symmetry. At low frequency, we might guess that the "
-                "soundpost creates a hard point on the top plate. The motion is no longer antisymmetric, so it now "
-                "involves a change in net volume through the cycle of vibration, and the low-frequency sound "
-                "radiation will be stronger. In summary, we would expect the addition of a soundpost to improve "
-                "the bass response of the violin."
+                "It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool. "
+                "The violin maker cuts the length and the angles on the ends of the post very carefully, "
+                "so that it sits snugly against the two plates at the desired position. "
+                "The post is not fixed into position, but held in place by friction. "
+                "This allows for small adjustments in position and tightness, and makers set great store by such "
+                "adjustments when tweaking the sound and playing properties of the instrument."
             ),
         }
         group = {
-            "group_id": "EVERGREEN_EUPHONICS_SOUNDPOST_BASS",
+            "group_id": "EVERGREEN_EUPHONICS_SOUNDPOST_OPENING",
             "topic_hint": seed["topic"],
             "publisher_families": [engine.publisher_family_domain("euphonics.org")],
             "independent_publisher_count": 1,
@@ -1440,7 +1438,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             engine.narration_word_count(item["quote"])
             for item in plan["narration_evidence"]
         )
-        self.assertEqual(quoted_words, 22)
+        self.assertEqual(quoted_words, 23)
         self.assertLessEqual(quoted_words, 25)
 
 
