@@ -41,22 +41,25 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 15,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-12T13:13:50.702096+00:00",
+  "progress_updated_at": "2026-12-12T13:17:10.582248+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 55,
+  "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 5,
+  "verified_story_group_count": 6,
   "selected_story_group_ids": [
+    "CURATED_D24FB1B6963A",
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [
     "music-secrets"
@@ -391,6 +394,12 @@
       "url": "https://www.cs.cmu.edu/~15322/book/ch13/06.html",
       "publisher_domain": "cs.cmu.edu",
       "published_at": ""
+    },
+    {
+      "title": "25. Diatonic Descending-fifth Sequences",
+      "url": "https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/25-diatonic-descending-fifth-sequences/",
+      "publisher_domain": "milnepublishing.geneseo.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -552,6 +561,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_D24FB1B6963A",
+      "topic_hint": "How a short melodic idea becomes a sequence at another pitch level",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_F7CC61510A4F93CA"
+      ],
+      "publisher_families": [
+        "geneseo.edu"
+      ],
+      "sources": [
+        {
+          "title": "25. Diatonic Descending-fifth Sequences",
+          "url": "https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/25-diatonic-descending-fifth-sequences/",
+          "publisher_domain": "milnepublishing.geneseo.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -573,9 +601,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "How Melodies Build Musical Sequences",
+      "source_group_id": "CURATED_D24FB1B6963A",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ef3c42009e7c4f44a1d24079d99a322b61c89c1631d5a7407bf90a40a1b535b8"
+  "batch_sha256": "b20323b770cbe53e89e4ece8eb1bc2efaa142a3a6e420eee7bf038df4e70cac4"
 }
