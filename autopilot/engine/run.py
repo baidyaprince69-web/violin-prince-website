@@ -3152,6 +3152,64 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than an actual creator recording."
             }
         },
+        {
+            "story_type": "violin_physics",
+            "topic": "How the violin soundpost supports low-frequency sound radiation and bass response",
+            "title": "How the Violin Soundpost Shapes Bass Response",
+            "description": "violin soundpost low frequency sound radiation bass response body vibration acoustics",
+            "reference_urls": [
+                {
+                    "title": "7.6 Tonal adjustment in the violin: the soundpost",
+                    "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+                },
+                {
+                    "title": "How does a violin work?",
+                    "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["euphonics.org"],
+                "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
+                "core_claim": "The soundpost affects how the violin body responds to force from a vibrating string, helping low-frequency sound radiation and bass response.",
+                "hook": "How does a hidden soundpost help a violin sound?",
+                "narration_sentences": [
+                    "How does a hidden soundpost help a violin sound?",
+                    "The vibrating string's force reaches the body through its bridge.",
+                    "The soundpost can make low-frequency sound radiation stronger.",
+                    "It may improve the violin's low-frequency bass response."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "force from a vibrating string acts on the body"},
+                    {"sentence_number": 3, "quote": "low-frequency sound radiation will be stronger"},
+                    {"sentence_number": 4, "quote": "improve the bass response of the violin"}
+                ],
+                "scenes": [
+                    {
+                        "id": "soundpost-bass-hook",
+                        "caption": "THE HIDDEN SOUNDPOST",
+                        "image_prompt": "Vertical 9:16 premium editorial cutaway illustration of a violin showing the soundpost between the top and back plates. Highlight the bridge, soundpost and body with restrained copper light. Keep anatomy physically plausible; no dimensions, labels, text panels, fabricated measurements or watermark. Deep walnut and warm ivory palette.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "soundpost-low-frequency",
+                        "caption": "SUPPORT CHANGES BODY RESPONSE",
+                        "image_prompt": "Vertical 9:16 cinematic technical illustration showing a vibrating violin string transmitting force through the bridge into the body, with the internal soundpost connecting the plates. Suggest a stronger low-frequency body response using restrained abstract vibration contours, not a measured chart or numerical data. Physically plausible bridge and soundpost placement; no labels or software UI.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "soundpost-performance-payoff",
+                        "caption": "THE BODY RESPONDS",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow. Use a restrained amber resonance accent around the violin body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than actual creator-recorded footage."
+            }
+        },
     ],
     "production-tech": [
         {

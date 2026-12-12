@@ -1367,6 +1367,83 @@ class GlobalDirectorBatchTests(unittest.TestCase):
 
 
 
+    def test_third_music_secrets_fallback_uses_opening_euphonics_evidence(self):
+        existing = engine.curated_evergreen_story_seeds("music-secrets")
+        self.assertGreaterEqual(len(existing), 3)
+        seed = engine.curated_evergreen_story_seeds(
+            "music-secrets",
+            recent_topics=[existing[0]["topic"], existing[1]["topic"]],
+        )[0]
+        self.assertEqual(
+            seed["reference_urls"][0]["url"],
+            "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+        )
+        self.assertEqual(
+            seed["deterministic_fallback"]["allowed_publisher_domains"],
+            ["euphonics.org"],
+        )
+        source = {
+            "source_id": "EUPHONICS_SOUNDPOST_BASS",
+            "title": "7.6 Tonal adjustment in the violin: the soundpost",
+            "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+            "publisher_domain": "euphonics.org",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "link_type": "publisher_article",
+            "evidence_text": (
+                "After that lengthy discussion of the physics behind bridge adjustment on a violin, "
+                "we now turn to the other major resource of a tone adjuster: the soundpost. "
+                "First, we need to be clear about what the soundpost is, and where it can be found. "
+                "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. "
+                "The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. "
+                "The main component of this oscillatory force is in the plane of bowing, so it is a lateral force. "
+                "If the violin body was as symmetrical as it looks from the outside, this lateral force would produce "
+                "antisymmetric motion of the violin top. This antisymmetric motion would not create any change in "
+                "volume of the body, and so it would not generate any monopole sound radiation. The result is that, "
+                "at low frequency when the wavelength of sound is long compared to the violin body, the sound "
+                "radiation would not be very strong. But the violin is not symmetrical when we look at the inside: "
+                "both the bassbar and the soundpost disturb the symmetry. At low frequency, we might guess that the "
+                "soundpost creates a hard point on the top plate. The motion is no longer antisymmetric, so it now "
+                "involves a change in net volume through the cycle of vibration, and the low-frequency sound "
+                "radiation will be stronger. In summary, we would expect the addition of a soundpost to improve "
+                "the bass response of the violin."
+            ),
+        }
+        group = {
+            "group_id": "EVERGREEN_EUPHONICS_SOUNDPOST_BASS",
+            "topic_hint": seed["topic"],
+            "publisher_families": [engine.publisher_family_domain("euphonics.org")],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        with patch.object(
+            generator,
+            "validate_and_enrich_plan",
+            side_effect=lambda plan: (plan, [source]),
+        ):
+            plan = generator.build_curated_deterministic_evergreen_plan(
+                "music-secrets", "2026-12-13", seed, group
+            )
+
+        self.assertEqual(engine.narration_word_count(plan["narration_script"]), 35)
+        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertEqual(engine.validate_creative_plan(plan), [])
+        self.assertEqual(
+            [item["sentence_number"] for item in plan["narration_evidence"]],
+            [2, 3, 4],
+        )
+        self.assertTrue(all(
+            item["quote"].casefold() in source["evidence_text"].casefold()
+            for item in plan["narration_evidence"]
+        ))
+        quoted_words = sum(
+            engine.narration_word_count(item["quote"])
+            for item in plan["narration_evidence"]
+        )
+        self.assertEqual(quoted_words, 22)
+        self.assertLessEqual(quoted_words, 25)
+
+
     def test_second_evergreen_fallbacks_use_direct_sources_and_exact_bounded_quotes(self):
         music = engine.curated_evergreen_story_seeds("music-secrets")
         production = engine.curated_evergreen_story_seeds("production-tech")
