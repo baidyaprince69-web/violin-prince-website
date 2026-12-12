@@ -10,7 +10,7 @@ from finalize_full_body_rig_quality import (
     FULL_BODY_REVIEW_FIELDS,
     finalize_full_body_rig_quality,
 )
-from procedural_daily_renderer import rig_bundle_sha256
+from procedural_daily_renderer import full_body_evidence_sha256, rig_bundle_sha256
 
 
 def _build_review_candidate(root: Path) -> Path:
@@ -85,6 +85,7 @@ def _approved_record(root: Path) -> dict:
         "approved_at": "2026-12-13",
         "approval_statement": "I reviewed this exact full-body rig and approve it for the real-performance slot.",
         "bundle_sha256": rig_bundle_sha256(root),
+        "quality_report_sha256": full_body_evidence_sha256(root / "full-body-performance-report.json"),
         "approved_slots": ["real-performance"],
         "review": {
             **{field: True for field in COMMON_REVIEW_FIELDS},
@@ -193,24 +194,25 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
         self.assertTrue(any("bow-grip palm" in x for x in result["blockers"]))
         self.assertEqual(report["premium_character_quality_gate"]["status"], "blocked_pending_visual_character_qa")
 
-    def test_structural_qa_failure_blocks_even_complete_creator_signoff(self):
+    def test_stale_technical_report_hash_cannot_unlock_full_body_quality_gate(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             bundle = _build_review_candidate(root / "bundle")
-            report_path = bundle / "full-body-performance-report.json"
-            report = json.loads(report_path.read_text(encoding="utf-8"))
-            report["arm_source_alpha_intersection_bridges"]["joint_surface_layer_count"] = 3
-            report_path.write_text(json.dumps(report), encoding="utf-8")
             approval_source = root / "approval-source.json"
             approval_source.write_text(
                 json.dumps(_approved_record(bundle)), encoding="utf-8"
             )
+            report_path = bundle / "full-body-performance-report.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["arm_source_alpha_intersection_bridges"]["joint_surface_layer_count"] = 3
+            report_path.write_text(json.dumps(report), encoding="utf-8")
 
             result = finalize_full_body_rig_quality(
                 bundle, approval_source=approval_source
             )
 
         self.assertEqual(result["status"], "blocked")
+        self.assertTrue(any("does not match the technical full-body QA report" in x for x in result["blockers"]))
         self.assertTrue(any("All four exact source-alpha arm joint bridges" in x for x in result["blockers"]))
 
 
