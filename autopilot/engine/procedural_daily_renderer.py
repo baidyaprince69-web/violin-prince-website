@@ -532,18 +532,23 @@ def verify_real_performance_motion_tracks(
 
 
 def _minimum_verified_publisher_count(plan: dict[str, Any]) -> int:
-    """Match production source minimums to the already-verified story evidence mode."""
+    """Match production source minimums to the daily plan's accepted evergreen origins."""
+    supported_evergreen_origins = {
+        "ai_original_evergreen_explainer",
+        "curated_deterministic_evergreen_explainer",
+    }
+    content_origin = str(plan.get("content_origin") or "")
     declares_evergreen = (
         plan.get("evidence_mode") == "evergreen_reference"
-        or plan.get("content_origin") == "ai_original_evergreen_explainer"
+        or content_origin in supported_evergreen_origins
     )
     is_evergreen = (
         plan.get("evidence_mode") == "evergreen_reference"
-        and plan.get("content_origin") == "ai_original_evergreen_explainer"
+        and content_origin in supported_evergreen_origins
     )
     if declares_evergreen and not is_evergreen:
         raise ProceduralDailyRenderError(
-            "Evergreen rendering requires both its evidence mode and verified content origin."
+            "Evergreen rendering requires both its evidence mode and a supported verified content origin."
         )
     return 1 if is_evergreen else 2
 

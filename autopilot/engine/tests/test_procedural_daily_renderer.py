@@ -290,16 +290,26 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             "evidence_mode": "evergreen_reference",
             "content_origin": "ai_original_evergreen_explainer",
         }
+        curated_evergreen = {
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "curated_deterministic_evergreen_explainer",
+        }
         news = {
             "evidence_mode": "news",
             "content_origin": "source_verified_current_story",
         }
         self.assertEqual(_minimum_verified_publisher_count(evergreen), 1)
+        self.assertEqual(_minimum_verified_publisher_count(curated_evergreen), 1)
         self.assertEqual(_minimum_verified_publisher_count(news), 2)
         with self.assertRaisesRegex(ProceduralDailyRenderError, "requires both"):
             _minimum_verified_publisher_count({
                 "evidence_mode": "evergreen_reference",
                 "content_origin": "source_verified_current_story",
+            })
+        with self.assertRaisesRegex(ProceduralDailyRenderError, "requires both"):
+            _minimum_verified_publisher_count({
+                "evidence_mode": "news",
+                "content_origin": "curated_deterministic_evergreen_explainer",
             })
 
     def test_daily_renderer_uses_verified_story_sources_and_motion_report(self):
