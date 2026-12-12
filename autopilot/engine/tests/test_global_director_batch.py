@@ -997,7 +997,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "slot_status": "ready",
             "title": "A previously completed violin explainer",
             "topic": "A distinct verified topic already completed",
-            "narration_script": "A short validated narration for this completed slot.",
+            "narration_script": "Why does violin wood shape tone? The spruce soundpost links the violin's top and back plates. Friction alone holds the spruce post securely between the plates. Small adjustments can influence violin tone and playing response.",
             "source_group": {"group_id": "PREVIOUSLY_READY_GROUP"},
             "sources": [],
         }
@@ -1085,7 +1085,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "slot_status": "ready",
                 "title": f"Story for {slot_id}",
                 "topic": f"Independent verified topic {slot_id}",
-                "narration_script": "A validated four sentence narration for this story.",
+                "narration_script": "Why does violin wood shape tone? The spruce soundpost links the violin's top and back plates. Friction alone holds the spruce post securely between the plates. Small adjustments can influence violin tone and playing response.",
                 "source_group": {"group_id": group["group_id"]},
                 "sources": [],
             }
