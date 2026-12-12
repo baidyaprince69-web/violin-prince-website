@@ -796,6 +796,10 @@ EVERGREEN_REFERENCE_HOSTS = frozenset({
     "britannica.com", "libretexts.org", "pressbooks.pub", "euphonics.org",
     # University-authored course content hosted on the UMassCreate teaching platform.
     "fundamentalsofmusictheory.umasscreate.net",
+    # McGill University physics course content on bowed-string mechanics.
+    "mcgill.ca",
+    # Music Theory Online, the scholarly journal of the Society for Music Theory.
+    "mtosmt.org",
 })
 
 
@@ -3094,6 +3098,78 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take."
             }
         },
+        {
+                "story_type": "violin_physics",
+                "topic": "How rosin makes the violin bow grip and release its string",
+                "title": "Why Violin Bows Need Rosin",
+                "description": "violin bow rosin static friction stick slip bowed string physics",
+                "reference_urls": [
+                        {
+                                "title": "The Bowed String (Violin)",
+                                "url": "https://www.physics.mcgill.ca/~hilke/232/232.html"
+                        }
+                ],
+                "deterministic_fallback": {
+                        "content_origin": "curated_deterministic_evergreen_explainer",
+                        "allowed_publisher_domains": [
+                                "mcgill.ca"
+                        ],
+                        "reference_attribution": "McGill University, PHYS 232: Heat and Waves, The Bowed String (Violin).",
+                        "core_claim": "Rosin on violin bow hair creates static friction that repeatedly grips and releases the string, sustaining its bowed vibration.",
+                        "hook": "How does rosin help a violin bow make sound?",
+                        "narration_sentences": [
+                                "How does rosin help a violin bow make sound?",
+                                "Rosin gives the bow hair a high level of grip.",
+                                "The string slips when tension overcomes that friction.",
+                                "It sticks again and keeps the string moving."
+                        ],
+                        "narration_evidence": [
+                                {
+                                        "sentence_number": 2,
+                                        "quote": "high value of static friction"
+                                },
+                                {
+                                        "sentence_number": 3,
+                                        "quote": "restoring force due to the string tension is greater than the static friction"
+                                },
+                                {
+                                        "sentence_number": 4,
+                                        "quote": "is caught and \"sticks\" to the bow"
+                                }
+                        ],
+                        "scenes": [
+                                {
+                                        "id": "rosin-hook",
+                                        "caption": "WHY ROSIN MATTERS",
+                                        "image_prompt": "Vertical 9:16 premium editorial macro illustration of violin bow hair contacting a taut violin string, with a few subtle amber rosin particles around the contact area. Show a physically plausible bow-string relationship, not an instrument repair scene. No dimensions, measured data, labels, text panels, logos or watermark. Warm walnut shadows, restrained copper light and ivory detail.",
+                                        "visual_mode": "macro_illustration",
+                                        "narration_sentence_indexes": [
+                                                0,
+                                                1
+                                        ]
+                                },
+                                {
+                                        "id": "rosin-stick-slip",
+                                        "caption": "GRIP, THEN RELEASE",
+                                        "image_prompt": "Vertical 9:16 cinematic physics illustration showing a violin string being briefly gripped by moving bow hair, then releasing and returning toward equilibrium. Use two clean sequential positions of the same string to explain stick-slip motion; no fabricated measurements, force arrows with numeric values, equations or software UI. Premium copper-and-ivory linework on a dark walnut background.",
+                                        "visual_mode": "mechanism_illustration",
+                                        "narration_sentence_indexes": [
+                                                2
+                                        ]
+                                },
+                                {
+                                        "id": "rosin-performance-payoff",
+                                        "caption": "THE BOW SETS THE STRING IN MOTION",
+                                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow; a restrained amber accent highlights the bow-string contact. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+                                        "visual_mode": "cover_performance",
+                                        "narration_sentence_indexes": [
+                                                3
+                                        ]
+                                }
+                        ],
+                        "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained amber highlight at the bow-string contact, clearly presented as artwork rather than an actual creator recording."
+                }
+        },
     ],
     "production-tech": [
         {
@@ -3158,6 +3234,78 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince violin-performance insert while an abstract waveform resolves into sample points, demonstrating the sound-to-digital idea without claiming a real creator recording or processing test."
             }
         },
+        {
+                "story_type": "music_technology",
+                "topic": "How audio compression reduces the gap between loud and quiet music passages",
+                "title": "Why Music Uses Audio Compression",
+                "description": "digital audio dynamic range compression threshold ratio music recording",
+                "reference_urls": [
+                        {
+                                "title": "13.6 Dynamic range compression",
+                                "url": "https://www.cs.cmu.edu/~15322/book/ch13/06.html"
+                        }
+                ],
+                "deterministic_fallback": {
+                        "content_origin": "curated_deterministic_evergreen_explainer",
+                        "allowed_publisher_domains": [
+                                "cs.cmu.edu"
+                        ],
+                        "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 13.6: Dynamic Range Compression.",
+                        "core_claim": "Audio compression reduces dynamic range by turning down loud passages relative to quieter passages, with threshold and ratio controlling the reduction.",
+                        "hook": "Why do music recordings use compression?",
+                        "narration_sentences": [
+                                "Why do music recordings use compression?",
+                                "Compression in music recordings turns down louder passages relative to quieter passages.",
+                                "Below its threshold, the signal passes through unchanged.",
+                                "Ratio controls how much input growth appears in output."
+                        ],
+                        "narration_evidence": [
+                                {
+                                        "sentence_number": 2,
+                                        "quote": "turning down the loud passages"
+                                },
+                                {
+                                        "sentence_number": 3,
+                                        "quote": "below the threshold pass through unchanged"
+                                },
+                                {
+                                        "sentence_number": 4,
+                                        "quote": "every R dB of increase in the input level produces only 1 dB"
+                                }
+                        ],
+                        "scenes": [
+                                {
+                                        "id": "compression-hook",
+                                        "caption": "LOUD AND QUIET",
+                                        "image_prompt": "Vertical 9:16 premium editorial illustration comparing a waveform with large loud-to-quiet differences against a more even waveform. Use only conceptual wave shapes with no numeric scales, invented measurements, real audio files or fake software interface. Dark walnut field, copper waveform and warm ivory accents.",
+                                        "visual_mode": "macro_illustration",
+                                        "narration_sentence_indexes": [
+                                                0,
+                                                1
+                                        ]
+                                },
+                                {
+                                        "id": "compression-mechanism",
+                                        "caption": "THRESHOLD AND RATIO",
+                                        "image_prompt": "Vertical 9:16 clean technical illustration of a compressor acting only above a clear conceptual threshold: louder waveform peaks are reduced while lower sections remain unchanged. Show the relationship visually without numeric dB values, fabricated settings, brand UI or measured claims. Premium editorial 2D linework in copper and ivory against walnut.",
+                                        "visual_mode": "mechanism_illustration",
+                                        "narration_sentence_indexes": [
+                                                2
+                                        ]
+                                },
+                                {
+                                        "id": "compression-performance-payoff",
+                                        "caption": "A MORE CONTROLLED RECORDING",
+                                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist performing with complete violin and bow, while an abstract waveform beside the instrument has a more controlled dynamic envelope. Clearly conceptual artwork, not a real mix or recorded creator take. No text boxes, lyrics, notation, logo or watermark.",
+                                        "visual_mode": "cover_performance",
+                                        "narration_sentence_indexes": [
+                                                3
+                                        ]
+                                }
+                        ],
+                        "cover_payoff": "Use an illustrated violin performance insert beside a conceptually controlled waveform, making clear that the image is explanatory artwork rather than a real recording or mixing demonstration."
+                }
+        },
     ],
     "melody-stories": [
         {
@@ -3217,6 +3365,78 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "cover_payoff": "Use an illustrated violin-performance insert with three original abstract pitch paths—repeated, stepwise and skipped—resolving beside the instrument, clearly distinguishing the artwork from an actual creator recording."
             }
+        },
+        {
+                "story_type": "melody_and_composition",
+                "topic": "How a short melodic idea becomes a sequence at another pitch level",
+                "title": "How Melodies Build Musical Sequences",
+                "description": "music theory melodic sequence motive repeated interval patterns transposed pitch level",
+                "reference_urls": [
+                        {
+                                "title": "Uniform Information Density in Music",
+                                "url": "https://mtosmt.org/issues/mto.19.25.2/mto.19.25.2.temperley.php"
+                        }
+                ],
+                "deterministic_fallback": {
+                        "content_origin": "curated_deterministic_evergreen_explainer",
+                        "allowed_publisher_domains": [
+                                "mtosmt.org"
+                        ],
+                        "reference_attribution": "David Temperley, Music Theory Online, Uniform Information Density in Music, Section 5.1.",
+                        "core_claim": "A musical sequence repeats an interval pattern at a shifted pitch level, often preserving the diatonic intervals within the pattern.",
+                        "hook": "Why does a melody repeat its shape at another pitch?",
+                        "narration_sentences": [
+                                "Why does a melody repeat its shape at another pitch?",
+                                "A composer shifts an interval pattern along the scale.",
+                                "The pattern keeps its diatonic intervals through the shift.",
+                                "This repeated pattern is called a sequence."
+                        ],
+                        "narration_evidence": [
+                                {
+                                        "sentence_number": 2,
+                                        "quote": "shifted along the diatonic scale"
+                                },
+                                {
+                                        "sentence_number": 3,
+                                        "quote": "preserves the diatonic intervals within the pattern"
+                                },
+                                {
+                                        "sentence_number": 4,
+                                        "quote": "The term “sequence” is often used to describe such patterns"
+                                }
+                        ],
+                        "scenes": [
+                                {
+                                        "id": "sequence-hook",
+                                        "caption": "A MUSICAL IDEA RETURNS",
+                                        "image_prompt": "Vertical 9:16 premium editorial illustration of a short abstract pitch contour appearing, then returning at a different vertical level. Keep the pattern original and purely conceptual, not recognizable notation or a copied melody. No note names, lyrics, staff lines, measurements, labels or logos. Warm copper and ivory on dark walnut.",
+                                        "visual_mode": "macro_illustration",
+                                        "narration_sentence_indexes": [
+                                                0,
+                                                1
+                                        ]
+                                },
+                                {
+                                        "id": "sequence-mechanism",
+                                        "caption": "SAME INTERVALS, NEW LEVEL",
+                                        "image_prompt": "Vertical 9:16 cinematic music-theory visualization showing an original small interval pattern repeated higher or lower while preserving its relative shape. Use abstract glowing points and clean motion paths, not copied sheet music, song notation, labels or numerical measurements. Premium 2D linework with restrained copper light on walnut.",
+                                        "visual_mode": "melody_map",
+                                        "narration_sentence_indexes": [
+                                                2
+                                        ]
+                                },
+                                {
+                                        "id": "sequence-performance-payoff",
+                                        "caption": "HEAR THE PATTERN RETURN",
+                                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with the same original abstract pitch contour appearing at a second pitch level beside the instrument. This is educational artwork, not footage of a recorded creator performance. No text boxes, lyrics, notation, logo or watermark.",
+                                        "visual_mode": "cover_performance",
+                                        "narration_sentence_indexes": [
+                                                3
+                                        ]
+                                }
+                        ],
+                        "cover_payoff": "Use an illustrated Violin Prince performance insert with an original melodic contour repeated at a different pitch level, clearly distinguished from real performance footage."
+                }
         },
     ],
 }

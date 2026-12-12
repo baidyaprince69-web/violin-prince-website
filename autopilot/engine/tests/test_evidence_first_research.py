@@ -805,7 +805,9 @@ class EvidenceFirstGroupingTests(unittest.TestCase):
             }
             self.assertGreaterEqual(len(families), 2, slot_id)
             self.assertTrue(all(reference["url"].startswith("https://") for reference in seed["reference_urls"]))
-            self.assertEqual(pipeline.curated_evergreen_story_seeds(slot_id, [seed["topic"]]), [])
+            remaining = pipeline.curated_evergreen_story_seeds(slot_id, [seed["topic"]])
+            self.assertTrue(remaining, "A different curated evergreen fallback must remain after this topic is used.")
+            self.assertTrue(all(item["topic"] != seed["topic"] for item in remaining))
 
     def test_evergreen_seed_generator_returns_a_slot_bounded_original_concept(self):
         response = {

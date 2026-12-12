@@ -1240,5 +1240,31 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 )
 
 
+    def test_each_educational_slot_has_a_distinct_curated_fallback_after_its_first_topic_is_used(self):
+        """The evergreen catalogue must rotate to another verified topic, not stall."""
+        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+            with self.subTest(slot_id=slot_id):
+                seeds = engine.curated_evergreen_story_seeds(slot_id)
+                self.assertGreaterEqual(len(seeds), 2)
+                used_topics = [seeds[0]["topic"], seeds[0]["title"]]
+                remaining = engine.curated_evergreen_story_seeds(slot_id, recent_topics=used_topics)
+                self.assertTrue(remaining, "A fresh curated fallback must remain after the first topic is used.")
+                self.assertEqual(remaining[0]["topic"], seeds[1]["topic"])
+                specification = remaining[0]["deterministic_fallback"]
+                sentences = specification["narration_sentences"]
+                self.assertEqual(len(sentences), 4)
+                script = " ".join(sentences)
+                self.assertEqual(engine.narration_word_count(script), 35)
+                self.assertEqual(engine.narration_validation_error(script), "")
+                evidence = specification["narration_evidence"]
+                self.assertEqual([item["sentence_number"] for item in evidence], [2, 3, 4])
+                self.assertTrue(all(len(item["quote"]) >= 28 for item in evidence))
+                self.assertLessEqual(sum(engine.narration_word_count(item["quote"]) for item in evidence), 25)
+                self.assertTrue(any(scene.get("visual_mode") == "cover_performance" for scene in specification["scenes"]))
+        self.assertIn("mcgill.ca", engine.EVERGREEN_REFERENCE_HOSTS)
+        self.assertIn("mtosmt.org", engine.EVERGREEN_REFERENCE_HOSTS)
+
+
+
 if __name__ == "__main__":
     unittest.main()
