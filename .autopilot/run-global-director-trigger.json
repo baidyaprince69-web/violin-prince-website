@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-4-after-pr225",
+  "request_id": "daily-batch-2026-12-12-attempt-5-after-pr226",
   "production_date": "2026-12-13",
-  "requested_at_ist": "2026-12-12T18:56:44.410+05:30",
+  "requested_at_ist": "2026-12-12T19:02:51.399+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #225",
-  "attempt": 4,
-  "retry_reason": "Retry only the blocked December 13 slots from the completed third attempt, retaining the already-ready Production Tech and Melody Stories plans unchanged. Music Secrets now uses the directly readable University of New South Wales violin-acoustics article and exact matched evidence excerpts for string, bridge and body vibration. Preserve the 35-word narration contract, sentence-level exact-source evidence, aggregate quotation limit <=25 words, direct article verification, topic uniqueness, editorial quality and all existing visual, character and creator-approval gates. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is present; do not substitute generated audio or imagery. Prepare plans only; no rendering, upload or publishing."
+  "source": "Creator NEXT recovery after merged PR #226",
+  "attempt": 5,
+  "retry_reason": "Retry only the blocked December 13 slots from completed attempt 4. Retain the already-ready Production Tech and Melody Stories plans unchanged. Music Secrets now uses the direct UNSW violin-acoustics article with all exact source quotations drawn from the opening summary available to the runner's extracted evidence excerpt: 'string on its own makes little sound', 'bridge and body of the violin', and 'vibrational energy of the string into the air as sound'. Preserve exact-substring verification, minimum quotation length, 35 spoken words, aggregate quote limit <=25 words, direct article verification, topic uniqueness, editorial quality, and all existing visual, character, and creator-approval gates. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is present; do not substitute generated audio or imagery. Prepare plans only; no rendering, upload, or publishing."
 }
