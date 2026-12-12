@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cheap scheduled preflight: skip daily production while any hard gate is closed.
 
-Uses only the Python standard library and never decrypts voice data, invokes
-AI providers, installs rendering dependencies, or uploads/publishes anything.
+Reads local JSON and creator-approved rig metadata only. It never decrypts
+voice data, invokes AI providers, renders video, or uploads/publishes anything.
 """
 from __future__ import annotations
 
