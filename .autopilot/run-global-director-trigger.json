@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-8-euphonics-opening-evidence",
+  "request_id": "daily-batch-2026-12-12-attempt-9-qwen3-contract-alignment",
   "production_date": "2026-12-13",
-  "requested_at_ist": "2026-12-12T21:55:42.064+05:30",
+  "requested_at_ist": "2026-12-12T23:33:51+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #229",
-  "attempt": 8,
-  "retry_reason": "Retry the blocked December 13 slots using the merged Music Secrets candidate from PR #229. The candidate is now about why violin makers fine-tune soundpost contact to alter tone and response, using the direct Euphonics soundpost article. All three evidence excerpts come from the article's retained opening paragraphs: 'A typical soundpost is a cylinder of spruce'; 'but held in place by friction'; and 'tweaking the sound and playing properties of the instrument'. Preserve exact-substring verification, 35 spoken words, all three sentence-level evidence records, aggregate quotation cap <=25 words, direct publisher article verification, publisher authority, topic uniqueness, originality, editorial quality, and all visual/character/creator approval gates. Retain ready Production Tech and Melody Stories results unless the generator's normal date/topic checks require regeneration. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is present; do not substitute generated audio or imagery. Preparation only: no rendering, uploading, or publishing."
+  "source": "Creator NEXT recovery after merged PR #230",
+  "attempt": 9,
+  "retry_reason": "Regenerate the December 13 four-slot preparation after PR #230 aligned all public planning, deterministic fallback, and repair prompts with the private Qwen3 narration contract: exactly 35 spoken words, exactly four complete sentences, a 5–8-word opening hook, and 5–12 words in each body sentence. Preserve exact source-substring verification, sentence-level evidence for claims, aggregate quotation cap <=25 words, direct publisher article verification, publisher authority, topic uniqueness, originality, editorial quality, and all visual/character/creator approval gates. Regenerate Music Secrets, Production Tech, and Melody Stories under the updated contract rather than retaining the previous batch's incompatible narration. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is available through an approved route; do not substitute generated audio or imagery. This is preparation only: no rendering, uploading, or publishing."
 }
