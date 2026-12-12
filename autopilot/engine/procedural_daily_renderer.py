@@ -52,11 +52,22 @@ SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
 
 
 def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
-    """Hash every production rig file except the approval record itself."""
+    """Hash production rig assets, excluding the signed record and derived full-body QA report.
+
+    Full-body visual approval must remain reproducible after the report is
+    updated from candidate to approved. Its separation report also changes
+    only two review-state fields after approval; hash every other separation
+    field and every actual asset byte so a rig change invalidates approval.
+    """
     root = Path(rig_bundle_dir).expanduser().resolve(strict=True)
+    is_full_body = (root / "full-body-performance-report.json").is_file()
     digest = hashlib.sha256()
     files = sorted(path for path in root.rglob("*") if path.is_file())
-    included = [path for path in files if path.name != "production-approval.json"]
+    included = [
+        path for path in files
+        if path.name != "production-approval.json"
+        and not (is_full_body and path.name == "full-body-performance-report.json")
+    ]
     if not included:
         raise ProceduralDailyRenderError("The presenter rig bundle contains no source assets.")
     for path in included:
@@ -65,12 +76,30 @@ def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
         relative = path.relative_to(root).as_posix()
         digest.update(relative.encode("utf-8"))
         digest.update(b"\0")
-        with path.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
+        if is_full_body and relative == "separation-report.json":
+            try:
+                separation = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ProceduralDailyRenderError(
+                    "The full-body separation report cannot be fingerprinted."
+                ) from exc
+            if not isinstance(separation, dict):
+                raise ProceduralDailyRenderError(
+                    "The full-body separation report must be a JSON object."
+                )
+            canonical = dict(separation)
+            canonical.pop("status", None)
+            canonical.pop("needs_visual_review", None)
+            payload = json.dumps(
+                canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+            digest.update(payload)
+        else:
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
         digest.update(b"\0")
     return digest.hexdigest()
-
 
 def require_approved_presenter_rig(
     rig_bundle_dir: str | Path,
