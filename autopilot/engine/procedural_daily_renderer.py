@@ -198,6 +198,18 @@ def require_approved_presenter_rig(
             raise ProceduralDailyRenderError(
                 "Full-body creator approval does not match the current technical QA report; review must be renewed."
             )
+        if approval.get("approved_by") != "creator":
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must identify the creator as reviewer."
+            )
+        if not str(approval.get("approved_at") or "").strip():
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must include its actual approval date."
+            )
+        if not str(approval.get("approval_statement") or "").strip():
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must include an explicit approval statement."
+            )
         required_joints = {
             "left_hip", "right_hip", "left_knee", "right_knee", "left_ankle", "right_ankle"
         }
