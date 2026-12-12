@@ -7,7 +7,7 @@
       "production_date": "2026-12-13",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No distinct curated evergreen reference topic remains for music-secrets."
     },
     {
       "production_date": "2026-12-13",
