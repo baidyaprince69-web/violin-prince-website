@@ -163,6 +163,39 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             with self.assertRaisesRegex(ProceduralDailyRenderError, "six approved source-aligned"):
                 require_approved_presenter_rig(root, slot_id="real-performance")
 
+    def test_full_body_fingerprint_ignores_only_derived_review_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            original = rig_bundle_sha256(root)
+
+            report_path = root / "full-body-performance-report.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["premium_character_quality_gate"]["status"] = "passed"
+            report["premium_character_quality_gate"]["release_blockers"] = []
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+
+            separation_path = root / "separation-report.json"
+            separation = json.loads(separation_path.read_text(encoding="utf-8"))
+            separation["status"] = "approved_for_production"
+            separation["needs_visual_review"] = False
+            separation_path.write_text(json.dumps(separation), encoding="utf-8")
+            self.assertEqual(rig_bundle_sha256(root), original)
+
+            separation["mean_confidence"] = {"body_mean": 0.50}
+            separation_path.write_text(json.dumps(separation), encoding="utf-8")
+            self.assertNotEqual(rig_bundle_sha256(root), original)
+
+    def test_full_body_approval_requires_upper_body_and_head_review_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            approval_path = root / "production-approval.json"
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["review"]["upper_body_arm_bridge_reviewed"] = False
+            approval["review"]["head_neck_expression_continuity_reviewed"] = False
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            with self.assertRaisesRegex(ProceduralDailyRenderError, "creator approval is incomplete"):
+                require_approved_presenter_rig(root, slot_id="real-performance")
+
     def test_missing_creator_rig_approval_fails_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
