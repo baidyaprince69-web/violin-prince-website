@@ -19,7 +19,7 @@
       "production_date": "2026-12-13",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. Predictable chord progressions and neural synchrony: Story quality gate blocked: narration evidence repair did not pass: Story quality gate blocked: narration sentence 4 has no exact publisher quote suitable for production evidence"
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
     },
     {
       "production_date": "2026-12-13",
