@@ -162,7 +162,23 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             report = json.loads(report_path.read_text(encoding="utf-8"))
             report["source_aligned_joint_surface_art"]["joint_surface_articulated_layer_count"] = 0
             report_path.write_text(json.dumps(report), encoding="utf-8")
+            approval_path = root / "production-approval.json"
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["quality_report_sha256"] = full_body_evidence_sha256(report_path)
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
             with self.assertRaisesRegex(ProceduralDailyRenderError, "six approved source-aligned"):
+                require_approved_presenter_rig(root, slot_id="real-performance")
+
+    def test_full_body_creator_approval_rejects_a_changed_technical_report(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            report_path = root / "full-body-performance-report.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["finger_segment_quality"] = {"chain_count": 3}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ProceduralDailyRenderError, "does not match the current technical QA report"
+            ):
                 require_approved_presenter_rig(root, slot_id="real-performance")
 
     def test_full_body_fingerprint_ignores_only_derived_review_state(self):
