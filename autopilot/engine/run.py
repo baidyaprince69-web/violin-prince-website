@@ -40,8 +40,8 @@ except ImportError:  # Direct script execution from the engine directory.
     )
 
 RUN_ID = os.environ.get("RUN_ID", str(uuid.uuid4()))
-NARRATION_MIN_WORDS = 28
-NARRATION_MAX_WORDS = 42
+NARRATION_MIN_WORDS = 35
+NARRATION_MAX_WORDS = 35
 WORK, OUT, IMAGES = Path("work"), Path("work/output"), Path("work/images")
 W, H, FPS, SECONDS = 720, 1280, 25, 8
 http = requests.Session()
@@ -3060,12 +3060,12 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["euphonics.org"],
                 "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
                 "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
-                "hook": "Why does the violin hide a wooden soundpost?",
+                "hook": "Why does a violin hide a wooden soundpost?",
                 "narration_sentences": [
-                    "Why does the violin hide a wooden soundpost?",
-                    "A typical post is a spruce cylinder very carefully fitted between the plates.",
+                    "Why does a violin hide a wooden soundpost?",
+                    "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
                     "Friction keeps the soundpost in place.",
-                    "That allows small adjustments to position and tightness."
+                    "That allows small adjustments to its position and tightness."
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "A typical soundpost is a cylinder of spruce"},
@@ -3172,10 +3172,10 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["euphonics.org"],
                 "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
                 "core_claim": "The spruce soundpost fits between the violin's plates and is held in place by friction; careful adjustments can change sound and playing properties.",
-                "hook": "Why do violin makers carefully adjust the hidden soundpost?",
+                "hook": "Why do makers adjust the hidden violin soundpost?",
                 "narration_sentences": [
-                    "Why do violin makers carefully adjust the hidden soundpost?",
-                    "A typical soundpost is a cylinder of spruce, fitted between plates.",
+                    "Why do makers adjust the hidden violin soundpost?",
+                    "A typical soundpost is a cylinder of spruce, fitted snugly between plates.",
                     "Friction keeps the post firmly in place.",
                     "Careful adjustments can change sound and playing properties."
                 ],
@@ -3236,12 +3236,12 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["sites.music.columbia.edu"],
                 "reference_attribution": "Columbia University, Music and Computers, Section 2.3: Sampling Theory.",
                 "core_claim": "For a band-limited signal, accurate digital representation requires a sampling rate of at least twice its highest frequency.",
-                "hook": "How does the digital sampling rate limit recording frequencies?",
+                "hook": "How does sampling rate limit recorded frequencies?",
                 "narration_sentences": [
-                    "How does the digital sampling rate limit recording frequencies?",
+                    "How does sampling rate limit recorded frequencies?",
                     "Sampling turns a continuous waveform into digital samples.",
                     "The sampling rate must be at least twice the highest frequency.",
-                    "This rule is the Nyquist sampling theorem."
+                    "This important rule is called the Nyquist sampling theorem."
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "sample a continuous waveform to represent it digitally"},
@@ -3368,12 +3368,12 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["fundamentalsofmusictheory.umasscreate.net"],
                 "reference_attribution": "Fundamentals of Theory (An Introduction), Unit 14: Melody, course resources for Music 110, UMassCreate.",
                 "core_claim": "A melody is a succession of pitches; a pitch can repeat, move by step, or skip, and stepwise or skipped motion can move in ascending or descending directions.",
-                "hook": "How can a melody move from one pitch to another?",
+                "hook": "How does a melody move between pitches?",
                 "narration_sentences": [
-                    "How can a melody move from one pitch to another?",
-                    "A pitch may repeat the previous pitch.",
-                    "Stepwise motion may move in ascending or descending directions.",
-                    "Skipping larger intervals is called disjunct motion in melodies."
+                    "How does a melody move between pitches?",
+                    "A pitch may repeat the one before it.",
+                    "Stepwise motion may move in either ascending or descending directions.",
+                    "Skipping larger intervals is called disjunct motion in music theory."
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "it can repeat the previous pitch"},
@@ -3424,11 +3424,11 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                         ],
                         "reference_attribution": "Andre Mount, Fundamentals, Function, and Form, Chapter 25: Diatonic Descending-fifth Sequences, SUNY Geneseo.",
                         "core_claim": "A musical sequence repeats a melodic or harmonic pattern at different but predictable pitch levels.",
-                        "hook": "Why does melody repeat at a new pitch level?",
+                        "hook": "Why repeat a melody at another pitch?",
                         "narration_sentences": [
-                                "Why does melody repeat at a new pitch level?",
-                                "A melodic pattern returns at higher or lower pitch levels.",
-                                "Each repetition shifts its familiar shape to another level.",
+                                "Why repeat a melody at another pitch?",
+                                "A melodic pattern returns at a higher or lower pitch level.",
+                                "Each repetition shifts its familiar shape to another pitch level.",
                                 "This repeated design is called a sequence."
                         ],
                         "narration_evidence": [
@@ -4431,28 +4431,26 @@ def narration_word_count(value):
 
 
 def narration_validation_error(script):
-    """Validate a flexible spoken-length range while keeping a clear four-beat story."""
+    """Validate the exact four-sentence narration contract used by private Qwen3."""
     text_value = re.sub(r"\s+", " ", str(script or "")).strip()
     total_words = narration_word_count(text_value)
-    if not NARRATION_MIN_WORDS <= total_words <= NARRATION_MAX_WORDS:
+    if total_words != NARRATION_MIN_WORDS:
         return (
-            f"it has {total_words} spoken words; {NARRATION_MIN_WORDS}–{NARRATION_MAX_WORDS} "
-            "are recommended for the 20–24-second delivery"
+            f"it has {total_words} spoken words; exactly {NARRATION_MIN_WORDS} "
+            "are required by the private Qwen3 voice contract"
         )
 
     sentences = narration_sentences(text_value)
     if len(sentences) != 4:
-        return f"it has {len(sentences)} sentences; four clear story beats are required"
+        return f"it has {len(sentences)} sentences; exactly four are required by the private Qwen3 voice contract"
 
     counts = [narration_word_count(sentence) for sentence in sentences]
-    if not 4 <= counts[0] <= 10:
-        return f"the opening hook has {counts[0]} words; 4–10 are recommended"
+    if not 5 <= counts[0] <= 8:
+        return f"the opening hook has {counts[0]} words; 5–8 are required by the private Qwen3 voice contract"
 
     for index, (sentence, count) in enumerate(zip(sentences, counts), start=1):
-        if count < 3:
-            return f"sentence {index} is too short to communicate a complete idea"
-        if count > 16:
-            return f"sentence {index} has {count} words; keep each sentence to 16 words or fewer"
+        if index > 1 and not 5 <= count <= 12:
+            return f"body sentence {index} has {count} words; 5–12 are required by the private Qwen3 voice contract"
         if not sentence.endswith((".", "!", "?")):
             return f"sentence {index} is missing closing punctuation"
         if not sentence.endswith("?"):
@@ -4534,9 +4532,10 @@ def compose_narration(
     prompt = (
         "You are the concise narration editor for Violin Prince. Rewrite the supplied short-video narration "
         "as exactly four natural spoken sentences: a curiosity hook, context, one memorable supported detail, "
-        "and a clear factual payoff. Aim for 32–38 words; 28–42 words are acceptable. Keep the hook natural "
-        "and concise. Keep sentences easy to say aloud. Use only facts explicitly supported by the supplied "
-        "publisher evidence. Do not invent measurements, dates, quotes, names, outcomes or explanations. "
+        "and a clear factual payoff. Use exactly 35 spoken words. The opening hook must contain 5–8 words; "
+        "each of the other three sentences must contain 5–12 words. Keep sentences easy to say aloud. Use only "
+        "facts explicitly supported by the supplied publisher evidence. Do not invent measurements, dates, "
+        "quotes, names, outcomes or explanations. "
         "Do not add filler to reach a word count. Preserve the single subject and chronology. "
         "Return one JSON object with narration_script (string) and narration_sentences (array of four strings). "
         "No Markdown or explanation."
@@ -4882,9 +4881,9 @@ def make_plan(
         "of: violin_physics, instrument_design, sound_and_perception, melody_and_composition, song_anatomy, "
         "music_production, music_technology, violin_cover_breakdown. "
         "The narration_sentences field must be an array of exactly four separate, natural, complete spoken sentences. "
-        "Aim for 32–38 spoken words, with 28–42 accepted for a natural 20–24-second delivery. "
-        "Never pad or repeat to hit a number. Sentence 1 is a concise, natural 4–10-word curiosity hook. "
-        "Keep each sentence easy to speak and no longer than 16 words. "
+        "Use exactly 35 spoken words for the private Qwen3 voice contract. Sentence 1 must be a natural 5–8-word "
+        "curiosity hook; each of sentences 2–4 must contain 5–12 words. Never pad or repeat to hit a number. "
+        "Keep each sentence easy to speak and factually complete. "
         "Build context, reveal one memorable sourced detail, and finish with a satisfying musical payoff. "
         "cover_payoff is mandatory: describe the exact way a short original Violin Prince violin phrase or cover "
         "demonstrates the fact. It must be a performance payoff, not background music. Never claim a creator take "
