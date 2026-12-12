@@ -107,6 +107,14 @@ def require_approved_presenter_rig(
         raise ProceduralDailyRenderError("The approved presenter bundle must preserve the canonical Violin Prince character.")
     if not isinstance(separation, dict) or separation.get("character_id") != "violin-prince":
         raise ProceduralDailyRenderError("The presenter separation report does not match the canonical character.")
+    if (
+        separation.get("status") != "approved_for_production"
+        or separation.get("needs_visual_review") is not False
+    ):
+        raise ProceduralDailyRenderError(
+            "The presenter rig is still a visual-review candidate; production requires "
+            "a separation report with status=approved_for_production and needs_visual_review=false."
+        )
     if not isinstance(approval, dict) or approval.get("schema_version") != 1:
         raise ProceduralDailyRenderError("Presenter production approval must use schema_version 1.")
     if approval.get("status") != "approved" or approval.get("creator_approved") is not True:
