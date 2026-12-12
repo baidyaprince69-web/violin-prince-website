@@ -41,6 +41,37 @@ def valid_approval() -> dict:
     }
 
 
+def _write_approved_presenter_rig(root: Path) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "torso.png").write_bytes(b"creator-reviewed-rig-asset")
+    (root / "character.json").write_text(
+        json.dumps({"id": "violin-prince"}), encoding="utf-8"
+    )
+    (root / "separation-report.json").write_text(json.dumps({
+        "character_id": "violin-prince",
+        "status": "approved_for_production",
+        "needs_visual_review": False,
+    }), encoding="utf-8")
+    from procedural_daily_renderer import rig_bundle_sha256
+
+    (root / "production-approval.json").write_text(json.dumps({
+        "schema_version": 1,
+        "status": "approved",
+        "creator_approved": True,
+        "bundle_sha256": rig_bundle_sha256(root),
+        "approved_slots": ["music-secrets", "production-tech", "melody-stories"],
+        "review": {
+            "source_artwork_preserved": True,
+            "face_and_head_alignment_reviewed": True,
+            "arm_joint_alignment_reviewed": True,
+            "hand_articulation_reviewed": True,
+            "occlusion_reviewed": True,
+            "motion_preview_reviewed": True,
+        },
+    }), encoding="utf-8")
+    return root
+
+
 class AnimationProductionGateTests(unittest.TestCase):
     def test_missing_approval_fails_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -49,12 +80,51 @@ class AnimationProductionGateTests(unittest.TestCase):
         self.assertTrue(blockers)
         self.assertIn("Animation-only production is locked", blockers[0])
 
-    def test_complete_genuine_animation_evidence_passes(self):
+    def test_complete_genuine_animation_evidence_passes_with_approved_presenter_rig(self):
         with tempfile.TemporaryDirectory() as temporary:
-            path = Path(temporary) / "animation-production-approval.json"
+            root = Path(temporary)
+            path = root / "animation-production-approval.json"
             path.write_text(json.dumps(valid_approval()), encoding="utf-8")
-            result = require_approved_animation_production(path)
+            rig = _write_approved_presenter_rig(root / "rig")
+            result = require_approved_animation_production(
+                path, presenter_rig_dir=rig
+            )
         self.assertEqual(result["mode"], "animation_only")
+
+    def test_missing_presenter_approval_blocks_complete_animation_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / "animation-production-approval.json"
+            path.write_text(json.dumps(valid_approval()), encoding="utf-8")
+            rig = root / "unapproved-rig"
+            rig.mkdir()
+            blockers = animation_production_blockers(path, presenter_rig_dir=rig)
+        self.assertTrue(any(
+            "presenter rig is not production-ready" in item.lower()
+            and "missing creator production approval" in item.lower()
+            for item in blockers
+        ))
+
+    def test_presenter_rig_approval_is_bound_to_the_current_separation_review(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / "animation-production-approval.json"
+            path.write_text(json.dumps(valid_approval()), encoding="utf-8")
+            rig = _write_approved_presenter_rig(root / "rig")
+            separation_path = rig / "separation-report.json"
+            separation = json.loads(separation_path.read_text(encoding="utf-8"))
+            separation["needs_visual_review"] = True
+            separation["status"] = "candidate_ready_for_visual_review"
+            separation_path.write_text(json.dumps(separation), encoding="utf-8")
+            from procedural_daily_renderer import rig_bundle_sha256
+            approval_path = rig / "production-approval.json"
+            rig_approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            rig_approval["bundle_sha256"] = rig_bundle_sha256(rig)
+            approval_path.write_text(json.dumps(rig_approval), encoding="utf-8")
+            blockers = animation_production_blockers(path, presenter_rig_dir=rig)
+        self.assertTrue(any(
+            "still a visual-review candidate" in item for item in blockers
+        ))
 
     def test_still_image_fallback_is_rejected(self):
         approval = valid_approval()
