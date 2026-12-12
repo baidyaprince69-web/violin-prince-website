@@ -189,7 +189,7 @@ def finalize_full_body_rig_quality(
         # Keep the approval path present in the review artifact, but non-authorizing.
         # A later creator-reviewed record may replace this exact template.
         approval_path.write_text(
-            json.dumps(template, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(template, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         approval_present = True
