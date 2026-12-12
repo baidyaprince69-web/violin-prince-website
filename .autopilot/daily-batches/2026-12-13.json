@@ -7,7 +7,7 @@
       "production_date": "2026-12-13",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha | A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_ED8344ED75586208; quote='low-frequency sound radiation will be stronger'; evidence_chars=2200; evidence_excerpt='After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done"
     },
     {
       "production_date": "2026-12-13",
