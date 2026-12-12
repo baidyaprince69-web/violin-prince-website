@@ -106,6 +106,8 @@ def _build_approved_full_body_rig(root: Path) -> Path:
         "occlusion_reviewed": True,
         "motion_preview_reviewed": True,
         "lower_body_joint_artwork_reviewed": True,
+        "upper_body_arm_bridge_reviewed": True,
+        "head_neck_expression_continuity_reviewed": True,
         "fingerboard_fingering_artwork_reviewed": True,
         "bow_hand_contact_reviewed": True,
         "violin_bow_prop_alignment_reviewed": True,
