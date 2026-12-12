@@ -3210,7 +3210,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than actual creator-recorded footage."
             }
         },
-        "production-tech": [
+    ],
+    "production-tech": [
         {
             "story_type": "music_technology",
             "topic": "How digital audio sampling sets the highest frequency a recording can represent",
