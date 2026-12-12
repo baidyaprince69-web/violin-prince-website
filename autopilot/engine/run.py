@@ -3154,9 +3154,9 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
         },
         {
             "story_type": "violin_physics",
-            "topic": "How the violin soundpost supports low-frequency sound radiation and bass response",
-            "title": "How the Violin Soundpost Shapes Bass Response",
-            "description": "violin soundpost low frequency sound radiation bass response body vibration acoustics",
+            "topic": "Why violin makers fine-tune soundpost contact to alter tone and response",
+            "title": "Why Soundpost Contact Affects Violin Tone",
+            "description": "violin soundpost fit friction contact tightness position tone playing properties",
             "reference_urls": [
                 {
                     "title": "7.6 Tonal adjustment in the violin: the soundpost",
@@ -3171,38 +3171,38 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "content_origin": "curated_deterministic_evergreen_explainer",
                 "allowed_publisher_domains": ["euphonics.org"],
                 "reference_attribution": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost.",
-                "core_claim": "The soundpost affects how the violin body responds to force from a vibrating string, helping low-frequency sound radiation and bass response.",
-                "hook": "How does a hidden soundpost help a violin sound?",
+                "core_claim": "The spruce soundpost fits between the violin's plates and is held in place by friction; careful adjustments can change sound and playing properties.",
+                "hook": "Why do violin makers carefully adjust the hidden soundpost?",
                 "narration_sentences": [
-                    "How does a hidden soundpost help a violin sound?",
-                    "The vibrating string's force reaches the body through its bridge.",
-                    "The soundpost can make low-frequency sound radiation stronger.",
-                    "It may improve the violin's low-frequency bass response."
+                    "Why do violin makers carefully adjust the hidden soundpost?",
+                    "A typical soundpost is a cylinder of spruce, fitted between plates.",
+                    "Friction keeps the post firmly in place.",
+                    "Careful adjustments can change sound and playing properties."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "force from a vibrating string acts on the body"},
-                    {"sentence_number": 3, "quote": "low-frequency sound radiation will be stronger"},
-                    {"sentence_number": 4, "quote": "improve the bass response of the violin"}
+                    {"sentence_number": 2, "quote": "A typical soundpost is a cylinder of spruce"},
+                    {"sentence_number": 3, "quote": "but held in place by friction"},
+                    {"sentence_number": 4, "quote": "tweaking the sound and playing properties of the instrument"}
                 ],
                 "scenes": [
                     {
-                        "id": "soundpost-bass-hook",
+                        "id": "soundpost-fit-hook",
                         "caption": "THE HIDDEN SOUNDPOST",
-                        "image_prompt": "Vertical 9:16 premium editorial cutaway illustration of a violin showing the soundpost between the top and back plates. Highlight the bridge, soundpost and body with restrained copper light. Keep anatomy physically plausible; no dimensions, labels, text panels, fabricated measurements or watermark. Deep walnut and warm ivory palette.",
+                        "image_prompt": "Vertical 9:16 premium editorial cutaway illustration of a violin showing the spruce soundpost fitted between its top and back plates. Use warm copper light to distinguish the post from the dark walnut interior. Accurate violin anatomy, no dimensions, labels, text panels, fabricated measurements or watermark.",
                         "visual_mode": "macro_illustration",
                         "narration_sentence_indexes": [0, 1]
                     },
                     {
-                        "id": "soundpost-low-frequency",
-                        "caption": "SUPPORT CHANGES BODY RESPONSE",
-                        "image_prompt": "Vertical 9:16 cinematic technical illustration showing a vibrating violin string transmitting force through the bridge into the body, with the internal soundpost connecting the plates. Suggest a stronger low-frequency body response using restrained abstract vibration contours, not a measured chart or numerical data. Physically plausible bridge and soundpost placement; no labels or software UI.",
+                        "id": "soundpost-friction",
+                        "caption": "FRICTION HOLDS THE POST",
+                        "image_prompt": "Vertical 9:16 cinematic technical illustration of the spruce soundpost contacting the violin's top and back plates. Show the snug contact clearly and use restrained visual cues to suggest friction and small positional adjustments. Physically plausible construction; no glue, tools, measurements, arrows with labels or software UI.",
                         "visual_mode": "mechanism_illustration",
                         "narration_sentence_indexes": [2]
                     },
                     {
-                        "id": "soundpost-performance-payoff",
-                        "caption": "THE BODY RESPONDS",
-                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow. Use a restrained amber resonance accent around the violin body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+                        "id": "soundpost-tone-payoff",
+                        "caption": "SMALL ADJUSTMENTS, DIFFERENT RESPONSE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm resonance accent around the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
                         "visual_mode": "cover_performance",
                         "narration_sentence_indexes": [3]
                     }
@@ -3210,8 +3210,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than actual creator-recorded footage."
             }
         },
-    ],
-    "production-tech": [
+        "production-tech": [
         {
             "story_type": "music_technology",
             "topic": "How digital audio sampling sets the highest frequency a recording can represent",
