@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-2-after-pr222",
+  "request_id": "daily-batch-2026-12-12-attempt-3-after-pr224",
   "production_date": "2026-12-13",
-  "requested_at_ist": "2026-12-12T18:26:29.941+05:30",
+  "requested_at_ist": "2026-12-12T18:00:00+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #222",
-  "attempt": 2,
-  "retry_reason": "Retry only the blocked December 13 preparation batch using the new distinct curated evergreen references added by PR #222: McGill University bowed-string friction for Music Secrets, Carnegie Mellon dynamic-range compression for Production Tech, and Music Theory Online melodic sequences for Melody Stories. Each fallback keeps exact publisher quotations, sentence-level evidence, exactly 35 spoken words, and the aggregate quotation cap of 25 words. Preserve all existing freshness, duplicate-topic, editorial, source-verification, narration, creative-direction, Master Director, creator-approval, character, render, voice, and publishing gates. Real Performance remains blocked until the actual creator-recorded PCM violin take is privately supplied. Preparation only: no video rendering, upload, or publishing."
+  "source": "Creator NEXT recovery after merged PRs #222, #223 and #224",
+  "attempt": 3,
+  "retry_reason": "Retry only the blocked December 13 four-slot preparation using the merged, CI-verified source fixes: Music Secrets now uses the direct Springer article on violin rosin and exact verified stick-slip quotations; Production Tech uses exact quotations from Carnegie Mellon's dynamic-range compression chapter; Melody Stories uses the SUNY Geneseo diatonic sequence chapter and exact matched quotations. Preserve 35 spoken tokens per narration, sentence-level exact-source evidence, aggregate quote limit <=25 words, direct article verification, topic uniqueness, editorial quality and all existing visual/character/creator-approval gates. Retain the original creator-recorded PCM requirement for Real Performance; do not substitute generated audio or imagery. Prepare the four plans only; no rendering, upload, or publishing."
 }
