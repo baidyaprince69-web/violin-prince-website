@@ -116,7 +116,7 @@
   "recovery_reason": "Revalidate existing ready plans against the current private Qwen3 narration contract; preserve compatible ready slots and regenerate invalidated/blocked slots: melody-stories, music-secrets.",
   "existing_topic_count": 17,
   "excluded_recent_topic_count": 13,
-  "progress_updated_at": "2026-12-12T18:22:57.867261+00:00",
+  "progress_updated_at": "2026-12-12T18:22:59.192408+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -128,10 +128,12 @@
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -702,6 +704,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
