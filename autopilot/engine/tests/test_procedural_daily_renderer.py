@@ -15,6 +15,7 @@ from procedural_daily_renderer import (
     require_approved_presenter_rig,
     verify_real_performance_motion_tracks,
     rig_bundle_sha256,
+    full_body_evidence_sha256,
     _validated_batch_director_plan,
 )
 
@@ -119,6 +120,7 @@ def _build_approved_full_body_rig(root: Path) -> Path:
         "status": "approved",
         "creator_approved": True,
         "bundle_sha256": rig_bundle_sha256(root),
+        "quality_report_sha256": full_body_evidence_sha256(root / "full-body-performance-report.json"),
         "approved_slots": ["real-performance"],
         "review": review,
     }
