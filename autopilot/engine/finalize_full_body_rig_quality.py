@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from procedural_daily_renderer import rig_bundle_sha256
+from procedural_daily_renderer import full_body_evidence_sha256, rig_bundle_sha256
 
 
 COMMON_REVIEW_FIELDS = (
@@ -62,8 +62,8 @@ REVIEW_DESCRIPTIONS = {
 }
 
 
-def approval_template(bundle_sha256: str) -> dict[str, Any]:
-    """Return a non-authorizing template bound to the exact current rig assets."""
+def approval_template(bundle_sha256: str, quality_report_sha256: str) -> dict[str, Any]:
+    """Return a non-authorizing template bound to the exact rig and technical QA evidence."""
     return {
         "schema_version": 1,
         "status": "pending_creator_review",
@@ -72,6 +72,7 @@ def approval_template(bundle_sha256: str) -> dict[str, Any]:
         "approved_at": "",
         "approval_statement": "",
         "bundle_sha256": bundle_sha256,
+        "quality_report_sha256": quality_report_sha256,
         "approved_slots": ["real-performance"],
         "review": {
             **{field: False for field in COMMON_REVIEW_FIELDS},
@@ -179,7 +180,8 @@ def finalize_full_body_rig_quality(
         raise ValueError("Full-body review inputs must be JSON objects.")
 
     digest = rig_bundle_sha256(bundle)
-    template = approval_template(digest)
+    quality_digest = full_body_evidence_sha256(report_path)
+    template = approval_template(digest, quality_digest)
     blockers = _structural_blockers(bundle, character, report)
     approval: dict[str, Any] | None = None
     approval_present = approval_path.is_file()
@@ -205,6 +207,8 @@ def finalize_full_body_rig_quality(
             blockers.append("The full-body approval record must include an explicit approval statement.")
         if approval.get("bundle_sha256") != digest:
             blockers.append("Creator approval does not match the generated full-body rig assets.")
+        if approval.get("quality_report_sha256") != quality_digest:
+            blockers.append("Creator approval does not match the technical full-body QA report.")
         slots = approval.get("approved_slots")
         if not isinstance(slots, list) or "real-performance" not in slots:
             blockers.append("Creator approval must explicitly include the real-performance slot.")
@@ -229,7 +233,11 @@ def finalize_full_body_rig_quality(
         "status": "approved" if approved else "pending_or_invalid",
         "approval_file_present": approval_present,
         "approval_matches_bundle": bool(approval and approval.get("bundle_sha256") == digest),
+        "approval_matches_quality_report": bool(
+            approval and approval.get("quality_report_sha256") == quality_digest
+        ),
         "bundle_sha256": digest,
+        "quality_report_sha256": quality_digest,
     }
 
     report["creator_visual_review"] = {
