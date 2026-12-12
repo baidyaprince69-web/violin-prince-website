@@ -445,10 +445,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "article_page_kind": "article",
             "link_type": "publisher_article",
             "evidence_text": (
-                "The strings themselves make hardly any noise. "
-                "The bridge transfers some of the energy of vibration of the string "
-                "to the body of the violin. The body of the violin serves to transmit "
-                "the vibration of the bridge into vibration of the air around the instrument."
+                "A vibrating string can produce a motion that is rich in harmonics. "
+                "However, a string on its own makes little sound. "
+                "The bridge and body of the violin, and other related instruments, "
+                "serve to transmit some of the vibrational energy of the string into the air as sound."
             ),
         }
         group = {
@@ -1340,9 +1340,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         )
         self.assertEqual(music_spec["allowed_publisher_domains"], ["phys.unsw.edu.au"])
         music_excerpt = (
-            "The strings themselves make hardly any noise ... "
-            "The bridge transfers some of the energy of vibration ... "
-            "vibration of the air around the instrument"
+            "string on its own makes little sound ... "
+            "bridge and body of the violin ... "
+            "vibrational energy of the string into the air as sound"
         )
         music_quotes = [item["quote"] for item in music_spec["narration_evidence"]]
         self.assertTrue(all(quote in music_excerpt for quote in music_quotes))
