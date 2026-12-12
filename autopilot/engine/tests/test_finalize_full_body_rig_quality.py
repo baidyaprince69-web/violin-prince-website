@@ -81,6 +81,9 @@ def _approved_record(root: Path) -> dict:
         "schema_version": 1,
         "status": "approved",
         "creator_approved": True,
+        "approved_by": "creator",
+        "approved_at": "2026-12-13",
+        "approval_statement": "I reviewed this exact full-body rig and approve it for the real-performance slot.",
         "bundle_sha256": rig_bundle_sha256(root),
         "approved_slots": ["real-performance"],
         "review": {
