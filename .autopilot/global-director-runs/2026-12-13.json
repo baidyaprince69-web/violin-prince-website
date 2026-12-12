@@ -116,7 +116,7 @@
   "recovery_reason": "Revalidate existing ready plans against the current private Qwen3 narration contract; preserve compatible ready slots and regenerate invalidated/blocked slots: melody-stories, music-secrets.",
   "existing_topic_count": 17,
   "excluded_recent_topic_count": 13,
-  "progress_updated_at": "2026-12-12T18:27:02.512712+00:00",
+  "progress_updated_at": "2026-12-12T18:27:03.825469+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 59,
   "evergreen_ai_story_count": 0,
@@ -131,14 +131,17 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech",
     "melody-stories"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "real-performance"
+  ],
   "research_items": [
     {
       "title": "Community Calendar: Dec. 12-21",
@@ -754,6 +757,11 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
