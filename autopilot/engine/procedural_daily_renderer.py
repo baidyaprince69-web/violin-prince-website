@@ -535,7 +535,7 @@ def _minimum_verified_publisher_count(plan: dict[str, Any]) -> int:
     """Match production source minimums to the already-verified story evidence mode."""
     declares_evergreen = (
         plan.get("evidence_mode") == "evergreen_reference"
-        or plan.get("content_origin") == "ai_original_evergreen_explainer"
+        or plan.get("content_origin") in {"ai_original_evergreen_explainer", "curated_deterministic_evergreen_explainer"}
     )
     is_evergreen = (
         plan.get("evidence_mode") == "evergreen_reference"
