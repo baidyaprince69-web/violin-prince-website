@@ -56,6 +56,20 @@ def animation_production_blockers(
     if evidence.get("workflow_status") != "success":
         blockers.append("The animation-generation workflow test must have succeeded.")
 
+    # Renderer/motion test evidence alone is not a production approval. Require
+    # explicit full-production evidence so preview renders and test audio cannot
+    # silently unlock the scheduled production queue.
+    if evidence.get("preview_only") is not False:
+        blockers.append("Preview-only animation evidence cannot authorize production; preview_only must be explicitly false.")
+    if evidence.get("test_only_audio") is not False:
+        blockers.append("Production evidence must not use test-only audio; test_only_audio must be explicitly false.")
+    if evidence.get("approved_narration_present") is not True:
+        blockers.append("The production sample must contain separately approved narration.")
+    if evidence.get("production_ready") is not True:
+        blockers.append("Animation evidence must explicitly confirm production_ready=true.")
+    if evidence.get("evidence_scope") != "complete_production_sample":
+        blockers.append("Animation evidence scope must be complete_production_sample, not renderer-only verification.")
+
     pipeline = str(approval.get("production_pipeline") or "generated_video_assets").strip().casefold()
     shot_count = evidence.get("director_shot_count")
     if not isinstance(shot_count, int) or not 8 <= shot_count <= 18:

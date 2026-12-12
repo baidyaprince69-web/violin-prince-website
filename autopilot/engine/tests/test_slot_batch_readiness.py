@@ -59,6 +59,11 @@ class SlotBatchReadinessTests(unittest.TestCase):
             "test_evidence": {
                 "workflow_run_id": 123456,
                 "workflow_status": "success",
+                "preview_only": False,
+                "test_only_audio": False,
+                "approved_narration_present": True,
+                "production_ready": True,
+                "evidence_scope": "complete_production_sample",
                 "director_shot_count": 8,
                 "generated_video_asset_count": 8,
                 "downloaded_video_asset_count": 8,
