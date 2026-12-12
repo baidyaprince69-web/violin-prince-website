@@ -92,7 +92,10 @@ def evaluate_daily_readiness(
     engine_dir = root / "autopilot/engine"
     from animation_production_gate import animation_production_blockers
     blockers.extend(
-        animation_production_blockers(engine_dir / "animation-production-approval.json")
+        animation_production_blockers(
+            engine_dir / "animation-production-approval.json",
+            presenter_rig_dir=engine_dir / "assets" / "characters" / "violin-prince-rig",
+        )
     )
     voice_locked = _first_statement_is_raise(
         engine_dir / "voiceover.py", "require_approved_own_voice"
@@ -210,7 +213,10 @@ def evaluate_daily_batch_readiness(
 
     engine_dir = root / "autopilot/engine"
     from animation_production_gate import animation_production_blockers
-    blockers.extend(animation_production_blockers(engine_dir / "animation-production-approval.json"))
+    blockers.extend(animation_production_blockers(
+        engine_dir / "animation-production-approval.json",
+        presenter_rig_dir=engine_dir / "assets" / "characters" / "violin-prince-rig",
+    ))
     voice_locked = _first_statement_is_raise(engine_dir / "voiceover.py", "require_approved_own_voice")
     visuals_locked = _first_statement_is_raise(engine_dir / "run.py", "require_approved_illustration_provider")
 
