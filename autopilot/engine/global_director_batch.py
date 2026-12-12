@@ -668,9 +668,18 @@ def build_curated_deterministic_evergreen_plan(
         except (TypeError, ValueError) as exc:
             raise GlobalDirectorBatchError("The curated melody evidence has an invalid sentence number.") from exc
         quote = re.sub(r"\s+", " ", str(record.get("quote") or "")).strip()
-        if sentence_number not in (2, 3, 4) or len(quote) < 28 or quote.casefold() not in evidence_text.casefold():
+        if sentence_number not in (2, 3, 4):
+            raise GlobalDirectorBatchError("A curated narration quotation has an invalid sentence number.")
+        if len(quote) < 28:
             raise GlobalDirectorBatchError(
-                "A curated narration quotation is not an exact, sufficiently long substring of the verified article body for the selected slot."
+                f"A curated narration quotation for sentence={sentence_number} is shorter than the 28-character evidence minimum."
+            )
+        if quote.casefold() not in evidence_text.casefold():
+            evidence_preview = evidence_text[:420]
+            raise GlobalDirectorBatchError(
+                "A curated narration quotation is not an exact substring of the verified article body: "
+                f"sentence={sentence_number}; source_id={source_id}; quote={quote[:140]!r}; "
+                f"evidence_chars={len(evidence_text)}; evidence_excerpt={evidence_preview!r}."
             )
         quoted_words += engine.narration_word_count(quote)
         evidence.append({"sentence_number": sentence_number, "source_id": source_id, "quote": quote})
