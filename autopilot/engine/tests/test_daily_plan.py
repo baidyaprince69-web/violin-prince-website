@@ -212,7 +212,7 @@ class DailyPlanEvidenceTests(unittest.TestCase):
 
     def test_narration_contract_matches_private_qwen3_exact_word_and_sentence_limits(self):
         script_35 = (
-            "Could your room change your violin mix? "
+            "Could your room really change your violin mix? "
             "Audient adds RoomTune to its iD interfaces. "
             "It measures the room and adjusts the signal reaching monitors. "
             "Its DSP runs EQ, compression and reverb with no latency."
