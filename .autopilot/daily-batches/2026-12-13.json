@@ -25,7 +25,7 @@
       "production_date": "2026-12-13",
       "slot_id": "real-performance",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ]
 }
