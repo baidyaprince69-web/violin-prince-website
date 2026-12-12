@@ -74,7 +74,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 19,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-12T13:43:24.643407+00:00",
+  "progress_updated_at": "2026-12-12T13:43:26.071525+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -86,9 +86,12 @@
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
-  "ready_slots": [],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -565,6 +568,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
