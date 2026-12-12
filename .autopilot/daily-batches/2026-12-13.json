@@ -6,12 +6,12 @@
     {
       "production_date": "2026-12-13",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
+      "slot_status": "ready",
       "story_type": "violin_physics",
       "topic": "Why violin makers fine-tune soundpost contact to alter tone and response",
       "title": "Why Soundpost Contact Affects Violin Tone",
       "core_claim": "The spruce soundpost fits between the violin's plates and is held in place by friction; careful adjustments can change sound and playing properties.",
-      "hook": "Why do violin makers carefully adjust the hidden soundpost?",
+      "hook": "Why do makers adjust the hidden violin soundpost?",
       "description": "An original Violin Prince educational music explainer based on Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
       "hashtags": [
         "#Violin",
@@ -22,12 +22,12 @@
       "narrative_style": "documentary",
       "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than actual creator-recorded footage.",
       "narration_sentences": [
-        "Why do violin makers carefully adjust the hidden soundpost?",
-        "A typical soundpost is a cylinder of spruce, fitted between plates.",
+        "Why do makers adjust the hidden violin soundpost?",
+        "A typical soundpost is a cylinder of spruce, fitted snugly between plates.",
         "Friction keeps the post firmly in place.",
         "Careful adjustments can change sound and playing properties."
       ],
-      "narration_script": "Why do violin makers carefully adjust the hidden soundpost? A typical soundpost is a cylinder of spruce, fitted between plates. Friction keeps the post firmly in place. Careful adjustments can change sound and playing properties.",
+      "narration_script": "Why do makers adjust the hidden violin soundpost? A typical soundpost is a cylinder of spruce, fitted snugly between plates. Friction keeps the post firmly in place. Careful adjustments can change sound and playing properties.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -81,7 +81,7 @@
           ],
           "_original_scene_index": 0,
           "graphic_label": "THE HOOK",
-          "graphic_detail": "Why do violin makers carefully adjust the hidden soundpost? A typical soundpost is a cyl"
+          "graphic_detail": "Why do makers adjust the hidden violin soundpost? A typical soundpost is a cylinder of s"
         },
         {
           "id": "soundpost-friction",
@@ -204,7 +204,7 @@
             "publisher_domain": "euphonics.org"
           }
         ],
-        "checked_at": "2026-12-12T16:27:54.408752+00:00",
+        "checked_at": "2026-12-12T18:19:07.199550+00:00",
         "minimum_independent_publishers": 1,
         "verified_source_count": 1,
         "publisher_domains": [
@@ -216,7 +216,7 @@
         "independent_publisher_count": 1,
         "freshness": {
           "status": "not_required_for_evergreen_reference",
-          "as_of_utc": "2026-12-12T16:27:54.408701Z",
+          "as_of_utc": "2026-12-12T18:19:07.199492Z",
           "preferred_hours": null,
           "maximum_age_hours": null,
           "preferred_source_count": 0,
@@ -274,7 +274,7 @@
         "render_mode": "procedural_2d",
         "story_understanding": {
           "central_truth": "The spruce soundpost fits between the violin's plates and is held in place by friction; careful adjustments can change sound and playing properties.",
-          "viewer_question": "Why do violin makers carefully adjust the hidden soundpost?",
+          "viewer_question": "Why do makers adjust the hidden violin soundpost?",
           "emotional_arc": [
             "curiosity",
             "recognition",
@@ -282,7 +282,7 @@
             "musical payoff"
           ],
           "key_revelations": [
-            "A typical soundpost is a cylinder of spruce, fitted between plates.",
+            "A typical soundpost is a cylinder of spruce, fitted snugly between plates.",
             "Friction keeps the post firmly in place.",
             "Careful adjustments can change sound and playing properties."
           ]
@@ -367,7 +367,7 @@
                 }
               },
               "transition_to_next": "match_cut",
-              "narration_cue": "Why do violin makers carefully adjust the hidden soundpost?",
+              "narration_cue": "Why do makers adjust the hidden violin soundpost?",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -432,7 +432,7 @@
                 }
               },
               "transition_to_next": "whip_pan",
-              "narration_cue": "A typical soundpost is a cylinder of spruce, fitted between plates.",
+              "narration_cue": "A typical soundpost is a cylinder of spruce, fitted snugly between plates.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -497,7 +497,7 @@
                 }
               },
               "transition_to_next": "dissolve",
-              "narration_cue": "A typical soundpost is a cylinder of spruce, fitted between plates.",
+              "narration_cue": "A typical soundpost is a cylinder of spruce, fitted snugly between plates.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -722,7 +722,7 @@
         "_director_provider": {
           "provider": "deterministic_procedural_fallback",
           "model_selection": "local_storyboard_template_v1",
-          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; auto: response remained truncated after the same-model expanded-token retry",
+          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: Local FreeLLMAPI request failed: timed out",
           "contract_version": "violin-prince-master-director-v3",
           "tool_access": "none",
           "cost_policy": "no_inference_request"
@@ -732,10 +732,9 @@
           "slot_id": "music-secrets",
           "title": "Why Soundpost Contact Affects Violin Tone",
           "topic": "Why violin makers fine-tune soundpost contact to alter tone and response",
-          "narration_script": "Why do violin makers carefully adjust the hidden soundpost? A typical soundpost is a cylinder of spruce, fitted between plates. Friction keeps the post firmly in place. Careful adjustments can change sound and playing properties."
+          "narration_script": "Why do makers adjust the hidden violin soundpost? A typical soundpost is a cylinder of spruce, fitted snugly between plates. Friction keeps the post firmly in place. Careful adjustments can change sound and playing properties."
         }
-      },
-      "blocked_reason": "Previously ready narration is incompatible with the current private Qwen3 voice contract; the slot must be regenerated. the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
+      }
     },
     {
       "production_date": "2026-12-13",
