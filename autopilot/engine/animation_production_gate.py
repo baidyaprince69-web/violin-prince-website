@@ -15,8 +15,33 @@ class AnimationProductionGateError(RuntimeError):
     """Raised when the genuine-animation production path is not approved."""
 
 
+def _presenter_rig_blockers(rig_bundle_dir: str | Path) -> list[str]:
+    """Check the exact creator-approved presenter bundle required by daily rendering."""
+    try:
+        from procedural_daily_renderer import require_approved_presenter_rig
+    except Exception as exc:
+        return [
+            "Could not load the presenter-rig production gate: " + str(exc)[:240]
+        ]
+
+    failures: list[str] = []
+    for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+        try:
+            require_approved_presenter_rig(rig_bundle_dir, slot_id=slot_id)
+        except Exception as exc:
+            failures.append(f"{slot_id}: {str(exc)[:240]}")
+    if failures:
+        return [
+            "The creator-approved Violin Prince presenter rig is not production-ready for all daily educational slots: "
+            + " | ".join(failures)
+        ]
+    return []
+
+
 def animation_production_blockers(
     approval_file: str | Path | None = None,
+    *,
+    presenter_rig_dir: str | Path | None = None,
 ) -> list[str]:
     """Return specific blockers until real moving footage is verified."""
     path = Path(approval_file) if approval_file is not None else (
@@ -122,17 +147,30 @@ def animation_production_blockers(
     if not isinstance(review, dict) or review.get("approved") is not True:
         blockers.append("The first genuine-animation sample must receive creator visual approval.")
 
+    # The scheduled procedural renderer also requires a hash-pinned creator
+    # approval for the exact Violin Prince presenter bundle. Surface that
+    # dependency during preflight instead of discovering it after narration,
+    # source fetching or media preparation has started.
+    should_check_presenter = presenter_rig_dir is not None or approval_file is None
+    if should_check_presenter:
+        rig_dir = Path(presenter_rig_dir) if presenter_rig_dir is not None else (
+            Path(__file__).resolve().parent / "assets" / "characters" / "violin-prince-rig"
+        )
+        blockers.extend(_presenter_rig_blockers(rig_dir))
+
     return blockers
 
 
 def require_approved_animation_production(
     approval_file: str | Path | None = None,
+    *,
+    presenter_rig_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Raise before production or publication if the animation gate is closed."""
     path = Path(approval_file) if approval_file is not None else (
         Path(__file__).resolve().parent / "animation-production-approval.json"
     )
-    blockers = animation_production_blockers(path)
+    blockers = animation_production_blockers(path, presenter_rig_dir=presenter_rig_dir)
     if blockers:
         raise AnimationProductionGateError("Genuine-animation production blocked: " + " ".join(blockers))
     return json.loads(path.read_text(encoding="utf-8"))
