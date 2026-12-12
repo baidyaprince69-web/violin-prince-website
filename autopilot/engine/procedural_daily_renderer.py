@@ -65,8 +65,8 @@ def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
     files = sorted(path for path in root.rglob("*") if path.is_file())
     included = [
         path for path in files
-        if path.name != "production-approval.json"
-        and not (is_full_body and path.name == "full-body-performance-report.json")
+        if path.relative_to(root).as_posix() != "production-approval.json"
+        and not (is_full_body and path.relative_to(root).as_posix() == "full-body-performance-report.json")
     ]
     if not included:
         raise ProceduralDailyRenderError("The presenter rig bundle contains no source assets.")
