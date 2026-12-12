@@ -7,7 +7,7 @@
       "production_date": "2026-12-13",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_EBC26A87BB409427: host=physics.mcgill.ca, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_354C5B4D6C83AB1B: host=link.springer.com, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     },
     {
       "production_date": "2026-12-13",
