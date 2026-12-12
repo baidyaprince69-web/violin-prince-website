@@ -31,6 +31,18 @@ FULL_BODY_REVIEW_FIELDS = (
 )
 
 REVIEW_DESCRIPTIONS = {
+    "source_artwork_preserved":
+        "source artwork remains intact and visually faithful",
+    "face_and_head_alignment_reviewed":
+        "head/neck alignment and facial-feature continuity across supported poses and expressions",
+    "arm_joint_alignment_reviewed":
+        "arm joint alignment and source-pixel seams",
+    "hand_articulation_reviewed":
+        "palm and hand articulation, including finger continuity",
+    "occlusion_reviewed":
+        "foreground/background occlusion across the character",
+    "motion_preview_reviewed":
+        "the rendered moving preview and its complete motion range",
     "lower_body_joint_artwork_reviewed":
         "visual seam, silhouette and occlusion review of the six previously approved lower-body source-pixel surfaces",
     "upper_body_arm_bridge_reviewed":
@@ -56,6 +68,9 @@ def approval_template(bundle_sha256: str) -> dict[str, Any]:
         "schema_version": 1,
         "status": "pending_creator_review",
         "creator_approved": False,
+        "approved_by": "",
+        "approved_at": "",
+        "approval_statement": "",
         "bundle_sha256": bundle_sha256,
         "approved_slots": ["real-performance"],
         "review": {
@@ -182,6 +197,12 @@ def finalize_full_body_rig_quality(
             blockers.append("Creator production approval schema_version must be 1.")
         if approval.get("status") != "approved" or approval.get("creator_approved") is not True:
             blockers.append("The full-body rig has not received explicit creator production approval.")
+        if approval.get("approved_by") != "creator":
+            blockers.append("The full-body approval record must identify the creator as reviewer.")
+        if not str(approval.get("approved_at") or "").strip():
+            blockers.append("The full-body approval record must include its actual approval date.")
+        if not str(approval.get("approval_statement") or "").strip():
+            blockers.append("The full-body approval record must include an explicit approval statement.")
         if approval.get("bundle_sha256") != digest:
             blockers.append("Creator approval does not match the generated full-body rig assets.")
         slots = approval.get("approved_slots")
@@ -203,17 +224,7 @@ def finalize_full_body_rig_quality(
 
     approved = not blockers
     quality["status"] = "passed" if approved else "blocked_pending_visual_character_qa"
-    quality["release_blockers"] = [] if approved else [
-        REVIEW_DESCRIPTIONS[field]
-        for field in FULL_BODY_REVIEW_FIELDS
-        if not (
-            isinstance((approval or {}).get("review"), dict)
-            and (approval or {})["review"].get(field) is True
-        )
-    ] + [
-        blocker for blocker in blockers
-        if not blocker.startswith("Creator review is not complete:")
-    ]
+    quality["release_blockers"] = [] if approved else list(blockers)
     quality["creator_review_evidence"] = {
         "status": "approved" if approved else "pending_or_invalid",
         "approval_file_present": approval_present,
