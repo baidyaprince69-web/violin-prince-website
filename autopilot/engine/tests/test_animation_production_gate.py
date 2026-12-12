@@ -98,6 +98,14 @@ class AnimationProductionGateTests(unittest.TestCase):
             path.write_text(json.dumps(valid_approval()), encoding="utf-8")
             rig = root / "unapproved-rig"
             rig.mkdir()
+            (rig / "character.json").write_text(
+                json.dumps({"id": "violin-prince"}), encoding="utf-8"
+            )
+            (rig / "separation-report.json").write_text(json.dumps({
+                "character_id": "violin-prince",
+                "status": "approved_for_production",
+                "needs_visual_review": False,
+            }), encoding="utf-8")
             blockers = animation_production_blockers(path, presenter_rig_dir=rig)
         self.assertTrue(any(
             "presenter rig is not production-ready" in item.lower()
