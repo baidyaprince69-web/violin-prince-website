@@ -354,7 +354,7 @@ def validate_and_enrich_plan(plan: dict[str, Any]) -> tuple[dict[str, Any], list
     script = str(plan.get("narration_script") or "").strip()
     narration_issue = engine.narration_validation_error(script)
     if narration_issue:
-        raise engine.PipelineError("Narration failed the fixed 35-word private Qwen3 voice contract: " + narration_issue + ".")
+        raise engine.PipelineError("Narration failed the fixed 35-word private Qwen3 voice contract and 20–24-second delivery target: " + narration_issue + ".")
 
     sentences = engine.narration_sentences(script)
     from scene_timeline import apply_scene_operations, ScenePlanError
