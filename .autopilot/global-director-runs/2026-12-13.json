@@ -52,7 +52,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 19,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-12T13:29:17.151655+00:00",
+  "progress_updated_at": "2026-12-12T13:29:18.502081+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -65,10 +65,12 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [
     "music-secrets"
@@ -552,6 +554,14 @@
       "status": "ready",
       "title": "Why Music Uses Audio Compression",
       "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "How Melodies Build Musical Sequences",
+      "source_group_id": "CURATED_D24FB1B6963A",
       "source_count": 1,
       "preserved_existing_plan": true
     }
