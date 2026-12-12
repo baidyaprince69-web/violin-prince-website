@@ -1469,12 +1469,12 @@
     {
       "production_date": "2026-12-13",
       "slot_id": "melody-stories",
-      "slot_status": "blocked",
+      "slot_status": "ready",
       "story_type": "melody_and_composition",
       "topic": "How a short melodic idea becomes a sequence at another pitch level",
       "title": "How Melodies Build Musical Sequences",
       "core_claim": "A musical sequence repeats a melodic or harmonic pattern at different but predictable pitch levels.",
-      "hook": "Why does melody repeat at a new pitch level?",
+      "hook": "Why repeat a melody at another pitch?",
       "description": "An original Violin Prince educational music explainer based on Andre Mount, Fundamentals, Function, and Form, Chapter 25: Diatonic Descending-fifth Sequences, SUNY Geneseo. https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/25-diatonic-descending-fifth-sequences/",
       "hashtags": [
         "#Violin",
@@ -1485,12 +1485,12 @@
       "narrative_style": "documentary",
       "cover_payoff": "Use an illustrated Violin Prince performance insert with an original melodic contour repeated at a different pitch level, clearly distinguished from real performance footage.",
       "narration_sentences": [
-        "Why does melody repeat at a new pitch level?",
-        "A melodic pattern returns at higher or lower pitch levels.",
-        "Each repetition shifts its familiar shape to another level.",
+        "Why repeat a melody at another pitch?",
+        "A melodic pattern returns at a higher or lower pitch level.",
+        "Each repetition shifts its familiar shape to another pitch level.",
         "This repeated design is called a sequence."
       ],
-      "narration_script": "Why does melody repeat at a new pitch level? A melodic pattern returns at higher or lower pitch levels. Each repetition shifts its familiar shape to another level. This repeated design is called a sequence.",
+      "narration_script": "Why repeat a melody at another pitch? A melodic pattern returns at a higher or lower pitch level. Each repetition shifts its familiar shape to another pitch level. This repeated design is called a sequence.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -1544,7 +1544,7 @@
           ],
           "_original_scene_index": 0,
           "graphic_label": "THE HOOK",
-          "graphic_detail": "Why does melody repeat at a new pitch level? A melodic pattern returns at higher or lowe"
+          "graphic_detail": "Why repeat a melody at another pitch? A melodic pattern returns at a higher or lower pit"
         },
         {
           "id": "sequence-mechanism",
@@ -1556,7 +1556,7 @@
           ],
           "_original_scene_index": 1,
           "graphic_label": "THE DETAIL 1",
-          "graphic_detail": "Each repetition shifts its familiar shape to another level."
+          "graphic_detail": "Each repetition shifts its familiar shape to another pitch level."
         },
         {
           "id": "sequence-performance-payoff",
@@ -1661,7 +1661,7 @@
             "publisher_domain": "milnepublishing.geneseo.edu"
           }
         ],
-        "checked_at": "2026-12-12T13:13:53.580010+00:00",
+        "checked_at": "2026-12-12T18:23:02.439749+00:00",
         "minimum_independent_publishers": 1,
         "verified_source_count": 1,
         "publisher_domains": [
@@ -1673,7 +1673,7 @@
         "independent_publisher_count": 1,
         "freshness": {
           "status": "not_required_for_evergreen_reference",
-          "as_of_utc": "2026-12-12T13:13:53.579971Z",
+          "as_of_utc": "2026-12-12T18:23:02.439704Z",
           "preferred_hours": null,
           "maximum_age_hours": null,
           "preferred_source_count": 0,
@@ -1731,7 +1731,7 @@
         "render_mode": "procedural_2d",
         "story_understanding": {
           "central_truth": "A musical sequence repeats a melodic or harmonic pattern at different but predictable pitch levels.",
-          "viewer_question": "Why does melody repeat at a new pitch level?",
+          "viewer_question": "Why repeat a melody at another pitch?",
           "emotional_arc": [
             "curiosity",
             "recognition",
@@ -1739,8 +1739,8 @@
             "musical payoff"
           ],
           "key_revelations": [
-            "A melodic pattern returns at higher or lower pitch levels.",
-            "Each repetition shifts its familiar shape to another level.",
+            "A melodic pattern returns at a higher or lower pitch level.",
+            "Each repetition shifts its familiar shape to another pitch level.",
             "This repeated design is called a sequence."
           ]
         },
@@ -1824,7 +1824,7 @@
                 }
               },
               "transition_to_next": "match_cut",
-              "narration_cue": "Why does melody repeat at a new pitch level?",
+              "narration_cue": "Why repeat a melody at another pitch?",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -1889,7 +1889,7 @@
                 }
               },
               "transition_to_next": "whip_pan",
-              "narration_cue": "A melodic pattern returns at higher or lower pitch levels.",
+              "narration_cue": "A melodic pattern returns at a higher or lower pitch level.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -1954,7 +1954,7 @@
                 }
               },
               "transition_to_next": "dissolve",
-              "narration_cue": "A melodic pattern returns at higher or lower pitch levels.",
+              "narration_cue": "A melodic pattern returns at a higher or lower pitch level.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -2019,7 +2019,7 @@
                 }
               },
               "transition_to_next": "light_transition",
-              "narration_cue": "Each repetition shifts its familiar shape to another level.",
+              "narration_cue": "Each repetition shifts its familiar shape to another pitch level.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -2179,7 +2179,7 @@
         "_director_provider": {
           "provider": "deterministic_procedural_fallback",
           "model_selection": "local_storyboard_template_v1",
-          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; auto: FreeLLMAPI request time budget expired.",
+          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; meta/muse-ember-1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; auto: FreeLLMAPI request time budget expired.",
           "contract_version": "violin-prince-master-director-v3",
           "tool_access": "none",
           "cost_policy": "no_inference_request"
@@ -2189,10 +2189,9 @@
           "slot_id": "melody-stories",
           "title": "How Melodies Build Musical Sequences",
           "topic": "How a short melodic idea becomes a sequence at another pitch level",
-          "narration_script": "Why does melody repeat at a new pitch level? A melodic pattern returns at higher or lower pitch levels. Each repetition shifts its familiar shape to another level. This repeated design is called a sequence."
+          "narration_script": "Why repeat a melody at another pitch? A melodic pattern returns at a higher or lower pitch level. Each repetition shifts its familiar shape to another pitch level. This repeated design is called a sequence."
         }
-      },
-      "blocked_reason": "Previously ready narration is incompatible with the current private Qwen3 voice contract; the slot must be regenerated. the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
+      }
     },
     {
       "production_date": "2026-12-13",
