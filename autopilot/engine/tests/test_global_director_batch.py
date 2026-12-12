@@ -614,7 +614,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         plan, selected_group = result
         self.assertEqual(selected_group["group_id"], group["group_id"])
         self.assertEqual(plan["content_origin"], "curated_deterministic_evergreen_explainer")
-        self.assertEqual(plan["narration_sentences"][0], "Why does the violin hide a wooden soundpost?")
+        self.assertEqual(plan["narration_sentences"][0], "Why does a violin hide a wooden soundpost?")
         self.assertEqual(plan["narration_sentences"][3], "That allows small adjustments to position and tightness.")
         self.assertEqual(engine.narration_word_count(plan["narration_sentences"][0]), 8)
         self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
@@ -1318,6 +1318,35 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             )
 
 
+
+    def test_private_qwen3_contract_rejects_overlong_body_sentences_and_hooks(self):
+        overlong_body = (
+            "Why does a violin hide a wooden soundpost? "
+            "A typical post is a spruce cylinder very carefully fitted between the plates. "
+            "Friction keeps the soundpost in place. "
+            "That allows small adjustments to position and tightness."
+        )
+        body_issue = engine.narration_validation_error(overlong_body)
+        self.assertIn("body sentence 2", body_issue)
+        self.assertIn("13 words", body_issue)
+
+        overlong_hook = (
+            "Why do violin makers carefully adjust the hidden soundpost? "
+            "A typical soundpost is a cylinder of spruce, fitted between plates. "
+            "Friction keeps the post firmly in place. "
+            "Careful adjustments can change sound and playing properties."
+        )
+        hook_issue = engine.narration_validation_error(overlong_hook)
+        self.assertIn("opening hook", hook_issue)
+        self.assertIn("9 words", hook_issue)
+
+    def test_every_curated_fallback_matches_private_qwen3_sentence_limits(self):
+        for slot_id, candidates in engine.EVERGREEN_REFERENCE_SEED_CATALOG.items():
+            for candidate_index, seed in enumerate(candidates):
+                with self.subTest(slot_id=slot_id, candidate_index=candidate_index):
+                    specification = seed["deterministic_fallback"]
+                    script = " ".join(specification["narration_sentences"])
+                    self.assertEqual(engine.narration_validation_error(script), "")
 
     def test_all_curated_evergreen_seeds_meet_exact_35_word_four_sentence_contract(self):
         """Keep reviewed deterministic narration aligned with the voice calibration."""
