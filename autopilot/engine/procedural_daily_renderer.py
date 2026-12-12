@@ -173,7 +173,6 @@ def require_approved_presenter_rig(
         if (
             performance.get("schema") != "violin-prince-fullbody-performance-v3"
             or performance.get("instrument_performance") is not True
-            or performance.get("review_required") is not False
             or not isinstance(performance_slots, list)
             or not required_joints.issubset({str(value) for value in performance_slots})
             or not isinstance(joint_art, dict)
@@ -209,6 +208,8 @@ def require_approved_presenter_rig(
                 )
         required_full_body_review = (
             "lower_body_joint_artwork_reviewed",
+            "upper_body_arm_bridge_reviewed",
+            "head_neck_expression_continuity_reviewed",
             "fingerboard_fingering_artwork_reviewed",
             "bow_hand_contact_reviewed",
             "violin_bow_prop_alignment_reviewed",
