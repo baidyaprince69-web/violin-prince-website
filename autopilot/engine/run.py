@@ -3120,7 +3120,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                         "narration_sentences": [
                                 "Why does a violin bow need rosin?",
                                 "Rosin coats the bow hairs to change friction against the string.",
-                                "A bowed violin string executes stick-slip vibration.",
+                                "A bowed violin string executes repeated stick-slip vibration.",
                                 "Researchers model the motion of a bowed violin string."
                         ],
                         "narration_evidence": [
