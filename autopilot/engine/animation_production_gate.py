@@ -151,7 +151,10 @@ def animation_production_blockers(
     # approval for the exact Violin Prince presenter bundle. Surface that
     # dependency during preflight instead of discovering it after narration,
     # source fetching or media preparation has started.
-    should_check_presenter = presenter_rig_dir is not None or approval_file is None
+    default_approval_path = Path(__file__).resolve().parent / "animation-production-approval.json"
+    should_check_presenter = (
+        presenter_rig_dir is not None or path.resolve() == default_approval_path.resolve()
+    )
     if should_check_presenter:
         rig_dir = Path(presenter_rig_dir) if presenter_rig_dir is not None else (
             Path(__file__).resolve().parent / "assets" / "characters" / "violin-prince-rig"
