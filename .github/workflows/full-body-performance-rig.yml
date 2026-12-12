@@ -78,6 +78,7 @@ jobs:
           python -m unittest discover -s autopilot/engine/tests -p "test_reference_sheet_rig.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_create_reference_part_character_candidate.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_full_body_performance_rig.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_finalize_full_body_rig_quality.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_character_rig.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_character_autorig.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_cinematic_video_pipeline.py" -v
@@ -1384,6 +1385,15 @@ jobs:
           canvas.save("work/full-body-rig/full-body-performance-contact-sheet.jpg", quality=94)
           PY
 
+      - name: Finalize full-body quality gate against explicit creator review
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python autopilot/engine/finalize_full_body_rig_quality.py \
+            --bundle work/full-body-rig/bundle \
+            --approval-source autopilot/engine/assets/characters/violin-prince-performance/production-approval.json \
+            --template-output work/full-body-rig/production-approval-template.json
+
       - name: Upload character-only rig review evidence
         uses: actions/upload-artifact@v4
         with:
@@ -1399,6 +1409,8 @@ jobs:
             work/full-body-rig/joint-artwork-review/joint-artwork-annotator.html
             work/full-body-rig/joint-artwork-review/JOINT-REVIEW-SUMMARY.md
             work/full-body-rig/bundle/full-body-performance-report.json
+            work/full-body-rig/production-approval-template.json
+            work/full-body-rig/bundle/production-approval.json
             work/full-body-rig/bundle/reference-sheets-report.json
             work/full-body-rig/bundle/reference-part-map.json
             work/full-body-rig/bundle/reference-part-alignment-candidate.json
