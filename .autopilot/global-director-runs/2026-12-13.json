@@ -85,7 +85,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing ready slots are retained.",
   "existing_topic_count": 19,
   "excluded_recent_topic_count": 14,
-  "progress_updated_at": "2026-12-12T14:07:42.315114+00:00",
+  "progress_updated_at": "2026-12-12T14:07:43.999032+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -97,9 +97,12 @@
     "CURATED_FED04DC7BD96"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
-  "ready_slots": [],
+  "ready_slots": [
+    "production-tech"
+  ],
   "blocked_slots": [
     "music-secrets"
   ],
@@ -578,6 +581,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha | A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_ED8344ED75586208; quote='low-frequency sound radiation will be stronger'; evidence_chars=2200; evidence_excerpt='After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "Why Music Uses Audio Compression",
+      "source_group_id": "CURATED_FED04DC7BD96",
+      "source_count": 1,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
