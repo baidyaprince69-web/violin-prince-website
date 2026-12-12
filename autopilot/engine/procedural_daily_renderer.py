@@ -101,6 +101,33 @@ def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
         digest.update(b"\0")
     return digest.hexdigest()
 
+def full_body_evidence_sha256(report_path: str | Path) -> str:
+    """Hash the technical full-body QA report, excluding only finalizer-owned state."""
+    path = Path(report_path).expanduser().resolve(strict=True)
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProceduralDailyRenderError("The full-body QA report could not be fingerprinted.") from exc
+    if not isinstance(report, dict):
+        raise ProceduralDailyRenderError("The full-body QA report must be a JSON object.")
+
+    canonical = dict(report)
+    canonical.pop("status", None)
+    canonical.pop("visual_review_required", None)
+    canonical.pop("creator_visual_review", None)
+    quality = canonical.get("premium_character_quality_gate")
+    if isinstance(quality, dict):
+        quality = dict(quality)
+        quality.pop("status", None)
+        quality.pop("release_blockers", None)
+        quality.pop("creator_review_evidence", None)
+        canonical["premium_character_quality_gate"] = quality
+    payload = json.dumps(
+        canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
 def require_approved_presenter_rig(
     rig_bundle_dir: str | Path,
     *,
@@ -161,6 +188,16 @@ def require_approved_presenter_rig(
             performance_report = json.loads(report_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ProceduralDailyRenderError("Full-body performance QA report is unreadable JSON.") from exc
+        try:
+            actual_evidence_sha256 = full_body_evidence_sha256(report_path)
+        except ProceduralDailyRenderError as exc:
+            raise ProceduralDailyRenderError(
+                "Full-body production gate is closed: QA evidence could not be fingerprinted."
+            ) from exc
+        if approval.get("quality_report_sha256") != actual_evidence_sha256:
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval does not match the current technical QA report; review must be renewed."
+            )
         required_joints = {
             "left_hip", "right_hip", "left_knee", "right_knee", "left_ankle", "right_ankle"
         }
