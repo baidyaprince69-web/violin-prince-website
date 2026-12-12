@@ -52,11 +52,22 @@ SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
 
 
 def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
-    """Hash every production rig file except the approval record itself."""
+    """Hash production rig assets, excluding the signed record and derived full-body QA report.
+
+    Full-body visual approval must remain reproducible after the report is
+    updated from candidate to approved. Its separation report also changes
+    only two review-state fields after approval; hash every other separation
+    field and every actual asset byte so a rig change invalidates approval.
+    """
     root = Path(rig_bundle_dir).expanduser().resolve(strict=True)
+    is_full_body = (root / "full-body-performance-report.json").is_file()
     digest = hashlib.sha256()
     files = sorted(path for path in root.rglob("*") if path.is_file())
-    included = [path for path in files if path.name != "production-approval.json"]
+    included = [
+        path for path in files
+        if path.relative_to(root).as_posix() != "production-approval.json"
+        and not (is_full_body and path.relative_to(root).as_posix() == "full-body-performance-report.json")
+    ]
     if not included:
         raise ProceduralDailyRenderError("The presenter rig bundle contains no source assets.")
     for path in included:
@@ -65,11 +76,56 @@ def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
         relative = path.relative_to(root).as_posix()
         digest.update(relative.encode("utf-8"))
         digest.update(b"\0")
-        with path.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
+        if is_full_body and relative == "separation-report.json":
+            try:
+                separation = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ProceduralDailyRenderError(
+                    "The full-body separation report cannot be fingerprinted."
+                ) from exc
+            if not isinstance(separation, dict):
+                raise ProceduralDailyRenderError(
+                    "The full-body separation report must be a JSON object."
+                )
+            canonical = dict(separation)
+            canonical.pop("status", None)
+            canonical.pop("needs_visual_review", None)
+            payload = json.dumps(
+                canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+            digest.update(payload)
+        else:
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
         digest.update(b"\0")
     return digest.hexdigest()
+
+def full_body_evidence_sha256(report_path: str | Path) -> str:
+    """Hash the technical full-body QA report, excluding only finalizer-owned state."""
+    path = Path(report_path).expanduser().resolve(strict=True)
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProceduralDailyRenderError("The full-body QA report could not be fingerprinted.") from exc
+    if not isinstance(report, dict):
+        raise ProceduralDailyRenderError("The full-body QA report must be a JSON object.")
+
+    canonical = dict(report)
+    canonical.pop("status", None)
+    canonical.pop("visual_review_required", None)
+    canonical.pop("creator_visual_review", None)
+    quality = canonical.get("premium_character_quality_gate")
+    if isinstance(quality, dict):
+        quality = dict(quality)
+        quality.pop("status", None)
+        quality.pop("release_blockers", None)
+        quality.pop("creator_review_evidence", None)
+        canonical["premium_character_quality_gate"] = quality
+    payload = json.dumps(
+        canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def require_approved_presenter_rig(
@@ -132,6 +188,28 @@ def require_approved_presenter_rig(
             performance_report = json.loads(report_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ProceduralDailyRenderError("Full-body performance QA report is unreadable JSON.") from exc
+        try:
+            actual_evidence_sha256 = full_body_evidence_sha256(report_path)
+        except ProceduralDailyRenderError as exc:
+            raise ProceduralDailyRenderError(
+                "Full-body production gate is closed: QA evidence could not be fingerprinted."
+            ) from exc
+        if approval.get("quality_report_sha256") != actual_evidence_sha256:
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval does not match the current technical QA report; review must be renewed."
+            )
+        if approval.get("approved_by") != "creator":
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must identify the creator as reviewer."
+            )
+        if not str(approval.get("approved_at") or "").strip():
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must include its actual approval date."
+            )
+        if not str(approval.get("approval_statement") or "").strip():
+            raise ProceduralDailyRenderError(
+                "Full-body creator approval must include an explicit approval statement."
+            )
         required_joints = {
             "left_hip", "right_hip", "left_knee", "right_knee", "left_ankle", "right_ankle"
         }
@@ -144,7 +222,6 @@ def require_approved_presenter_rig(
         if (
             performance.get("schema") != "violin-prince-fullbody-performance-v3"
             or performance.get("instrument_performance") is not True
-            or performance.get("review_required") is not False
             or not isinstance(performance_slots, list)
             or not required_joints.issubset({str(value) for value in performance_slots})
             or not isinstance(joint_art, dict)
@@ -180,6 +257,8 @@ def require_approved_presenter_rig(
                 )
         required_full_body_review = (
             "lower_body_joint_artwork_reviewed",
+            "upper_body_arm_bridge_reviewed",
+            "head_neck_expression_continuity_reviewed",
             "fingerboard_fingering_artwork_reviewed",
             "bow_hand_contact_reviewed",
             "violin_bow_prop_alignment_reviewed",

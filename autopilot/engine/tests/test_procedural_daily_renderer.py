@@ -15,6 +15,7 @@ from procedural_daily_renderer import (
     require_approved_presenter_rig,
     verify_real_performance_motion_tracks,
     rig_bundle_sha256,
+    full_body_evidence_sha256,
     _validated_batch_director_plan,
 )
 
@@ -106,6 +107,8 @@ def _build_approved_full_body_rig(root: Path) -> Path:
         "occlusion_reviewed": True,
         "motion_preview_reviewed": True,
         "lower_body_joint_artwork_reviewed": True,
+        "upper_body_arm_bridge_reviewed": True,
+        "head_neck_expression_continuity_reviewed": True,
         "fingerboard_fingering_artwork_reviewed": True,
         "bow_hand_contact_reviewed": True,
         "violin_bow_prop_alignment_reviewed": True,
@@ -116,7 +119,11 @@ def _build_approved_full_body_rig(root: Path) -> Path:
         "schema_version": 1,
         "status": "approved",
         "creator_approved": True,
+        "approved_by": "creator",
+        "approved_at": "2026-12-13",
+        "approval_statement": "I reviewed this exact full-body rig and approve it for the real-performance slot.",
         "bundle_sha256": rig_bundle_sha256(root),
+        "quality_report_sha256": full_body_evidence_sha256(root / "full-body-performance-report.json"),
         "approved_slots": ["real-performance"],
         "review": review,
     }
@@ -158,7 +165,65 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             report = json.loads(report_path.read_text(encoding="utf-8"))
             report["source_aligned_joint_surface_art"]["joint_surface_articulated_layer_count"] = 0
             report_path.write_text(json.dumps(report), encoding="utf-8")
+            approval_path = root / "production-approval.json"
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["quality_report_sha256"] = full_body_evidence_sha256(report_path)
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
             with self.assertRaisesRegex(ProceduralDailyRenderError, "six approved source-aligned"):
+                require_approved_presenter_rig(root, slot_id="real-performance")
+
+    def test_full_body_creator_approval_rejects_a_changed_technical_report(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            report_path = root / "full-body-performance-report.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["finger_segment_quality"] = {"chain_count": 3}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ProceduralDailyRenderError, "does not match the current technical QA report"
+            ):
+                require_approved_presenter_rig(root, slot_id="real-performance")
+
+    def test_full_body_fingerprint_ignores_only_derived_review_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            original = rig_bundle_sha256(root)
+
+            report_path = root / "full-body-performance-report.json"
+            original_evidence = full_body_evidence_sha256(report_path)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["premium_character_quality_gate"]["status"] = "passed"
+            report["premium_character_quality_gate"]["release_blockers"] = []
+            report["creator_visual_review"] = {"status": "approved"}
+            report["visual_review_required"] = False
+            report["status"] = "creator_approved_full_body_performance_rig_ready_for_production"
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(full_body_evidence_sha256(report_path), original_evidence)
+
+            separation_path = root / "separation-report.json"
+            separation = json.loads(separation_path.read_text(encoding="utf-8"))
+            separation["status"] = "approved_for_production"
+            separation["needs_visual_review"] = False
+            separation_path.write_text(json.dumps(separation), encoding="utf-8")
+            self.assertEqual(rig_bundle_sha256(root), original)
+
+            separation["mean_confidence"] = {"body_mean": 0.50}
+            separation_path.write_text(json.dumps(separation), encoding="utf-8")
+            self.assertNotEqual(rig_bundle_sha256(root), original)
+
+            report["finger_segment_quality"] = {"chain_count": 3}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertNotEqual(full_body_evidence_sha256(report_path), original_evidence)
+
+    def test_full_body_approval_requires_upper_body_and_head_review_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_full_body_rig(Path(temporary) / "full-body")
+            approval_path = root / "production-approval.json"
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["review"]["upper_body_arm_bridge_reviewed"] = False
+            approval["review"]["head_neck_expression_continuity_reviewed"] = False
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            with self.assertRaisesRegex(ProceduralDailyRenderError, "creator approval is incomplete"):
                 require_approved_presenter_rig(root, slot_id="real-performance")
 
     def test_missing_creator_rig_approval_fails_closed(self):
