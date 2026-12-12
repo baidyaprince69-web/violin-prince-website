@@ -76,6 +76,34 @@ class SlotBatchReadinessTests(unittest.TestCase):
             "creator_review": {"approved": True},
         }))
 
+        rig_root = root / "autopilot/engine/assets/characters/violin-prince-rig"
+        rig_root.mkdir(parents=True, exist_ok=True)
+        (rig_root / "torso.png").write_bytes(b"test-creator-reviewed-rig")
+        (rig_root / "character.json").write_text(
+            json.dumps({"id": "violin-prince"}), encoding="utf-8"
+        )
+        (rig_root / "separation-report.json").write_text(json.dumps({
+            "character_id": "violin-prince",
+            "status": "approved_for_production",
+            "needs_visual_review": False,
+        }), encoding="utf-8")
+        from procedural_daily_renderer import rig_bundle_sha256
+        (rig_root / "production-approval.json").write_text(json.dumps({
+            "schema_version": 1,
+            "status": "approved",
+            "creator_approved": True,
+            "bundle_sha256": rig_bundle_sha256(rig_root),
+            "approved_slots": ["music-secrets", "production-tech", "melody-stories"],
+            "review": {
+                "source_artwork_preserved": True,
+                "face_and_head_alignment_reviewed": True,
+                "arm_joint_alignment_reviewed": True,
+                "hand_articulation_reviewed": True,
+                "occlusion_reviewed": True,
+                "motion_preview_reviewed": True,
+            },
+        }), encoding="utf-8")
+
     def _batch(self, date: str):
         return {"production_date": date, "plans": [
             {"production_date": date, "slot_id": slot, "title": SLOT_CATALOG[slot],
@@ -164,6 +192,22 @@ class SlotBatchReadinessTests(unittest.TestCase):
             result = evaluate_daily_batch_readiness(root, today="2026-11-22")
         self.assertFalse(result["ready"])
         self.assertTrue(any("Animation-only production is locked" in item for item in result["blockers"]))
+
+    def test_missing_presenter_approval_blocks_four_slot_readiness(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._root(root)
+            approval = root / "autopilot/engine/assets/characters/violin-prince-rig/production-approval.json"
+            approval.unlink()
+            self._write(root, ".autopilot/daily-batches/2026-11-22.json",
+                        json.dumps(self._batch("2026-11-22")))
+            result = evaluate_daily_batch_readiness(root, today="2026-11-22")
+        self.assertFalse(result["ready"])
+        self.assertTrue(any(
+            "presenter rig is not production-ready" in item.lower()
+            and "missing creator production approval" in item.lower()
+            for item in result["blockers"]
+        ))
 
     def test_static_image_fallback_cannot_be_approved_as_animation(self):
         with tempfile.TemporaryDirectory() as temporary:

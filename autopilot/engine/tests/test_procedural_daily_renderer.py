@@ -31,6 +31,7 @@ def _build_approved_rig(root: Path) -> Path:
     (root / "separation-report.json").write_text(json.dumps({
         "character_id": "violin-prince",
         "status": "approved_for_production",
+        "needs_visual_review": False,
     }), encoding="utf-8")
     review = {
         "source_artwork_preserved": True,
@@ -83,6 +84,7 @@ def _build_approved_full_body_rig(root: Path) -> Path:
     (root / "separation-report.json").write_text(json.dumps({
         "character_id": "violin-prince",
         "status": "approved_for_production",
+        "needs_visual_review": False,
     }), encoding="utf-8")
     regions = {name: {"status": "created"} for name in required_joints}
     (root / "full-body-performance-report.json").write_text(json.dumps({
@@ -166,6 +168,17 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             (root / "separation-report.json").write_text('{"character_id":"violin-prince"}', encoding="utf-8")
             with self.assertRaisesRegex(ProceduralDailyRenderError, "missing creator production approval"):
                 require_approved_presenter_rig(root, slot_id="production-tech")
+
+    def test_candidate_rig_waiting_for_visual_review_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = _build_approved_rig(Path(temporary) / "rig")
+            report_path = root / "separation-report.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["status"] = "candidate_ready_for_visual_review"
+            report["needs_visual_review"] = True
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            with self.assertRaisesRegex(ProceduralDailyRenderError, "still a visual-review candidate"):
+                require_approved_presenter_rig(root, slot_id="music-secrets")
 
     def test_changed_rig_bytes_invalidate_creator_approval(self):
         with tempfile.TemporaryDirectory() as temporary:
