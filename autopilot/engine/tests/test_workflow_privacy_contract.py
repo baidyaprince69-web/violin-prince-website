@@ -295,6 +295,12 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn("work/full-body-rig/CREATOR-REVIEW-GUIDE.md", workflow)
         self.assertIn("production-approval-template.json", workflow)
 
+    def test_full_body_review_artifact_generates_its_hand_detail_evidence(self):
+        workflow = self.full_body_workflow_text
+        self.assertIn('crop=560:520:0:220,scale=448:416', workflow)
+        self.assertIn("hands-review-contact-sheet.jpg", workflow)
+        self.assertIn("work/full-body-rig/hand-detail-qa/hands-review-contact-sheet.jpg", workflow)
+
     def test_full_body_motion_qa_checks_attached_bow_transform_and_grip_fidelity(self):
         workflow = self.full_body_workflow_text
         self.assertIn(
