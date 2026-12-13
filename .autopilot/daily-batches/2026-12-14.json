@@ -7,7 +7,7 @@
       "production_date": "2026-12-14",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha"
     },
     {
       "production_date": "2026-12-14",
