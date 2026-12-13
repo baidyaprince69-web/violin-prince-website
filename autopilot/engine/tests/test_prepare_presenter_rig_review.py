@@ -19,13 +19,14 @@ def _candidate_bundle(root: Path) -> Path:
                        "y": (index // 5) * 40, "width": 32, "height": 32,
                        "pivot_x": 0.5, "pivot_y": 0.5})
     Image.new("RGBA", (32, 32), (120, 80, 60, 255)).save(root / "neutral.png")
+    Image.new("RGBA", (32, 32), (100, 100, 140, 255)).save(root / "smile.png")
     character = {
         "id": "violin-prince", "canvas": {"width": 240, "height": 160}, "layers": layers,
         "joints": {"neck": {"x": 0.5, "y": 0.3}, "left_shoulder": {"x": 0.3, "y": 0.5},
                    "left_elbow": {"x": 0.2, "y": 0.6}, "left_wrist": {"x": 0.1, "y": 0.7},
                    "right_shoulder": {"x": 0.7, "y": 0.5}, "right_elbow": {"x": 0.8, "y": 0.6},
                    "right_wrist": {"x": 0.9, "y": 0.7}},
-        "expressions": {"neutral": {"src": "neutral.png"}}, "pose_assets": {},
+        "expressions": {"neutral": {"src": "neutral.png"}, "smile": {"src": "smile.png"}}, "pose_assets": {},
     }
     report = {"character_id": "violin-prince", "status": "candidate_ready_for_visual_review",
               "needs_visual_review": True, "review_reasons": ["Creator must review the rendered character."]}
