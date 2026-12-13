@@ -69,12 +69,10 @@ class CreatorRecordingPreflightTests(unittest.TestCase):
     def test_non_pcm_wave_compression_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "unsupported.wav"
-            with wave.open(str(path), "wb") as target:
-                target.setnchannels(1)
-                target.setsampwidth(2)
-                target.setframerate(22050)
-                target.setcomptype("ULAW", "u-law")
-                target.writeframes(b"\x00" * (22050 * 24 * 2))
+            sf.write(path, np.zeros(22050 * 24, dtype=np.float32), 22050, subtype="PCM_16")
+            data = bytearray(path.read_bytes())
+            data[20:22] = (6).to_bytes(2, "little")  # WAVE_FORMAT_ALAW, not PCM
+            path.write_bytes(data)
             with self.assertRaisesRegex(RecordingPreflightError, "uncompressed PCM"):
                 inspect_pcm_wav(path)
 
