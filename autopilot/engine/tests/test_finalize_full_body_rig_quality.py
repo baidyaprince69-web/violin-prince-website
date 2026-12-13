@@ -8,6 +8,7 @@ from pathlib import Path
 from finalize_full_body_rig_quality import (
     COMMON_REVIEW_FIELDS,
     FULL_BODY_REVIEW_FIELDS,
+    creator_review_guide,
     finalize_full_body_rig_quality,
 )
 from procedural_daily_renderer import full_body_evidence_sha256, rig_bundle_sha256
@@ -96,6 +97,22 @@ def _approved_record(root: Path) -> dict:
 
 
 class FinalizeFullBodyRigQualityTests(unittest.TestCase):
+    def test_creator_review_guide_maps_every_visual_field_to_evidence(self):
+        guide = creator_review_guide(
+            "rig-hash-exact",
+            "qa-hash-exact",
+        )
+        for field in (*COMMON_REVIEW_FIELDS, *FULL_BODY_REVIEW_FIELDS):
+            self.assertIn("| " + field + " |", guide)
+        self.assertIn("hand-detail-qa/hands-review-contact-sheet.jpg", guide)
+        self.assertIn("joint-artwork-review/joint-artwork-contact-sheet.jpg", guide)
+        self.assertIn("pose-range-qa/full-body-pose-range-contact-sheet.jpg", guide)
+        self.assertIn("Rig asset SHA-256: rig-hash-exact", guide)
+        self.assertIn("Technical QA report SHA-256: qa-hash-exact", guide)
+        self.assertIn("CC0 sampled violin phrase", guide)
+        self.assertIn("creator's actual uploaded PCM WAV", guide)
+        self.assertNotIn("| note_synchronisation_reviewed |", guide)
+
     def test_missing_approval_keeps_gate_closed_and_writes_exact_hash_template(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
