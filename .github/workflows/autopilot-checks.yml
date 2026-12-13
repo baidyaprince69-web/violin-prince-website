@@ -204,6 +204,7 @@ jobs:
         run: |
           python -m unittest -v test_private_voice_client.py
           PYTHONPATH=.. python -m unittest -v test_violin_note_analysis.py
+          PYTHONPATH=.. python -m unittest -v test_creator_recording_preflight.py
 
       - name: Install YAML validation dependency
         run: python -m pip install --disable-pip-version-check PyYAML
