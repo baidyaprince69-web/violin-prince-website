@@ -289,6 +289,20 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn('"autopilot/engine/**"', push)
         self.assertIn('".github/workflows/full-body-performance-rig.yml"', push)
 
+    def test_full_body_motion_qa_checks_attached_bow_transform_and_grip_fidelity(self):
+        workflow = self.full_body_workflow_text
+        self.assertIn(
+            'presenter_bow_attached_transform_track_count") == 1',
+            workflow,
+        )
+        self.assertIn('bow_attached_tip_travel_range_px", 0) >= 26', workflow)
+        self.assertIn(
+            'bow_grip_attachment_error_max_px", float("inf")) <= 1.0',
+            workflow,
+        )
+        self.assertNotIn("presenter_bow_slide_track_count", workflow)
+        self.assertNotIn("bow_slide_travel_range_px", workflow)
+
     def test_full_body_joint_summary_distinguishes_approved_patches_from_residual_overlap_diagnostics(self):
         workflow = self.full_body_workflow_text
         self.assertIn(
