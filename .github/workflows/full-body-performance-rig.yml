@@ -1399,7 +1399,8 @@ jobs:
           python autopilot/engine/finalize_full_body_rig_quality.py \
             --bundle work/full-body-rig/bundle \
             --approval-source autopilot/engine/assets/characters/violin-prince-performance/production-approval.json \
-            --template-output work/full-body-rig/production-approval-template.json
+            --template-output work/full-body-rig/production-approval-template.json \
+            --guide-output work/full-body-rig/CREATOR-REVIEW-GUIDE.md
 
       - name: Upload character-only rig review evidence
         uses: actions/upload-artifact@v4
@@ -1417,6 +1418,7 @@ jobs:
             work/full-body-rig/joint-artwork-review/JOINT-REVIEW-SUMMARY.md
             work/full-body-rig/bundle/full-body-performance-report.json
             work/full-body-rig/production-approval-template.json
+            work/full-body-rig/CREATOR-REVIEW-GUIDE.md
             work/full-body-rig/bundle/production-approval.json
             work/full-body-rig/bundle/reference-sheets-report.json
             work/full-body-rig/bundle/reference-part-map.json
