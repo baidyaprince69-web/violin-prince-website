@@ -3,6 +3,7 @@ name: Full-Body Violin Performance Rig Preview
 on:
   push:
     branches:
+      - main
       - feat/fullbody-violin-performance-rig
     paths:
       - "autopilot/engine/**"

@@ -281,6 +281,14 @@ class WorkflowPublicationContractTests(unittest.TestCase):
             9,
         )
 
+    def test_full_body_review_preview_runs_on_scoped_main_updates(self):
+        workflow = self.full_body_workflow_text
+        push = workflow.split("  push:", 1)[1].split("  pull_request:", 1)[0]
+        self.assertIn("- main", push)
+        self.assertIn("- feat/fullbody-violin-performance-rig", push)
+        self.assertIn('"autopilot/engine/**"', push)
+        self.assertIn('".github/workflows/full-body-performance-rig.yml"', push)
+
     def test_full_body_joint_summary_distinguishes_approved_patches_from_residual_overlap_diagnostics(self):
         workflow = self.full_body_workflow_text
         self.assertIn(
