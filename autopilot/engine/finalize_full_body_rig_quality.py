@@ -26,7 +26,6 @@ FULL_BODY_REVIEW_FIELDS = (
     "fingerboard_fingering_artwork_reviewed",
     "bow_hand_contact_reviewed",
     "violin_bow_prop_alignment_reviewed",
-    "note_synchronisation_reviewed",
     "full_frame_occlusion_reviewed",
 )
 
@@ -55,8 +54,6 @@ REVIEW_DESCRIPTIONS = {
         "bow-grip palm, finger phalanx articulation and bow-hand contact",
     "violin_bow_prop_alignment_reviewed":
         "violin/bow alignment, bow-hair/stick continuity and bow-to-string contact",
-    "note_synchronisation_reviewed":
-        "note-to-finger synchronisation on the creator's actual recording",
     "full_frame_occlusion_reviewed":
         "full-frame silhouette, limb, hand and instrument occlusion across the sampled pose range",
 }
@@ -78,11 +75,27 @@ def approval_template(bundle_sha256: str, quality_report_sha256: str) -> dict[st
             **{field: False for field in COMMON_REVIEW_FIELDS},
             **{field: False for field in FULL_BODY_REVIEW_FIELDS},
         },
+        "recording_specific_validation": {
+            "required_at_each_real_performance_production": True,
+            "required_audio_source": "creator_recorded_violin_pcm",
+            "checks": [
+                "actual creator PCM recording is present and verified",
+                "note analysis passes and yields reliable note events",
+                "finger motion tracks are derived from that recording's note events",
+            ],
+            "not_satisfied_by": [
+                "CC0 sampled preview audio",
+                "synthetic or test audio",
+            ],
+        },
         "instructions": (
             "This file does not approve anything while creator_approved is false. "
             "After reviewing the exact full-body preview and QA artifact, explicitly "
-            "set status=approved, creator_approved=true, and only the review fields "
-            "that have actually been inspected. Do not change bundle_sha256."
+            "set status=approved, creator_approved=true, and only the visual review fields "
+            "that have actually been inspected. Do not change either hash. "
+            "Recording-specific note-to-finger synchronisation is validated separately "
+            "for each production using the creator's actual uploaded PCM recording; "
+            "a CC0 character-only preview cannot satisfy that production gate."
         ),
     }
 

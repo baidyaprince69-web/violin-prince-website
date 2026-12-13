@@ -112,7 +112,6 @@ def _build_approved_full_body_rig(root: Path) -> Path:
         "fingerboard_fingering_artwork_reviewed": True,
         "bow_hand_contact_reviewed": True,
         "violin_bow_prop_alignment_reviewed": True,
-        "note_synchronisation_reviewed": True,
         "full_frame_occlusion_reviewed": True,
     }
     approval = {
