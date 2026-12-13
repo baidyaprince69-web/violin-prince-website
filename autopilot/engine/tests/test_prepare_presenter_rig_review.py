@@ -61,6 +61,20 @@ class PreparePresenterRigReviewTests(unittest.TestCase):
             second = prepare_review_package(bundle, root / "review-two")
             self.assertNotEqual(first["bundle_sha256"], second["bundle_sha256"])
 
+    def test_separation_review_state_does_not_invalidate_rig_hash(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = _candidate_bundle(Path(temporary) / "bundle")
+            initial = rig_bundle_sha256(bundle)
+            report_path = bundle / "separation-report.json"
+            report = json.loads(report_path.read_text())
+            report["status"] = "approved_for_production"
+            report["needs_visual_review"] = False
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(initial, rig_bundle_sha256(bundle))
+            report["mean_confidence"] = {"body_mean": 0.50}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertNotEqual(initial, rig_bundle_sha256(bundle))
+
     def test_rejects_a_candidate_whose_visual_review_flag_was_cleared(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
