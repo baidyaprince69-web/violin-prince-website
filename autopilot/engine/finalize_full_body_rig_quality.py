@@ -100,6 +100,92 @@ def approval_template(bundle_sha256: str, quality_report_sha256: str) -> dict[st
     }
 
 
+def creator_review_guide(
+    bundle_sha256: str,
+    quality_report_sha256: str,
+) -> str:
+    """Create a concise reviewer guide tied to the exact rig and QA report."""
+    evidence = {
+        "source_artwork_preserved":
+            "bundle/preserved-full-body-source.png and full-body-performance-contact-sheet.jpg",
+        "face_and_head_alignment_reviewed":
+            "bundle/facial-state-head-contact-sheet.png, bundle/facial-parts-contact-sheet.png, and the MP4",
+        "arm_joint_alignment_reviewed":
+            "joint-artwork-contact-sheet.jpg, the four bundle/joint_surface_arm_*.png files, and the MP4",
+        "hand_articulation_reviewed":
+            "hand-detail-qa/hands-review-contact-sheet.jpg and the MP4",
+        "occlusion_reviewed":
+            "the full-body MP4 and the full-frame pose contact sheet",
+        "motion_preview_reviewed":
+            "pose-range-qa/full-body-pose-range-contact-sheet.jpg and the MP4",
+        "lower_body_joint_artwork_reviewed":
+            "joint-artwork-contact-sheet.jpg and joint-artwork-review/JOINT-REVIEW-SUMMARY.md",
+        "upper_body_arm_bridge_reviewed":
+            "the four arm bridge PNGs in bundle/ and arm movement in the MP4",
+        "head_neck_expression_continuity_reviewed":
+            "bundle/facial-state-head-contact-sheet.png and head/neck changes in the MP4",
+        "fingerboard_fingering_artwork_reviewed":
+            "hand-detail-qa/hands-review-contact-sheet.jpg and the fretting-hand frames in the MP4",
+        "bow_hand_contact_reviewed":
+            "hand-detail-qa/hands-review-contact-sheet.jpg and bow-hand movement in the MP4",
+        "violin_bow_prop_alignment_reviewed":
+            "bundle/prop-violin.webp, bundle/prop-bow-with-hair.png, and the MP4",
+        "full_frame_occlusion_reviewed":
+            "pose-range-qa/full-body-pose-range-contact-sheet.jpg and the full-body MP4",
+    }
+    rows = [
+        "| Approval field | Inspect these exact files |",
+        "|---|---|",
+    ]
+    for field in (*COMMON_REVIEW_FIELDS, *FULL_BODY_REVIEW_FIELDS):
+        rows.append(f"| {field} | {evidence[field]} |")
+    return "\n".join([
+        "# Violin Prince — Full-body rig creator review",
+        "",
+        "**Review status: PENDING. This guide does not grant approval.**",
+        "",
+        "## What this package contains",
+        "",
+        "- full-body-violin-performance.mp4: 8-second, 720×1280, 25fps character-only preview.",
+        "- full-body-performance-contact-sheet.jpg: six representative full-body frames.",
+        "- pose-range-qa/full-body-pose-range-contact-sheet.jpg: 32 sampled frames over the 8-second preview.",
+        "- hand-detail-qa/hands-review-contact-sheet.jpg: enlarged view of both hands, violin and bow.",
+        "- joint-artwork-review/joint-artwork-contact-sheet.jpg: lower-body joint diagnostics; the six previously approved polygons remain the active artwork.",
+        "- bundle/full-body-performance-report.json: technical rig and structural QA report.",
+        "- production-approval-template.json: pending, hash-bound approval template.",
+        "",
+        "## Before reviewing",
+        "",
+        "The preview uses a CC0 sampled violin phrase only as a timing guide. It is not the creator's recording. This run is preview-only; publishing and Autopilot are disabled.",
+        "",
+        "The 32-frame pose test verifies frame coverage, nonblank frames and frame-to-frame variation. It does not certify anatomy, seam quality or absence of occlusion. Those require the visual inspection below.",
+        "",
+        "The 33 reference-part alignment images and assembled reference-part candidate are inactive candidates. They are not used to replace the source-preserved production rig.",
+        "",
+        "## Visual approval checklist",
+        "",
+        *rows,
+        "",
+        "Only set a field to true after inspecting its named evidence. Leave it false or absent when uncertain. Do not infer approval from a successful CI run or from the numeric QA report.",
+        "",
+        "## Exact hashes — do not edit",
+        "",
+        f"- Rig asset SHA-256: {bundle_sha256}",
+        f"- Technical QA report SHA-256: {quality_report_sha256}",
+        "",
+        "Any change to either the reviewed assets or the technical QA report invalidates the approval and requires a fresh review.",
+        "",
+        "## Separate production requirement: actual recording",
+        "",
+        "For each Real Performance production, the pipeline separately requires the creator's actual uploaded PCM WAV, passing note analysis, and finger tracks derived from that recording. This character-only CC0 preview, synthetic/test audio, or another person's recording cannot satisfy that requirement.",
+        "",
+        "## How to record a real approval",
+        "",
+        "In production-approval-template.json, set status to approved, creator_approved to true, approved_by to creator, enter the actual approval date and an explicit approval statement, and set only the visual review fields genuinely inspected to true. Keep both hashes unchanged. The file remains non-authorizing until the full set of required checks passes.",
+        "",
+    ]) + "\n"
+
+
 def _structural_blockers(
     bundle: Path,
     character: dict[str, Any],
@@ -165,6 +251,7 @@ def finalize_full_body_rig_quality(
     *,
     approval_source: str | Path | None = None,
     template_output: str | Path | None = None,
+    guide_output: str | Path | None = None,
 ) -> dict[str, Any]:
     """Pass the quality gate only when a complete creator sign-off matches rig bytes."""
     bundle = Path(bundle_dir).expanduser().resolve(strict=True)
@@ -303,11 +390,20 @@ def finalize_full_body_rig_quality(
             encoding="utf-8",
         )
 
+    if guide_output is not None:
+        guide_path = Path(guide_output).expanduser().resolve()
+        guide_path.parent.mkdir(parents=True, exist_ok=True)
+        guide_path.write_text(
+            creator_review_guide(digest, quality_digest),
+            encoding="utf-8",
+        )
+
     result = {
         "status": "approved" if approved else "blocked",
         "bundle_sha256": digest,
         "blockers": blockers,
         "approval_template": str(Path(template_output).resolve()) if template_output is not None else None,
+        "review_guide": str(Path(guide_output).resolve()) if guide_output is not None else None,
         "publishing": "disabled",
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -319,11 +415,13 @@ def main() -> int:
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--approval-source", default="")
     parser.add_argument("--template-output", default="")
+    parser.add_argument("--guide-output", default="")
     args = parser.parse_args()
     finalize_full_body_rig_quality(
         args.bundle,
         approval_source=args.approval_source or None,
         template_output=args.template_output or None,
+        guide_output=args.guide_output or None,
     )
     return 0
 

@@ -289,6 +289,12 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn('"autopilot/engine/**"', push)
         self.assertIn('".github/workflows/full-body-performance-rig.yml"', push)
 
+    def test_full_body_review_artifact_includes_creator_review_guide(self):
+        workflow = self.full_body_workflow_text
+        self.assertIn("--guide-output work/full-body-rig/CREATOR-REVIEW-GUIDE.md", workflow)
+        self.assertIn("work/full-body-rig/CREATOR-REVIEW-GUIDE.md", workflow)
+        self.assertIn("production-approval-template.json", workflow)
+
     def test_full_body_motion_qa_checks_attached_bow_transform_and_grip_fidelity(self):
         workflow = self.full_body_workflow_text
         self.assertIn(
