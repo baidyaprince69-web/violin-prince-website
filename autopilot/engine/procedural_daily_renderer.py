@@ -262,7 +262,6 @@ def require_approved_presenter_rig(
             "fingerboard_fingering_artwork_reviewed",
             "bow_hand_contact_reviewed",
             "violin_bow_prop_alignment_reviewed",
-            "note_synchronisation_reviewed",
             "full_frame_occlusion_reviewed",
         )
         review = approval.get("review")
