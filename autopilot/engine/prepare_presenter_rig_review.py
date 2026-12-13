@@ -39,8 +39,11 @@ def _verify_asset(bundle: Path, value: Any, label: str) -> None:
     raw = Path(_asset_source(value, label))
     if raw.is_absolute() or ".." in raw.parts:
         raise PresenterRigReviewError(f"The presenter {label} asset path is unsafe: {raw}.")
-    target = (bundle / raw).resolve()
-    if bundle not in target.parents or not target.is_file() or target.is_symlink():
+    unresolved = bundle / raw
+    if unresolved.is_symlink():
+        raise PresenterRigReviewError(f"The presenter {label} asset must not be a symlink: {raw}.")
+    target = unresolved.resolve()
+    if bundle not in target.parents or not target.is_file():
         raise PresenterRigReviewError(f"The presenter {label} asset is missing or unsafe: {raw}.")
 
 def _verify_bundle(bundle: Path) -> tuple[dict[str, Any], dict[str, Any]]:
