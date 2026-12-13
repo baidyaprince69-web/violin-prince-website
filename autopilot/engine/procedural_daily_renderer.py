@@ -52,12 +52,13 @@ SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
 
 
 def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
-    """Hash production rig assets, excluding the signed record and derived full-body QA report.
+    """Hash production rig assets while excluding mutable creator-review state.
 
-    Full-body visual approval must remain reproducible after the report is
-    updated from candidate to approved. Its separation report also changes
-    only two review-state fields after approval; hash every other separation
-    field and every actual asset byte so a rig change invalidates approval.
+    Both educational and full-body rigs update only status and
+    needs_visual_review in the separation report after creator sign-off.
+    Those two state fields are excluded so the approval remains reproducible;
+    every other separation-report field and every asset byte remains bound
+    to the signature. The full-body technical QA report is derived separately.
     """
     root = Path(rig_bundle_dir).expanduser().resolve(strict=True)
     is_full_body = (root / "full-body-performance-report.json").is_file()
@@ -76,16 +77,16 @@ def rig_bundle_sha256(rig_bundle_dir: str | Path) -> str:
         relative = path.relative_to(root).as_posix()
         digest.update(relative.encode("utf-8"))
         digest.update(b"\0")
-        if is_full_body and relative == "separation-report.json":
+        if relative == "separation-report.json":
             try:
                 separation = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError) as exc:
                 raise ProceduralDailyRenderError(
-                    "The full-body separation report cannot be fingerprinted."
+                    "The presenter separation report cannot be fingerprinted."
                 ) from exc
             if not isinstance(separation, dict):
                 raise ProceduralDailyRenderError(
-                    "The full-body separation report must be a JSON object."
+                    "The presenter separation report must be a JSON object."
                 )
             canonical = dict(separation)
             canonical.pop("status", None)
