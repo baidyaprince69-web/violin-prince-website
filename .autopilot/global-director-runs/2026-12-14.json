@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 21,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-13T07:08:14.720005+00:00",
+  "progress_updated_at": "2026-12-13T07:09:24.436601+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -595,9 +597,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Washout today sets the tone for a damp and blustery Cumbrian week [cumbriacrack.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=2200 | Drummer Brendan Canty hits out at 'Vans and Fugazi' collab as “tone de [nme.com]: publisher_not_in_auth"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Why American families are so much richer than the British [telegraph.co.uk]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Google News decode budget reached for this research pass. | Stev"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "bfb9204c66cb0f8372ae301c7e188ce5813f8966f4819c88c9a263840138ca97"
+  "batch_sha256": "eb5a0f55d40b9b52e2557cc635188c1c11a2e91ff6a07387109ab11eeedb1b17"
 }
