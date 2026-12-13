@@ -128,6 +128,12 @@ class FinalizeFullBodyRigQualityTests(unittest.TestCase):
         self.assertFalse(approval["creator_approved"])
         self.assertTrue(all(value is False for value in approval["review"].values()))
         self.assertTrue(all(value is False for value in template["review"].values()))
+        self.assertNotIn("note_synchronisation_reviewed", approval["review"])
+        self.assertNotIn("note_synchronisation_reviewed", template["review"])
+        recording_check = template["recording_specific_validation"]
+        self.assertTrue(recording_check["required_at_each_real_performance_production"])
+        self.assertEqual(recording_check["required_audio_source"], "creator_recorded_violin_pcm")
+        self.assertIn("CC0 sampled preview audio", recording_check["not_satisfied_by"])
         self.assertEqual(report["premium_character_quality_gate"]["status"], "blocked_pending_visual_character_qa")
         self.assertTrue(report["premium_character_quality_gate"]["release_blockers"])
         self.assertTrue(report["visual_review_required"])
