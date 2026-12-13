@@ -13,7 +13,7 @@
       "production_date": "2026-12-14",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Washout today sets the tone for a damp and blustery Cumbrian week [cumbriacrack.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=2200 | Drummer Brendan Canty hits out at 'Vans and Fugazi' collab as “tone de [nme.com]: publisher_not_in_auth"
     },
     {
       "production_date": "2026-12-14",
