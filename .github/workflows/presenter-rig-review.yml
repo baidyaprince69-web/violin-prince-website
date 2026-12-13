@@ -1,0 +1,174 @@
+name: Violin Prince Educational Presenter Rig Review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/presenter-rig-review.yml"
+      - "autopilot/engine/prepare_presenter_rig_review.py"
+      - "autopilot/engine/character_rig.py"
+      - "autopilot/engine/character_rig_test.py"
+      - "autopilot/engine/character_visual_validation.py"
+      - "autopilot/engine/procedural_daily_renderer.py"
+      - "autopilot/engine/assets/characters/violin-prince-rig/**"
+      - "autopilot/engine/animation2d/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/presenter-rig-review.yml"
+      - "autopilot/engine/prepare_presenter_rig_review.py"
+      - "autopilot/engine/character_rig.py"
+      - "autopilot/engine/character_rig_test.py"
+      - "autopilot/engine/character_visual_validation.py"
+      - "autopilot/engine/procedural_daily_renderer.py"
+      - "autopilot/engine/assets/characters/violin-prince-rig/**"
+      - "autopilot/engine/animation2d/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: presenter-rig-review-${{github.event_name}}-${{github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  render-review-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PUBLISH_ENABLED: "false"
+      AUTOPILOT_ENABLED: "false"
+      CI: "true"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight CPU review dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "Pillow>=10.4,<12" "numpy>=1.24,<3"
+          pip install "fonttools[woff]>=4.50,<5" "cryptography>=43,<48"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg and animation runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          cd autopilot/engine/animation2d
+          npm install --no-audit --no-fund
+
+      - name: Validate review package generation and approval fail-closed behavior
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python -m unittest discover -s autopilot/engine/tests -p "test_prepare_presenter_rig_review.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_character_rig.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_character_visual_validation.py" -v
+
+      - name: Generate review package from the saved educational rig
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python autopilot/engine/prepare_presenter_rig_review.py \
+            --bundle-dir autopilot/engine/assets/characters/violin-prince-rig \
+            --output-dir work/presenter-rig-review
+
+      - name: Build isolated articulated preview project
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python autopilot/engine/character_rig_test.py \
+            --bundle work/presenter-rig-review/bundle \
+            --output work/presenter-rig-review/project-build
+
+      - name: Run Motion articulated-rig regression tests
+        working-directory: autopilot/engine/animation2d
+        env:
+          VP_RIG_PROJECT: ../../../work/presenter-rig-review/project-build/project.json
+        run: npm test
+
+      - name: Build and lint the isolated composition
+        working-directory: autopilot/engine/animation2d
+        run: |
+          node build.mjs \
+            --project ../../../work/presenter-rig-review/project-build/project.json \
+            --out-dir ../../../work/presenter-rig-review/composition
+          mkdir -p ../../../work/presenter-rig-review/composition/assets/characters
+          cp -R ../../../work/presenter-rig-review/project-build/assets/characters/violin-prince \
+            ../../../work/presenter-rig-review/composition/assets/characters/
+
+      - name: Lint the composition
+        working-directory: work/presenter-rig-review/composition
+        run: $GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes lint
+
+      - name: Render the 12-second articulated character preview
+        working-directory: work/presenter-rig-review/composition
+        run: $GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes render --output ../presenter-rig-preview.mp4 --fps 25 --quality standard
+
+      - name: Create contact sheet and preserve review evidence
+        run: |
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+
+          root = Path("work/presenter-rig-review")
+          video = root / "presenter-rig-preview.mp4"
+          if not video.is_file() or video.stat().st_size < 10000:
+              raise SystemExit("The articulated preview MP4 is missing or too small.")
+          times = [0.45, 1.8, 3.15, 4.5, 5.85, 7.2, 8.55, 9.9, 11.25]
+          frames = []
+          for index, timestamp in enumerate(times, start=1):
+              target = root / f"review-frame-{index:02d}.jpg"
+              subprocess.run([
+                  "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                  "-ss", str(timestamp), "-i", str(video),
+                  "-frames:v", "1", "-vf", "scale=420:-1", str(target)
+              ], check=True)
+              frames.append(Image.open(target).convert("RGB"))
+          cell_w, cell_h, label_h = 420, 280, 36
+          sheet = Image.new("RGB", (cell_w * 3, (cell_h + label_h) * 3), "#101722")
+          draw = ImageDraw.Draw(sheet)
+          try:
+              font = ImageFont.truetype("DejaVuSans.ttf", 17)
+          except OSError:
+              font = ImageFont.load_default()
+          for index, frame in enumerate(frames):
+              frame.thumbnail((cell_w, cell_h))
+              x = (index % 3) * cell_w
+              y = (index // 3) * (cell_h + label_h)
+              sheet.paste(frame, (x + (cell_w - frame.width) // 2, y + (cell_h - frame.height) // 2))
+              draw.text((x + 12, y + cell_h + 8), f"Motion sample {index + 1}", fill="#F3EADB", font=font)
+          sheet.save(root / "presenter-rig-contact-sheet.jpg", quality=92)
+          PY
+
+      - name: Summarize review-only status
+        run: |
+          {
+            echo "## Educational presenter rig review package"
+            echo ""
+            echo "- The saved educational rig was validated and rendered as a 12.4-second articulated preview."
+            echo "- The approval template remains non-authorizing; its creator_approved flag and six review fields stay false until explicit creator review."
+            echo "- This workflow has read-only repository permissions and never invokes the YouTube uploader."
+            echo "- Raster diagnostics and motion tests do not replace creator visual review."
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat work/presenter-rig-review/CREATOR-REVIEW-GUIDE.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload creator review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-educational-presenter-rig-review
+          path: |
+            work/presenter-rig-review/
+          if-no-files-found: error
+          retention-days: 14
