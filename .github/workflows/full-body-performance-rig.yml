@@ -1392,6 +1392,35 @@ jobs:
           canvas.save("work/full-body-rig/full-body-performance-contact-sheet.jpg", quality=94)
           PY
 
+      - name: Create close-up bowing and fingering hand review sheet
+        run: |
+          mkdir -p work/full-body-rig/hand-detail-qa/frames
+          for t in 0.5 2.0 3.5 5.0 6.5 7.5; do
+            ffmpeg -hide_banner -loglevel error \
+              -ss "$t" -i work/full-body-rig/full-body-violin-performance.mp4 \
+              -frames:v 1 -vf "crop=560:520:0:220,scale=448:416" -q:v 2 \
+              "work/full-body-rig/hand-detail-qa/frames/frame-$t.jpg"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          root = Path("work/full-body-rig/hand-detail-qa")
+          files = sorted((root / "frames").glob("*.jpg"))
+          if len(files) != 6:
+              raise SystemExit(f"Expected six hand-detail frames, got {len(files)}")
+          canvas = Image.new("RGB", (448 * 3, 440 * 2), (12, 18, 28))
+          draw = ImageDraw.Draw(canvas)
+          for index, path in enumerate(files):
+              image = Image.open(path).convert("RGB")
+              x, y = (index % 3) * 448, (index // 3) * 440
+              canvas.paste(image, (x, y + 24))
+              draw.text((x + 8, y + 6), path.stem, fill=(240, 230, 210))
+          output = root / "hands-review-contact-sheet.jpg"
+          canvas.save(output, quality=94)
+          print(f"Created six-frame bowing/fingering close-up review sheet: {output}")
+          PY
+
       - name: Finalize full-body quality gate against explicit creator review
         env:
           PYTHONPATH: autopilot/engine
@@ -1409,6 +1438,7 @@ jobs:
           path: |
             work/full-body-rig/full-body-violin-performance.mp4
             work/full-body-rig/full-body-performance-contact-sheet.jpg
+            work/full-body-rig/hand-detail-qa/hands-review-contact-sheet.jpg
             work/full-body-rig/pose-range-qa/pose-range-visual-qa.json
             work/full-body-rig/pose-range-qa/full-body-pose-range-contact-sheet.jpg
             work/full-body-rig/joint-artwork-review/joint-artwork-contact-sheet.jpg
