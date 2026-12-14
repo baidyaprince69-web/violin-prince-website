@@ -11,6 +11,7 @@ import hashlib
 import copy
 import json
 import math
+import re
 import statistics
 from pathlib import Path
 from typing import Any, Callable
