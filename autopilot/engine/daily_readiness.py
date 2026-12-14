@@ -193,6 +193,7 @@ def evaluate_daily_batch_readiness(
     *,
     batch_path: str | None = None,
     today: str | None = None,
+    slot_id: str | None = None,
 ) -> dict:
     """Check the four-plan batch and existing preview-only provider approvals."""
     root = Path(root)
@@ -212,10 +213,33 @@ def evaluate_daily_batch_readiness(
             plans = []
 
     engine_dir = root / "autopilot/engine"
+    selected_slot_ids = {str(item.get("slot_id") or "") for item in plans}
+    if slot_id and slot_id not in selected_slot_ids:
+        blockers.append(f"Selected slot {slot_id!r} is not present in the validated daily batch.")
+
+    educational_slots = {"music-secrets", "production-tech", "melody-stories"}
+    graphics_only = slot_id in educational_slots
+    if slot_id == "real-performance":
+        presenter_rig_dir = (
+            engine_dir / "assets" / "characters" / "violin-prince-performance-rig"
+        )
+        presenter_slot_id = "real-performance"
+    elif slot_id:
+        presenter_rig_dir = engine_dir / "assets" / "characters" / "violin-prince-rig"
+        presenter_slot_id = slot_id
+    else:
+        # Compatibility for callers validating a whole batch without selecting
+        # a scheduled slot: preserve the former presenter-led readiness check.
+        presenter_rig_dir = engine_dir / "assets" / "characters" / "violin-prince-rig"
+        presenter_slot_id = None
+
     from animation_production_gate import animation_production_blockers
     blockers.extend(animation_production_blockers(
         engine_dir / "animation-production-approval.json",
-        presenter_rig_dir=engine_dir / "assets" / "characters" / "violin-prince-rig",
+        presenter_rig_dir=None if graphics_only else presenter_rig_dir,
+        presenter_slot_id=presenter_slot_id,
+        presentation_mode="motion_graphics_only" if graphics_only else "presenter",
+        illustration_approval_file=engine_dir / "illustration-approval.json",
     ))
     voice_locked = _first_statement_is_raise(engine_dir / "voiceover.py", "require_approved_own_voice")
     visuals_locked = _first_statement_is_raise(engine_dir / "run.py", "require_approved_illustration_provider")
@@ -290,6 +314,8 @@ def evaluate_daily_batch_readiness(
         "timezone": TIMEZONE,
         "batch_path": batch_path,
         "slot_ids": [str(item.get("slot_id") or "") for item in plans],
+        "selected_slot_id": slot_id or "",
+        "presentation_mode": "motion_graphics_only" if graphics_only else "presenter",
         "slot_count": len(plans),
         "blockers": blockers,
     }
@@ -328,11 +354,16 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Validate the four-slot scheduled batch instead of the legacy single-plan request.",
     )
+    parser.add_argument(
+        "--slot-id",
+        default=None,
+        help="Check the exact selected batch slot and its applicable approved visual route.",
+    )
     args = parser.parse_args(argv)
 
     if args.batch:
         result = evaluate_daily_batch_readiness(
-            args.root, batch_path=args.batch, today=args.today
+            args.root, batch_path=args.batch, today=args.today, slot_id=args.slot_id
         )
     else:
         result = evaluate_daily_readiness(args.root, today=args.today)
