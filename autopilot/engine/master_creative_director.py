@@ -801,8 +801,21 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
     if presenter_mode == "motion_graphics_only":
         if music_video_mode:
             errors.append("motion_graphics_only is not valid for full music-video production.")
-        if plan.get("preview_only") is not True:
-            errors.append("motion_graphics_only is allowed only for explicitly preview_only plans.")
+        authorization = plan.get("production_authorization")
+        authorized_public_graphics = (
+            isinstance(authorization, dict)
+            and authorization.get("mode") == "approved_public_motion_graphics"
+            and authorization.get("visual_provider") == "local_vector"
+            and bool(re.fullmatch(
+                r"[0-9a-f]{64}",
+                str(authorization.get("illustration_approval_sha256") or ""),
+            ))
+        )
+        if plan.get("preview_only") is not True and not authorized_public_graphics:
+            errors.append(
+                "Production motion_graphics_only requires preview_only=true unless the runtime-injected, "
+                "hash-bound creator-approved public illustration authorization is present."
+            )
     if music_video_mode and plan.get("music_video_director_version") != "violin-prince-music-video-director-v1":
         errors.append("music_video_director_version must be violin-prince-music-video-director-v1.")
 

@@ -35,7 +35,8 @@ class ScheduledProceduralDailyPathTests(unittest.TestCase):
             "publish_metadata": {"privacy_status": "public"},
         }
         audio_asset = {
-            "kind": "generated_cc0",
+            "kind": "generated_audio",
+            "audio_source": "generated_ambient_fallback",
             "bpm": 120,
             "beat_times": [index * 0.5 for index in range(48)],
             "onsets": [],
@@ -73,8 +74,8 @@ class ScheduledProceduralDailyPathTests(unittest.TestCase):
                 "duration_seconds": 32,
                 "audio_sample_rate": 48000,
                 "shot_count": 8,
-                "character_count": 1,
-                "motion_report": {"status": "passed", "animated_presenter_count": 5},
+                "character_count": 0,
+                "motion_report": {"status": "passed", "animated_presenter_count": 0},
                 "music_sync_report": {
                     "status": "passed",
                     "motion_report_status": "passed",
@@ -114,7 +115,7 @@ class ScheduledProceduralDailyPathTests(unittest.TestCase):
             )
             gate_module = SimpleNamespace(
                 AnimationProductionGateError=AnimationProductionGateError,
-                require_approved_animation_production=lambda: None,
+                require_approved_animation_production=lambda **kwargs: None,
             )
             renderer_module = SimpleNamespace(
                 ProceduralDailyRenderError=RuntimeError,
@@ -180,6 +181,10 @@ class ScheduledProceduralDailyPathTests(unittest.TestCase):
             self.assertEqual(handoff["plan"]["publish_metadata"]["privacy_status"], "public")
             self.assertEqual(handoff["video_quality"]["render_mode"], "procedural_2d")
             self.assertEqual(captured["procedural_plan"]["slot_id"], "production-tech")
+            self.assertEqual(
+                captured["procedural_plan"]["production_authorization"]["mode"],
+                "approved_public_motion_graphics",
+            )
             self.assertEqual(len(captured["procedural_sources"]), 2)
             self.assertTrue(captured["procedural_audio"])
             self.assertEqual(captured["procedural_kwargs"]["beat_analysis"]["status"], "metadata_verified")

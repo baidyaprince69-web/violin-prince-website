@@ -174,8 +174,12 @@ def _validate_creator_violin_recording(path):
     return {"duration_seconds": round(duration, 2), "channels": channels, "sample_rate": sample_rate}
 
 
-def get_audio(prefer_creator_assets=True, allow_fallback=True):
-    """Load an explicitly configured local recording or the CC0 sampled violin fallback."""
+def get_audio(
+    prefer_creator_assets=True,
+    allow_fallback=True,
+    allow_sampled_violin=True,
+):
+    """Load creator audio, an optional CC0 sample bed, or the ambient fallback."""
     configured_path = os.environ.get("VIOLIN_RECORDING_PATH", "").strip()
     recording_path = (
         Path(configured_path) if configured_path
@@ -195,36 +199,52 @@ def get_audio(prefer_creator_assets=True, allow_fallback=True):
     if not allow_fallback:
         return {"filename": "", "audio_source": "none", "kind": "none"}, b""
 
-    # Use a small, checksum-verified CC0 multisample pack to render a new violin
-    # phrase. Network or sample-render failures fall back quietly instead of
-    # failing Prepare or introducing a paid service.
     day_seed = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    try:
-        from violin_sampler import create_sampled_violin_bed
-        audio_path = WORK / "sampled-violin-background.wav"
-        audio_path, sample_info = create_sampled_violin_bed(
-            audio_path, seed_text=day_seed + ":" + RUN_ID
-        )
-        log(
-            "Rendered a 24-second solo-violin bed from the CC0 sample pack "
-            f"({sample_info.get('zones_used', 0)} sample zones)."
-        )
-        return {
-            **sample_info,
-            "filename": audio_path.name,
-            "kind": "generated_sampled_instrument",
-        }, audio_path.read_bytes()
-    except Exception as exc:
-        log("CC0 sampled violin unavailable; using the quiet ambient fallback: " + str(exc)[:220])
+    if allow_sampled_violin:
+        # Use a small, checksum-verified CC0 multisample pack only when the
+        # caller explicitly permits a sampled violin bed. Educational content
+        # can use the ambient bed instead; it must not imply a creator performance.
+        try:
+            from violin_sampler import create_sampled_violin_bed
+            audio_path = WORK / "sampled-violin-background.wav"
+            audio_path, sample_info = create_sampled_violin_bed(
+                audio_path, seed_text=day_seed + ":" + RUN_ID
+            )
+            log(
+                "Rendered a 24-second solo-violin bed from the CC0 sample pack "
+                f"({sample_info.get('zones_used', 0)} sample zones)."
+            )
+            return {
+                **sample_info,
+                "filename": audio_path.name,
+                "kind": "generated_sampled_instrument",
+            }, audio_path.read_bytes()
+        except Exception as exc:
+            log("CC0 sampled violin unavailable; using the quiet ambient fallback: " + str(exc)[:220])
+    else:
+        log("CC0 sampled violin disabled for this production; using the ambient bed.")
 
     from synth_audio import create_ambient_fallback
     audio_path = WORK / "ambient-background-fallback.wav"
     create_ambient_fallback(audio_path, seed_text=day_seed + ":" + RUN_ID)
-    return {
+    audio_asset = {
         "filename": audio_path.name,
         "audio_source": "generated_ambient_fallback",
-        "kind": "generated_audio"
-    }, audio_path.read_bytes()
+        "kind": "generated_audio",
+    }
+    if not allow_sampled_violin:
+        # The ambient renderer authors one gentle pulse every 0.5 seconds.
+        # Pass that exact generated arrangement (not an inferred beat grid) to
+        # audio analysis so every editorial accent is aligned to real score events.
+        beat_times = [round(index * 0.5, 4) for index in range(48)]
+        audio_asset.update({
+            "bpm": 120.0,
+            "beat_times": beat_times,
+            "downbeats": beat_times[::4],
+            "onsets": [],
+            "arrangement_event_map": "generated_ambient_120bpm_half_second_pulse_v1",
+        })
+    return audio_asset, audio_path.read_bytes()
 
  
 MAX_PERFORMANCE_VIDEO_BYTES = 90 * 1024 * 1024

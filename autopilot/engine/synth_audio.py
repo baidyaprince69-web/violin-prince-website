@@ -63,7 +63,18 @@ def create_ambient_fallback(output_path: Path, seed_text: str = "") -> Path:
                 pad += weight * tone * (0.62 if note_index < 2 else 0.42)
 
         slow_breath = 0.96 + 0.04 * math.sin(2.0 * math.pi * 0.07 * t)
-        sample = pad * 0.018 * edge * slow_breath
+
+        # A quiet original low pulse marks each half-second beat. The production
+        # caller carries this exact 120 BPM arrangement map into audio analysis,
+        # so edit accents can follow the authored score rather than guessed beats.
+        beat_phase = t % 0.5
+        pulse_envelope = math.exp(-32.0 * beat_phase)
+        pulse_phase = 2.0 * math.pi * 92.0 * beat_phase
+        pulse = 0.0032 * (
+            math.sin(pulse_phase)
+            + 0.24 * math.sin(2.0 * pulse_phase)
+        ) * pulse_envelope
+        sample = (pad * 0.018 * slow_breath + pulse) * edge
         pan = 0.012 * math.sin(2.0 * math.pi * 0.035 * t)
         left = sample * (1.0 + pan)
         right = sample * (1.0 - pan)
