@@ -94,6 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.readiness.outputs.ready }}
+      blockers_json: ${{ steps.readiness.outputs.blockers_json }}
       slot_id: ${{ steps.batch.outputs.slot_id }}
       production_date: ${{ steps.batch.outputs.production_date }}
       workspace_root: ${{ steps.batch.outputs.workspace_root }}
@@ -165,15 +166,37 @@ jobs:
         env:
           SLOT_ID: ${{ needs.daily_readiness.outputs.slot_id }}
           PRODUCTION_DATE: ${{ needs.daily_readiness.outputs.production_date }}
+          BLOCKERS_JSON: ${{ needs.daily_readiness.outputs.blockers_json }}
         run: |
-          {
-            echo "## Selected queue item blocked by production preflight"
-            echo ""
-            echo "- Batch date: `$PRODUCTION_DATE`"
-            echo "- Slot: `$SLOT_ID`"
-            echo "- A required voice, illustration or production approval gate did not pass."
-            echo "- No video was rendered or uploaded."
-          } >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY'
+          import json
+          import os
+
+          slot_id = os.environ.get("SLOT_ID", "unknown")
+          production_date = os.environ.get("PRODUCTION_DATE", "unknown")
+          raw = os.environ.get("BLOCKERS_JSON", "[]")
+          try:
+              blockers = json.loads(raw)
+          except json.JSONDecodeError:
+              blockers = ["The readiness job returned an unreadable blocker list."]
+          if not isinstance(blockers, list):
+              blockers = ["The readiness job returned a non-list blocker value."]
+
+          lines = [
+              "## Selected queue item blocked by production preflight",
+              "",
+              f"- Batch date: `{production_date}`",
+              f"- Slot: `{slot_id}`",
+              "- No video was rendered or uploaded.",
+          ]
+          if blockers:
+              lines.extend(["", "### Exact production blockers"])
+              lines.extend(f"- {item}" for item in blockers)
+          else:
+              lines.extend(["", "The readiness result was blocked, but no blocker details were returned."])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+              output.write("\n".join(lines) + "\n")
+          PY
 
   produce:
     needs: [daily_readiness, fast_preflight]
