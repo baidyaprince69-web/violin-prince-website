@@ -37,6 +37,16 @@ class BlockedSlotWorkflowTests(unittest.TestCase):
         self.assertIn("No narration, MP4 render or YouTube upload was attempted.", content)
         self.assertIn("  report_readiness_blocked:", content)
 
+    def test_readiness_blockers_are_forwarded_to_the_scheduled_job_summary(self):
+        content = WORKFLOW.read_text(encoding="utf-8")
+        readiness = top_level_job_block(content, "daily_readiness")
+        report = top_level_job_block(content, "report_readiness_blocked")
+        self.assertIn("blockers_json: ${{ steps.readiness.outputs.blockers_json }}", readiness)
+        self.assertIn("BLOCKERS_JSON: ${{ needs.daily_readiness.outputs.blockers_json }}", report)
+        self.assertIn("blockers = json.loads(raw)", report)
+        self.assertIn("Exact production blockers", report)
+        self.assertNotIn("A required voice, illustration or production approval gate did not pass.", report)
+
     def test_separate_run_now_workflow_uses_the_public_queue(self):
         run_now = ROOT / ".github" / "workflows" / "violin-prince-run-now.yml"
         content = run_now.read_text(encoding="utf-8")
