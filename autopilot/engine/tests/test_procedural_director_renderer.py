@@ -11,7 +11,7 @@ ENGINE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_DIR))
 
 from procedural_director_renderer import ProceduralDirectorError, build_procedural_director_project
-from master_creative_director import validate_director_plan
+from master_creative_director import normalize_director_plan, validate_director_plan
 
 
 FIXTURE = ENGINE_DIR / "tests" / "fixtures" / "master-director-procedural-demo.json"
@@ -84,6 +84,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
         self.plan["preview_only"] = True
+        self.plan = normalize_director_plan(self.plan)
         with tempfile.TemporaryDirectory() as temporary:
             project = build_procedural_director_project(
                 self.plan,
