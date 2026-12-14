@@ -2,11 +2,10 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-15-after-pr245-pr246",
+  "request_id": "daily-batch-2026-12-15-after-pr247",
   "production_date": "2026-12-15",
-  "requested_at_ist": "2026-12-14T16:08:00+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #245 and PR #246",
-  "attempt": 1,
-  "retry_reason": "Regenerate the December 15 four-slot batch against the merged article-evidence extraction fix from PR #245 and expanded source-backed educational fallback catalogue from PR #246. Re-fetch and article-verify all candidate pages; require exact source-substring evidence, direct authoritative publisher pages, approved slot-specific story types, original 35-word narration with exactly four sentences and 5-12 words per body sentence, a 5-8-word hook, and aggregate quoted evidence <=25 words. Preserve the complete anti-duplication history, source independence, creative quality, Master Director motion gates, educational presenter creator approval and complete production sample gate. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is available through the already approved route; do not use generated audio or imagery as a substitute. Preparation only: no rendering, upload or publication."
+  "source": "Creator NEXT recovery after merged PR #247",
+  "attempt": 2,
+  "retry_reason": "Retry only blocked December 15 slots after PR #247 corrected the two exact evidence quotations that failed the 28-character source-evidence minimum. For MIDI use the exact University of Oregon excerpt '127 possible key velocities (0 velocity is a special case)'; for cadences use the exact University of Puget Sound excerpt 'the music continues. We will'. Keep per-quote minimum 28 characters, total evidence quotations <=25 words, narration exactly 35 words in four sentences with 5-12 words per body sentence, and preserve direct publisher checks, exact source substrings, unique-topic filtering, all character/animation approvals and production gates. Revalidate retained Music Secrets plan instead of replacing it unless invalid. Keep Real Performance creator-recording-only and blocked in the absence of the private creator PCM recording. Preparation only: no rendering, upload or publication."
 }
