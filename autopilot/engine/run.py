@@ -69,35 +69,66 @@ class PipelineError(RuntimeError):
     pass
 
 
+MAX_ARTICLE_EVIDENCE_CHARS = 12_000
+MAX_ARTICLE_EVIDENCE_BLOCKS = 80
+
+
 class ParagraphExtractor(HTMLParser):
-    """Extract readable paragraph text from public article pages."""
+    """Extract visible article blocks, including introductions not wrapped in <p>."""
+    _BLOCK_TAGS = frozenset({
+        "body", "article", "main", "section", "div", "p", "li", "blockquote",
+        "h1", "h2", "h3", "h4", "h5", "h6", "dt", "dd", "td", "th", "pre",
+    })
+    _IGNORED_TAGS = frozenset({
+        "script", "style", "noscript", "template", "nav", "footer", "header",
+        "aside", "form", "button", "menu",
+    })
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self._in_paragraph = False
-        self._blocked = 0
-        self._current = []
+        self._blocked_tags = []
+        self._block_stack = []
         self.paragraphs = []
 
+    def _finish_block(self, frame):
+        text_value = re.sub(r"\s+", " ", " ".join(frame[1])).strip()
+        if len(text_value) > 50:
+            self.paragraphs.append(text_value)
+
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "noscript", "nav", "footer", "header"):
-            self._blocked += 1
-        elif tag == "p" and self._blocked == 0:
-            self._in_paragraph = True
-            self._current = []
+        tag = tag.casefold()
+        if tag in self._IGNORED_TAGS:
+            self._blocked_tags.append(tag)
+            return
+        if self._blocked_tags:
+            return
+        if tag in self._BLOCK_TAGS:
+            self._block_stack.append((tag, []))
 
     def handle_endtag(self, tag):
-        if tag == "p" and self._in_paragraph:
-            text_value = re.sub(r"\s+", " ", " ".join(self._current)).strip()
-            if len(text_value) > 50:
-                self.paragraphs.append(text_value)
-            self._current = []
-            self._in_paragraph = False
-        elif tag in ("script", "style", "noscript", "nav", "footer", "header"):
-            self._blocked = max(0, self._blocked - 1)
+        tag = tag.casefold()
+        if self._blocked_tags:
+            for index in range(len(self._blocked_tags) - 1, -1, -1):
+                if self._blocked_tags[index] == tag:
+                    del self._blocked_tags[index:]
+                    break
+            return
+        for index in range(len(self._block_stack) - 1, -1, -1):
+            if self._block_stack[index][0] == tag:
+                for frame in reversed(self._block_stack[index:]):
+                    self._finish_block(frame)
+                del self._block_stack[index:]
+                return
 
     def handle_data(self, data):
-        if self._in_paragraph and self._blocked == 0:
-            self._current.append(data)
+        if not self._blocked_tags and self._block_stack:
+            self._block_stack[-1][1].append(data)
+
+    def close(self):
+        super().close()
+        for frame in reversed(self._block_stack):
+            self._finish_block(frame)
+        self._block_stack.clear()
 
 
 def log(message):
@@ -931,7 +962,13 @@ def enrich_source_evidence(items):
             return None
         parser = ParagraphExtractor()
         parser.feed(response.text[:1_500_000])
-        excerpt = " ".join(parser.paragraphs[:14])[:2200]
+        parser.close()
+        # Keep enough verified body text for exact evidence quotes later in an
+        # article, and include visible introductory div/section blocks that
+        # some older university reference pages do not wrap in <p> elements.
+        excerpt = " ".join(parser.paragraphs[:MAX_ARTICLE_EVIDENCE_BLOCKS])[
+            :MAX_ARTICLE_EVIDENCE_CHARS
+        ]
         if len(excerpt) < 90:
             item["publisher_resolution_status"] = "publisher_body_too_short"
             item["publisher_resolution_error"] = (
