@@ -69,6 +69,38 @@ class AudioStrategyTests(unittest.TestCase):
             finally:
                 pipeline.WORK = original_work
 
+    def test_presenter_free_ambient_audio_carries_its_authored_sync_map(self):
+        import io
+        import numpy as np
+        from audio_analysis import analyse_audio_file
+
+        with tempfile.TemporaryDirectory() as folder:
+            original_work = pipeline.WORK
+            pipeline.WORK = Path(folder) / "work"
+            try:
+                metadata, audio = pipeline.get_audio(allow_sampled_violin=False)
+                self.assertEqual(metadata["audio_source"], "generated_ambient_fallback")
+                self.assertEqual(metadata["bpm"], 120.0)
+                self.assertEqual(len(metadata["beat_times"]), 48)
+                self.assertEqual(metadata["beat_times"][1], 0.5)
+                self.assertEqual(metadata["downbeats"], metadata["beat_times"][::4])
+
+                path = Path(folder) / "ambient.wav"
+                path.write_bytes(audio)
+                analysis = analyse_audio_file(
+                    path,
+                    known_bpm=metadata["bpm"],
+                    known_beat_times=metadata["beat_times"],
+                    known_downbeats=metadata["downbeats"],
+                    known_onsets=metadata["onsets"],
+                )
+                self.assertEqual(analysis["status"], "metadata_verified")
+                self.assertEqual(analysis["source"], "declared_bpm_and_arrangement_event_map")
+                self.assertEqual(analysis["beat_times"], metadata["beat_times"])
+                self.assertGreater(float(analysis["rms"]), 0.001)
+            finally:
+                pipeline.WORK = original_work
+
     def test_camera_motion_uses_stable_framing_without_repeated_zoom(self):
         expressions = [pipeline.camera_motion_filter(600, index) for index in range(3)]
         self.assertTrue(all("zoompan" not in expression for expression in expressions))
