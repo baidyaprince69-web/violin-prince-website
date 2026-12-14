@@ -18,6 +18,7 @@ from typing import Any, Callable
 from master_creative_director import (
     DIRECTOR_CONTRACT_VERSION,
     DirectorPlanError,
+    normalize_director_plan,
     require_valid_director_plan,
 )
 from hyperframes_pipeline import render_master_director_video
@@ -573,6 +574,40 @@ def _validated_batch_director_plan(plan: dict[str, Any]) -> dict[str, Any]:
         "tool_access": "not-applicable",
         "source": "validated-main-branch-daily-batch",
     }
+
+    slot_id = str(plan.get("slot_id") or "")
+    if slot_id in {"music-secrets", "production-tech", "melody-stories"}:
+        authorization = plan.get("production_authorization")
+        if not (
+            isinstance(authorization, dict)
+            and authorization.get("mode") == "approved_public_motion_graphics"
+            and authorization.get("visual_provider") == "local_vector"
+            and re.fullmatch(
+                r"[0-9a-f]{64}",
+                str(authorization.get("illustration_approval_sha256") or ""),
+            )
+        ):
+            raise ProceduralDailyRenderError(
+                "Educational graphics-only production is missing the runtime-verified, "
+                "hash-bound public illustration authorization."
+            )
+        director_plan["presenter_mode"] = "motion_graphics_only"
+        director_plan["preview_only"] = False
+        director_plan["production_authorization"] = dict(authorization)
+        director_plan = normalize_director_plan(director_plan)
+        duration = float(director_plan["storyboard"]["duration_seconds"])
+        director_plan["edit_direction"]["music_sync_cues"] = [
+            {
+                "time_seconds": round(duration * fraction, 3),
+                "event": event,
+                "reason": "Align the visual reveal to a measured event in the actual soundtrack used by this production.",
+            }
+            for fraction, event in (
+                (0.16, "Opening mechanism reveal"),
+                (0.50, "Central explanation reveal"),
+                (0.84, "Final concept payoff"),
+            )
+        ]
     return director_plan
 
 
@@ -657,14 +692,10 @@ def render_procedural_daily_video(
     """Direct and render a daily Short with no generated scene-image fallback."""
     slot_id = str(plan.get("slot_id") or "")
     preferences = creator_preferences_for_slot(slot_id)
-    default_bundle_name = (
-        "violin-prince-performance-rig" if slot_id == "real-performance"
-        else "violin-prince-rig"
-    )
-    bundle = Path(rig_bundle_dir or (
-        Path(__file__).resolve().parent / "assets" / "characters" / default_bundle_name
-    )).expanduser().resolve()
-    rig_approval = require_approved_presenter_rig(bundle, slot_id=slot_id)
+    educational_slot = slot_id in {"music-secrets", "production-tech", "melody-stories"}
+    graphics_only = educational_slot
+    bundle: Path | None = None
+    rig_approval: dict[str, Any]
 
     if not str(plan.get("narration_script") or "").strip():
         raise ProceduralDailyRenderError("Procedural production requires the validated narration script.")
@@ -703,6 +734,35 @@ def render_procedural_daily_video(
 
     if director_plan.get("render_mode") != "procedural_2d":
         raise ProceduralDailyRenderError("Daily production accepts procedural_2d plans only; image/slideshow plans are rejected.")
+    if graphics_only:
+        authorization = plan.get("production_authorization")
+        if (
+            director_plan.get("presenter_mode") != "motion_graphics_only"
+            or director_plan.get("preview_only") is not False
+            or not isinstance(authorization, dict)
+            or director_plan.get("production_authorization") != authorization
+        ):
+            raise ProceduralDailyRenderError(
+                "Educational production must use the approved presenter-free motion-graphics route."
+            )
+        rig_approval = {
+            "status": "not_required",
+            "mode": "motion_graphics_only",
+            "visual_provider": "local_vector",
+            "illustration_approval_sha256": str(
+                authorization.get("illustration_approval_sha256") or ""
+            ),
+        }
+    else:
+        default_bundle_name = (
+            "violin-prince-performance-rig" if slot_id == "real-performance"
+            else "violin-prince-rig"
+        )
+        bundle = Path(rig_bundle_dir or (
+            Path(__file__).resolve().parent / "assets" / "characters" / default_bundle_name
+        )).expanduser().resolve()
+        rig_approval = require_approved_presenter_rig(bundle, slot_id=slot_id)
+
     provider = director_plan.get("_director_provider")
     if not isinstance(provider, dict) or provider.get("contract_version") != DIRECTOR_CONTRACT_VERSION:
         raise ProceduralDailyRenderError("Master Creative Director provider metadata does not match the active contract.")
@@ -808,8 +868,9 @@ def render_procedural_daily_video(
         }),
         "audio_timing": beat_analysis or {},
         "music_sync": music_sync_report,
+        "presentation_mode": "motion_graphics_only" if graphics_only else "approved_presenter",
         "presenter_rig": rig_approval,
-        "research_gate": "passed_existing_two_publisher_quote_narration_and_story_coherence_checks",
+        "research_gate": "passed_existing_publisher_quote_narration_and_story_coherence_checks",
     }
 
     artifact_dir = Path(director_output_dir or (Path(engine.PACKAGE) / "master-director")).expanduser().resolve()
@@ -852,7 +913,12 @@ def render_procedural_daily_video(
         raise ProceduralDailyRenderError("Every Director shot must contain its own independently animated environment.")
     if int(motion.get("animated_stagecraft_object_count") or 0) < shot_count * 2:
         raise ProceduralDailyRenderError("Every Director shot must contain at least two moving authored objects.")
-    if int(motion.get("animated_presenter_count") or 0) < 3:
+    presenter_count = int(motion.get("animated_presenter_count") or 0)
+    if graphics_only and presenter_count != 0:
+        raise ProceduralDailyRenderError(
+            "Educational motion-graphics production must contain zero presenter assets."
+        )
+    if not graphics_only and presenter_count < 3:
         raise ProceduralDailyRenderError("At least three shots must contain an articulated Violin Prince presenter.")
     if int(motion.get("rendered_layer_count") or 0) != 0:
         raise ProceduralDailyRenderError("Procedural daily production must not contain generated still-image layers.")
@@ -900,6 +966,7 @@ def render_procedural_daily_video(
         "shots": manifest_shots,
         "motion_report": motion,
         "music_sync": music_sync_report,
+        "presentation_mode": "motion_graphics_only" if graphics_only else "approved_presenter",
         "presenter_rig": rig_approval,
         "master_director_plan": str(director_path),
     }
@@ -914,8 +981,12 @@ def render_procedural_daily_video(
         "audio_sample_rate": final_qa["audio_sample_rate"],
         "fps": final_qa["fps"],
         "duration_seconds": final_qa["duration_seconds"],
-        "character_count": 1,
-        "character_rigging": "creator-approved, hash-pinned Violin Prince articulated presenter rig",
+        "character_count": 0 if graphics_only else 1,
+        "character_rigging": (
+            "none; creator-approved public motion-graphics route"
+            if graphics_only else
+            "creator-approved, hash-pinned Violin Prince articulated presenter rig"
+        ),
         "presenter_rig_approval": rig_approval,
         "music_sync_report": music_sync_report,
         "music_sync_event_count": rendered_music_sync_count,
