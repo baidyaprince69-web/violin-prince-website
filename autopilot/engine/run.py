@@ -227,11 +227,24 @@ def get_audio(
     from synth_audio import create_ambient_fallback
     audio_path = WORK / "ambient-background-fallback.wav"
     create_ambient_fallback(audio_path, seed_text=day_seed + ":" + RUN_ID)
-    return {
+    audio_asset = {
         "filename": audio_path.name,
         "audio_source": "generated_ambient_fallback",
-        "kind": "generated_audio"
-    }, audio_path.read_bytes()
+        "kind": "generated_audio",
+    }
+    if not allow_sampled_violin:
+        # The ambient renderer authors one gentle pulse every 0.5 seconds.
+        # Pass that exact generated arrangement (not an inferred beat grid) to
+        # audio analysis so every editorial accent is aligned to real score events.
+        beat_times = [round(index * 0.5, 4) for index in range(48)]
+        audio_asset.update({
+            "bpm": 120.0,
+            "beat_times": beat_times,
+            "downbeats": beat_times[::4],
+            "onsets": [],
+            "arrangement_event_map": "generated_ambient_120bpm_half_second_pulse_v1",
+        })
+    return audio_asset, audio_path.read_bytes()
 
  
 MAX_PERFORMANCE_VIDEO_BYTES = 90 * 1024 * 1024
