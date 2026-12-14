@@ -3247,6 +3247,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than actual creator-recorded footage."
             }
         },
+        {
+            "story_type": "violin_physics",
+            "topic": "How bowing supplies continuous energy to violin strings and maintains their high harmonics",
+            "title": "Why Bowed Violin Notes Keep Singing",
+            "description": "violin bowing continuous energy string upper high harmonics plucked bowed sound",
+            "reference_urls": [
+                {
+                    "title": "Violin acoustics: an introduction",
+                    "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+                }
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics.",
+                "core_claim": "Bowing supplies energy continuously to a vibrating string, maintaining power in high harmonics; a plucked string loses its high harmonics quickly.",
+                "hook": "Why can a bowed violin note keep sounding?",
+                "narration_sentences": [
+                    "Why can a bowed violin note keep sounding?",
+                    "The bow continuously supplies energy to the vibrating string.",
+                    "That energy maintains power in the upper harmonics.",
+                    "A plucked string quickly loses its high harmonics over time."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "Bowing inputs energy continuously to the string"},
+                    {"sentence_number": 3, "quote": "maintains the power in the high harmonics"},
+                    {"sentence_number": 4, "quote": "A plucked string very quickly loses its high harmonics"}
+                ],
+                "scenes": [
+                    {
+                        "id": "bowing-hook",
+                        "caption": "A NOTE THAT KEEPS SINGING",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a violin bow drawing steadily across a string. Show a continuous restrained energy pulse entering the string, with physically plausible bow-string contact. No labels, notation, measurements, interface or watermark. Deep walnut shadows, copper glow and warm ivory details.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "bowing-harmonics",
+                        "caption": "ENERGY SUSTAINS THE HARMONICS",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration comparing a bowed string with a plucked string. Show layered abstract harmonic traces continuing under bowing and gradually fading after a pluck, without numeric axes or fabricated measurements. Premium 2D linework in copper and ivory against dark walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "bowing-performance-payoff",
+                        "caption": "THE BOW SHAPES THE SOUND",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff. Show the approved full-body violinist using a complete violin and bow, with subtle flowing harmonic ribbons following the instrument. This is explanatory artwork, not footage of an actual recording. No text boxes, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with subtle harmonic ribbons, clearly presented as explanatory artwork rather than creator-recorded footage."
+            }
+        },
     ],
     "production-tech": [
         {
@@ -3383,6 +3437,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                         "cover_payoff": "Use an illustrated violin performance insert beside a conceptually controlled waveform, making clear that the image is explanatory artwork rather than a real recording or mixing demonstration."
                 }
         },
+        {
+            "story_type": "music_technology",
+            "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
+            "title": "What MIDI Data Actually Stores",
+            "description": "MIDI digital performance data note on note off pitch key velocity bits bytes protocol",
+            "reference_urls": [
+                {
+                    "title": "37. MIDI Data",
+                    "url": "https://pages.uoregon.edu/emi/37.php",
+                }
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["pages.uoregon.edu"],
+                "reference_attribution": "Jeffrey Stolet, Electronic Music Interactive, 2nd edition, University of Oregon, Section 37: MIDI Data.",
+                "core_claim": "MIDI messages carry digital information about a musical performance rather than recorded sound; note messages can identify pitch and velocity through bit and byte sequences.",
+                "hook": "Is MIDI actually music, or performance instructions?",
+                "narration_sentences": [
+                    "Is MIDI actually music, or performance instructions?",
+                    "MIDI data mainly carries information about a musical performance.",
+                    "Some MIDI messages can include key velocities.",
+                    "Those bits form bytes that carry digital commands between connected MIDI devices."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "carries information about a musical performance"},
+                    {"sentence_number": 3, "quote": "key velocities"},
+                    {"sentence_number": 4, "quote": "These bits are grouped into eight-bit words"}
+                ],
+                "scenes": [
+                    {
+                        "id": "midi-hook",
+                        "caption": "MIDI IS NOT A SOUND FILE",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration contrasting a musical keyboard key press with a stream of abstract digital message blocks. Make clear the subject is performance data, not an audio waveform. No readable text, digits, code, interface, logos or watermark. Dark walnut, copper light and warm ivory accents.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "midi-message",
+                        "caption": "PITCH AND VELOCITY DATA",
+                        "image_prompt": "Vertical 9:16 clean technical illustration of one abstract note event branching into pitch and key-pressure/velocity indicators, then grouping into byte-like blocks. Use simple shapes rather than actual numbers or software UI. Accurate conceptual flow, premium copper and ivory linework on walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "midi-performance-payoff",
+                        "caption": "INSTRUCTIONS BECOME MUSIC",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff. Show the approved full-body violinist and a complete violin and bow, with small abstract data blocks resolving into warm sound waves around the instrument. This is conceptual artwork, not a real MIDI playback capture. No text boxes, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert while abstract MIDI data blocks resolve into sound waves, clearly distinguishing the artwork from an actual software or recording demonstration."
+            }
+        },
     ],
     "melody-stories": [
         {
@@ -3514,6 +3622,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                         ],
                         "cover_payoff": "Use an illustrated Violin Prince performance insert with an original melodic contour repeated at a different pitch level, clearly distinguished from real performance footage."
                 }
+        },
+        {
+            "story_type": "melody_and_composition",
+            "topic": "How musical cadences create a sense of arrival at phrase endings",
+            "title": "Why Music Uses Cadences",
+            "description": "music theory cadences musical phrase endings harmonic arrival point closure punctuation",
+            "reference_urls": [
+                {
+                    "title": "Section 7.4 Cadences",
+                    "url": "https://musictheory.pugetsound.edu/mt21c/cadences.html",
+                }
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["musictheory.pugetsound.edu"],
+                "reference_attribution": "University of Puget Sound, Music Theory for the 21st-Century Classroom, Section 7.4: Cadences.",
+                "core_claim": "A cadence is a harmonic arrival point that gives listeners a moment to process a passage and helps a musical phrase feel more or less complete.",
+                "hook": "What makes a musical phrase feel finished?",
+                "narration_sentences": [
+                    "What makes a musical phrase feel finished?",
+                    "A cadence is a harmonic arrival point in music.",
+                    "It gives the listener time to process a short musical passage.",
+                    "Then the music continues into its next idea."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "A cadence is a harmonic arrival point"},
+                    {"sentence_number": 3, "quote": "the ear gets a moment to process a short passage of music"},
+                    {"sentence_number": 4, "quote": "then the music continues"}
+                ],
+                "scenes": [
+                    {
+                        "id": "cadence-hook",
+                        "caption": "WHERE A MUSICAL IDEA LANDS",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of an abstract melodic phrase flowing toward a clear point of arrival. Use visual punctuation through spacing and a soft pause, not literal text or music notation. Deep walnut shadows, copper light and warm ivory.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "cadence-arrival",
+                        "caption": "A MOMENT OF HARMONIC ARRIVAL",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration showing an abstract sequence of harmonic shapes approaching a stable resting point, followed by open space suggesting a pause before continuation. No chord labels, notation, numbers or copied musical passage. Restrained copper and ivory on walnut.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "cadence-performance-payoff",
+                        "caption": "THE PHRASE RESOLVES",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff. Show the approved full-body violinist performing with complete violin and bow as an abstract luminous phrase resolves into a resting point, then leaves room for the next idea. This is explanatory artwork, not recorded performance footage. No text boxes, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with an abstract phrase that arrives, pauses and leads onward, clearly presented as explanatory artwork."
+            }
         },
     ],
 }
