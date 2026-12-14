@@ -412,6 +412,11 @@ class ProceduralDailyRendererTests(unittest.TestCase):
                 "title": "Test studio story",
                 "topic": "A verified studio tool",
                 "narration_script": "A four sentence script.",
+                "production_authorization": {
+                    "mode": "approved_public_motion_graphics",
+                    "visual_provider": "local_vector",
+                    "illustration_approval_sha256": "a" * 64,
+                },
             }
             director["production_binding"] = {
                 field: plan[field]
@@ -421,7 +426,7 @@ class ProceduralDailyRendererTests(unittest.TestCase):
 
             def render(*args, **kwargs):
                 self.assertEqual(args[2], [])
-                self.assertEqual(kwargs["rig_bundle_dir"], rig)
+                self.assertIsNone(kwargs["rig_bundle_dir"])
                 self.assertTrue(kwargs["production_mode"])
                 shots = director["storyboard"]["shots"]
                 qa = {
@@ -431,12 +436,12 @@ class ProceduralDailyRendererTests(unittest.TestCase):
                 }
                 return {
                     "status": "passed", "render_mode": "procedural_2d",
-                    "shot_count": len(shots), "animated_presenter_count": 5,
+                    "shot_count": len(shots), "animated_presenter_count": 0,
                     "rendered_layer_count": 0,
                     "motion_report": {
                         "status": "passed", "animated_stagecraft_scene_count": len(shots),
                         "animated_stagecraft_object_count": len(shots) * 3,
-                        "animated_presenter_count": 5, "rendered_layer_count": 0,
+                        "animated_presenter_count": 0, "rendered_layer_count": 0,
                         "music_sync_event_count": 3,
                     },
                     "final_video_qa": qa, "publish_ready": True, "output": str(video),
@@ -458,6 +463,7 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             self.assertEqual(result["duration_seconds"], 32.0)
             self.assertEqual(result["music_sync_report"]["rendered_motion_track_count"], 3)
             self.assertTrue(result["music_sync_report"]["measured_audio_sync_verified"])
+            self.assertEqual(result["character_count"], 0)
             self.assertEqual(plan["procedural_director_manifest"]["rendered_layer_count"], 0)
             self.assertTrue((package / "master-director" / "master-director-plan.json").is_file())
             self.assertTrue((output / "master-director-render-report.json").is_file())
@@ -470,6 +476,11 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             "title": "Verified studio story",
             "topic": "A specific verified audio tool",
             "narration_script": "The approved narration script.",
+            "production_authorization": {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "a" * 64,
+            },
         }
         director = _valid_director_plan()
         director["production_binding"] = {
@@ -753,7 +764,7 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             with self.assertRaisesRegex(ProceduralDailyRenderError, "must not contain generated still-image layers"):
                 render_procedural_daily_video(
                     engine,
-                    {"production_date":"2026-11-24","slot_id":"production-tech","title":"Title","topic":"Topic","narration_script":"Script"},
+                    {"production_date":"2026-11-24","slot_id":"legacy-single","title":"Title","topic":"Topic","narration_script":"Script"},
                     [{"source_id":"1"},{"source_id":"2"}], audio,narration,{},
                     director_generator=generate,render_function=render,rig_bundle_dir=rig,
                     beat_analysis={
