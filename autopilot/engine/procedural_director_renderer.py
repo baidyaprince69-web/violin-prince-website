@@ -245,14 +245,17 @@ def build_procedural_director_project(
         "characters": characters,
         "shot_asset_manifest": [],
         "visual_asset_policy": {
-            "mode": "procedural_vectors_and_articulated_rig",
+            "mode": (
+                "procedural_vectors_only" if graphics_only
+                else "procedural_vectors_and_articulated_rig"
+            ),
             "generated_scene_images": 0,
             "generated_cutout_images": 0,
             "static_image_fallback_allowed": False,
         },
         "diagnostics": {
             "publishing": "disabled",
-            "preview_only": True,
+            "preview_only": bool(director_plan.get("preview_only", True)),
             "rig_scope": (
                 "none_motion_graphics_only" if graphics_only else
                 "full_body_violin_performance" if has_full_body_performance else
@@ -275,11 +278,14 @@ def build_procedural_director_project(
         "The Violin Prince upper-body presenter rig is used; this bundle does not include "
         "the full-body performance rig or attached violin/bow props."
     )
+    project_scope = (
+        "production" if director_plan.get("preview_only") is False else "preview"
+    )
     (root / "README.txt").write_text(
-        "Procedural Master Director preview project. Environments and props are live SVG Motion "
-        "elements, camera movement targets the full scene world, and the Violin Prince presenter "
-        "is articulated per shot. This preview contains no generated scene plates or cutout "
-        "images and cannot be published. " + rig_description + "\n",
+        "Procedural Master Director " + project_scope + " project. Environments and props are "
+        "live SVG Motion elements, camera movement targets the full scene world. This composition "
+        "contains no generated scene plates or cutout images; publication remains controlled by "
+        "the external verified production and uploader gates. " + rig_description + "\n",
         encoding="utf-8",
     )
     return project
