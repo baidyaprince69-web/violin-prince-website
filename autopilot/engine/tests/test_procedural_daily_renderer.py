@@ -492,6 +492,127 @@ class ProceduralDailyRendererTests(unittest.TestCase):
         with self.assertRaisesRegex(ProceduralDailyRenderError, "production_binding.narration_script"):
             _validated_batch_director_plan(batch_plan)
 
+    def test_educational_batch_director_selects_hash_authorized_graphics_only(self):
+        batch_plan = {
+            "production_date": "2026-11-26",
+            "slot_id": "music-secrets",
+            "title": "Verified violin acoustics",
+            "topic": "A specific violin acoustics lesson",
+            "narration_script": "The approved narration script.",
+            "production_authorization": {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "a" * 64,
+            },
+        }
+        director = _valid_director_plan()
+        director["production_binding"] = {
+            field: batch_plan[field]
+            for field in ("production_date", "slot_id", "title", "topic", "narration_script")
+        }
+        batch_plan["master_director_plan"] = director
+
+        accepted = _validated_batch_director_plan(batch_plan)
+
+        self.assertEqual(accepted["presenter_mode"], "motion_graphics_only")
+        self.assertIs(accepted["preview_only"], False)
+        self.assertEqual(accepted["production_authorization"], batch_plan["production_authorization"])
+        self.assertEqual(len(accepted["edit_direction"]["music_sync_cues"]), 3)
+        self.assertTrue(all(
+            shot["character_action"]["visible"] is False
+            for shot in accepted["storyboard"]["shots"]
+        ))
+
+    def test_educational_render_uses_no_rig_and_requires_real_audio_sync_tracks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package, output, work = root / "package", root / "output", root / "work"
+            for folder in (package, output, work):
+                folder.mkdir()
+            audio, narration = root / "audio.wav", root / "narration.wav"
+            audio.write_bytes(b"approved ambient soundtrack bytes")
+            narration.write_bytes(b"approved private Qwen narration bytes")
+            authorization = {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "b" * 64,
+            }
+            plan = {
+                "production_date": "2026-11-27",
+                "slot_id": "music-secrets",
+                "title": "Why Violins Need a Wooden Body",
+                "topic": "The bridge and body transmit string vibration",
+                "narration_script": "The approved narration script.",
+                "production_authorization": authorization,
+            }
+            director = _valid_director_plan()
+            director["production_binding"] = {
+                field: plan[field]
+                for field in ("production_date", "slot_id", "title", "topic", "narration_script")
+            }
+            plan["master_director_plan"] = director
+            captured = {}
+
+            def render(*args, **kwargs):
+                captured["rig_bundle_dir"] = kwargs.get("rig_bundle_dir")
+                captured["director_plan"] = args[1]
+                destination = Path(kwargs["output_video"])
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(b"x" * 200000)
+                shots = args[1]["storyboard"]["shots"]
+                qa = {
+                    "status": "passed", "width": 720, "height": 1280,
+                    "video_codec": "h264", "audio_sample_rate": 48000,
+                    "fps": 25.0, "duration_seconds": 32.0,
+                }
+                motion = {
+                    "status": "passed",
+                    "animated_stagecraft_scene_count": len(shots),
+                    "animated_stagecraft_object_count": len(shots) * 3,
+                    "animated_presenter_count": 0,
+                    "rendered_layer_count": 0,
+                    "music_sync_event_count": 3,
+                }
+                return {
+                    "status": "passed", "render_mode": "procedural_2d",
+                    "shot_count": len(shots), "motion_report": motion,
+                    "final_video_qa": qa, "publish_ready": True,
+                    "output": str(destination),
+                }
+
+            engine = SimpleNamespace(
+                W=720, H=1280, FPS=25, PACKAGE=package, OUT=output, WORK=work
+            )
+            result = render_procedural_daily_video(
+                engine,
+                plan,
+                [{"source_id": "S1", "publisher_domain": "one.example"},
+                 {"source_id": "S2", "publisher_domain": "two.example"}],
+                audio,
+                narration,
+                {"subtitle_cues": [], "word_cues": []},
+                beat_analysis={
+                    "status": "analysed",
+                    "source": "decoded_audio_spectral_flux_autocorrelation",
+                    "duration_seconds": 32.0,
+                    "bpm": 120.0,
+                    "beat_times": [index * 0.5 for index in range(64)],
+                    "onsets": [],
+                },
+                render_function=render,
+                director_output_dir=package / "master-director",
+            )
+
+        self.assertIsNone(captured["rig_bundle_dir"])
+        self.assertEqual(captured["director_plan"]["presenter_mode"], "motion_graphics_only")
+        self.assertTrue(all(
+            shot["character_action"]["visible"] is False
+            for shot in captured["director_plan"]["storyboard"]["shots"]
+        ))
+        self.assertEqual(result["character_count"], 0)
+        self.assertEqual(result["music_sync_report"]["rendered_motion_track_count"], 3)
+        self.assertTrue(result["music_sync_report"]["measured_audio_sync_verified"])
+
     def test_scheduled_batch_requires_pre_authored_director_plan_without_copilot_fallback(self):
         batch_plan = {
             "production_date": "2026-11-26",
