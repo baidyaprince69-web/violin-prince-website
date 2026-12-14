@@ -749,14 +749,26 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             audio, narration = root / "audio.wav", root / "voice.wav"
             audio.write_bytes(b"audio")
             narration.write_bytes(b"narration")
+            authorization = {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "c" * 64,
+            }
             director = _valid_director_plan()
+            director["presenter_mode"] = "motion_graphics_only"
+            director["preview_only"] = False
+            director["production_authorization"] = authorization
+            for shot in director["storyboard"]["shots"]:
+                shot["character_action"]["visible"] = False
+
             def generate(*args, **kwargs):
                 return director
+
             def render(*args, **kwargs):
                 return {
                     "status": "passed", "render_mode": "procedural_2d", "shot_count": 8,
                     "motion_report": {"status": "passed", "animated_stagecraft_scene_count": 8,
-                                      "animated_stagecraft_object_count": 24, "animated_presenter_count": 5,
+                                      "animated_stagecraft_object_count": 24, "animated_presenter_count": 0,
                                       "rendered_layer_count": 1},
                     "final_video_qa": {"status": "passed"},
                 }
@@ -764,9 +776,16 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             with self.assertRaisesRegex(ProceduralDailyRenderError, "must not contain generated still-image layers"):
                 render_procedural_daily_video(
                     engine,
-                    {"production_date":"2026-11-24","slot_id":"legacy-single","title":"Title","topic":"Topic","narration_script":"Script"},
+                    {
+                        "production_date":"2026-11-24",
+                        "slot_id":"production-tech",
+                        "title":"Title",
+                        "topic":"Topic",
+                        "narration_script":"Script",
+                        "production_authorization": authorization,
+                    },
                     [{"source_id":"1"},{"source_id":"2"}], audio,narration,{},
-                    director_generator=generate,render_function=render,rig_bundle_dir=rig,
+                    director_generator=generate,render_function=render,rig_bundle_dir=None,
                     beat_analysis={
                         "status": "metadata_verified",
                         "source": "declared_bpm_and_arrangement_event_map",
