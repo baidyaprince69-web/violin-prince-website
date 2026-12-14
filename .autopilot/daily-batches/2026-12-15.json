@@ -685,7 +685,7 @@
       "production_date": "2026-12-15",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "No distinct curated evergreen reference topic remains for melody-stories."
+      "blocked_reason": "No evergreen reference candidate passed for melody-stories: A curated narration quotation for sentence=4 is shorter than the 28-character evidence minimum."
     },
     {
       "production_date": "2026-12-15",
