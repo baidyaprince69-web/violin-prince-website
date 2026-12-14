@@ -3457,8 +3457,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "narration_sentences": [
                     "Is MIDI actually music, or performance instructions?",
                     "MIDI data mainly carries information about a musical performance.",
-                    "Some messages can include key velocities.",
-                    "Those bits form the bytes that carry digital commands between connected MIDI devices."
+                    "Some MIDI messages can include key velocities.",
+                    "Those bits form bytes that carry digital commands between connected MIDI devices."
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "carries information about a musical performance"},
