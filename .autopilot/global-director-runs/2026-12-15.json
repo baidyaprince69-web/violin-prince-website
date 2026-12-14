@@ -40,24 +40,27 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 23,
   "excluded_recent_topic_count": 13,
-  "progress_updated_at": "2026-12-14T11:27:53.916462+00:00",
+  "progress_updated_at": "2026-12-14T11:31:56.288437+00:00",
   "research_item_count": 53,
-  "eligible_research_item_count": 56,
+  "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 2,
+  "verified_story_group_count": 3,
   "selected_story_group_ids": [
     "CURATED_35874EF4DDA3",
+    "CURATED_A10E3F832B43",
     "CURATED_F0A30305A0CE"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -396,6 +399,12 @@
       "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
       "publisher_domain": "open.edu",
       "published_at": ""
+    },
+    {
+      "title": "Section 7.4 Cadences",
+      "url": "https://musictheory.pugetsound.edu/mt21c/cadences.html",
+      "publisher_domain": "musictheory.pugetsound.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -452,6 +461,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_A10E3F832B43",
+      "topic_hint": "How musical cadences create a sense of arrival at phrase endings",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_C5DA4A9F4FFFAF3E"
+      ],
+      "publisher_families": [
+        "pugetsound.edu"
+      ],
+      "sources": [
+        {
+          "title": "Section 7.4 Cadences",
+          "url": "https://musictheory.pugetsound.edu/mt21c/cadences.html",
+          "publisher_domain": "musictheory.pugetsound.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -476,9 +504,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "Why Music Uses Cadences",
+      "source_group_id": "CURATED_A10E3F832B43",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "c316f47e9a49399b4c540e99e55f40be0acef8ce8f4edd3978af5a3a7592daba"
+  "batch_sha256": "232cb74c5bcafba599de96d20a3fef4d5486f23572cd5fd7aa6407321eb4892f"
 }
