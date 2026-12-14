@@ -43,6 +43,63 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def test_expanded_curated_seeds_keep_exact_quotes_and_35_word_voice_contract(self):
+        cases = [
+            {
+                "slot_id": "music-secrets",
+                "topic": "How bowing supplies continuous energy to violin strings and maintains their high harmonics",
+                "body": (
+                    "Bowing inputs energy continuously to the string and thereby maintains the power "
+                    "in the high harmonics. A plucked string very quickly loses its high harmonics "
+                    "and, after a few seconds, nearly all of the remaining energy is in its fundamental."
+                ),
+            },
+            {
+                "slot_id": "production-tech",
+                "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
+                "body": (
+                    "MIDI data is a stream of digital data that carries information about a musical "
+                    "performance. A simple note-on message can specify the note and its key velocity. "
+                    "These bits are grouped into eight-bit words, each of which we call a byte."
+                ),
+            },
+            {
+                "slot_id": "melody-stories",
+                "topic": "How musical cadences create a sense of arrival at phrase endings",
+                "body": (
+                    "A cadence is a harmonic arrival point, a harmonic moment of stasis. A cadence can "
+                    "be compared to a comma or period in written language—the ear gets a moment to "
+                    "process a short passage of music, then the music continues."
+                ),
+            },
+        ]
+
+        for case in cases:
+            with self.subTest(slot=case["slot_id"]):
+                seeds = engine.curated_evergreen_story_seeds(case["slot_id"])
+                seed = next(item for item in seeds if item["topic"] == case["topic"])
+                fallback = seed["deterministic_fallback"]
+                script = " ".join(fallback["narration_sentences"])
+                evidence = fallback["narration_evidence"]
+
+                self.assertFalse(engine.narration_validation_error(script))
+                self.assertEqual(engine.narration_word_count(script), 35)
+                self.assertEqual(len(fallback["narration_sentences"]), 4)
+                self.assertEqual(len(evidence), 3)
+                self.assertLessEqual(
+                    engine.narration_word_count(" ".join(item["quote"] for item in evidence)),
+                    25,
+                )
+                for item in evidence:
+                    self.assertIn(item["quote"], case["body"])
+
+                old_topic = engine.EVERGREEN_REFERENCE_SEED_CATALOG[case["slot_id"]][0]["topic"]
+                remaining = engine.curated_evergreen_story_seeds(
+                    case["slot_id"],
+                    recent_topics=[old_topic],
+                )
+                self.assertIn(case["topic"], {item["topic"] for item in remaining})
+
     def test_curated_reference_fallback_survives_seed_provider_failure_without_ai_grouping(self):
         approved_bodies = {
             "euphonics.org": (
