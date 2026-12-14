@@ -629,6 +629,7 @@ def run_daily_plan(
     audio_asset, audio_bytes = engine.get_audio(
         prefer_creator_assets=real_performance_slot,
         allow_fallback=not real_performance_slot,
+        allow_sampled_violin=not graphics_only_production,
     )
     if real_performance_slot and (
         not isinstance(audio_asset, dict)
