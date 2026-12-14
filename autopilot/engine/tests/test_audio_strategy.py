@@ -76,7 +76,11 @@ class AudioStrategyTests(unittest.TestCase):
             original_work = pipeline.WORK
             pipeline.WORK = Path(folder) / "work"
             try:
-                metadata, audio = pipeline.get_audio(allow_sampled_violin=False)
+                with patch.dict(
+                    os.environ,
+                    {"VIOLIN_RECORDING_PATH": str(Path(folder) / "not-present.wav")},
+                ):
+                    metadata, audio = pipeline.get_audio(allow_sampled_violin=False)
                 self.assertEqual(metadata["audio_source"], "generated_ambient_fallback")
                 self.assertEqual(metadata["bpm"], 120.0)
                 self.assertEqual(len(metadata["beat_times"]), 48)
