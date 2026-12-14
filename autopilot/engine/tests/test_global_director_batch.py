@@ -59,7 +59,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
                 "body": (
                     "MIDI data is a stream of digital data that carries information about a musical "
-                    "performance. A simple note-on message can specify a note and key velocities. "
+                    "performance. A simple note-on message can specify a note. There are 127 possible key velocities (0 velocity is a special case). "
                     "These bits are grouped into eight-bit words, each of which we call a byte."
                 ),
             },
@@ -69,7 +69,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "body": (
                     "A cadence is a harmonic arrival point, a harmonic moment of stasis. A cadence can "
                     "be compared to a comma or period in written language—the ear gets a moment to "
-                    "process a short passage of music, then the music continues."
+                    "process a short passage of music, then the music continues. We will differentiate between four basic cadences now."
                 ),
             },
         ]
@@ -91,6 +91,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     25,
                 )
                 for item in evidence:
+                    self.assertGreaterEqual(len(item["quote"]), 28)
                     self.assertIn(item["quote"], case["body"])
 
                 old_topic = engine.EVERGREEN_REFERENCE_SEED_CATALOG[case["slot_id"]][0]["topic"]
