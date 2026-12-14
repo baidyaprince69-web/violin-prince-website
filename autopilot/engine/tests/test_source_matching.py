@@ -605,6 +605,66 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["article_page_kind"], "article_title_matched")
         self.assertIn("Melodic contour", result[0]["evidence_text"])
 
+    def test_article_evidence_keeps_intro_div_and_body_beyond_old_excerpt_limit(self):
+        article_url = "https://www.phys.unsw.edu.au/jw/violintro.html"
+        intro = (
+            "A vibrating string can produce rich harmonics. However, a string on its own "
+            "makes little sound, while the violin bridge and body transmit vibrational "
+            "energy into the surrounding air."
+        )
+        body_paragraphs = "".join(
+            "<p>Article section " + str(index) + ": " +
+            (
+                "The violin body helps transfer vibrational energy from the bridge "
+                "into the air around the instrument. This explanation describes "
+                "the acoustic role of the instrument's body and its resonances. "
+            ) * 3 +
+            "</p>"
+            for index in range(1, 18)
+        )
+        final_marker = (
+            "FINAL_ARTICLE_EVIDENCE_MARKER: The last section explains how the violin's "
+            "body converts energy supplied by the bow into sound more efficiently."
+        )
+        article_html = (
+            "<html><head>"
+            '<meta property="og:type" content="article">'
+            '<meta property="og:title" content="How does a violin work?">'
+            "</head><body>"
+            "<header><p>HEADER_ONLY_MARKER: site navigation and masthead text.</p></header>"
+            "<nav><p>NAVIGATION_ONLY_MARKER: unrelated site links and sections.</p></nav>"
+            "<main><h1>How does a violin work?</h1>"
+            '<div class="intro">' + intro + "</div>"
+            "<section>" + body_paragraphs + "<p>" + final_marker + "</p></section>"
+            "</main>"
+            "<footer><p>FOOTER_ONLY_MARKER: contact and unrelated site links.</p></footer>"
+            "</body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = article_html
+
+        with patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            result = pipeline.enrich_source_evidence([{
+                "title": "How does a violin work?",
+                "url": article_url,
+                "publisher_domain": "www.phys.unsw.edu.au",
+                "source_feed": "curated evergreen reference",
+                "link_type": "discovery_lead",
+            }])
+
+        self.assertTrue(result[0]["article_page_verified"])
+        evidence = result[0]["evidence_text"]
+        self.assertIn("string on its own makes little sound", evidence)
+        self.assertIn("FINAL_ARTICLE_EVIDENCE_MARKER", evidence)
+        self.assertGreater(len(evidence), 2200)
+        self.assertNotIn("HEADER_ONLY_MARKER", evidence)
+        self.assertNotIn("NAVIGATION_ONLY_MARKER", evidence)
+        self.assertNotIn("FOOTER_ONLY_MARKER", evidence)
+
     def test_evergreen_reference_failure_reports_per_source_rejection_reason(self):
         item = {
             "title": "Section 2.3: Sampling Theory",
