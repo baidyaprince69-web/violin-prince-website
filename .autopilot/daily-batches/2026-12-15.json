@@ -679,7 +679,7 @@
       "production_date": "2026-12-15",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No distinct curated evergreen reference topic remains for production-tech."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation for sentence=3 is shorter than the 28-character evidence minimum."
     },
     {
       "production_date": "2026-12-15",

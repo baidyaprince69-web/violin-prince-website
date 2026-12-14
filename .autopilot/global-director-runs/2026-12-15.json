@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 21,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-14T11:15:29.747337+00:00",
+  "progress_updated_at": "2026-12-14T11:15:31.503562+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -39,12 +39,15 @@
     "CURATED_35874EF4DDA3"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "How Pull Became GTA VI’s Rusty Anchor Cover Band — LBB",
@@ -433,9 +436,14 @@
       "director_model": "kilo-auto/free",
       "director_route": "kilo/kilo-auto/free",
       "director_fallback": false
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation for sentence=3 is shorter than the 28-character evidence minimum."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ef1599b3475f7250f13de69db27a82d562d76cfef49308cd73db399f36f24381"
+  "batch_sha256": "db5cf0c5cc814c7397b0862760ffde64e37d55c3c09895c646be92cb91566021"
 }
