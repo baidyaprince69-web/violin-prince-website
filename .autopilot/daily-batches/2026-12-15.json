@@ -6,8 +6,674 @@
     {
       "production_date": "2026-12-15",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: A curated narration quotation is not an exact substring of the verified article body: sentence=2; source_id=SRC_2E44711CCA79C0D1; quote='string on its own makes little sound'; evidence_chars=2200; evidence_excerpt='For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make ha"
+      "slot_status": "ready",
+      "story_type": "violin_physics",
+      "topic": "How the violin bridge transfers string vibration into audible sound",
+      "title": "Why Violins Need a Wooden Body",
+      "core_claim": "The string alone makes little sound; the violin's bridge and body transmit its vibrational energy into the air as sound.",
+      "hook": "Why does a violin need its wooden body?",
+      "description": "An original Violin Prince educational music explainer based on Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics. https://www.phys.unsw.edu.au/jw/violintro.html",
+      "hashtags": [
+        "#Violin",
+        "#Melody",
+        "#MusicTheory",
+        "#ViolinPrince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than an actual creator recording.",
+      "narration_sentences": [
+        "Why does a violin need its wooden body?",
+        "A string on its own makes very little sound.",
+        "The violin's bridge and body transfer its vibration.",
+        "That energy reaches the surrounding air as audible sound waves."
+      ],
+      "narration_script": "Why does a violin need its wooden body? A string on its own makes very little sound. The violin's bridge and body transfer its vibration. That energy reaches the surrounding air as audible sound waves.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "string on its own makes little sound",
+          "publisher_domain": "phys.unsw.edu.au"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "bridge and body of the violin",
+          "publisher_domain": "phys.unsw.edu.au"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "vibrational energy of the string into the air as sound",
+          "publisher_domain": "phys.unsw.edu.au"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How does a violin work?",
+          "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "publisher_domain": "phys.unsw.edu.au",
+          "source_feed": "curated evergreen reference",
+          "link_type": "publisher_article",
+          "source_url_original": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "publisher_url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "evidence_text": "A vibrating string can produce a motion that is rich in harmonics (different frequencies of vibration). Bowing the string not only allows a range of expressive techniques, but also supplies energy continuously and so maintains the harmonic richness. However, a string on its own makes little sound (think of an electric guitar that's not plugged into an amplifer). The bridge and body of the violin, and other related instruments, serve to transmit some of the vibrational energy of the string into the air as sound. The way in which they do so is important to the sound of the violin family of instruments. The contents are: A violin in the baroque style made by John McLennan If you put your finger gently on a loudspeaker you will feel it vibrate - if it is playing a low note loudly you can see it moving. (More about loudspeakers .) When it moves forwards, it compresses the air next to it, which raises its pressure. Some of this air flows outwards, compressing the next layer of air. The disturbance in the air spreads out as a travelling sound wave . Ultimately this sound wave causes a very tiny vibration in your eardrum. Thicker, more massive strings vibrate more slowly so the strings are thicker* as (on a violin) you go down from the E to A to D to G strings, even though the length of the string doesn't change, and its tension does not change much. (*Strictly, it's the mass per unit length, not the thickness.) The frequency can also be changed by changing the tension in the string using the tuning pegs: tighter gives higher pitch. This is what the player does when s/he tunes up. The frequency also depends on the length of the string that is free to vibrate. The player changes this by holding the string firmly against the fingerboard with the fingers of the left hand. Shortening the string (stopping it further up the fingerboard) gives higher pitch. Finally there is the mode of vibration. When you play harmonics, you induce the string to produce waves which are a whole fraction of the length of those normally produced by a string of that length. For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make hardly any noise: they are thin and slip easily through the air without making much of disturbance — and a sound wave is a disturbance of the air. An electric violin or an electric guitar played without an amplifier makes little noise. It is the bridge and body of the acoustic violin that transmit some of the energy of vibration of the strings into sound in the air. This diagram showing the anatomy and nomenclature of the violin is provided by Atelier Labussiere . The bridge stands on the belly between the f holes . These holes have two different functions. One is to connect the air inside to the air outside, and we talk about this below. The other is a result of their length: the part of the belly lying between the f holes can move more easily than can most of the wood of the body. Let's see how this works. The position of the soundpost (which at low frequencies is the pivot for the motion of the bridge) is critical to the sound of the instrument. Makers will sometimes move it slightly to change the response of the instrument. Small changes can have a noticeable effect and some violinists ask makers to adjust its position occasionally. Under the belly on the bass foot side of the bridge is the bass bar . It extends beyond the f-holes and thus transmits the motion of the bass foot of the bridge over a large area of the belly. The bridge transfers some of the energy of vibration of the string to the body of the violin. The bridge itself is very effective at transmitting power to the body at frequencies from about one to four kHz, which is where the ear is most sensitive. This is one of the reasons for the bright timbre of the violin.You can reduce the effectiveness of the bridge at transmitting power by attaching a mass to it — the mass is usually called a mute , and it serves to make the instrument both quieter and less bright in timbre. The treble foot of the bridge (the one under the E string) is quite near the soundpost , which is a small post connecting the relatively flexible belly plate of the violin to the much stiffer back plate. This post helps prevent the belly from collapsing under the vertical component of the tension in the strings, and it also couples the vibrations of the plates. This connection to the stiffer back plate restricts the motion of the treble foot considerably. The bass foot of the bridge is much easier to move up and down. (Press gently with your fingers and you can feel this difference.) As a result, when a string is driven from side to side by the action of the bow, the bridge tends to pivot about the treble foot, highlighted in yellow in the sketch at right. The bass foot moves up and down a little, moving part of the belly with it. Cross section at the bridge, seen from the tailpiece end. At low frequencies, the bridge oscillation approximates rotation around a point near the treble foot. The belly or top plate . The belly and back plates are made so that they can vibrate up and down relatively easily. The plates have a number of resonances: i.e. there are certain frequencies at which they vibrate most easily. These are identified by luthiers and scientists using Chladni patterns . To make the graph at right, isolated bellies were driven mechanically at the position of the bass foot of the bridge, and the acceleration was measured. The graph gives the ratio of force to acceleration. If we were vibrating a small, localised mass, the ratio would be that mass, independent of frequency. However, the belly flexes and does not accelerate homogeneously, which is why the resonant behaviour of the plate appears here: the acceleration produced by a given force is a strong function of frequency. On this graph, each major resonance is indicated by an inset photograph of its Chladni pattern. The two curves here are for the bellies of two rather similar violins. When the violin is assembled, the resonances are more complicated. However, the resonances are very important in transmitting the varying force exerted at the foot of the bridge into radiated sound. The body: the front and back plates, the sides and the air inside: all serve to transmit the vibration of the bridge into vibration of the air around the instrument. For this, the violin needs a relatively large surface area so that it can push a reasonable amount of air backwards and forwards. The most important part is the belly. Resonances increase the sound output over some frequency ranges Now consider what happens when the player rocks backwards and forwards the finger that is stopping the string. This produces a pitch vibrato: the pitch of note varies regularly up and down. As it does so, the harmonics of the note also vary up and down in frequency, and so they may move from a strong transmission (due to a resonance) to weak transmission, or vice versa. This means that the spectrum of the output note varies strongly during the vibrato. Perceptually, this makes the sound much more interesting. It is one of the two most important features that help us identify the sound of a violin. (The other is the way in which a bowed note begins.) We illustrate this with sound files here . To get an idea of why vibrato is so important to the violin, ask a violinist to play a long soft note on an open string, or two notes simultaneously on two adjacent open strings. On the open string, it will have no vibrato. Now close your eyes? Can you imagine that it is an organ playing? Each time the bow changes direction you can tell that it is a violin, but during sustained, steady bowing it is much less clear. Now ask the violinist to play the same single note, or a double-stopped fifth, on different strings, and to play normally. How important is the difference? We demonstrate this with soundfiles, waveforms and spectra on the page Articulation and vibrato on the violin . See the paper on timbre vibrato by J. Meyer: \"On the Tonal Effect of String Vibrato\", Acustica, 76 283-291 (1992) and Almeida, A., Schubert, E. and Wolfe, J. (2021) \" Timbre Vibrato Perception and Description \", Music Perception , 38 , 282-292. The bow can be used in a variety of different ways to produce different articulations and sound effects. Some of these are demonstrated with sound files, wave forms and spectra on Articulation and vibrato on the violin . The graph at right shows the acoustic efficiency of two complete violins. This is the ratio of the sound pressure produced (recorded by a microphone near the f hole) to force applied (electromagnetically at the bridge). The two curves are for the violins made from the top plates whose properties are shown above. (The measurements were made by Ra Inta, PhD student in Music Acoustics.) The air inside the body is also important, especially for the low range on the instrument. It can vibrate a little like the air in a bottle when you blow across the top. In fact if you sing a note near D4 close to the violin, and then hold your ear close to the f-holes, you may hear the air in the body resonating. This is called the Helmholtz resonance . You can see the effect of this resonance at around 300 Hz in these two curves. Of both the violin and the guitar, we might say that the lowest resonance (associated with the Helmholtz resonance) falls near the pitch of the second lowest string, and the lowest body mode falls near the pitch of the third lowest. Together these increase the sound radiation at fundamentals of several of the notes in the low range of the instrument. Further body resonances are distributed at higher frequencies. These improve radiation of the fundamentals of higher notes, and of harmonics of lower notes. We have mentioned the importance of resonances in increasing the sound output of the instrument. It is worth making it clear that the body doesn't amplify the sound in the technical sense of the word amplify. An electronic amplifier takes a signal with small power and, using electrical power from the mains, turns it into a more powerful signal. In the violin, all of the sound energy that is produced by the body originally comes from energy put into the string by the bow. The purpose of the body is to make that conversion process more efficient. In an electric guitar, very little of the energy of the plucked string is converted to sound. The body of an acoustic guitar or violin is more efficient at converting some of that energy into sound. An interesting characteristic feature of the sound of members of the violin family is timbre vibrato , which is largely due to the acoustic response of the body. We see at right that the ratio of the sound pressure to the force that the string exerts on the bridge is a very strong function of frequency, because of the many resonances in the body. (This may seem strange to someone with a background in hifi, where the aim is to produce apparatus with negligible dependence on frequency!). When one plays a note with a particular frequency, some but not all of the hamonics coincide with resonances and so are strongly transmitted in the output sound, while others are weaker. The use of the bow is also very important to the violin sound. First, it allows the production of a sustained note, whose loudness can be held nearly constant or, at the performer's choice, varied over time (musicans say 'shaping the note'). There is another important difference between plucking and bowing. A plucked string very quickly loses its high harmonics and, after a few seconds, nearly all of the remaining energy in the string is in its fundamental. Bowing inputs energy continuously to the string and thereby maintains the power in the high harmonics. See Bows and strings . Strings and standing waves (a simple introduction to vibrating strings",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "publisher_resolution_status": "direct_publisher_url"
+        }
+      ],
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "story_plan_provider": "curated_deterministic_reference_fallback",
+      "target_duration_seconds": 24,
+      "timeline": [],
+      "scenes": [
+        {
+          "id": "violin-body-hook",
+          "caption": "WHY THE BODY MATTERS",
+          "image_prompt": "Vertical 9:16 premium editorial macro illustration of a violin with its strings, bridge and wooden body clearly visible. Suggest that the strings alone are quiet while the body is the acoustic radiator. Physically plausible instrument geometry; no labels, measurements, text panels, logos or watermark. Deep walnut shadows, restrained copper light and warm ivory detail.",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "_original_scene_index": 0,
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "Why does a violin need its wooden body? A string on its own makes very little sound."
+        },
+        {
+          "id": "bridge-vibration-transfer",
+          "caption": "STRING TO BRIDGE TO BODY",
+          "image_prompt": "Vertical 9:16 cinematic technical illustration showing vibration moving from a violin string through the bridge into the wooden body. Keep the bridge-to-body contact physically plausible; use restrained abstract vibration traces without numeric values, fabricated measurements, equations, arrows with labels or software UI. Premium walnut, copper and ivory visual language.",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "_original_scene_index": 1,
+          "graphic_label": "THE DETAIL 1",
+          "graphic_detail": "The violin's bridge and body transfer its vibration."
+        },
+        {
+          "id": "violin-body-performance-payoff",
+          "caption": "THE BODY RELEASES THE SOUND",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle amber resonance accent around the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "_original_scene_index": 2,
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "That energy reaches the surrounding air as audible sound waves."
+        }
+      ],
+      "publish_metadata": {
+        "title": "Why Violins Need a Wooden Body",
+        "description": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics. https://www.phys.unsw.edu.au/jw/violintro.html",
+        "tags": [
+          "melodic contour",
+          "melody",
+          "music theory",
+          "violin",
+          "Violin Prince"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "story_coherence": {
+        "status": "passed",
+        "core_claim": "The string alone makes little sound; the violin's bridge and body transmit its vibrational energy into the air as sound.",
+        "topic_terms": [
+          "air",
+          "alone",
+          "body",
+          "bridge",
+          "energy",
+          "little",
+          "make",
+          "sound",
+          "string",
+          "transmit",
+          "vibrational",
+          "violin"
+        ],
+        "cited_sources": [
+          {
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "matching_topic_terms": [
+              "air",
+              "body",
+              "bridge",
+              "energy",
+              "little",
+              "make",
+              "sound",
+              "string",
+              "transmit",
+              "vibrational",
+              "violin"
+            ],
+            "minimum_overlap": 2
+          }
+        ],
+        "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+      },
+      "source_group": {
+        "group_id": "CURATED_35874EF4DDA3",
+        "topic_hint": "How the violin bridge transfers string vibration into audible sound",
+        "publisher_families": [
+          "unsw.edu.au"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_2E44711CCA79C0D1"
+        ],
+        "verified_source_ids": [
+          "SRC_2E44711CCA79C0D1"
+        ]
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "string on its own makes little sound",
+            "publisher_domain": "phys.unsw.edu.au"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "bridge and body of the violin",
+            "publisher_domain": "phys.unsw.edu.au"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "vibrational energy of the string into the air as sound",
+            "publisher_domain": "phys.unsw.edu.au"
+          }
+        ],
+        "checked_at": "2026-12-14T11:14:18.233658+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "phys.unsw.edu.au"
+        ],
+        "publisher_families": [
+          "unsw.edu.au"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-14T11:14:18.233593Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_2E44711CCA79C0D1",
+              "publisher_domain": "phys.unsw.edu.au",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-14",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": false,
+        "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+      },
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-14",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "violin_physics",
+        "visual_modes": [
+          "macro_illustration",
+          "mechanism_illustration",
+          "cover_performance"
+        ],
+        "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained resonance accent around the violin body, clearly presented as artwork rather than an actual creator recording.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "visual_reference": null,
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "A violin string alone produces very little sound; the bridge and wooden body convert and transmit its vibration into audible sound waves in the air.",
+          "viewer_question": "Why does a violin need its wooden body?",
+          "emotional_arc": [
+            "curiosity about the instrument's construction",
+            "clarity about energy transfer",
+            "satisfaction at hearing the full acoustic result"
+          ],
+          "key_revelations": [
+            "A lone string slips through the air with little disturbance.",
+            "The bridge transmits string vibration efficiently, especially around 1 to 4 kHz.",
+            "The body and its resonances make the conversion of string energy into air sound more efficient."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "Wood as an Acoustic Translator",
+          "visual_metaphor": "The violin body is not an amplifier; it is a resonant translator that turns string motion into moving air.",
+          "creative_rationale": "Warm wood tones and controlled vibration motifs keep the explanation tied to the physical instrument while avoiding generic abstract decoration.",
+          "art_direction": "Cinematic dark negative space, warm mahogany and spruce highlights, restrained glowing vibration paths, and unboxed typographic labels.",
+          "palette": {
+            "dominant": "#4A2516",
+            "secondary": "#B87333",
+            "accent": "#F2E3C6",
+            "harmony": "analogous",
+            "reasoning": "The palette is drawn from violin wood, varnish, and pale spruce, keeping the visual identity material and acoustic rather than decorative.",
+            "contrast_strategy": "Dark mahogany backgrounds support warm amber midground forms; pale cream labels and outlines maintain phone readability without panels."
+          },
+          "lighting_plan": "Warm side light from the upper left, soft rim light on the instrument, and low ambient glow in negative space.",
+          "composition_language": "Centered subjects with generous negative space, foreground vibration details, and midground explanatory forms."
+        },
+        "storyboard": {
+          "duration_seconds": 24.0,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 6,
+              "purpose": "hook",
+              "visual_subject": "A lone vibrating string producing almost no audible disturbance",
+              "setting": "Dark abstract performance space with a single suspended string",
+              "visual_description": "A thin string vibrates horizontally while only faint particles drift around it, emphasizing how little air it moves.",
+              "composition": "Centered string with expansive dark negative space above and below.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "frontal",
+                "movement": "locked_off",
+                "focus": "Sharp on the string; background particles soft."
+              },
+              "animation": {
+                "subject_action": "The string flickers and oscillates in a tight harmonic pattern.",
+                "environment_motion": "Sparse particles drift slowly through the dark space.",
+                "graphic_action": "",
+                "depth_motion": "Foreground particles move slightly faster than the background field.",
+                "motion_rationale": "Minimal motion communicates that a string alone disturbs very little air."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "lone-string-vibration",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 130.0,
+                    "color": "#F2E3C6",
+                    "motion": "flicker",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.2
+                  },
+                  {
+                    "id": "faint-air-particles",
+                    "kind": "particle",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 8.0,
+                    "color": "#9BB7C9",
+                    "motion": "drift",
+                    "depth_plane": "background",
+                    "period_seconds": 4.0
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "neutral",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.1
+                }
+              },
+              "graphic_data": null,
+              "transition_to_next": "cut",
+              "narration_cue": "Why does a violin need its wooden body? A string on its own makes very little sound.",
+              "music_cue": "Editorial target: sparse, quiet low tone with minimal resonance.",
+              "sound_effects": [
+                "thin string hum",
+                "soft air wash"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 6,
+              "end_seconds": 12,
+              "purpose": "reveal",
+              "visual_subject": "The bridge pivoting as it transfers string vibration to the violin body",
+              "setting": "Concert stage with the Violin Prince in performance",
+              "visual_description": "A medium shot of the performer focuses on the bridge as bow-driven string motion makes the bridge pivot and move the belly.",
+              "composition": "Performer in the lower two-thirds, bridge and string path emphasized in the center.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "slightly low",
+                "movement": "controlled_handheld",
+                "focus": "Sharp on bridge and string; stage background soft."
+              },
+              "animation": {
+                "subject_action": "The performer bows with focused phrasing while the string drives the bridge in a pivoting motion.",
+                "environment_motion": "Stage light flickers gently and dust motes drift.",
+                "graphic_action": "",
+                "depth_motion": "Foreground string details move with slight parallax against the stage background.",
+                "motion_rationale": "The pivoting bridge visualizes the transfer of vibrational energy from string to body."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "bridge-pivot-ring",
+                    "kind": "ring",
+                    "x": 0.52,
+                    "y": 0.58,
+                    "size": 20.0,
+                    "color": "#B87333",
+                    "motion": "rotate",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.8
+                  },
+                  {
+                    "id": "string-energy-path",
+                    "kind": "light_streak",
+                    "x": 0.48,
+                    "y": 0.5,
+                    "size": 70.0,
+                    "color": "#F2E3C6",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "graphic_data": null,
+              "transition_to_next": "cut",
+              "narration_cue": "The violin's bridge and body transfer its vibration.",
+              "music_cue": "Editorial target: bright attack as the bow engages the string.",
+              "sound_effects": [
+                "bow hair on string",
+                "bridge tap"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 12,
+              "end_seconds": 18,
+              "purpose": "explanation",
+              "visual_subject": "Body plates, f-holes, and resonant air transmitting vibration into sound",
+              "setting": "Laboratory-style overhead view of a violin body",
+              "visual_description": "An overhead view shows the belly and air resonating while energy moves through the f-holes into the surrounding air.",
+              "composition": "Violin body centered, with labels placed in open areas around the instrument.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "top-down",
+                "movement": "zoom_in",
+                "focus": "Sharp on body and f-holes; outer edges soft."
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Laboratory light pulses subtly as resonant forms expand and contract.",
+                "graphic_action": "Process labels appear in sequence from string to airborne sound.",
+                "depth_motion": "Resonant rings move at different rates to separate body and air planes.",
+                "motion_rationale": "Overhead motion and pulsing resonance make the body's role as a transmitter visible."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "belly-resonance",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 42.0,
+                    "color": "#B87333",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "air-resonance",
+                    "kind": "orb",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 58.0,
+                    "color": "#9BB7C9",
+                    "motion": "pulse",
+                    "depth_plane": "background",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "f-hole-flow",
+                    "kind": "light_streak",
+                    "x": 0.46,
+                    "y": 0.56,
+                    "size": 55.0,
+                    "color": "#F2E3C6",
+                    "motion": "travel_left",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "neutral",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.1
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Energy path",
+                "detail": "The body improves conversion efficiency; it does not amplify electrically.",
+                "items": [
+                  "String vibration",
+                  "Bridge transfer",
+                  "Body resonance",
+                  "Airborne sound"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "The bridge and body transmit vibrational energy into the air as sound.",
+              "music_cue": "Editorial target: sustained resonant tone with visible harmonic shimmer.",
+              "sound_effects": [
+                "resonant body hum",
+                "air through f-holes"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 18,
+              "end_seconds": 24,
+              "purpose": "payoff",
+              "visual_subject": "The complete violin producing audible sound waves in the air",
+              "setting": "Concert stage with the Violin Prince in a full-body performance shot",
+              "visual_description": "A wide shot shows the performer and expanding sound waves radiating from the instrument into the surrounding air.",
+              "composition": "Performer centered, with radiating waves filling the upper and side negative space.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "frontal",
+                "movement": "dolly_out",
+                "focus": "Performer sharp; radiating waves soft and luminous."
+              },
+              "animation": {
+                "subject_action": "The performer completes a sustained phrase with expressive bowing and focused posture.",
+                "environment_motion": "Stage atmosphere drifts as sound waves expand outward.",
+                "graphic_action": "",
+                "depth_motion": "Background waves move more slowly than foreground air particles.",
+                "motion_rationale": "Expanding waves provide the audible payoff and show the body's converted energy reaching the air."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "sound-wave-inner",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.45,
+                    "size": 90.0,
+                    "color": "#F2E3C6",
+                    "motion": "pulse",
+                    "depth_plane": "background",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "sound-wave-outer",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.45,
+                    "size": 135.0,
+                    "color": "#B87333",
+                    "motion": "pulse",
+                    "depth_plane": "background",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "air-particles",
+                    "kind": "particle",
+                    "x": 0.62,
+                    "y": 0.4,
+                    "size": 8.0,
+                    "color": "#9BB7C9",
+                    "motion": "drift",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.0
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.2
+                }
+              },
+              "graphic_data": null,
+              "transition_to_next": "none",
+              "narration_cue": "That energy reaches the surrounding air as audible sound waves.",
+              "music_cue": "Editorial target: full resonant chord on the final beat.",
+              "sound_effects": [
+                "warm violin tone",
+                "room resonance"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Four purposeful beats across 24 seconds, with no redundant reframing.",
+          "transition_language": "Straight cuts maintain factual clarity; the final shot ends on an expanding sound-wave payoff.",
+          "typography": "Short unboxed labels with restrained cream outlines, placed in genuine negative space.",
+          "sound_design": "Start nearly silent, introduce string and bridge accents, then resolve with full resonant violin tone.",
+          "music_mood": "Warm, focused, and gradually resonant.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 0.0,
+              "event": "Sparse low tone",
+              "reason": "Editorial target for the lone-string hook."
+            },
+            {
+              "time_seconds": 6.0,
+              "event": "Bright string attack",
+              "reason": "Editorial target for bridge energy transfer."
+            },
+            {
+              "time_seconds": 12.0,
+              "event": "Sustained resonant tone",
+              "reason": "Editorial target for body resonance explanation."
+            },
+            {
+              "time_seconds": 18.0,
+              "event": "Full resonant chord",
+              "reason": "Editorial target for the audible sound-wave payoff."
+            }
+          ],
+          "final_payoff": "The wooden body is shown as an efficient resonant translator, ending with audible sound waves radiating from the performed violin."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "freellmapi",
+          "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+          "model": "kilo-auto/free",
+          "routed_via": "kilo/kilo-auto/free",
+          "fallback_attempts": null,
+          "fallback_trail": null,
+          "attempts": [
+            {
+              "model": "kilo-auto/free",
+              "status": "truncated",
+              "max_tokens": 5200,
+              "routed_via": "kilo/kilo-auto/free"
+            },
+            {
+              "model": "kilo-auto/free",
+              "status": "accepted",
+              "routed_via": "kilo/kilo-auto/free"
+            }
+          ],
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "disabled",
+          "cost_policy": "anonymous-keyless-providers-only"
+        },
+        "production_binding": {
+          "production_date": "2026-12-15",
+          "slot_id": "music-secrets",
+          "title": "Why Violins Need a Wooden Body",
+          "topic": "How the violin bridge transfers string vibration into audible sound",
+          "narration_script": "Why does a violin need its wooden body? A string on its own makes very little sound. The violin's bridge and body transfer its vibration. That energy reaches the surrounding air as audible sound waves."
+        }
+      }
     },
     {
       "production_date": "2026-12-15",
