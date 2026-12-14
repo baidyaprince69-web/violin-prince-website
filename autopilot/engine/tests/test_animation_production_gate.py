@@ -72,7 +72,111 @@ def _write_approved_presenter_rig(root: Path) -> Path:
     return root
 
 
+def valid_public_illustration_approval() -> dict:
+    return {
+        "schema_version": 1,
+        "status": "approved_for_publication",
+        "provider": "local_vector",
+        "scope": "public_youtube",
+        "renderer_version": "violin-prince-vector-illustrator-v1",
+        "publishing_enabled": True,
+        "test_evidence": {
+            "workflow_run_id": 987654,
+            "workflow_status": "success",
+            "all_six_modes_passed": True,
+            "story_profile_scenes_passed": True,
+            "network_calls": False,
+            "output_width": 1024,
+            "output_height": 1792,
+            "output_format": "JPEG",
+            "modes": [
+                "comparison", "cover_performance", "macro_illustration",
+                "mechanism_illustration", "melody_map", "waveform",
+            ],
+        },
+        "visual_review": {
+            "status": "tested_style_approved_for_public_use_by_creator",
+        },
+        "creator_publication_approval": {
+            "approved": True,
+            "platform": "youtube",
+            "privacy_status": "public",
+            "no_private_preview_required": True,
+            "approval_statement": "Creator authorizes public use of the reviewed vector illustration style.",
+        },
+    }
+
+
+def valid_graphics_only_capability_approval() -> dict:
+    approval = valid_approval()
+    approval["production_pipeline"] = "procedural_2d"
+    evidence = approval["test_evidence"]
+    for field in (
+        "generated_video_asset_count",
+        "downloaded_video_asset_count",
+        "all_shots_have_video_assets",
+    ):
+        evidence.pop(field, None)
+    evidence.update({
+        "preview_only": True,
+        "test_only_audio": True,
+        "approved_narration_present": False,
+        "production_ready": False,
+        "evidence_scope": "animation_renderer_and_motion_verification_only",
+        "render_mode": "procedural_2d",
+        "rendered_shot_count": 8,
+        "animated_stagecraft_scene_count": 8,
+        "animated_stagecraft_object_count": 24,
+        "animated_presenter_count": 0,
+        "rendered_layer_count": 0,
+        "music_sync_cue_count": 3,
+        "music_sync_event_count": 3,
+        "measured_audio_sync_verified": True,
+    })
+    approval.pop("creator_review", None)
+    return approval
+
+
 class AnimationProductionGateTests(unittest.TestCase):
+    def test_graphics_only_uses_renderer_capability_plus_public_style_approval(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            animation_path = root / "animation-production-approval.json"
+            illustration_path = root / "illustration-approval.json"
+            animation_path.write_text(
+                json.dumps(valid_graphics_only_capability_approval()),
+                encoding="utf-8",
+            )
+            illustration_path.write_text(
+                json.dumps(valid_public_illustration_approval()),
+                encoding="utf-8",
+            )
+            blockers = animation_production_blockers(
+                animation_path,
+                presentation_mode="motion_graphics_only",
+                illustration_approval_file=illustration_path,
+            )
+        self.assertEqual(blockers, [])
+
+    def test_graphics_only_rejects_vector_style_without_public_creator_approval(self):
+        illustration = valid_public_illustration_approval()
+        illustration["creator_publication_approval"]["no_private_preview_required"] = False
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            animation_path = root / "animation-production-approval.json"
+            illustration_path = root / "illustration-approval.json"
+            animation_path.write_text(
+                json.dumps(valid_graphics_only_capability_approval()),
+                encoding="utf-8",
+            )
+            illustration_path.write_text(json.dumps(illustration), encoding="utf-8")
+            blockers = animation_production_blockers(
+                animation_path,
+                presentation_mode="motion_graphics_only",
+                illustration_approval_file=illustration_path,
+            )
+        self.assertTrue(any("creator-approved public vector style" in item for item in blockers))
+
     def test_missing_approval_fails_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             missing = Path(temporary) / "animation-production-approval.json"
