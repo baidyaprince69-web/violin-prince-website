@@ -1471,6 +1471,13 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "topic": story["topic"],
             "narration_script": story["narration_script"],
         })
+        # Production authorization is runtime-injected only after the daily
+        # runner validates the committed public illustration approval.
+        story["production_authorization"] = {
+            "mode": "approved_public_motion_graphics",
+            "visual_provider": "local_vector",
+            "illustration_approval_sha256": "f" * 64,
+        }
         story_with_director = {
             **story,
             "director_origin": "unattended_global_director",
