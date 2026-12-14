@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-12-attempt-10-retained-narration-revalidation",
-  "production_date": "2026-12-13",
-  "requested_at_ist": "2026-12-12T23:45:02+05:30",
+  "request_id": "daily-batch-2026-12-15-after-pr245-pr246",
+  "production_date": "2026-12-15",
+  "requested_at_ist": "2026-12-14T16:08:00+05:30",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #231",
-  "attempt": 10,
-  "retry_reason": "Regenerate any previously ready Dec 13 plans whose saved narration no longer satisfies the current private Qwen3 contract. PR #231 revalidates every retained ready narration before counting/preserving it, converts incompatible old plans to blocked, removes invalidated source groups from prior-ready topic suppression, regenerates those slots, and preserves only Qwen3-compatible ready slots. Require exactly 35 spoken words across exactly four complete sentences, a 5–8-word hook and 5–12 words per body sentence. Preserve exact source-substring validation, claim-level sentence evidence for sentences 2–4, aggregate quotation cap <=25 words, direct publisher article and authority checks, topic uniqueness, originality, editorial quality and all visual/character/creator approval gates. Keep Real Performance creator-recording-only and blocked unless a private creator-recorded PCM violin WAV is available through the already approved route; do not use generated audio or imagery as a substitute. This is preparation only: no rendering, uploading, or publishing."
+  "source": "Creator NEXT recovery after merged PR #245 and PR #246",
+  "attempt": 1,
+  "retry_reason": "Regenerate the December 15 four-slot batch against the merged article-evidence extraction fix from PR #245 and expanded source-backed educational fallback catalogue from PR #246. Re-fetch and article-verify all candidate pages; require exact source-substring evidence, direct authoritative publisher pages, approved slot-specific story types, original 35-word narration with exactly four sentences and 5-12 words per body sentence, a 5-8-word hook, and aggregate quoted evidence <=25 words. Preserve the complete anti-duplication history, source independence, creative quality, Master Director motion gates, educational presenter creator approval and complete production sample gate. Keep Real Performance creator-recording-only and blocked unless the private creator-recorded PCM violin WAV is available through the already approved route; do not use generated audio or imagery as a substitute. Preparation only: no rendering, upload or publication."
 }
