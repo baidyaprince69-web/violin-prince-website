@@ -70,8 +70,6 @@ class AudioStrategyTests(unittest.TestCase):
                 pipeline.WORK = original_work
 
     def test_presenter_free_ambient_audio_carries_its_authored_sync_map(self):
-        import io
-        import numpy as np
         from audio_analysis import analyse_audio_file
 
         with tempfile.TemporaryDirectory() as folder:
