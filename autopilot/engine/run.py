@@ -3462,7 +3462,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "carries information about a musical performance"},
-                    {"sentence_number": 3, "quote": "key velocities"},
+                    {"sentence_number": 3, "quote": "127 possible key velocities (0 velocity is a special case)"},
                     {"sentence_number": 4, "quote": "These bits are grouped into eight-bit words"}
                 ],
                 "scenes": [
@@ -3649,7 +3649,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "A cadence is a harmonic arrival point"},
                     {"sentence_number": 3, "quote": "the ear gets a moment to process a short passage of music"},
-                    {"sentence_number": 4, "quote": "then the music continues"}
+                    {"sentence_number": 4, "quote": "the music continues. We will"}
                 ],
                 "scenes": [
                     {
