@@ -331,20 +331,28 @@ class AnimationProductionGateTests(unittest.TestCase):
 
         import run_daily_plan as daily
 
-        # This test must be independent of the repository's real creator approval
-        # record, which is intentionally committed for production readiness.
-        with (
-            patch(
-                "animation_production_gate.require_approved_animation_production",
-                side_effect=AnimationProductionGateError(
-                    "Genuine-animation production blocked by isolated test fixture."
+        # Slot metadata is read first so the gate can select the correct
+        # presentation mode. The mocked gate must still stop the run before
+        # voice synthesis, research fetching or image work.
+        with tempfile.TemporaryDirectory() as temporary:
+            plan_path = Path(temporary) / "plan.json"
+            plan_path.write_text(json.dumps({
+                "slot_id": "legacy-single",
+                "production_date": "2026-11-27",
+                "narration_script": "The approved narration script.",
+            }), encoding="utf-8")
+            with (
+                patch(
+                    "animation_production_gate.require_approved_animation_production",
+                    side_effect=AnimationProductionGateError(
+                        "Genuine-animation production blocked by isolated test fixture."
+                    ),
                 ),
-            ),
-            patch.object(daily, "require_approved_own_voice") as own_voice,
-        ):
-            with self.assertRaisesRegex(daily.engine.PipelineError, "Genuine-animation production blocked"):
-                daily.run_daily_plan(Path("missing-plan.json"))
-            own_voice.assert_not_called()
+                patch.object(daily, "require_approved_own_voice") as own_voice,
+            ):
+                with self.assertRaisesRegex(daily.engine.PipelineError, "Genuine-animation production blocked"):
+                    daily.run_daily_plan(plan_path)
+                own_voice.assert_not_called()
 
 
     def test_preview_only_sample_cannot_unlock_production(self):
