@@ -191,6 +191,13 @@ jobs:
           python -m pip install --disable-pip-version-check \
             "numpy>=1.24,<3" "soundfile>=0.12,<1" "requests>=2.31,<3"
 
+      - name: Run soundtrack arrangement and decoded-audio timing tests
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python -m unittest discover -s autopilot/engine/tests -p "test_audio_strategy.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_audio_analysis.py" -v
+
       - name: Run live research, topic history and Copilot text provider tests
         env:
           PYTHONPATH: autopilot/engine
