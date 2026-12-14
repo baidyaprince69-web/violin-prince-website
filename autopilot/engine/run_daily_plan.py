@@ -496,17 +496,13 @@ def run_daily_plan(
     workspace_root: Path | None = None,
     batch_snapshot_sha256: str = "",
 ) -> int:
-    # Stop before plan validation, research fetches, soundtrack work or visuals.
-    # The former still-illustration route is no longer an acceptable production fallback.
+    # Read only enough of the immutable selected plan to choose the correct
+    # production route. No research, media preparation or narration generation
+    # occurs until the route-specific approval gate passes.
     from animation_production_gate import (
         AnimationProductionGateError,
         require_approved_animation_production,
     )
-    try:
-        require_approved_animation_production()
-    except AnimationProductionGateError as exc:
-        raise engine.PipelineError(str(exc)) from exc
-    require_approved_own_voice()
     plan_path = Path(plan_path)
     if workspace_root is not None:
         configure_slot_workspace(workspace_root, run_id=os.environ.get("RUN_ID", engine.RUN_ID))
@@ -517,6 +513,59 @@ def run_daily_plan(
         plan = json.loads(plan_bytes.decode("utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise engine.PipelineError("ChatGPT daily plan is not readable UTF-8 JSON.") from exc
+
+    scheduled_public_upload = bool(batch_snapshot_sha256)
+    slot_id = str(plan.get("slot_id") or "")
+    educational_slots = {"music-secrets", "production-tech", "melody-stories"}
+    graphics_only_production = scheduled_public_upload and slot_id in educational_slots
+    if slot_id in educational_slots and not scheduled_public_upload:
+        raise engine.PipelineError(
+            "Educational presenter-free production is enabled only for the hash-pinned scheduled public route."
+        )
+
+    illustration_approval_path = ENGINE_DIR / "illustration-approval.json"
+    if slot_id == "real-performance":
+        presenter_rig_dir = ENGINE_DIR / "assets" / "characters" / "violin-prince-performance-rig"
+        presenter_slot_id = "real-performance"
+    elif graphics_only_production:
+        presenter_rig_dir = None
+        presenter_slot_id = None
+    else:
+        presenter_rig_dir = ENGINE_DIR / "assets" / "characters" / "violin-prince-rig"
+        presenter_slot_id = slot_id or None
+
+    try:
+        require_approved_animation_production(
+            presenter_rig_dir=presenter_rig_dir,
+            presenter_slot_id=presenter_slot_id,
+            presentation_mode=(
+                "motion_graphics_only" if graphics_only_production else "presenter"
+            ),
+            illustration_approval_file=(
+                illustration_approval_path if graphics_only_production else None
+            ),
+        )
+    except AnimationProductionGateError as exc:
+        raise engine.PipelineError(str(exc)) from exc
+
+    if graphics_only_production:
+        try:
+            illustration_sha256 = hashlib.sha256(
+                illustration_approval_path.read_bytes()
+            ).hexdigest()
+        except OSError as exc:
+            raise engine.PipelineError(
+                "The creator-approved public illustration approval could not be fingerprinted."
+            ) from exc
+        # This marker is injected after the exact slot has been selected and
+        # only after the local approval file has passed the public-use gate.
+        plan["production_authorization"] = {
+            "mode": "approved_public_motion_graphics",
+            "visual_provider": "local_vector",
+            "illustration_approval_sha256": illustration_sha256,
+        }
+
+    require_approved_own_voice()
 
     production_identity = build_production_identity(
         plan_bytes,
@@ -529,7 +578,6 @@ def run_daily_plan(
             raise engine.PipelineError("The daily batch snapshot SHA-256 is malformed.")
         production_identity["batch_snapshot_sha256"] = batch_snapshot_sha256
     plan, verified_sources = validate_and_enrich_plan(plan)
-    scheduled_public_upload = bool(batch_snapshot_sha256)
     if scheduled_public_upload:
         # The creator has explicitly approved direct public YouTube uploads.
         # Re-check the approval file in the production process itself; do not
