@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 21,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-14T07:17:19.605966+00:00",
+  "progress_updated_at": "2026-12-14T07:20:21.628260+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -415,9 +417,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No distinct curated evergreen reference topic remains for production-tech."
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No distinct curated evergreen reference topic remains for melody-stories."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "d05a3f427b71225e912eddc6dd9d0634bcaf8428858f7cfc0d8440638cb868d3"
+  "batch_sha256": "fbdf650910422ca6a9d7845c8223b8dbbbd1cbff88cb412ff7a39630da893808"
 }
