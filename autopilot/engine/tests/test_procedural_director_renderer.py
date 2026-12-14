@@ -81,6 +81,21 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertEqual(saved["director_contract"], "violin-prince-master-director-v3")
             self.assertEqual(saved["diagnostics"]["publishing"], "disabled")
 
+    def test_graphics_only_project_stages_no_character_rig(self):
+        self.plan["presenter_mode"] = "motion_graphics_only"
+        self.plan["preview_only"] = True
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                self.plan,
+                temporary,
+                rig_bundle_dir=None,
+            )
+        self.assertEqual(project["characters"], [])
+        self.assertEqual(project["visual_asset_policy"]["mode"], "procedural_vectors_only")
+        self.assertEqual(project["diagnostics"]["rig_scope"], "none_motion_graphics_only")
+        self.assertTrue(project["diagnostics"]["preview_only"])
+        self.assertTrue(all(scene["character_actions"] == {} for scene in project["scenes"]))
+
     def test_full_body_bundle_assets_are_preserved_in_master_director_project(self):
         import shutil
 
