@@ -210,10 +210,11 @@ def build_procedural_director_project(
         "right_thigh", "right_calf", "right_foot",
     }
     staged_roles = {str(item.get("role") or "") for item in (character or {}).get("layers", [])}
+    character_data = character if isinstance(character, dict) else {}
     has_full_body_performance = (
         leg_roles.issubset(staged_roles)
-        and isinstance(character.get("performance"), dict)
-        and {"violin", "bow"}.issubset(set((character.get("props") or {}).keys()))
+        and isinstance(character_data.get("performance"), dict)
+        and {"violin", "bow"}.issubset(set((character_data.get("props") or {}).keys()))
     )
 
     for scene in scenes:
