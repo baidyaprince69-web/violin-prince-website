@@ -59,7 +59,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
                 "body": (
                     "MIDI data is a stream of digital data that carries information about a musical "
-                    "performance. A simple note-on message can specify the note and its key velocity. "
+                    "performance. A simple note-on message can specify a note and key velocities. "
                     "These bits are grouped into eight-bit words, each of which we call a byte."
                 ),
             },
