@@ -138,6 +138,7 @@ class DailyPublicPublisherTests(unittest.TestCase):
         self.assertEqual(audit["sha256"], self.provenance["assets"]["final_video"]["sha256"])
 
     def test_evergreen_graphics_only_bundle_accepts_one_authoritative_source(self):
+        self.slot_id = "music-secrets"
         self.plan.update({
             "slot_id": "music-secrets",
             "evidence_mode": "evergreen_reference",
