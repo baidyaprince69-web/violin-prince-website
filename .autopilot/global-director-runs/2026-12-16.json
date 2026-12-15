@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 25,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-15T13:39:50.542657+00:00",
+  "progress_updated_at": "2026-12-15T13:39:52.300049+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 60,
   "evergreen_ai_story_count": 0,
@@ -27,14 +27,17 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech",
     "melody-stories"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "real-performance"
+  ],
   "research_items": [
     {
       "title": "Community Calendar: Dec. 12-21",
@@ -689,9 +692,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ca83d3f6fa848c7a22b5bd09e2bd2ef2311aab02a70d3699d39a4a43155b2c37"
+  "batch_sha256": "024141c6714c796b47d2e3946bf12a735fed637d1f5b1cdf3b113b19f16e3ec5"
 }
