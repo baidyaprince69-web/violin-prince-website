@@ -161,15 +161,30 @@ def validate_daily_bundle(
         raise PublishBlocked("Verified factual provenance is missing or did not pass.")
     sources = factual.get("sources")
     evidence = factual.get("narration_claim_evidence")
+    evergreen_reference = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        and plan.get("content_origin") == "curated_deterministic_evergreen_explainer"
+    )
+    required_publishers = 1 if evergreen_reference else 2
+    evidence_sentences = {
+        int(item.get("sentence_number") or 0)
+        for item in evidence if isinstance(item, dict)
+    } if isinstance(evidence, list) else set()
+    publisher_domains = {
+        str(item.get("publisher_domain") or "").casefold()
+        for item in sources if isinstance(item, dict) and str(item.get("publisher_domain") or "").strip()
+    } if isinstance(sources, list) else set()
     if (
-        not isinstance(sources, list) or len(sources) < 2
-        or int(factual.get("independent_publisher_count") or 0) < 2
+        not isinstance(sources, list) or len(sources) < required_publishers
+        or int(factual.get("independent_publisher_count") or 0) < required_publishers
+        or len(publisher_domains) < required_publishers
         or not isinstance(evidence, list) or len(evidence) < 3
-        or {int(item.get("sentence_number") or 0) for item in evidence if isinstance(item, dict)} != {2, 3, 4}
+        or evidence_sentences != {2, 3, 4}
     ):
-        raise PublishBlocked("Publication requires two independent publisher sources and exact evidence for narration sentences 2–4.")
-    if len({str(item.get("publisher_domain") or "").casefold() for item in sources if isinstance(item, dict)}) < 2:
-        raise PublishBlocked("Factual provenance does not contain two distinct publisher domains.")
+        requirement = "one authoritative evergreen reference" if evergreen_reference else "two independent publisher sources"
+        raise PublishBlocked(
+            "Publication requires " + requirement + " and exact evidence for narration sentences 2–4."
+        )
 
     script = str(plan.get("narration_script") or "").strip()
     sentences = re.findall(r"[^.!?]+[.!?]+(?=\s|$)", script)
@@ -199,8 +214,18 @@ def validate_daily_bundle(
             raise PublishBlocked("Procedural animation must not contain generated scene-image assets.")
         procedural_scenes = assets.get("procedural_scenes")
         expected_shots = int(manifest.get("shot_count") or 0)
-        if not isinstance(procedural_scenes, list) or not 8 <= expected_shots <= 18 or len(procedural_scenes) != expected_shots:
-            raise PublishBlocked("Procedural provenance must describe all 8–18 rendered animated scenes.")
+        authorization = plan.get("production_authorization") or {}
+        graphics_only = (
+            expected_slot_id in {"music-secrets", "production-tech", "melody-stories"}
+            and authorization.get("mode") == "approved_public_motion_graphics"
+            and authorization.get("visual_provider") == "local_vector"
+            and bool(re.fullmatch(r"[0-9a-f]{64}", str(authorization.get("illustration_approval_sha256") or "")))
+        )
+        minimum_shots, maximum_shots = (3, 8) if graphics_only else (8, 18)
+        if not isinstance(procedural_scenes, list) or not minimum_shots <= expected_shots <= maximum_shots or len(procedural_scenes) != expected_shots:
+            raise PublishBlocked(
+                f"Procedural provenance must describe all {minimum_shots}–{maximum_shots} rendered animated scenes."
+            )
         for scene_record in procedural_scenes:
             if (
                 not isinstance(scene_record, dict)
@@ -212,7 +237,21 @@ def validate_daily_bundle(
             ):
                 raise PublishBlocked("A procedural scene is missing its authored motion or environment provenance.")
         rig = assets.get("character_rig") or {}
-        if (
+        if graphics_only:
+            if (
+                int(rig.get("character_count") or 0) != 0
+                or rig.get("approval_status") not in {"not_required", "not_applicable"}
+                or str(rig.get("bundle_sha256") or "")
+                or str(rig.get("approval_sha256") or "")
+            ):
+                raise PublishBlocked("Educational motion-graphics provenance must truthfully identify that no presenter rig was used.")
+            instrument_scene_count = sum(
+                1 for item in procedural_scenes
+                if isinstance(item, dict) and int(item.get("instrument_object_count") or 0) > 0
+            )
+            if instrument_scene_count < 2:
+                raise PublishBlocked("Educational motion-graphics production must show a violin prop in at least two rendered shots.")
+        elif (
             rig.get("approval_status") != "approved"
             or not re.fullmatch(r"[0-9a-f]{64}", str(rig.get("bundle_sha256") or ""))
             or not re.fullmatch(r"[0-9a-f]{64}", str(rig.get("approval_sha256") or ""))
