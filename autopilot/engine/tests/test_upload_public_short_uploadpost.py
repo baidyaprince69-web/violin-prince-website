@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import upload_public_short_uploadpost as publisher
 
@@ -37,6 +39,33 @@ class PublicUploadApprovalTests(unittest.TestCase):
         self.root_patch.stop()
         self.temp.cleanup()
 
+
+    def test_educational_slot_uses_motion_graphics_approval_not_presenter_rig(self):
+        gate = SimpleNamespace(
+            AnimationProductionGateError=RuntimeError,
+            require_approved_animation_production=Mock(),
+        )
+        with patch.dict(sys.modules, {"animation_production_gate": gate}):
+            publisher._require_slot_animation_approval("music-secrets")
+        gate.require_approved_animation_production.assert_called_once_with(
+            presentation_mode="motion_graphics_only",
+            illustration_approval_file=self.root / "autopilot" / "engine" / "illustration-approval.json",
+        )
+
+    def test_real_performance_keeps_its_full_body_rig_gate(self):
+        gate = SimpleNamespace(
+            AnimationProductionGateError=RuntimeError,
+            require_approved_animation_production=Mock(),
+        )
+        with patch.dict(sys.modules, {"animation_production_gate": gate}):
+            publisher._require_slot_animation_approval("real-performance")
+        kwargs = gate.require_approved_animation_production.call_args.kwargs
+        self.assertEqual(kwargs["presentation_mode"], "presenter")
+        self.assertEqual(kwargs["presenter_slot_id"], "real-performance")
+        self.assertEqual(
+            kwargs["presenter_rig_dir"],
+            self.root / "autopilot" / "engine" / "assets" / "characters" / "violin-prince-performance-rig",
+        )
 
     def test_blocks_same_mp4_hash_in_another_slot_receipt(self):
         history = self.root / ".autopilot" / "public-youtube-receipts"
