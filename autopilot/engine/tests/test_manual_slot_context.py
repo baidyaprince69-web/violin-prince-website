@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -43,6 +44,25 @@ class ManualSlotContextTests(unittest.TestCase):
             resolve_manual_slot_context(
                 "2026-12-15", "music-secrets", now=datetime(2026, 12, 15, 12, 30)
             )
+
+
+class ManualSlotWorkflowContractTests(unittest.TestCase):
+    def test_recovery_uses_the_same_ready_gate_renderer_and_public_uploader(self):
+        workflow = (
+            Path(__file__).resolve().parents[3]
+            / ".github"
+            / "workflows"
+            / "violin-prince-autopilot.yml"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("manual_slot_context.py", workflow)
+        self.assertIn("inputs.slot_id != 'none'", workflow)
+        self.assertIn("SLOT_BATCH_MODE", workflow)
+        self.assertIn("Run the selected ChatGPT-directed slot through Motion + HyperFrames", workflow)
+        self.assertIn("needs.daily_readiness.outputs.slot_status == 'ready'", workflow)
+        self.assertIn("upload_public_short_uploadpost.py", workflow)
+        self.assertIn('YOUTUBE_PRIVACY_STATUS: "public"', workflow)
+        self.assertIn('PUBLISH_ENABLED: "false"', workflow)
 
 
 if __name__ == "__main__":
