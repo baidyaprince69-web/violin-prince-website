@@ -6,8 +6,868 @@
     {
       "production_date": "2026-12-16",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "slot_status": "ready",
+      "story_type": "violin_physics",
+      "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+      "title": "The Violin's Hidden Soundpost",
+      "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+      "hook": "Why does a violin hide a wooden soundpost?",
+      "description": "An original Violin Prince educational music explainer based on Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+      "hashtags": [
+        "#Violin",
+        "#Melody",
+        "#MusicTheory",
+        "#ViolinPrince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+      "narration_sentences": [
+        "Why does a violin hide a wooden soundpost?",
+        "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
+        "Friction keeps the soundpost in place.",
+        "That allows small adjustments to its position and tightness."
+      ],
+      "narration_script": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, carefully fitted between plates. Friction keeps the soundpost in place. That allows small adjustments to its position and tightness.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "A typical soundpost is a cylinder of spruce",
+          "publisher_domain": "euphonics.org"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "but held in place by friction",
+          "publisher_domain": "euphonics.org"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "SRC_ED8344ED75586208",
+          "quote": "This allows for small adjustments in position and tightness",
+          "publisher_domain": "euphonics.org"
+        }
+      ],
+      "sources": [
+        {
+          "title": "7.6 Tonal adjustment in the violin: the soundpost",
+          "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "source_id": "SRC_ED8344ED75586208",
+          "publisher_domain": "euphonics.org",
+          "source_feed": "curated evergreen reference",
+          "link_type": "publisher_article",
+          "source_url_original": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "publisher_url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+          "evidence_text": "After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done by Myles Nadarajah as part of his PhD project [1]. It has also benefited greatly from discussions with Joseph Curtin, Luca Jost, Evan Davis and Robin Langley. First, we need to be clear about what the soundpost is, and where it can be found. A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool. The violin maker cuts the length and the angles on the ends of the post very carefully, so that it sits snugly against the two plates at the desired position. Figures 1 and 2 give an impression of the normal position, roughly in line with the middle of the treble bridge foot but a few millimetres towards the tailpiece. The post is not fixed into position, but held in place by friction. This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument. We have already said a little about the role of the soundpost, back in Chapter 5. Figure 3 is a repeat of Fig. 3 from section 5.1, and it shows the main acoustical effect of the soundpost in schematic form. The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. The main component of this oscillatory force is in the plane of bowing, so (at least for the two middle strings) it is a lateral force, as indicated in the figure. If the violin body was as symmetrical as it looks from the outside, this lateral force would produce antisymmetric motion of the violin top, indicated schematically by the red line in the left-hand plot. This antisymmetric motion would not create any change in volume of the body, and so it would not generate any monopole sound radiation. The result is that, at low frequency when the wavelength of sound is long compared to the violin body, the sound radiation would not be very strong. But the violin is not symmetrical when we look at the inside: as the right-hand plot reminds us, both the bassbar and the soundpost disturb the symmetry. At low frequency, we might guess that the soundpost creates a “hard point” on the top plate, so that the vibration pattern might look more like the new red curve. The motion is no longer antisymmetric, so it now involves a change in net volume through the cycle of vibration, and the low-frequency sound radiation will be stronger. In summary, we would expect the addition of a soundpost to improve the bass response of the violin. We can verify this prediction with some measured data. However, it would be risky to try measuring a fully-strung violin without its soundpost — as the right-hand diagram in Fig. 3 reminds us, the soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. Instead, we can do a similar measurement to the ones shown in the previous section: with the bridge and strings removed, we can tap the body at the two bridge-foot positions, and measure the resulting radiated sound. To reduce the bias that would come from using any single microphone position, we will show results that are an RMS average of the sound measured at a ring of 12 microphones, equally spaced around the “equator” of the violin in the plane of the bridge. Tapping at a single bridge-foot position does not, of course, give a good representation of the antisymmetric pattern of force we have just described, resulting from rocking of the bridge in response to a lateral force at the top. But we can remedy this by a simple trick. For each microphone position we measure the sound made by a tap at the bass foot, and also by a tap at the treble foot. If we subtract one from the other, we simulate an antisymmetric forcing pattern: downwards at one foot but upwards at the other foot. The RMS average of this antisymmetric combination around the circle of microphones should then give a reasonable representation of what we want to know, and we can safely repeat the measurement with and without the soundpost in place. The results are plotted in the red and blue curves of Fig. 4: the red curve is with the soundpost, the blue curve is without it. The third curve, in green, shows the measured sound in response to a lateral tap at the bridge corner — but only for the case with the soundpost in place, so this curve should be compared with the red one. That comparison can be made in quantitative detail, because the plot has been scaled by a suitable factor deduced from the geometry of the bridge, so that the net moment applied to the violin top is the same as the one resulting from the difference of the two bridge-foot measurements. This figure shows several interesting features. First, it very clearly demonstrates the predicted effect of the soundpost on low-frequency sound radiation. Around the lowest strong resonance, the “air resonance” A0 at about 300 Hz, the red curve lies substantially above the blue one. (The resonance frequency is also different with and without the soundpost: the stiffening effect of the post raises the frequency.) There is still a difference in peak heights at the next strong resonance, B1- around 400—450 Hz, but it is smaller. By 500 Hz, the peak heights are similar. Above 500 Hz the red and blue curves have broadly similar levels, except in the range 1500—2000 Hz where the blue curve wins by several dB. At the very highest frequencies, the two curves are more or less identical: it seems that the soundpost has very little effect above 2.5 kHz or so. Now look at the comparison with the green curve. In the range up to around 500 Hz, the green curve shows similar peak heights to the red curve, vindicating the approach we have taken in these measurements. The A0 peak occurs at essentially the same frequency in both, but the next two strong resonances are shifted to slightly lower frequencies in the green curve. This shows the combined effect of the bridge and strings on the body vibration. As frequency rises, the green curve tends to be above the red one until 2 kHz or so, then it falls systematically below the red curve above 3 kHz. This high frequency roll-off is a consequence of the “bridge hill”, as discussed in detail in the previous section. We can do another thing with these measurements. If we take the sum rather than the difference of the sounds resulting from tapping at the two foot positions, the result is a symmetrical pattern of force, which is directly comparable to the effect of a vertical tap at the bridge centre. Figure 5 shows a comparison for this case, in a similar format to Fig. 4. Again, the blue curve is for the unstrung body without soundpost, the red curve is the same measurement with the post in place, and the green curve is the recorded sound from a vertical tap at the bridge centre, with the post. At low frequency, the pattern is the opposite of what we saw in Fig. 4. For the first few strong resonances the peaks are far higher without the post: a vertical force can excite the low resonances very effectively, and installing the soundpost is detrimental because it stiffens the top. This is the reason that a guitar would not benefit from a soundpost — a guitarist can pluck the strings in a way that generates a vertical component of force at the bridge. But a violinist doesn’t have this option: they can only bow a given string at a rather small range of angles, predominantly lateral. In the low-frequency range the green curve in Fig. 5 tracks quite close to the red one, apart from the shift in resonance frequencies that we have already commented on. Above about 1 kHz, all three curves are fairly close together. Again, it appears that the soundpost makes rather little difference to the radiated sound above 2.5 kHz or so. These results have shown the drastic effect of installing a soundpost, compared to not having one. Now we can move on to the far more subtle question of soundpost adjustment: what is the physics behind the experience of violin makers, that rather small tweaks to the soundpost can make a significant difference to the sound? Some experienced tone adjusters tell us that they consider three aspects: tightness, position and fit, in that order of priority. Not everyone would put it quite like that, though: some say that a good fit is compulsory, then tightness and position are considered. On the face of it, this priority sequence is quite surprising, and we need to explore what physical influence these three factors might exert on the vibration behaviour of a violin body. This will tell us what factors we need to include in a model, which will be developed later in this section. Of the three factors, position seems the most clear-cut: moving the ends of the soundpost will surely have some influence on the vibration modes of the body, and hence on the sound and playability of the instrument. The role of tightness and fit is far less obvious, and to an extent these two factors are linked in terms of their physical representation in a model. We need to focus on what happens at the ends of the post, where it meets the arched plates of the body shell. Two important aspects of this contact region are shown in schematic form in Fig. 6. On the left is a sketch of a well-fitted post versus a poorly-fitted one. The distinction is obvious: the well-fitted post makes contact with the plate over the whole cross-section, whereas the poorly-fitted one only touches near one edge. But “contact” isn’t quite so simple. On the right is a schematic close-up of a region of the contact area for the well-fitted post. Both the plate and the post end are not in reality perfectly smooth: as a result of wood grain and cell structure, and also tool marks, both surfaces will be slightly rough (shown in the plot with an exaggerated vertical scale). As a result, actual contact between the surfaces is restricted to relatively small regions around the high spots, known as asperities . If the two surfaces are pressed together with more force, the asperities are progressively squashed flat and the regions of real contact grow. In the context of a model to describe the vibration of the body with the soundpost in place, both these effects are relevant to the mechanics of coupling between the post and the plate. The two can interact via a force and via a moment (or torque), as illustrated in Fig. 7. From the point of view of the post, the force applies an axial stress and will excite axial vibration, while the moment will cause bending of the post and excite bending vibration. From the point of view of the plate, the force will interact with the motion in the contact region, while the moment will interact with rotation around that region (associated with bending motion of the plate). Figure 7. Sketch to show the force and moment acting between the end of the soundpost and the plate. The moment is shown in this plane, but it could be oriented about any axis perpendicular to the post. The balance between the force and moment is influenced by the tightness and fit of the post end against the plate. In the extreme case of a poorly-fitted post like the left-hand sketch in Fig. 6, the contact is confined to a very small area near an edge of the post. A force can be transmitted through this small area, but a moment cannot. With a well-fitted post, on the other hand, the contact area is much bigger and now a moment can be transmitted. In the former case it is as if the post were joined to the plate through a hinge, while in the latter case it is as if the post were rigidly glued in place. The effect of surface roughness, illustrated in the right-hand sketch of Fig. 6, brings another phenomenon into play. The effect of the asperities can be represented using springs: an axia",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "publisher_resolution_status": "direct_publisher_url"
+        }
+      ],
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "story_plan_provider": "curated_deterministic_reference_fallback",
+      "target_duration_seconds": 24,
+      "timeline": [],
+      "scenes": [
+        {
+          "id": "soundpost-hook",
+          "caption": "THE VIOLIN'S HIDDEN SUPPORT",
+          "image_prompt": "Vertical 9:16 premium editorial illustration of a violin body in a precise cutaway view. Highlight the small soundpost between the front and back plates with a restrained copper glow. Show accurate instrument geometry without dimensions, fabricated measurements, labels, text panels or a real product photograph. Warm walnut shadows, copper light and ivory details.",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "_original_scene_index": 0,
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, "
+        },
+        {
+          "id": "soundpost-coupling",
+          "caption": "FRICTION HOLDS THE POST",
+          "image_prompt": "Vertical 9:16 premium technical editorial illustration showing a spruce soundpost fitted snugly between a violin's top and back plates. Visually communicate friction-held contact and the possibility of small positional adjustments. Keep the violin geometry plausible; no glue, tools, unsupported vibration paths, measurements or labels. Deep walnut, copper light and ivory details.",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "_original_scene_index": 1,
+          "graphic_label": "THE DETAIL 1",
+          "graphic_detail": "Friction keeps the soundpost in place."
+        },
+        {
+          "id": "soundpost-payoff",
+          "caption": "HEAR THE BODY RESPOND",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm pulse across the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "_original_scene_index": 2,
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "That allows small adjustments to its position and tightness."
+        }
+      ],
+      "publish_metadata": {
+        "title": "The Violin's Hidden Soundpost",
+        "description": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+        "tags": [
+          "melodic contour",
+          "melody",
+          "music theory",
+          "violin",
+          "Violin Prince"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "story_coherence": {
+        "status": "passed",
+        "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+        "topic_terms": [
+          "adjustment",
+          "allow",
+          "back",
+          "between",
+          "cylinder",
+          "fitted",
+          "friction",
+          "hold",
+          "place",
+          "plate",
+          "position",
+          "small",
+          "soundpost",
+          "spruce",
+          "tightnes",
+          "top",
+          "violin"
+        ],
+        "cited_sources": [
+          {
+            "source_id": "SRC_ED8344ED75586208",
+            "matching_topic_terms": [
+              "adjustment",
+              "allow",
+              "back",
+              "between",
+              "cylinder",
+              "fitted",
+              "friction",
+              "place",
+              "plate",
+              "position",
+              "small",
+              "soundpost",
+              "spruce",
+              "tightnes",
+              "top",
+              "violin"
+            ],
+            "minimum_overlap": 2
+          }
+        ],
+        "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+      },
+      "source_group": {
+        "group_id": "CURATED_27A56A36F5B4",
+        "topic_hint": "How friction holds the violin soundpost between the plates and allows small adjustments",
+        "publisher_families": [
+          "euphonics.org"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_ED8344ED75586208"
+        ],
+        "verified_source_ids": [
+          "SRC_ED8344ED75586208"
+        ]
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "A typical soundpost is a cylinder of spruce",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "but held in place by friction",
+            "publisher_domain": "euphonics.org"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_ED8344ED75586208",
+            "quote": "This allows for small adjustments in position and tightness",
+            "publisher_domain": "euphonics.org"
+          }
+        ],
+        "checked_at": "2026-12-15T13:32:33.642231+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "euphonics.org"
+        ],
+        "publisher_families": [
+          "euphonics.org"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-15T13:32:33.642176Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_ED8344ED75586208",
+              "publisher_domain": "euphonics.org",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-15",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": false,
+        "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+      },
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-15",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "violin_physics",
+        "visual_modes": [
+          "macro_illustration",
+          "mechanism_illustration",
+          "cover_performance"
+        ],
+        "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "visual_reference": null,
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "A violin's soundpost is a spruce cylinder fitted between the top and back plates; friction, not glue, holds it in place, so its position and tightness can be adjusted slightly to change the instrument's sound and playability.",
+          "viewer_question": "Why does a violin hide a wooden soundpost, and how can friction both hold it and allow small adjustments?",
+          "emotional_arc": [
+            "curiosity: a hidden wooden cylinder inside a familiar instrument",
+            "clarity: the post is fitted snugly between two plates",
+            "mechanic: friction at the rough contact points resists sliding",
+            "control: small changes in position or tightness are possible",
+            "payoff: the hidden adjustment becomes a deliberate craft choice"
+          ],
+          "key_revelations": [
+            "A typical soundpost is a cylinder of spruce, similar to the wood used for the top plate, about 6 mm in diameter, small enough to be inserted through one f-hole with a special tool.",
+            "The maker cuts the length and end angles carefully so the post sits snugly against the two plates at the desired position.",
+            "The post is not fixed into position; it is held by friction, allowing small adjustments in position and tightness.",
+            "A well-fitted post contacts the plate over more of its cross-section, while a poorly fitted one may touch near only one edge; rough surfaces and high spots mean actual contact is limited to small regions."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Hidden Pillar",
+          "visual_metaphor": "A dark violin interior becomes a precise workshop cross-section: a slender spruce post stands between two wooden plates, held by a ring of tiny friction points that tighten or loosen with small shifts.",
+          "creative_rationale": "The story needs to make an invisible, non-glued support legible without turning it into a diagram-only explainer. A cross-section of the violin body lets the viewer see the post's fit between plates, while close contact points and a slow measuring motion show friction and adjustability. The performer remains present as the source of the music, but the explanation is carried by the instrument's interior and the physical contact.",
+          "art_direction": "Original 2D procedural animation in a warm, wood-and-shadow palette. The violin body is shown as a clean cross-section with visible top and back plates, f-hole opening, bridge and strings, while the soundpost is a slender spruce cylinder. Lighting is soft from the upper left, with warm wood grain and cool amber highlights on the contact points. The visual language is tactile and precise: no generic floating icons, no opaque information cards. Typography appears directly in negative space with restrained shadow for phone legibility.",
+          "palette": {
+            "dominant": "#5A3A2A",
+            "secondary": "#D9B382",
+            "accent": "#E8A33D",
+            "harmony": "analogous",
+            "reasoning": "Warm browns and amber evoke spruce and violin wood, while a muted secondary tan keeps the plates readable. The amber accent draws attention to the friction contact and the small adjustment motion without overwhelming the instrument.",
+            "contrast_strategy": "Use dark wood tones for the body and lighter spruce/tan for the post and plates. Keep text in pale cream or warm white with a soft dark outline only where needed, placed in negative space away from the bridge, strings and performer's hands. The amber accent is reserved for the friction points and key adjustment cues."
+          },
+          "lighting_plan": "Soft directional light from upper left, gentle falloff into the dark interior. The top and back plates catch warm highlights; the soundpost is slightly lighter than the surrounding wood. Contact points glow subtly with amber to show where friction acts. The performer is lit from the front-left so the violin silhouette and bow remain readable, with the interior cross-section revealed by a clean, controlled cutaway rather than harsh contrast.",
+          "composition_language": "Vertical 9:16 framing. Start wide enough to establish the violin and performer, then move into a controlled cross-section of the body. Use the left third for the instrument interior and the right third for the performer's bowing hand and face when needed. Keep the soundpost on a clear vertical axis between plates. Negative space is used for short titles; no cards or panels. Foreground elements are only motivated near-camera details such as a soft wooden edge or a faint bow hair line."
+        },
+        "storyboard": {
+          "duration_seconds": 24.0,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 4,
+              "purpose": "hook",
+              "visual_subject": "A violinist performing, with the violin body beginning to open into a clean cross-section at the lower body",
+              "setting": "Concert stage at night, dark audience haze, warm wood instrument",
+              "visual_description": "A full-body violinist bows in a focused, musical pose. The camera is close enough to feel the performance, then a subtle cutaway reveals the hidden interior of the violin body: a slender spruce cylinder stands between the top and back plates. The hidden post is the visual question.",
+              "composition": "Vertical frame with performer slightly right of center; violin body and f-hole area occupy the lower left. Negative space at the top for the hook title. The cross-section is introduced as a clean interior reveal, not a card.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "slightly low three-quarter view",
+                "movement": "dolly_in",
+                "focus": "performer's bowing hand and violin body, then the hidden post inside the body"
+              },
+              "animation": {
+                "subject_action": "The violinist performs a sustained bow stroke with small torso and head phrasing; the bow moves with the music and the left hand stays on the fingerboard.",
+                "environment_motion": "A faint stage haze drifts slowly; a few warm lights bokeh in the background.",
+                "graphic_action": "A short hook title appears in the upper negative space: 'Why hide a wooden post?'",
+                "depth_motion": "Background haze moves slowly; the cross-section interior shifts slightly behind the performer as the camera pushes in.",
+                "motion_rationale": "The motion establishes live performance first, then turns attention to the hidden interior. The push-in motivates the reveal without hiding the performer."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "violin-body-01",
+                    "kind": "violin",
+                    "x": 0.38,
+                    "y": 0.62,
+                    "size": 42.0,
+                    "color": "#6B442C",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "soundpost-01",
+                    "kind": "violin",
+                    "x": 0.38,
+                    "y": 0.58,
+                    "size": 10.0,
+                    "color": "#D9B382",
+                    "motion": "float",
+                    "depth_plane": "background",
+                    "period_seconds": 4.5
+                  },
+                  {
+                    "id": "stage-haze-01",
+                    "kind": "particle",
+                    "x": 0.5,
+                    "y": 0.7,
+                    "size": 18.0,
+                    "color": "#E8A33D",
+                    "motion": "drift",
+                    "depth_plane": "background",
+                    "period_seconds": 6.0
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.4,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.2
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Why hide a wooden post?",
+                "detail": "A hidden support inside the violin",
+                "items": [
+                  "hidden support",
+                  "friction holds it",
+                  "small adjustments possible"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Why does a violin hide a wooden soundpost?",
+              "music_cue": "Editorial target: first musical phrase downbeat; align the hook title with the opening accent.",
+              "sound_effects": [
+                "soft bow rosin texture",
+                "low warm string resonance"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 4,
+              "end_seconds": 9,
+              "purpose": "context",
+              "visual_subject": "Cross-section of the violin body showing the spruce soundpost between the top and back plates, with the f-hole and bridge visible",
+              "setting": "Abstract workshop cross-section with warm wood surfaces and dark negative space",
+              "visual_description": "The camera moves into a clean cross-section of the violin body. The top and back plates are visible as curved wooden layers. A slender spruce cylinder, about 6 mm in diameter, runs between them. The f-hole opening and bridge are shown nearby. The post is not glued; it stands in place.",
+              "composition": "Vertical frame centered on the body cross-section. The post runs vertically through the middle of the frame. The f-hole and bridge sit in the lower left, leaving the upper area clear for a short label. The performer is not shown here; the instrument interior is the subject.",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "straight-on cross-section with slight top-down tilt",
+                "movement": "parallax_track",
+                "focus": "soundpost between plates, then the f-hole and bridge"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Wood grain lines shift subtly with a slow parallax; the plates remain stable.",
+                "graphic_action": "A short factual label appears near the post: 'spruce cylinder, about 6 mm diameter'. A second label near the plates: 'fitted snugly between plates'.",
+                "depth_motion": "The back plate and interior shadows move slower than the front plate, creating a readable cross-section depth.",
+                "motion_rationale": "The slow parallax makes the hidden structure legible as a physical object between two plates, not a flat icon. The labels are placed in negative space and do not cover the post."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "top-plate-01",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.32,
+                    "size": 34.0,
+                    "color": "#8A5A3B",
+                    "motion": "rotate",
+                    "depth_plane": "background",
+                    "period_seconds": 8.0
+                  },
+                  {
+                    "id": "back-plate-01",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.72,
+                    "size": 34.0,
+                    "color": "#7A4A32",
+                    "motion": "rotate",
+                    "depth_plane": "background",
+                    "period_seconds": 8.0
+                  },
+                  {
+                    "id": "soundpost-02",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.52,
+                    "size": 12.0,
+                    "color": "#D9B382",
+                    "motion": "float",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.8
+                  },
+                  {
+                    "id": "f-hole-01",
+                    "kind": "light_streak",
+                    "x": 0.3,
+                    "y": 0.68,
+                    "size": 8.0,
+                    "color": "#E8A33D",
+                    "motion": "flicker",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.4,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.1
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "A fitted cylinder",
+                "detail": "Spruce, about 6 mm diameter, inserted through one f-hole",
+                "items": [
+                  "spruce cylinder",
+                  "snug end angles",
+                  "between top and back plates"
+                ]
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool.",
+              "music_cue": "Editorial target: sustained musical phrase; align the cross-section reveal with a soft harmonic change.",
+              "sound_effects": [
+                "quiet wood tap",
+                "soft room tone"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 9,
+              "end_seconds": 14,
+              "purpose": "explanation",
+              "visual_subject": "Close-up of the contact between the soundpost end and the violin plate, showing rough surfaces and small high-spot contact regions",
+              "setting": "Abstract macro cross-section with exaggerated wood grain and tiny contact points",
+              "visual_description": "The camera moves to a macro view of the post end meeting the plate. The surfaces are slightly rough, with tool marks and wood grain. Actual contact is shown at small high-spot regions, not across the whole surface. A subtle pressure cue makes the contact areas read as friction points.",
+              "composition": "Extreme close-up on the post end and plate surface. The post occupies the left side; the plate fills the right. A few amber contact points are visible as small markers. No opaque panel; text sits in the upper negative space.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "low side angle across the contact surface",
+                "movement": "dolly_in",
+                "focus": "rough contact points and the post end"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Tiny wood-grain highlights shimmer; contact points pulse gently.",
+                "graphic_action": "A short label appears: 'rough surfaces; contact at high spots'. A second label: 'more pressure grows real contact'.",
+                "depth_motion": "The plate surface moves slightly slower than the post end to emphasize the contact interface.",
+                "motion_rationale": "The macro motion makes the abstract idea of friction tangible: contact is real but localized, and pressure can increase it. The pulsing contact points show where friction acts."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "plate-surface-01",
+                    "kind": "ring",
+                    "x": 0.62,
+                    "y": 0.55,
+                    "size": 40.0,
+                    "color": "#A9744F",
+                    "motion": "rotate",
+                    "depth_plane": "background",
+                    "period_seconds": 7.0
+                  },
+                  {
+                    "id": "post-end-01",
+                    "kind": "violin",
+                    "x": 0.38,
+                    "y": 0.55,
+                    "size": 14.0,
+                    "color": "#D9B382",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "contact-point-01",
+                    "kind": "spark",
+                    "x": 0.48,
+                    "y": 0.52,
+                    "size": 8.0,
+                    "color": "#E8A33D",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "contact-point-02",
+                    "kind": "spark",
+                    "x": 0.54,
+                    "y": 0.58,
+                    "size": 8.0,
+                    "color": "#E8A33D",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.9
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.4,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.1
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Friction at the contact",
+                "detail": "Surfaces are rough; real contact occurs at high spots",
+                "items": [
+                  "rough surfaces",
+                  "small high-spot contact",
+                  "pressure increases contact"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Both the plate and the post end are not in reality perfectly smooth... actual contact between the surfaces is restricted to relatively small regions around the high spots, known as asperities.",
+              "music_cue": "Editorial target: a subtle rhythmic tick or wood tap; align the contact-point pulse with a soft percussive accent.",
+              "sound_effects": [
+                "fine wood scratch",
+                "soft friction tick"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 14,
+              "end_seconds": 19,
+              "purpose": "explanation",
+              "visual_subject": "The soundpost shifting slightly between the plates, with a small adjustment motion showing position and tightness",
+              "setting": "Abstract workshop cross-section with warm wood and dark negative space",
+              "visual_description": "The cross-section returns. The soundpost shifts a small amount and then settles, showing that it is not fixed. A tight fit resists sliding, while a small change in position or tightness is possible. The motion is restrained and precise, like a maker's adjustment.",
+              "composition": "Vertical frame centered on the post and plates. The post moves slightly left and right within a narrow visible range. The bridge and f-hole remain in the lower left. Upper negative space carries a short title.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "straight-on cross-section",
+                "movement": "tracking",
+                "focus": "soundpost position and contact with plates"
+              },
+              "animation": {
+                "subject_action": "",
+                "environment_motion": "Wood grain and plate shadows remain stable; a faint interior glow follows the post.",
+                "graphic_action": "A short label appears: 'not fixed; held by friction'. A second label: 'small adjustments to position and tightness'.",
+                "depth_motion": "The back plate moves slightly slower than the front plate, keeping the post readable between them.",
+                "motion_rationale": "The small shift makes the key idea physical: the post can move a little because friction holds it, not because it is glued. The settle motion communicates adjustment without implying a large change."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "top-plate-02",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.3,
+                    "size": 36.0,
+                    "color": "#8A5A3B",
+                    "motion": "rotate",
+                    "depth_plane": "background",
+                    "period_seconds": 8.0
+                  },
+                  {
+                    "id": "back-plate-02",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.74,
+                    "size": 36.0,
+                    "color": "#7A4A32",
+                    "motion": "rotate",
+                    "depth_plane": "background",
+                    "period_seconds": 8.0
+                  },
+                  {
+                    "id": "soundpost-03",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.52,
+                    "size": 12.0,
+                    "color": "#D9B382",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.0
+                  },
+                  {
+                    "id": "friction-ring-01",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.52,
+                    "size": 18.0,
+                    "color": "#E8A33D",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.0
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.4,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.1
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Held by friction",
+                "detail": "Not fixed; small adjustments to position and tightness are possible",
+                "items": [
+                  "friction holds it",
+                  "position can shift slightly",
+                  "tightness can be adjusted"
+                ]
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "The post is not fixed into position, but held in place by friction. This allows for small adjustments in position and tightness.",
+              "music_cue": "Editorial target: a small musical turn or answer phrase; align the post's settle motion with the phrase change.",
+              "sound_effects": [
+                "soft wood slide",
+                "low resonant thump"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 19,
+              "end_seconds": 24,
+              "purpose": "payoff",
+              "visual_subject": "The violinist returns to performance, with the violin body and hidden post implied in the wood; the instrument sounds and the performer focuses",
+              "setting": "Concert stage at night, warm wood instrument, dark audience haze",
+              "visual_description": "The camera pulls back to the full performer. The violin is in play, and the hidden post is no longer the subject; the music is. A final short title ties the idea together: the hidden post is held by friction and can be adjusted. The performer's focused expression and bowing gesture close the piece.",
+              "composition": "Vertical frame with performer centered and violin body visible. Negative space at the top for the final title. The instrument silhouette remains clear; no cards or panels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "slightly low three-quarter view",
+                "movement": "dolly_out",
+                "focus": "performer, violin and bow, with the instrument body readable"
+              },
+              "animation": {
+                "subject_action": "The violinist performs a final sustained phrase with small torso and head phrasing; the bow follows the music and the left hand remains settled on the fingerboard.",
+                "environment_motion": "Stage haze drifts slowly; warm background lights soften.",
+                "graphic_action": "A final short title appears in the upper negative space: 'friction holds the hidden post'.",
+                "depth_motion": "Background haze moves slowly; the performer and instrument remain stable as the camera pulls back.",
+                "motion_rationale": "The pull back returns the story to the performer and the music, making the technical idea feel integrated into performance rather than isolated. The final title lands in negative space."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "violin-body-02",
+                    "kind": "violin",
+                    "x": 0.42,
+                    "y": 0.6,
+                    "size": 44.0,
+                    "color": "#6B442C",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.4
+                  },
+                  {
+                    "id": "soundpost-04",
+                    "kind": "violin",
+                    "x": 0.42,
+                    "y": 0.56,
+                    "size": 10.0,
+                    "color": "#D9B382",
+                    "motion": "float",
+                    "depth_plane": "background",
+                    "period_seconds": 4.8
+                  },
+                  {
+                    "id": "stage-light-01",
+                    "kind": "light_streak",
+                    "x": 0.7,
+                    "y": 0.25,
+                    "size": 12.0,
+                    "color": "#E8A33D",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 3.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.6,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.18
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "The hidden post",
+                "detail": "Friction holds it; small adjustments are possible",
+                "items": [
+                  "spruce cylinder",
+                  "friction holds it",
+                  "small adjustments"
+                ]
+              },
+              "transition_to_next": "none",
+              "narration_cue": "That allows small adjustments to its position and tightness.",
+              "music_cue": "Editorial target: final musical cadence; align the pull-back and final title with the resolving chord.",
+              "sound_effects": [
+                "warm string sustain",
+                "soft bow release"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Start with a short performance hook, then move into a clear cross-section, a macro contact view, a precise adjustment beat, and a return to performance. Keep each shot purposeful and avoid unnecessary fragmentation; the 24-second target is respected by five distinct beats.",
+          "transition_language": "Use straight cuts for the hook-to-context and macro-to-adjustment shifts, a dissolve for the cross-section return, and a match cut on the post's position to connect the explanation to the final performance. The final shot uses no transition.",
+          "typography": "Short, phone-readable titles in warm cream with a soft dark outline, placed in genuine negative space. Avoid covering the bridge, strings, performer's hands or face. Use only three or four words per title where possible.",
+          "sound_design": "Warm string resonance and soft bow textures support the performance. Quiet wood taps and fine friction ticks underscore the contact and adjustment beats. Keep narration clear and let the music breathe around the technical explanations.",
+          "music_mood": "Warm, intimate and precise, with a simple underlying pulse that supports the explanation without overpowering the narration. The mood should feel like a quiet workshop and a live performance at once.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 0.0,
+              "event": "Opening performance phrase and hook title",
+              "reason": "Editorial target: align the hook with the first musical accent; no beat position is supplied, so this is an editorial target."
+            },
+            {
+              "time_seconds": 4.0,
+              "event": "Cross-section reveal",
+              "reason": "Editorial target: align the interior reveal with a soft harmonic change or phrase start."
+            },
+            {
+              "time_seconds": 9.0,
+              "event": "Macro contact pulse",
+              "reason": "Editorial target: align the contact-point pulse with a subtle percussive or rhythmic accent."
+            },
+            {
+              "time_seconds": 14.0,
+              "event": "Soundpost adjustment settle",
+              "reason": "Editorial target: align the small shift and settle with a musical turn or answer phrase."
+            },
+            {
+              "time_seconds": 19.0,
+              "event": "Return to performance and final title",
+              "reason": "Editorial target: align the pull-back and final title with the resolving cadence."
+            }
+          ],
+          "final_payoff": "The short ends on the performer and the music, with the hidden soundpost understood as a friction-held spruce cylinder that allows small adjustments. The final title and resolving musical cadence close the idea without a generic fade."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "freellmapi",
+          "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+          "model": "upstage/solar-mini-4-5-free",
+          "routed_via": "kilo/upstage/solar-mini-4-5-free",
+          "fallback_attempts": null,
+          "fallback_trail": null,
+          "attempts": [
+            {
+              "model": "kilo-auto/free",
+              "status": "http_error",
+              "http_status": 429,
+              "routed_via": null
+            },
+            {
+              "model": "upstage/solar-mini-4-5-free",
+              "status": "truncated",
+              "max_tokens": 5200,
+              "routed_via": "kilo/upstage/solar-mini-4-5-free"
+            },
+            {
+              "model": "upstage/solar-mini-4-5-free",
+              "status": "accepted",
+              "routed_via": "kilo/upstage/solar-mini-4-5-free"
+            }
+          ],
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "disabled",
+          "cost_policy": "anonymous-keyless-providers-only"
+        },
+        "production_binding": {
+          "production_date": "2026-12-16",
+          "slot_id": "music-secrets",
+          "title": "The Violin's Hidden Soundpost",
+          "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
+          "narration_script": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, carefully fitted between plates. Friction keeps the soundpost in place. That allows small adjustments to its position and tightness."
+        }
+      }
     },
     {
       "production_date": "2026-12-16",
