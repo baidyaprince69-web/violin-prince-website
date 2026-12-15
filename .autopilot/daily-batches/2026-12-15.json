@@ -217,7 +217,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_2E44711CCA79C0D1",
@@ -299,16 +299,16 @@
           "composition_language": "Centered subjects with generous negative space, foreground vibration details, and midground explanatory forms."
         },
         "storyboard": {
-          "duration_seconds": 24.0,
+          "duration_seconds": 24,
           "shots": [
             {
               "id": "shot-01",
               "start_seconds": 0,
               "end_seconds": 6,
               "purpose": "hook",
-              "visual_subject": "A lone vibrating string producing almost no audible disturbance",
+              "visual_subject": "A wooden violin body receives the string vibration",
               "setting": "Dark abstract performance space with a single suspended string",
-              "visual_description": "A thin string vibrates horizontally while only faint particles drift around it, emphasizing how little air it moves.",
+              "visual_description": "The violin is clearly visible as a complete instrument while the string vibrates and tiny particles remain restrained.",
               "composition": "Centered string with expansive dark negative space above and below.",
               "camera": {
                 "shot_size": "medium",
@@ -327,11 +327,23 @@
                 "environment": "abstract",
                 "objects": [
                   {
+                    "id": "hero-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.55,
+                    "size": 102,
+                    "color": "#D7A56E",
+                    "motion": "float",
+                    "amplitude": 3,
+                    "depth_plane": "midground",
+                    "period_seconds": 6.2
+                  },
+                  {
                     "id": "lone-string-vibration",
                     "kind": "light_streak",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 130.0,
+                    "size": 130,
                     "color": "#F2E3C6",
                     "motion": "flicker",
                     "depth_plane": "midground",
@@ -342,11 +354,11 @@
                     "kind": "particle",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 8.0,
+                    "size": 8,
                     "color": "#9BB7C9",
                     "motion": "drift",
                     "depth_plane": "background",
-                    "period_seconds": 4.0
+                    "period_seconds": 4
                   }
                 ]
               },
@@ -375,9 +387,9 @@
               "start_seconds": 6,
               "end_seconds": 12,
               "purpose": "reveal",
-              "visual_subject": "The bridge pivoting as it transfers string vibration to the violin body",
+              "visual_subject": "The bridge transfers vibration into the violin body",
               "setting": "Concert stage with the Violin Prince in performance",
-              "visual_description": "A medium shot of the performer focuses on the bridge as bow-driven string motion makes the bridge pivot and move the belly.",
+              "visual_description": "A readable violin silhouette fills the center; the bridge and strings are visible, with a small vibration pulse entering the wooden belly.",
               "composition": "Performer in the lower two-thirds, bridge and string path emphasized in the center.",
               "camera": {
                 "shot_size": "medium",
@@ -396,11 +408,23 @@
                 "environment": "concert_stage",
                 "objects": [
                   {
+                    "id": "hero-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.55,
+                    "size": 102,
+                    "color": "#D7A56E",
+                    "motion": "float",
+                    "amplitude": 3,
+                    "depth_plane": "midground",
+                    "period_seconds": 6.2
+                  },
+                  {
                     "id": "bridge-pivot-ring",
                     "kind": "ring",
                     "x": 0.52,
                     "y": 0.58,
-                    "size": 20.0,
+                    "size": 20,
                     "color": "#B87333",
                     "motion": "rotate",
                     "depth_plane": "midground",
@@ -411,7 +435,7 @@
                     "kind": "light_streak",
                     "x": 0.48,
                     "y": 0.5,
-                    "size": 70.0,
+                    "size": 70,
                     "color": "#F2E3C6",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -444,9 +468,9 @@
               "start_seconds": 12,
               "end_seconds": 18,
               "purpose": "explanation",
-              "visual_subject": "Body plates, f-holes, and resonant air transmitting vibration into sound",
+              "visual_subject": "The violin body and f-holes move the surrounding air",
               "setting": "Laboratory-style overhead view of a violin body",
-              "visual_description": "An overhead view shows the belly and air resonating while energy moves through the f-holes into the surrounding air.",
+              "visual_description": "A close technical view keeps the violin body, two f-holes and bridge recognizable while resonance rings radiate outward.",
               "composition": "Violin body centered, with labels placed in open areas around the instrument.",
               "camera": {
                 "shot_size": "overhead",
@@ -465,22 +489,34 @@
                 "environment": "laboratory",
                 "objects": [
                   {
+                    "id": "hero-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.55,
+                    "size": 112,
+                    "color": "#D7A56E",
+                    "motion": "float",
+                    "amplitude": 3,
+                    "depth_plane": "midground",
+                    "period_seconds": 6.2
+                  },
+                  {
                     "id": "belly-resonance",
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 42.0,
+                    "size": 42,
                     "color": "#B87333",
                     "motion": "pulse",
                     "depth_plane": "midground",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "air-resonance",
                     "kind": "orb",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 58.0,
+                    "size": 58,
                     "color": "#9BB7C9",
                     "motion": "pulse",
                     "depth_plane": "background",
@@ -491,7 +527,7 @@
                     "kind": "light_streak",
                     "x": 0.46,
                     "y": 0.56,
-                    "size": 55.0,
+                    "size": 55,
                     "color": "#F2E3C6",
                     "motion": "travel_left",
                     "depth_plane": "foreground",
@@ -534,9 +570,9 @@
               "start_seconds": 18,
               "end_seconds": 24,
               "purpose": "payoff",
-              "visual_subject": "The complete violin producing audible sound waves in the air",
+              "visual_subject": "A complete violin releases sound into the room",
               "setting": "Concert stage with the Violin Prince in a full-body performance shot",
-              "visual_description": "A wide shot shows the performer and expanding sound waves radiating from the instrument into the surrounding air.",
+              "visual_description": "A complete upright violin remains the clear central subject as warm sound waves expand around its wooden body.",
               "composition": "Performer centered, with radiating waves filling the upper and side negative space.",
               "camera": {
                 "shot_size": "wide",
@@ -555,11 +591,23 @@
                 "environment": "concert_stage",
                 "objects": [
                   {
+                    "id": "hero-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.55,
+                    "size": 112,
+                    "color": "#D7A56E",
+                    "motion": "float",
+                    "amplitude": 3,
+                    "depth_plane": "midground",
+                    "period_seconds": 6.2
+                  },
+                  {
                     "id": "sound-wave-inner",
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.45,
-                    "size": 90.0,
+                    "size": 90,
                     "color": "#F2E3C6",
                     "motion": "pulse",
                     "depth_plane": "background",
@@ -570,22 +618,22 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.45,
-                    "size": 135.0,
+                    "size": 135,
                     "color": "#B87333",
                     "motion": "pulse",
                     "depth_plane": "background",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "air-particles",
                     "kind": "particle",
                     "x": 0.62,
                     "y": 0.4,
-                    "size": 8.0,
+                    "size": 8,
                     "color": "#9BB7C9",
                     "motion": "drift",
                     "depth_plane": "midground",
-                    "period_seconds": 3.0
+                    "period_seconds": 3
                   }
                 ]
               },
@@ -619,22 +667,22 @@
           "music_mood": "Warm, focused, and gradually resonant.",
           "music_sync_cues": [
             {
-              "time_seconds": 0.0,
+              "time_seconds": 0,
               "event": "Sparse low tone",
               "reason": "Editorial target for the lone-string hook."
             },
             {
-              "time_seconds": 6.0,
+              "time_seconds": 6,
               "event": "Bright string attack",
               "reason": "Editorial target for bridge energy transfer."
             },
             {
-              "time_seconds": 12.0,
+              "time_seconds": 12,
               "event": "Sustained resonant tone",
               "reason": "Editorial target for body resonance explanation."
             },
             {
-              "time_seconds": 18.0,
+              "time_seconds": 18,
               "event": "Full resonant chord",
               "reason": "Editorial target for the audible sound-wave payoff."
             }
@@ -890,7 +938,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_60036DF1A1EBC17B",
@@ -973,12 +1021,12 @@
           "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
         },
         "storyboard": {
-          "duration_seconds": 24.0,
+          "duration_seconds": 24,
           "shots": [
             {
               "id": "fallback-shot-01",
-              "start_seconds": 0.0,
-              "end_seconds": 4.0,
+              "start_seconds": 0,
+              "end_seconds": 4,
               "purpose": "hook",
               "visual_subject": "The opening question in one moving musical line",
               "setting": "A dark concert stage with deep negative space and one warm focal light.",
@@ -1005,18 +1053,18 @@
                     "kind": "light_streak",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 34.0,
+                    "size": 34,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "opening-pulse",
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.5,
-                    "size": 42.0,
+                    "size": 42,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -1029,7 +1077,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1042,8 +1090,8 @@
             },
             {
               "id": "fallback-shot-02",
-              "start_seconds": 4.0,
-              "end_seconds": 8.0,
+              "start_seconds": 4,
+              "end_seconds": 8,
               "purpose": "context",
               "visual_subject": "HOW OFTEN IS SOUND SAMPLED? — a close visual reading",
               "setting": "An abstract close-up environment built around a single amber motion path.",
@@ -1070,7 +1118,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.44,
-                    "size": 56.0,
+                    "size": 56,
                     "color": "#B86F45",
                     "motion": "sway",
                     "depth_plane": "midground",
@@ -1081,7 +1129,7 @@
                     "kind": "spark",
                     "x": 0.73,
                     "y": 0.32,
-                    "size": 18.0,
+                    "size": 18,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -1094,7 +1142,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1107,8 +1155,8 @@
             },
             {
               "id": "fallback-shot-03",
-              "start_seconds": 8.0,
-              "end_seconds": 12.0,
+              "start_seconds": 8,
+              "end_seconds": 12,
               "purpose": "reveal",
               "visual_subject": "SAMPLES MUST CAPTURE THE WAVE — the central mechanism",
               "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
@@ -1135,7 +1183,7 @@
                     "kind": "comet",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 30.0,
+                    "size": 30,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
@@ -1146,7 +1194,7 @@
                     "kind": "orb",
                     "x": 0.68,
                     "y": 0.48,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -1159,7 +1207,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1172,8 +1220,8 @@
             },
             {
               "id": "fallback-shot-04",
-              "start_seconds": 12.0,
-              "end_seconds": 16.0,
+              "start_seconds": 12,
+              "end_seconds": 16,
               "purpose": "explanation",
               "visual_subject": "SAMPLES MUST CAPTURE THE WAVE — the wider relationship",
               "setting": "A layered night-city environment with separated foreground and background movement.",
@@ -1200,7 +1248,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 72.0,
+                    "size": 72,
                     "color": "#B86F45",
                     "motion": "orbit",
                     "depth_plane": "midground",
@@ -1211,7 +1259,7 @@
                     "kind": "particle",
                     "x": 0.82,
                     "y": 0.26,
-                    "size": 12.0,
+                    "size": 12,
                     "color": "#E7D6B5",
                     "motion": "drift",
                     "depth_plane": "background",
@@ -1224,7 +1272,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1237,8 +1285,8 @@
             },
             {
               "id": "fallback-shot-05",
-              "start_seconds": 16.0,
-              "end_seconds": 20.0,
+              "start_seconds": 16,
+              "end_seconds": 20,
               "purpose": "payoff",
               "visual_subject": "FROM SOUND TO DIGITAL MUSIC — an illustrated violin payoff",
               "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
@@ -1265,7 +1313,7 @@
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.46,
-                    "size": 52.0,
+                    "size": 52,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -1276,7 +1324,7 @@
                     "kind": "light_streak",
                     "x": 0.2,
                     "y": 0.66,
-                    "size": 28.0,
+                    "size": 28,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -1289,7 +1337,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1302,8 +1350,8 @@
             },
             {
               "id": "fallback-shot-06",
-              "start_seconds": 20.0,
-              "end_seconds": 24.0,
+              "start_seconds": 20,
+              "end_seconds": 24,
               "purpose": "ending",
               "visual_subject": "The complete idea resolves into one final musical image",
               "setting": "An abstract final stage where the approved story beats resolve into one composition.",
@@ -1330,7 +1378,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 66.0,
+                    "size": 66,
                     "color": "#B86F45",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -1341,7 +1389,7 @@
                     "kind": "spark",
                     "x": 0.78,
                     "y": 0.3,
-                    "size": 16.0,
+                    "size": 16,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -1354,7 +1402,7 @@
                 "gesture": "violin_performance",
                 "expression": "happy",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1622,7 +1670,7 @@
           "maximum_age_hours": null,
           "preferred_source_count": 0,
           "acceptable_older_source_count": 0,
-          "oldest_verified_source_age_hours": 0.0,
+          "oldest_verified_source_age_hours": 0,
           "verified_sources": [
             {
               "source_id": "SRC_C5DA4A9F4FFFAF3E",
@@ -1705,12 +1753,12 @@
           "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
         },
         "storyboard": {
-          "duration_seconds": 24.0,
+          "duration_seconds": 24,
           "shots": [
             {
               "id": "fallback-shot-01",
-              "start_seconds": 0.0,
-              "end_seconds": 4.0,
+              "start_seconds": 0,
+              "end_seconds": 4,
               "purpose": "hook",
               "visual_subject": "The opening question in one moving musical line",
               "setting": "A dark concert stage with deep negative space and one warm focal light.",
@@ -1737,18 +1785,18 @@
                     "kind": "light_streak",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 34.0,
+                    "size": 34,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
-                    "period_seconds": 2.0
+                    "period_seconds": 2
                   },
                   {
                     "id": "opening-pulse",
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.5,
-                    "size": 42.0,
+                    "size": 42,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -1761,7 +1809,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1774,8 +1822,8 @@
             },
             {
               "id": "fallback-shot-02",
-              "start_seconds": 4.0,
-              "end_seconds": 8.0,
+              "start_seconds": 4,
+              "end_seconds": 8,
               "purpose": "context",
               "visual_subject": "WHERE A MUSICAL IDEA LANDS — a close visual reading",
               "setting": "An abstract close-up environment built around a single amber motion path.",
@@ -1802,7 +1850,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.44,
-                    "size": 56.0,
+                    "size": 56,
                     "color": "#B86F45",
                     "motion": "sway",
                     "depth_plane": "midground",
@@ -1813,7 +1861,7 @@
                     "kind": "spark",
                     "x": 0.73,
                     "y": 0.32,
-                    "size": 18.0,
+                    "size": 18,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -1826,7 +1874,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1839,8 +1887,8 @@
             },
             {
               "id": "fallback-shot-03",
-              "start_seconds": 8.0,
-              "end_seconds": 12.0,
+              "start_seconds": 8,
+              "end_seconds": 12,
               "purpose": "reveal",
               "visual_subject": "A MOMENT OF HARMONIC ARRIVAL — the central mechanism",
               "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
@@ -1867,7 +1915,7 @@
                     "kind": "comet",
                     "x": 0.18,
                     "y": 0.54,
-                    "size": 30.0,
+                    "size": 30,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "midground",
@@ -1878,7 +1926,7 @@
                     "kind": "orb",
                     "x": 0.68,
                     "y": 0.48,
-                    "size": 24.0,
+                    "size": 24,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "foreground",
@@ -1891,7 +1939,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1904,8 +1952,8 @@
             },
             {
               "id": "fallback-shot-04",
-              "start_seconds": 12.0,
-              "end_seconds": 16.0,
+              "start_seconds": 12,
+              "end_seconds": 16,
               "purpose": "explanation",
               "visual_subject": "A MOMENT OF HARMONIC ARRIVAL — the wider relationship",
               "setting": "A layered night-city environment with separated foreground and background movement.",
@@ -1932,7 +1980,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 72.0,
+                    "size": 72,
                     "color": "#B86F45",
                     "motion": "orbit",
                     "depth_plane": "midground",
@@ -1943,7 +1991,7 @@
                     "kind": "particle",
                     "x": 0.82,
                     "y": 0.26,
-                    "size": 12.0,
+                    "size": 12,
                     "color": "#E7D6B5",
                     "motion": "drift",
                     "depth_plane": "background",
@@ -1956,7 +2004,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -1969,8 +2017,8 @@
             },
             {
               "id": "fallback-shot-05",
-              "start_seconds": 16.0,
-              "end_seconds": 20.0,
+              "start_seconds": 16,
+              "end_seconds": 20,
               "purpose": "payoff",
               "visual_subject": "THE PHRASE RESOLVES — an illustrated violin payoff",
               "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
@@ -1997,7 +2045,7 @@
                     "kind": "orb",
                     "x": 0.52,
                     "y": 0.46,
-                    "size": 52.0,
+                    "size": 52,
                     "color": "#E7D6B5",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -2008,7 +2056,7 @@
                     "kind": "light_streak",
                     "x": 0.2,
                     "y": 0.66,
-                    "size": 28.0,
+                    "size": 28,
                     "color": "#B86F45",
                     "motion": "travel_right",
                     "depth_plane": "foreground",
@@ -2021,7 +2069,7 @@
                 "gesture": "violin_performance",
                 "expression": "focused",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
@@ -2034,8 +2082,8 @@
             },
             {
               "id": "fallback-shot-06",
-              "start_seconds": 20.0,
-              "end_seconds": 24.0,
+              "start_seconds": 20,
+              "end_seconds": 24,
               "purpose": "ending",
               "visual_subject": "The complete idea resolves into one final musical image",
               "setting": "An abstract final stage where the approved story beats resolve into one composition.",
@@ -2062,7 +2110,7 @@
                     "kind": "ring",
                     "x": 0.5,
                     "y": 0.5,
-                    "size": 66.0,
+                    "size": 66,
                     "color": "#B86F45",
                     "motion": "pulse",
                     "depth_plane": "midground",
@@ -2073,7 +2121,7 @@
                     "kind": "spark",
                     "x": 0.78,
                     "y": 0.3,
-                    "size": 16.0,
+                    "size": 16,
                     "color": "#E7D6B5",
                     "motion": "flicker",
                     "depth_plane": "background",
@@ -2086,7 +2134,7 @@
                 "gesture": "violin_performance",
                 "expression": "happy",
                 "loop": true,
-                "cycle_duration_seconds": 2.0,
+                "cycle_duration_seconds": 2,
                 "root_motion": {
                   "type": "sway",
                   "intensity": 0.12
