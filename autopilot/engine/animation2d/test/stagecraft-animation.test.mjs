@@ -79,6 +79,30 @@ test("story-specific props are separate, moving SVG objects", () => {
   }
 });
 
+test("violin props render a recognizable instrument with body, neck, strings and f-holes", () => {
+  const scene = {
+    id: "violin-prop-test", start: 0, duration: 4,
+    stagecraft: {
+      environment: "concert_stage",
+      objects: [{
+        id: "hero-violin", kind: "violin", x: .5, y: .55, size: 110,
+        color: "#d7a56e", motion: "float", amplitude: 3,
+        period_seconds: 5, depth_plane: "midground"
+      }]
+    }
+  };
+  const markup = renderStagecraftMarkup(scene);
+  const ids = stagecraftMotionNodeIds(scene);
+  assert.ok(markup.includes('class="stagecraft-violin"'));
+  assert.ok(markup.includes('M0 -52 C-16 -72'), "the violin body silhouette must be authored");
+  assert.ok(markup.includes('M-8 -54 L-6 -194'), "the neck and fingerboard must be visible");
+  assert.ok(markup.includes('M-31 -8'), "both f-holes must be present");
+  assert.ok(markup.includes('M-4 -224 L-4 66'), "the four strings must span the instrument");
+  assert.equal(stagecraftNodeCounts(scene).objects, 1);
+  assert.equal(ids.length > 0, true);
+  assert.ok(buildStagecraftMotion(scene).some(track => track.target.includes("object-hero-violin")));
+});
+
 test("measured music cues create timed non-looping accents on animated props", () => {
   const scene = {
     id: "sync-test", start: 2, duration: 4,
