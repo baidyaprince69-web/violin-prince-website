@@ -133,6 +133,7 @@ jobs:
 
       - name: Resolve scheduled IST batch date from the triggering cron slot
         id: schedule_context
+        if: github.event_name == 'schedule'
         env:
           SCHEDULE_CRON: ${{ github.event.schedule }}
         run: python autopilot/engine/scheduled_slot_date.py --cron "$SCHEDULE_CRON"
