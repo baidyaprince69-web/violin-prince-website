@@ -93,7 +93,9 @@ PROCEDURAL ENGINE LIMITS:
 - Environments: city_night, forest_dusk, space, concert_stage, laboratory,
   abstract. Use only these exact IDs.
 - Moving object kinds: orb, spark, leaf, light_streak, music_note, gear, ring,
-  comet, particle. Motions: float, drift, orbit, rotate, pulse, flicker, sway,
+  comet, particle, violin. Use kind=violin whenever a music-science story needs
+  a clear instrument visual; preserve a recognizable body, bridge, f-holes,
+  neck, scroll and strings. Motions: float, drift, orbit, rotate, pulse, flicker, sway,
   travel_left, travel_right, bob. Each shot needs 1–4 story-relevant objects
   with normalized coordinates, safe unique IDs, valid colours and cycle times.
   Each object may set depth_plane to background, midground or foreground.
@@ -239,7 +241,7 @@ Use this contract:
         "objects": [
           {
             "id": "one-moving-object",
-            "kind": "orb|spark|leaf|light_streak|music_note|gear|ring|comet|particle",
+            "kind": "orb|spark|leaf|light_streak|music_note|gear|ring|comet|particle|violin",
             "x": 0.5,
             "y": 0.5,
             "size": 28,
@@ -604,7 +606,7 @@ def normalize_director_plan(
 
     used_ids: set[str] = set()
     environments = {"city_night", "forest_dusk", "space", "concert_stage", "laboratory", "abstract"}
-    object_kinds = {"orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle"}
+    object_kinds = {"orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin"}
     object_motions = {"float", "drift", "orbit", "rotate", "pulse", "flicker", "sway", "travel_left", "travel_right", "bob"}
     for index, shot in enumerate(shots):
         shot_id = str(shot.get("id") or f"shot-{index + 1:02d}").strip()
@@ -996,7 +998,7 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
                     errors.append(f"{item_prefix}.id must be unique within this shot.")
                 object_ids.add(object_id)
                 if str(item.get("kind") or "").strip().casefold() not in {
-                    "orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle"
+                    "orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin"
                 }:
                     errors.append(f"{item_prefix}.kind is unsupported.")
                 if str(item.get("motion") or "").strip().casefold() not in {
