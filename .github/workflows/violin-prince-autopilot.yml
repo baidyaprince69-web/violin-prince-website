@@ -26,6 +26,21 @@ on:
         default: full
         options:
           - full
+      slot_id:
+        description: "Recover one exact prepared slot when a scheduled GitHub event is delayed or missed. Choose none for the normal manual full run."
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - music-secrets
+          - production-tech
+          - melody-stories
+          - real-performance
+      production_date:
+        description: "IST production batch date for slot recovery (YYYY-MM-DD; must be today's date in India)."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -90,7 +105,7 @@ jobs:
           PY
 
   daily_readiness:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.readiness.outputs.ready }}
@@ -122,13 +137,24 @@ jobs:
           SCHEDULE_CRON: ${{ github.event.schedule }}
         run: python autopilot/engine/scheduled_slot_date.py --cron "$SCHEDULE_CRON"
 
+      - name: Validate manual exact-date recovery slot
+        id: manual_context
+        if: github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none'
+        env:
+          MANUAL_PRODUCTION_DATE: ${{ inputs.production_date }}
+          MANUAL_SLOT_ID: ${{ inputs.slot_id }}
+        run: |
+          python autopilot/engine/manual_slot_context.py \
+            --production-date "$MANUAL_PRODUCTION_DATE" \
+            --slot-id "$MANUAL_SLOT_ID"
+
       - name: Select the pre-authored public-ready plan for this exact scheduled category
         id: batch
         env:
           PYTHONPATH: autopilot/engine
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-          SCHEDULED_PRODUCTION_DATE: ${{ steps.schedule_context.outputs.production_date }}
-          SCHEDULED_SLOT_ID: ${{ steps.schedule_context.outputs.slot_id }}
+          SCHEDULED_PRODUCTION_DATE: ${{ steps.schedule_context.outputs.production_date || steps.manual_context.outputs.production_date }}
+          SCHEDULED_SLOT_ID: ${{ steps.schedule_context.outputs.slot_id || steps.manual_context.outputs.slot_id }}
         run: python autopilot/engine/select_public_queue.py --root . --production-date "$SCHEDULED_PRODUCTION_DATE" --slot-id "$SCHEDULED_SLOT_ID"
 
       - name: Check production and public-publishing gates for the selected batch
@@ -142,7 +168,7 @@ jobs:
 
   report_blocked_slot:
     needs: [daily_readiness]
-    if: ${{ always() && github.event_name == 'schedule' && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.slot_status == 'blocked' }}
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.slot_status == 'blocked' }}
     runs-on: ubuntu-latest
     steps:
       - name: Report safely skipped slot
@@ -160,7 +186,7 @@ jobs:
 
   report_readiness_blocked:
     needs: [daily_readiness]
-    if: ${{ always() && github.event_name == 'schedule' && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready != 'true' && needs.daily_readiness.outputs.slot_status != 'blocked' }}
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready != 'true' && needs.daily_readiness.outputs.slot_status != 'blocked' }}
     runs-on: ubuntu-latest
     steps:
       - name: Report failed production preflight
@@ -201,12 +227,13 @@ jobs:
 
   produce:
     needs: [daily_readiness, fast_preflight]
-    if: ${{ always() && needs.fast_preflight.result == 'success' && (github.event_name != 'schedule' || (needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready == 'true' && needs.daily_readiness.outputs.slot_status == 'ready')) }}
+    if: ${{ always() && needs.fast_preflight.result == 'success' && (((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready == 'true' && needs.daily_readiness.outputs.slot_status == 'ready') || (github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       RUN_ID: ${{ github.run_id }}
-      RUN_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
+      RUN_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') && 'manual_slot_recovery' || 'manual' }}
+      SLOT_BATCH_MODE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') }}
       PIPELINE_STAGE: ${{ inputs.stage || 'full' }}
       SEO_LEARNING_REPORT_PATH: work/seo-learning-data/seo-learning/latest.enc.json
       VIOLIN_PRINCE_PRESENTER_ENABLED: "true"
@@ -319,7 +346,7 @@ jobs:
           pip install -r autopilot/engine/requirements.txt
 
       - name: Install scheduled daily-plan dependencies
-        if: github.event_name == 'schedule'
+        if: env.SLOT_BATCH_MODE == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r autopilot/engine/requirements.txt
@@ -339,13 +366,13 @@ jobs:
           pip install "requests>=2.32,<3" "Pillow>=10.4,<12"
 
       - name: Set up Node.js 22 for Motion + HyperFrames
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: github.event_name == 'push' || env.SLOT_BATCH_MODE == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Install Motion + HyperFrames dependencies
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: github.event_name == 'push' || env.SLOT_BATCH_MODE == 'true'
         working-directory: autopilot/engine/animation2d
         run: npm install --no-audit --no-fund
 
@@ -362,13 +389,14 @@ jobs:
         run: python autopilot/engine/run.py --stage render
 
       - name: Run the selected ChatGPT-directed slot through Motion + HyperFrames
-        if: env.PIPELINE_STAGE == 'full' && (steps.daily_request.outputs.plan_path != '' || github.event_name == 'schedule') && (github.event_name != 'schedule' || needs.daily_readiness.outputs.slot_status != 'blocked')
+        if: env.PIPELINE_STAGE == 'full' && (steps.daily_request.outputs.plan_path != '' || env.SLOT_BATCH_MODE == 'true') && (env.SLOT_BATCH_MODE != 'true' || needs.daily_readiness.outputs.slot_status != 'blocked')
         env:
           RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           EXPECTED_PLAN_SHA256: ${{ steps.daily_request.outputs.plan_sha256 }}
           EXPECTED_NARRATION_SHA256: ${{ steps.daily_request.outputs.narration_sha256 }}
           EXPECTED_BATCH_SHA256: ${{ needs.daily_readiness.outputs.batch_sha256 }}
+          SLOT_BATCH_MODE: ${{ env.SLOT_BATCH_MODE }}
           SLOT_ID: ${{ needs.daily_readiness.outputs.slot_id }}
           SLOT_WORKSPACE_ROOT: ${{ needs.daily_readiness.outputs.workspace_root }}
           SLOT_BATCH_PATH: ${{ needs.daily_readiness.outputs.batch_path }}
@@ -378,7 +406,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+          if [[ "$SLOT_BATCH_MODE" == "true" ]]; then
             python autopilot/engine/run_daily_plan.py \
               --batch "$SLOT_BATCH_PATH" \
               --slot-id "$SLOT_ID" \
@@ -401,13 +429,13 @@ jobs:
           retention-days: 3
 
       - name: Run complete Prepare → Visuals → Render sequence
-        if: env.PIPELINE_STAGE == 'full' && steps.daily_request.outputs.plan_path == '' && github.event_name != 'schedule'
+        if: env.PIPELINE_STAGE == 'full' && steps.daily_request.outputs.plan_path == '' && env.SLOT_BATCH_MODE != 'true'
         env:
           PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
         run: python autopilot/engine/run.py --stage full
 
       - name: Retain scheduled YouTube upload artifact for recovery
-        if: success() && github.event_name == 'schedule' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
+        if: success() && env.SLOT_BATCH_MODE == 'true' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
         uses: actions/upload-artifact@v4
         with:
           name: violin-prince-youtube-upload-${{ github.run_number }}
@@ -423,7 +451,7 @@ jobs:
           retention-days: 3
 
       - name: Publish approved daily slot PUBLICLY to YouTube via Upload-Post
-        if: success() && github.event_name == 'schedule' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
+        if: success() && env.SLOT_BATCH_MODE == 'true' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
         env:
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
           UPLOAD_POST_USER: "default"
