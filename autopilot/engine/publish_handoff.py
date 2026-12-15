@@ -277,6 +277,7 @@ def build_asset_provenance(
                 "shot_id": str(shot.get("shot_id") or ""),
                 "environment": str(shot.get("environment") or ""),
                 "animated_object_count": int(shot.get("animated_object_count") or 0),
+                "instrument_object_count": int(shot.get("instrument_object_count") or 0),
                 "character_visible": bool(shot.get("character_visible")),
                 "origin": "native_motion_hyperframes_procedural_scene",
                 "provider": "Violin Prince procedural 2D renderer",
@@ -445,14 +446,53 @@ def build_publish_manifest(
         blockers.append("Soundtrack origin or license needs review before publication.")
 
     factual = provenance.get("factual_provenance", {})
-    source_count = len(factual.get("sources", [])) if isinstance(factual, dict) else 0
-    evidence_count = len(factual.get("narration_claim_evidence", [])) if isinstance(factual, dict) else 0
+    sources = factual.get("sources", []) if isinstance(factual, dict) else []
+    evidence = factual.get("narration_claim_evidence", []) if isinstance(factual, dict) else []
+    source_count = len(sources) if isinstance(sources, list) else 0
+    evidence_count = len(evidence) if isinstance(evidence, list) else 0
     independent_count = int(factual.get("independent_publisher_count") or 0) if isinstance(factual, dict) else 0
-    if factual.get("status") != "passed" or source_count < 2 or independent_count < 2 or evidence_count < 3:
+    evergreen_reference = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        and plan.get("content_origin") == "curated_deterministic_evergreen_explainer"
+    )
+    required_publishers = 1 if evergreen_reference else 2
+    evidence_sentences = {
+        int(item.get("sentence_number") or 0)
+        for item in evidence if isinstance(item, dict)
+    } if isinstance(evidence, list) else set()
+    publisher_domains = {
+        str(item.get("publisher_domain") or "").casefold()
+        for item in sources if isinstance(item, dict) and str(item.get("publisher_domain") or "").strip()
+    } if isinstance(sources, list) else set()
+    if (
+        not isinstance(factual, dict)
+        or factual.get("status") != "passed"
+        or source_count < required_publishers
+        or independent_count < required_publishers
+        or len(publisher_domains) < required_publishers
+        or evidence_count < 3
+        or evidence_sentences != {2, 3, 4}
+    ):
+        requirement = "one authoritative evergreen reference" if evergreen_reference else "two independent publisher sources"
         blockers.append(
-            "Factual provenance is incomplete: require passed source/date checks, two independent publisher sources, "
-            "and exact evidence for narration sentences 2–4."
+            "Factual provenance is incomplete: require passed source/date checks, "
+            + requirement + ", and exact evidence for narration sentences 2–4."
         )
+
+    graphics_only = (
+        (plan.get("procedural_director_manifest") or {}).get("presentation_mode") == "motion_graphics_only"
+        and (plan.get("production_authorization") or {}).get("mode") == "approved_public_motion_graphics"
+    )
+    if graphics_only:
+        scene_records = (provenance.get("assets") or {}).get("procedural_scenes") or []
+        instrument_scenes = sum(
+            1 for item in scene_records
+            if isinstance(item, dict) and int(item.get("instrument_object_count") or 0) > 0
+        )
+        if instrument_scenes < 2:
+            blockers.append(
+                "Educational motion-graphics publication requires a recognizable violin prop in at least two rendered shots."
+            )
 
     repository = str(os.environ.get("GITHUB_REPOSITORY") or "").strip()
     github_run = str(os.environ.get("GITHUB_RUN_ID") or run_id).strip()

@@ -84,8 +84,13 @@ def load_validated_bundle(
         raise UploadPostHandoffError("Publisher preflight is not ready or contains blockers.")
 
     factual = provenance.get("factual_provenance") or {}
-    if factual.get("status") != "passed" or int(factual.get("independent_publisher_count") or 0) < 2:
-        raise UploadPostHandoffError("Factual provenance has not passed independent-source validation.")
+    evergreen_reference = (
+        plan.get("evidence_mode") == "evergreen_reference"
+        and plan.get("content_origin") == "curated_deterministic_evergreen_explainer"
+    )
+    minimum_publishers = 1 if evergreen_reference else 2
+    if factual.get("status") != "passed" or int(factual.get("independent_publisher_count") or 0) < minimum_publishers:
+        raise UploadPostHandoffError("Factual provenance has not passed the required evergreen or independent-source validation.")
 
     final_record = (provenance.get("assets") or {}).get("final_video") or {}
     actual_sha = _sha256(video)

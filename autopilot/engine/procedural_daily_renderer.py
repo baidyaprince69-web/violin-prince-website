@@ -958,6 +958,10 @@ def render_procedural_daily_video(
             "end_seconds": shot.get("end_seconds"),
             "environment": str(environment.get("environment") or ""),
             "animated_object_count": len(environment.get("objects") or []),
+            "instrument_object_count": sum(
+                1 for item in (environment.get("objects") or [])
+                if isinstance(item, dict) and str(item.get("kind") or "").casefold() == "violin"
+            ),
             "character_visible": bool((shot.get("character_action") or {}).get("visible")),
         })
     plan["procedural_director_manifest"] = {

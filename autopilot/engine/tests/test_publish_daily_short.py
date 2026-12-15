@@ -137,6 +137,96 @@ class DailyPublicPublisherTests(unittest.TestCase):
         self.assertTrue(plan["contains_synthetic_media"])
         self.assertEqual(audit["sha256"], self.provenance["assets"]["final_video"]["sha256"])
 
+    def test_evergreen_graphics_only_bundle_accepts_one_authoritative_source(self):
+        self.slot_id = "music-secrets"
+        self.plan.update({
+            "slot_id": "music-secrets",
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "curated_deterministic_evergreen_explainer",
+            "production_authorization": {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "a" * 64,
+            },
+        })
+        self.manifest.update({
+            "render_mode": "procedural_2d",
+            "shot_count": 4,
+            "music_sync_event_count": 3,
+        })
+        self.provenance["factual_provenance"] = {
+            "status": "passed",
+            "independent_publisher_count": 1,
+            "sources": [{
+                "source_id": "S001",
+                "publisher_domain": "phys.unsw.edu.au",
+                "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+            }],
+            "narration_claim_evidence": [
+                {"sentence_number": 2, "source_id": "S001", "publisher_domain": "phys.unsw.edu.au"},
+                {"sentence_number": 3, "source_id": "S001", "publisher_domain": "phys.unsw.edu.au"},
+                {"sentence_number": 4, "source_id": "S001", "publisher_domain": "phys.unsw.edu.au"},
+            ],
+        }
+        self.provenance["assets"].update({
+            "render_mode": "procedural_2d",
+            "scene_images": [],
+            "procedural_scenes": [
+                {
+                    "scene_number": index + 1,
+                    "shot_id": f"shot-{index + 1:02d}",
+                    "environment": "concert_stage",
+                    "animated_object_count": 3,
+                    "instrument_object_count": 1,
+                    "origin": "native_motion_hyperframes_procedural_scene",
+                    "provider": "Violin Prince procedural 2D renderer",
+                    "rights_status": "original_procedural_vector_animation",
+                }
+                for index in range(4)
+            ],
+            "character_rig": {
+                "character_count": 0,
+                "approval_status": "not_applicable",
+                "bundle_sha256": "",
+                "approval_sha256": "",
+            },
+            "music_sync": {
+                "status": "passed",
+                "motion_report_status": "passed",
+                "measured_audio_sync_verified": True,
+                "cue_count": 3,
+                "rendered_motion_track_count": 3,
+                "cues": [
+                    {
+                        "time_seconds": float(index * 7 + 2),
+                        "requested_time_seconds": float(index * 7 + 2),
+                        "event": f"Measured accent {index + 1}",
+                        "reason": "The violin visual lands on a measured musical beat.",
+                        "timing_source": "verified_audio_arrangement_event_map",
+                        "alignment_error_seconds": 0.0,
+                    }
+                    for index in range(3)
+                ],
+            },
+            "soundtrack": {"rights_status": "locally_procedurally_generated_audio"},
+        })
+        self.plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
+        (self.output / "publish-manifest.json").write_text(
+            json.dumps(self.manifest), encoding="utf-8"
+        )
+        (self.output / "asset-provenance.json").write_text(
+            json.dumps(self.provenance), encoding="utf-8"
+        )
+
+        manifest, provenance, plan, video, audit = self.validate()
+
+        self.assertEqual(manifest["shot_count"], 4)
+        self.assertEqual(provenance["factual_provenance"]["independent_publisher_count"], 1)
+        self.assertEqual(len(provenance["assets"]["procedural_scenes"]), 4)
+        self.assertEqual(video, self.video)
+        self.assertEqual(plan["publish_metadata"]["privacy_status"], "public")
+        self.assertEqual(audit["sha256"], self.provenance["assets"]["final_video"]["sha256"])
+
     def test_private_visibility_is_rejected(self):
         self.manifest["youtube_privacy"] = "private"
         (self.output / "publish-manifest.json").write_text(json.dumps(self.manifest), encoding="utf-8")

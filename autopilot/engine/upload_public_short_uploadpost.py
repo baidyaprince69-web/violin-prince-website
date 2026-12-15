@@ -143,6 +143,32 @@ def _record_unknown(
     )
 
 
+def _require_slot_animation_approval(slot_id: str) -> None:
+    """Apply the approved animation gate that matches the selected daily slot."""
+    from animation_production_gate import (
+        AnimationProductionGateError,
+        require_approved_animation_production,
+    )
+
+    educational_slots = {"music-secrets", "production-tech", "melody-stories"}
+    try:
+        if slot_id in educational_slots:
+            require_approved_animation_production(
+                presentation_mode="motion_graphics_only",
+                illustration_approval_file=ROOT / "autopilot" / "engine" / "illustration-approval.json",
+            )
+        elif slot_id == "real-performance":
+            require_approved_animation_production(
+                presenter_rig_dir=ROOT / "autopilot" / "engine" / "assets" / "characters" / "violin-prince-performance-rig",
+                presenter_slot_id=slot_id,
+                presentation_mode="presenter",
+            )
+        else:
+            raise PublishBlocked("The selected daily slot has no approved public animation route.")
+    except AnimationProductionGateError as exc:
+        raise PublishBlocked(str(exc)) from exc
+
+
 def upload_public_short(
     output_dir: str | Path,
     plan_path: str | Path,
@@ -158,14 +184,7 @@ def upload_public_short(
     if os.environ.get("PUBLISH_ENABLED", "false").strip().lower() == "true":
         raise PublishBlocked("Generic publishing adapters must remain disabled for this YouTube-only route.")
 
-    from animation_production_gate import (
-        AnimationProductionGateError,
-        require_approved_animation_production,
-    )
-    try:
-        require_approved_animation_production()
-    except AnimationProductionGateError as exc:
-        raise PublishBlocked(str(exc)) from exc
+    _require_slot_animation_approval(expected_slot_id)
 
     _require_public_creator_approval()
     api_key = os.environ.get("UPLOAD_POST_API_KEY", "").strip()

@@ -263,6 +263,50 @@ class AssetProvenanceTests(unittest.TestCase):
         self.assertEqual(manifest["publisher_preflight"]["status"], "ready")
         self.assertIs(manifest["made_for_kids"], False)
 
+    def test_publish_manifest_accepts_one_authoritative_evergreen_reference(self):
+        self.plan.update({
+            "evidence_mode": "evergreen_reference",
+            "content_origin": "curated_deterministic_evergreen_explainer",
+            "source_group": {"independent_publisher_count": 1},
+        })
+        self.plan["narration_evidence"] = [
+            {
+                "sentence_number": sentence,
+                "source_id": "S001",
+                "publisher_domain": "phys.unsw.edu.au",
+                "quote": f"Verified exact evidence for sentence {sentence}.",
+            }
+            for sentence in (2, 3, 4)
+        ]
+        self.sources = [{
+            "source_id": "S001",
+            "title": "How does a violin work?",
+            "publisher_name": "University of New South Wales",
+            "publisher_domain": "phys.unsw.edu.au",
+            "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+            "published_at_utc": "",
+        }]
+        provenance = self._provenance()
+        check = validate_publish_metadata({
+            "title": self.plan["title"],
+            "description": "An evergreen violin acoustics explainer with its authoritative source.",
+            "tags": ["Violin", "Music", "Acoustics"],
+            "made_for_kids": False,
+        })
+
+        manifest = build_publish_manifest(
+            plan=self.plan,
+            metadata_check=check,
+            video_quality=self.video_quality,
+            provenance=provenance,
+            run_id="evergreen-single-source-test",
+        )
+
+        self.assertEqual(len(provenance["factual_provenance"]["sources"]), 1)
+        self.assertEqual(provenance["factual_provenance"]["independent_publisher_count"], 1)
+        self.assertTrue(manifest["publish_ready"], manifest["publisher_preflight"]["blockers"])
+        self.assertEqual(manifest["publisher_preflight"]["status"], "ready")
+
     def test_private_preview_manifest_does_not_claim_a_public_release_url(self):
         check = validate_publish_metadata({
             "title": self.plan["title"],
