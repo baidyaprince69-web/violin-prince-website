@@ -81,6 +81,7 @@ jobs:
           PYTHONPATH: autopilot/engine
         run: |
           python -m unittest discover -s autopilot/engine/tests -p "test_scheduled_slot_date.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_manual_slot_context.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_select_public_queue.py" -v
 
       - name: Verify public YouTube and private voice credentials
