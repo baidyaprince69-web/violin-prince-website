@@ -1,5 +1,5 @@
 const ENVIRONMENTS = new Set(["city_night", "forest_dusk", "space", "concert_stage", "laboratory", "abstract"]);
-const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle"]);
+const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin"]);
 const MOTIONS = new Set(["float", "drift", "orbit", "rotate", "pulse", "flicker", "sway", "travel_left", "travel_right", "bob"]);
 
 const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -257,6 +257,22 @@ function environmentFor(scene, width, height) {
   return { theme, nodes, base: '<rect width="100%" height="100%" fill="url(#' + sceneId + '-sky)"/>' + base, defs };
 }
 function objectShape(kind, size, colour) {
+  if (kind === "violin") {
+    const scale = size / 100;
+    return '<g class="stagecraft-violin" transform="scale(' + scale + ')">' +
+      '<path d="M0 -52 C-16 -72 -49 -78 -61 -52 C-74 -24 -53 -8 -43 0 C-63 14 -65 42 -44 63 C-25 84 -9 88 0 78 C9 88 25 84 44 63 C65 42 63 14 43 0 C53 -8 74 -24 61 -52 C49 -78 16 -72 0 -52Z" fill="#754126" stroke="' + colour + '" stroke-width="5"/>' +
+      '<path d="M0 -50 C-13 -63 -38 -66 -49 -47 M0 -50 C13 -63 38 -66 49 -47 M-43 8 C-55 28 -47 52 -30 67 M43 8 C55 28 47 52 30 67" fill="none" stroke="#d7a56e" stroke-width="2.5" opacity=".72"/>' +
+      '<path d="M-8 -54 L-6 -194 Q0 -205 6 -194 L8 -54Z" fill="#2a1712" stroke="#d8aa75" stroke-width="2.5"/>' +
+      '<path d="M-4 -58 L-3 -190 M-1 -58 L-1 -190 M2 -58 L2 -190 M5 -58 L5 -190" stroke="#f2e3c6" stroke-width="1.4" opacity=".9"/>' +
+      '<path d="M-7 -194 C-18 -208 -12 -225 0 -229 C16 -232 22 -218 12 -207 C5 -200 1 -205 4 -213" fill="none" stroke="' + colour + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M-7 -183 L-18 -178 M7 -183 L18 -178 M-7 -166 L-18 -161 M7 -166 L18 -161" stroke="#d7a56e" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M-31 -8 C-25 -19 -20 -18 -19 -5 C-19 3 -25 8 -27 18 M31 -8 C25 -19 20 -18 19 -5 C19 3 25 8 27 18" fill="none" stroke="#f0d9b8" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M-26 -4 Q0 -12 26 -4 Q20 3 0 5 Q-20 3 -26 -4Z" fill="#e2c18e" stroke="#4c2c1d" stroke-width="2"/>' +
+      '<path d="M-7 31 Q0 25 7 31 L13 67 Q0 75 -13 67Z" fill="#3a2118" stroke="#d7a56e" stroke-width="2.5"/>' +
+      '<circle cx="0" cy="69" r="4" fill="#e5c69b"/>' +
+      '<path d="M-4 -224 L-4 66 M-1.3 -224 L-1.3 66 M1.3 -224 L1.3 66 M4 -224 L4 66" stroke="#f2e3c6" stroke-width="1.35" opacity=".9"/>' +
+      '</g>';
+  }
   if (kind === "music_note") return '<text x="0" y="0" text-anchor="middle" fill="' + colour + '" font-size="' + size * 2 + '" font-family="serif">♪</text>';
   if (kind === "light_streak") return '<path d="M-' + size * 2 + ' 0 H' + size * 2 + '" stroke="' + colour + '" stroke-width="' + Math.max(3, size * .16) + '" stroke-linecap="round"/>';
   if (kind === "leaf") return '<path d="M-' + size + ' 0 Q0 -' + size + ' ' + size + ' -' + size * .3 + ' Q' + size * .4 + ' ' + size + ' -' + size + ' 0Z" fill="' + colour + '"/>';
