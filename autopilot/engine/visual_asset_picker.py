@@ -257,7 +257,7 @@ def validate_engine_contract(
             filename = str(source.get("filename") or "")
             url = str(source.get("url") or "")
             digest = str(source.get("sha256") or "").lower()
-            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\\.png", filename):
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*[.]png", filename):
                 raise VisualAssetCatalogError("Mint image " + asset["id"] + " has an unsafe filename.")
             if not re.fullmatch(r"[a-f0-9]{64}", digest):
                 raise VisualAssetCatalogError("Mint image " + asset["id"] + " has no pinned SHA-256.")
