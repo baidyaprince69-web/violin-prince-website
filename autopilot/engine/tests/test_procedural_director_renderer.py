@@ -91,7 +91,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["id"], source_shot["id"])
                     self.assertEqual(scene["visual_mode"], "procedural_2d")
                     self.assertEqual(scene["stagecraft"]["environment"], source_shot["procedural_scene"]["environment"])
-                            self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
+                    self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
                         self.assertTrue((root / image_asset["image_src"]).is_file(), image_asset["image_src"])
