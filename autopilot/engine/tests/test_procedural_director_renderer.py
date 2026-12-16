@@ -197,6 +197,52 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             )
             self.assertEqual(anatomy_image["depth_plane"], "foreground")
 
+    def test_soundpost_cutaway_shot_stages_the_dedicated_cutaway_plate(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["visual_subject"] = "A violin soundpost cutaway"
+        shot["narration_cue"] = (
+            "The soundpost sits between the top and back plates, just behind the E-side bridge foot."
+        )
+        shot["visual_description"] = (
+            "A clearly labelled internal cutaway showing the soundpost behind the treble foot "
+            "and the bass bar beneath the bass-side bridge foot."
+        )
+        shot["setting"] = "A clean technical violin cutaway."
+        shot["composition"] = "Internal plan and bridge-line cross-section."
+        shot["required_visual_concepts"] = ["soundpost-cutaway"]
+        shot["catalog_image_depth_plane"] = "foreground"
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+            )
+            selected = project["visual_asset_selections"][0]
+            self.assertIn("plate.violin.internal-cutaway", selected["selected_asset_ids"])
+            self.assertEqual(selected["staged_vector_plate_id"], "plate.violin.internal-cutaway")
+            self.assertEqual(selected["vector_plate_status"], "staged")
+            manifest = next(
+                item for item in project["vector_plate_manifest"]
+                if item["asset_id"] == "plate.violin.internal-cutaway"
+            )
+            self.assertEqual(manifest["visual_mode"], "violin_internal_cutaway")
+            image_path = Path(temporary) / manifest["relative_path"]
+            self.assertTrue(image_path.is_file())
+            with Image.open(image_path) as image:
+                self.assertEqual(image.mode, "RGBA")
+                self.assertEqual(image.size, (1024, 1792))
+                self.assertEqual(image.getchannel("A").getextrema()[0], 0)
+            cutaway_image = next(
+                item for item in project["scenes"][0]["stagecraft"]["image_assets"]
+                if item.get("image_src") == manifest["relative_path"]
+            )
+            self.assertEqual(cutaway_image["size"], 260)
+            self.assertEqual(cutaway_image["depth_plane"], "foreground")
+
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
         self.plan["preview_only"] = True
