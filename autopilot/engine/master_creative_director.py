@@ -93,9 +93,13 @@ PROCEDURAL ENGINE LIMITS:
 - Environments: city_night, forest_dusk, space, concert_stage, laboratory,
   abstract. Use only these exact IDs.
 - Moving object kinds: orb, spark, leaf, light_streak, music_note, gear, ring,
-  comet, particle, violin. Use kind=violin whenever a music-science story needs
-  a clear instrument visual; preserve a recognizable body, bridge, f-holes,
-  neck, scroll and strings. Motions: float, drift, orbit, rotate, pulse, flicker, sway,
+  comet, particle, violin. For every Violin Prince educational short explainer,
+  include a recognizable original violin object (kind=violin) in at least two
+  separate shots, preferably the hook and payoff/ending. This applies to both
+  violin_prince and motion_graphics_only modes; character_action alone does not
+  satisfy the requirement. Treat the prop as an illustrative brand/subject
+  visual, never as filmed factual evidence. Preserve a recognizable body,
+  bridge, f-holes, neck, scroll and strings. Motions: float, drift, orbit, rotate, pulse, flicker, sway,
   travel_left, travel_right, bob. Each shot needs 1–4 story-relevant objects
   with normalized coordinates, safe unique IDs, valid colours and cycle times.
   Each object may set depth_plane to background, midground or foreground.
@@ -744,6 +748,59 @@ def normalize_director_plan(
             "visible": True, "gesture": "violin_performance", "expression": "focused",
             "loop": True, "cycle_duration_seconds": 1.8,
         })
+    # Every Violin Prince short explainer needs a recognizable instrument
+    # visual, even when the external director or local fallback omits it.
+    violin_shot_indexes = {
+        index for index, shot in enumerate(shots)
+        if isinstance(shot.get("procedural_scene"), dict)
+        and any(
+            isinstance(item, dict) and str(item.get("kind") or "").casefold() == "violin"
+            for item in (shot["procedural_scene"].get("objects") or [])
+        )
+    }
+    preferred_indexes = list(dict.fromkeys([0, len(shots) - 1, *range(len(shots))]))
+    for shot_index in preferred_indexes:
+        if len(violin_shot_indexes) >= 2:
+            break
+        shot = shots[shot_index]
+        scene = shot.get("procedural_scene")
+        if not isinstance(scene, dict):
+            continue
+        objects = scene.get("objects")
+        objects = objects if isinstance(objects, list) else []
+        if any(
+            isinstance(item, dict) and str(item.get("kind") or "").casefold() == "violin"
+            for item in objects
+        ):
+            violin_shot_indexes.add(shot_index)
+            continue
+        if len(objects) >= 4:
+            # Preserve the object cap by replacing a decorative particle/
+            # geometry accent before displacing a story-specific mechanism.
+            replace_at = next(
+                (
+                    index for index, item in enumerate(objects)
+                    if isinstance(item, dict)
+                    and str(item.get("kind") or "").casefold()
+                    in {"particle", "orb", "spark", "ring", "comet", "light_streak"}
+                ),
+                len(objects) - 1,
+            )
+            objects.pop(replace_at)
+        objects.append({
+            "id": "violin-prince-prop",
+            "kind": "violin",
+            "x": 0.78,
+            "y": 0.57,
+            "size": 72,
+            "color": palette["accent"],
+            "motion": "sway",
+            "depth_plane": "midground",
+            "period_seconds": 3.6,
+        })
+        scene["objects"] = objects
+        violin_shot_indexes.add(shot_index)
+
     storyboard["shots"] = shots
 
     edit = plan.get("edit_direction")
@@ -825,6 +882,7 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
     if render_mode not in {"procedural_2d", "layered_images"}:
         errors.append("render_mode must be procedural_2d or layered_images.")
     procedural_character_scenes = 0
+    procedural_violin_scenes = 0
 
     story = plan.get("story_understanding")
     if not isinstance(story, dict):
@@ -986,6 +1044,7 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
                 errors.append(f"{prefix}.procedural_scene.objects must contain {minimum_objects} to {maximum_objects} moving objects.")
                 objects = []
             object_ids: set[str] = set()
+            shot_has_violin = False
             for object_index, item in enumerate(objects):
                 item_prefix = f"{prefix}.procedural_scene.objects[{object_index}]"
                 if not isinstance(item, dict):
@@ -997,6 +1056,8 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
                 if object_id in object_ids:
                     errors.append(f"{item_prefix}.id must be unique within this shot.")
                 object_ids.add(object_id)
+                if str(item.get("kind") or "").strip().casefold() == "violin":
+                    shot_has_violin = True
                 if str(item.get("kind") or "").strip().casefold() not in {
                     "orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin"
                 }:
@@ -1029,6 +1090,9 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
                     not _is_number(amplitude) or not 2 <= float(amplitude) <= 1000
                 ):
                     errors.append(f"{item_prefix}.amplitude must be between 2 and 1000.")
+
+            if shot_has_violin:
+                procedural_violin_scenes += 1
 
             action = shot.get("character_action")
             if not isinstance(action, dict):
@@ -1171,6 +1235,11 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
         errors.append("motion_graphics_only plans must not show an unapproved character rig.")
     if render_mode == "procedural_2d" and procedural_character_scenes < minimum_presenter_scenes:
         errors.append(f"Procedural storyboard must include at least {minimum_presenter_scenes} articulated Violin Prince scene(s).")
+    if render_mode == "procedural_2d" and not music_video_mode and procedural_violin_scenes < 2:
+        errors.append(
+            "A Violin Prince short explainer must include a recognizable violin stagecraft prop "
+            "in at least two separate shots."
+        )
     if len(descriptions) < min(6, len(shots)):
         errors.append("The storyboard repeats too many visual descriptions; shots must contribute distinct visual moments.")
     if music_video_mode:
