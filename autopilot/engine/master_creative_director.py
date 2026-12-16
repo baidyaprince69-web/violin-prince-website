@@ -107,6 +107,12 @@ PROCEDURAL ENGINE LIMITS:
   subject, explanatory objects in the middle plane, and only motivated
   near-camera details in the foreground. The renderer separates these planes
   and links their movement to that shot's camera at graduated parallax rates.
+  Catalogue-selected transparent image plates/cutouts also use a separate
+  depth plane: set catalog_image_depth_plane to background, midground or
+  foreground when the shot needs to control whether the image sits behind,
+  beside or in front of the performer. Use foreground only for an intentional
+  near-camera overlap; do not let a prop accidentally hide the face, hands or
+  instrument. Keep its position and scale clear of the performer's silhouette.
   Do not place labels, cards or opaque panels in the foreground to fake depth.
 - The saved Violin Prince character is a source-aligned full-body
   violin-performance rig. It includes articulated torso/head, both arm
@@ -256,6 +262,7 @@ Use this contract:
           }
         ]
       },
+      "catalog_image_depth_plane": "background|midground|foreground (optional; controls any selected transparent catalogue plate/cutout)",
       "character_action": {
         "visible": true,
         "gesture": "violin_performance",
@@ -1093,6 +1100,14 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
 
             if shot_has_violin:
                 procedural_violin_scenes += 1
+
+            catalog_depth = shot.get("catalog_image_depth_plane")
+            if catalog_depth is not None and str(catalog_depth).strip().casefold() not in {
+                "background", "midground", "foreground"
+            }:
+                errors.append(
+                    f"{prefix}.catalog_image_depth_plane must be background, midground or foreground."
+                )
 
             action = shot.get("character_action")
             if not isinstance(action, dict):
