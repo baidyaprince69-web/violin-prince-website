@@ -535,6 +535,13 @@ def pick_visual_assets(
             shot_purpose=purpose,
             previous_ids=previous_ids,
         )
+        if asset["type"] == "character" and asset.get("character_role") == "supporting":
+            role_text_hits = {
+                _slug(tag) for tag in asset.get("tags", [])
+                if _slug(tag) in text_tokens
+                or set(_slug(tag).split("-")) & text_tokens
+            }
+            score += len(role_text_hits) * 180
         if asset["type"] == "character" and asset.get("character_role") == "presenter" and include_character:
             score += 100
             matched.add("violin-prince")
