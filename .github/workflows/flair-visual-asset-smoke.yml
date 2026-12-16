@@ -1,0 +1,35 @@
+name: Flair visual asset smoke test
+
+on:
+  pull_request:
+    paths:
+      - "autopilot/engine/visual_assets/flair-smoke/**"
+      - ".github/workflows/flair-visual-asset-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  equalizer-svg-frames:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install isolated Flair test dependency
+        working-directory: autopilot/engine/visual_assets/flair-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Verify deterministic timestamped music animation frames
+        working-directory: autopilot/engine/visual_assets/flair-smoke
+        run: npm test
+
+      - name: Confirm production animation dependencies are unchanged
+        run: |
+          node -e "const p=require('./autopilot/engine/animation2d/package.json'); if (p.dependencies['@pixerate/flair']) process.exit(1); console.log('Flair remains isolated from production dependencies.')"
