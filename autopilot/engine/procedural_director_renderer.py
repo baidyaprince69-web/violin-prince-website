@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import shutil
 from pathlib import Path
@@ -138,6 +139,7 @@ def build_procedural_director_project(
     width: int = 720,
     height: int = 1280,
     fps: int = 25,
+    narration_info: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Translate a procedural v3 storyboard into a complete Motion project."""
     try:
@@ -163,6 +165,43 @@ def build_procedural_director_project(
     storyboard = director_plan["storyboard"]
     shots = storyboard["shots"]
     palette = director_plan["visual_concept"]["palette"]
+    speech_word_cues: list[dict[str, Any]] = []
+    speech_timing_source = ""
+    if narration_info is not None:
+        raw_word_cues = narration_info.get("word_cues")
+        if raw_word_cues is not None and not isinstance(raw_word_cues, list):
+            raise ProceduralDirectorError("Narration word timings must be supplied as a list.")
+        previous_start = -1.0
+        for cue_index, cue in enumerate(raw_word_cues or []):
+            if not isinstance(cue, dict):
+                raise ProceduralDirectorError(f"Narration word timing {cue_index + 1} must be an object.")
+            try:
+                cue_start = float(cue["start"])
+                cue_end = float(cue["end"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ProceduralDirectorError(
+                    f"Narration word timing {cue_index + 1} needs numeric start and end values."
+                ) from exc
+            word = str(cue.get("text") or "").strip()
+            if (
+                not word or not math.isfinite(cue_start) or not math.isfinite(cue_end)
+                or cue_start < 0 or cue_end <= cue_start or cue_start < previous_start
+            ):
+                raise ProceduralDirectorError(
+                    f"Narration word timing {cue_index + 1} is invalid or out of order."
+                )
+            speech_word_cues.append({
+                "text": word,
+                "start": round(cue_start, 4),
+                "end": round(cue_end, 4),
+            })
+            previous_start = cue_start
+        if speech_word_cues:
+            speech_timing_source = str(
+                narration_info.get("timing_source")
+                or narration_info.get("word_timing_method")
+                or "verified_word_level_alignment"
+            ).strip()[:128] or "verified_word_level_alignment"
     dominant = str(palette["dominant"]).upper()
     presenter_mode = str(director_plan.get("presenter_mode") or "violin_prince").strip().casefold()
     graphics_only = presenter_mode == "motion_graphics_only"
@@ -192,6 +231,13 @@ def build_procedural_director_project(
         procedural = shot["procedural_scene"]
         camera = dict(shot["camera"])
         transition_out = str(shot["transition_to_next"]).casefold()
+        catalog_image_depth = str(
+            shot.get("catalog_image_depth_plane") or ""
+        ).strip().casefold()
+        if catalog_image_depth and catalog_image_depth not in {"background", "midground", "foreground"}:
+            raise ProceduralDirectorError(
+                f"Shot {shot.get('id')} has an unsupported catalogue image depth plane."
+            )
 
         scene = {
             "id": str(shot["id"]),
@@ -246,6 +292,10 @@ def build_procedural_director_project(
                 action["x"] = 315
                 action["scale"] = 0.56
                 scene["character_actions"] = {"violin-prince": action}
+        if speech_word_cues and action.get("visible") is True and not graphics_only:
+            action["speech_word_cues"] = speech_word_cues
+            action["speech_timing_source"] = speech_timing_source
+            scene["character_actions"] = {"violin-prince": action}
         picker_request = {
             "topic": str(shot.get("visual_subject") or ""),
             "narration": str(shot.get("narration_cue") or ""),
@@ -311,7 +361,7 @@ def build_procedural_director_project(
                     "motion": "float",
                     "period_seconds": 8.4,
                     "amplitude": 4,
-                    "depth_plane": "midground",
+                    "depth_plane": catalog_image_depth or "midground",
                 })
                 previous_asset_ids.append(asset_id)
                 selection_record["staged_vector_plate_id"] = asset_id
@@ -366,7 +416,10 @@ def build_procedural_director_project(
                         "motion": str((selected_image.get("selected_behavior") or {}).get("value") or "float"),
                         "period_seconds": 4.8,
                         "amplitude": 10,
-                        "depth_plane": "midground",
+                        "depth_plane": (
+                            catalog_image_depth
+                            or ("foreground" if action.get("visible") is True and not graphics_only else "midground")
+                        ),
                     })
                     previous_asset_ids.append(asset_id)
                     selection_record["staged_asset_id"] = asset_id
@@ -521,6 +574,11 @@ def build_procedural_director_project(
                 "upper_body_presenter"
             ),
             "attached_instrument_props": sorted(((character or {}).get("props") or {}).keys()),
+            "speech_sync": {
+                "status": "word_timing_attached" if speech_word_cues else "not_available",
+                "word_timing_count": len(speech_word_cues),
+                "timing_source": speech_timing_source or None,
+            },
         },
     }
     destination = root / "project.json"
