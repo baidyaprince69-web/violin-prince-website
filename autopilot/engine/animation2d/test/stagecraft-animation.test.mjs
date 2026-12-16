@@ -399,14 +399,24 @@ test("stagecraft enters the real Motion composition with independent loop tracks
       "the environment must render as its own stagecraft container");
     assert.ok(performerRoot > stagecraftRootEnd,
       "the performer rig must be emitted outside the transformed environment-layer container");
-    for (const plane of ["background", "midground", "foreground"]) {
+    for (const plane of ["background", "midground"]) {
       const planeId = 'id="night-drive-stagecraft-plane-' + plane + '"';
       assert.ok(html.includes(planeId), "missing " + plane + " environment plane");
       assert.ok(html.indexOf(planeId) < stagecraftRootEnd,
-        plane + " plane must remain inside the environment-only container");
+        plane + " plane must remain inside the behind-performer environment container");
     }
-    assert.ok(!html.slice(stagecraftRoot, stagecraftRootEnd).includes("night-drive-violin-prince"),
-      "the performer must never be nested inside a depth-aware environment transform");
+    const foregroundOverlay = html.indexOf(
+      'class="clip scene-stagecraft-foreground" id="night-drive-stagecraft-foreground"'
+    );
+    const foregroundPlane = html.indexOf('id="night-drive-stagecraft-plane-foreground"');
+    assert.ok(foregroundOverlay > performerRoot,
+      "the separate foreground layer must be emitted after the presenter rig");
+    assert.ok(foregroundPlane > foregroundOverlay,
+      "the foreground plane must be inside the post-presenter overlay");
+    assert.ok(!html.slice(stagecraftRoot, stagecraftRootEnd).includes("night-drive-stagecraft-plane-foreground"),
+      "foreground SVG props must not stay trapped behind the presenter in the environment container");
+    assert.ok(!html.slice(stagecraftRoot, foregroundOverlay).includes("night-drive-violin-prince"),
+      "the performer must remain a sibling of the camera-controlled stagecraft environment");
 
     const lint = spawnSync(resolve(engineDirectory, "node_modules/.bin/hyperframes"), [
       "lint", outputDirectory
