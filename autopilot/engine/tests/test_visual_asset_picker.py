@@ -251,6 +251,7 @@ class VisualAssetPickerTests(unittest.TestCase):
     def test_presenter_and_supporting_characters_are_selected_as_separate_roles(self):
         result = pick_visual_assets({
             "topic": "A scientist demonstrates a violin experiment",
+            "required_concepts": ["scientist"],
             "concept_tags": ["violin"],
             "include_character": True,
             "include_supporting_characters": True,
