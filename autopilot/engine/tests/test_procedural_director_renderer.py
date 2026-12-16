@@ -120,6 +120,11 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
+                        if (
+                            "visual-instruments/mint-cc0/" in image_asset["image_src"]
+                            and source_shot["character_action"].get("visible") is True
+                        ):
+                            self.assertEqual(image_asset["depth_plane"], "foreground")
                         image_path = root / image_asset["image_src"]
                         self.assertTrue(image_path.is_file(), image_asset["image_src"])
                         if "visual-plates/local-vector/" in image_asset["image_src"]:
