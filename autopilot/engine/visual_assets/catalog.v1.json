@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.4.0",
+  "catalog_version": "1.5.0",
   "description": "Multi-library visual asset registry for Violin Prince. The smart picker searches across purpose-based libraries and returns explicit source, licence, behaviour and placement metadata.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
@@ -82,7 +82,8 @@
             "note": "Full-body performance source and articulation regions are tracked separately; not promoted to the active runtime rig until the production validation gate is complete."
           }
         ]
-      }
+      },
+      "character_role": "presenter"
     },
     {
       "id": "object.violin",
@@ -1635,6 +1636,137 @@
         "status": "verified",
         "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
       }
+    },
+    {
+      "id": "character.scientist",
+      "type": "character",
+      "name": "Scientist supporting character",
+      "character_role": "supporting",
+      "source": {
+        "kind": "stagecraft_character",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "scientist"
+      },
+      "tags": [
+        "scientist",
+        "researcher",
+        "laboratory",
+        "science",
+        "biology",
+        "physics",
+        "experiment",
+        "microscope"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.sway",
+        "motion.float"
+      ],
+      "default_behavior": "motion.sway",
+      "library_ids": [
+        "characters",
+        "science-education"
+      ],
+      "placement": {
+        "preferred_size": 64,
+        "render_style": "original_vector_character",
+        "preferred_depth": "midground"
+      },
+      "character_description": "Original stylized scientist in a lab coat with glasses and clipboard.",
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored stylized SVG supporting character in stagecraft.mjs."
+      }
+    },
+    {
+      "id": "character.educator",
+      "type": "character",
+      "name": "Educator supporting character",
+      "character_role": "supporting",
+      "source": {
+        "kind": "stagecraft_character",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "educator"
+      },
+      "tags": [
+        "teacher",
+        "educator",
+        "instructor",
+        "classroom",
+        "education",
+        "learning",
+        "teaching",
+        "lesson",
+        "book"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.sway",
+        "motion.float"
+      ],
+      "default_behavior": "motion.sway",
+      "library_ids": [
+        "characters",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 64,
+        "render_style": "original_vector_character",
+        "preferred_depth": "midground"
+      },
+      "character_description": "Original stylized adult educator holding a teaching book.",
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored stylized SVG supporting character in stagecraft.mjs."
+      }
+    },
+    {
+      "id": "character.musician",
+      "type": "character",
+      "name": "Musician supporting character",
+      "character_role": "supporting",
+      "source": {
+        "kind": "stagecraft_character",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "musician"
+      },
+      "tags": [
+        "musician",
+        "performer",
+        "composer",
+        "conductor",
+        "performance",
+        "rehearsal",
+        "music",
+        "violin"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.sway",
+        "motion.float"
+      ],
+      "default_behavior": "motion.sway",
+      "library_ids": [
+        "characters",
+        "musical-instruments",
+        "music-theory"
+      ],
+      "placement": {
+        "preferred_size": 64,
+        "render_style": "original_vector_character",
+        "preferred_depth": "midground"
+      },
+      "character_description": "Original stylized musician in performance attire for rehearsal and stage context.",
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored stylized SVG supporting character in stagecraft.mjs."
+      }
     }
   ],
   "behaviors": [
@@ -1645,7 +1777,8 @@
       "description": "Float gently",
       "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
       "compatible_asset_types": [
-        "object"
+        "object",
+        "character"
       ]
     },
     {
@@ -1705,7 +1838,8 @@
       "description": "Sway gently",
       "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
       "compatible_asset_types": [
-        "object"
+        "object",
+        "character"
       ]
     },
     {
@@ -1885,6 +2019,9 @@
       "name": "Character Library",
       "description": "Reusable presenter and performer character rigs, identity references, expressions and pose families.",
       "asset_ids": [
+        "character.educator",
+        "character.musician",
+        "character.scientist",
         "character.violin-prince"
       ]
     },
@@ -1893,6 +2030,7 @@
       "name": "Musical Instrument Library",
       "description": "String, keyboard and percussion instruments with source and renderer provenance.",
       "asset_ids": [
+        "character.musician",
         "image.mint.acoustic-guitar",
         "image.mint.cello",
         "image.mint.drum-kit",
@@ -1924,6 +2062,7 @@
       "name": "Music Theory Library",
       "description": "Notation, melody, pitch and musical structure visuals.",
       "asset_ids": [
+        "character.musician",
         "object.music-note",
         "plate.music.melody-map"
       ]
@@ -1933,6 +2072,7 @@
       "name": "Science and Research Library",
       "description": "Biology, physics, instruments and research objects.",
       "asset_ids": [
+        "character.scientist",
         "object.atom",
         "object.dna",
         "object.gear",
@@ -1945,6 +2085,7 @@
       "name": "Education and Learning Library",
       "description": "Books, ideas, explainers and teaching visuals.",
       "asset_ids": [
+        "character.educator",
         "object.atom",
         "object.book",
         "object.dna",
