@@ -5,13 +5,13 @@ import math
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WIDTH, HEIGHT = 1024, 1792
-RENDERER_VERSION = "violin-prince-vector-illustrator-v1"
+RENDERER_VERSION = "violin-prince-vector-illustrator-v2"
 MODES = {
     "macro_illustration", "mechanism_illustration", "internal_anatomy_illustration",
-    "waveform", "melody_map", "comparison", "cover_performance",
+    "violin_internal_cutaway", "waveform", "melody_map", "comparison", "cover_performance",
 }
 NAVY = (7, 17, 31)
 NAVY_MID = (11, 31, 47)
@@ -384,6 +384,133 @@ def _internal_anatomy(transparent: bool = False):
     return image
 
 
+def _violin_internal_cutaway(transparent: bool = False):
+    """Show the bass bar and soundpost in plan and bridge-line cross-section."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=46)
+    label_font = ImageFont.load_default(size=34)
+    note_font = ImageFont.load_default(size=27)
+    small_font = ImageFont.load_default(size=23)
+
+    d.text((82, 62), "VIOLIN INTERNAL CUTAWAY", font=title_font, fill=(*IVORY, 255))
+    d.text((84, 125), "INTERNAL PLAN - TOP PLATE REMOVED", font=note_font, fill=(*TEAL_LIGHT, 255))
+    d.text((88, 188), "G / BASS SIDE", font=small_font, fill=(*GOLD_LIGHT, 255))
+    d.text((745, 188), "E / TREBLE SIDE", font=small_font, fill=(*GOLD_LIGHT, 255))
+
+    # Internal plan. The neck end is at the top; the tailpiece end is at the bottom.
+    body = _path((512, 250), [
+        ((390, 210), (270, 252), (250, 420)),
+        ((230, 520), (295, 578), (318, 670)),
+        ((252, 790), (258, 938), (386, 1045)),
+        ((438, 1092), (476, 1120), (512, 1125)),
+        ((548, 1120), (586, 1092), (638, 1045)),
+        ((766, 938), (772, 790), (706, 670)),
+        ((729, 578), (794, 520), (774, 420)),
+        ((754, 252), (634, 210), (512, 250)),
+    ])
+    d.polygon(body, fill=(12, 33, 45, 225))
+    d.line(body + [body[0]], fill=(*GOLD_LIGHT, 245), width=12, joint="curve")
+    d.line(body + [body[0]], fill=(90, 119, 111, 180), width=3, joint="curve")
+
+    # Blocks and ribs make clear that this is the hollow body, not an exterior front view.
+    d.rounded_rectangle((468, 258, 556, 314), radius=12,
+                        fill=(115, 82, 55, 245), outline=(*GOLD_LIGHT, 230), width=4)
+    d.rounded_rectangle((468, 1060, 556, 1112), radius=12,
+                        fill=(115, 82, 55, 245), outline=(*GOLD_LIGHT, 230), width=4)
+    for x, y in ((286, 586), (698, 586), (292, 898), (692, 898)):
+        d.rounded_rectangle((x-17, y-25, x+17, y+25), radius=7,
+                            fill=(116, 82, 58, 215), outline=(226, 190, 122, 150), width=3)
+
+    # F-hole outlines are shown as top-plate reference marks above the open cavity.
+    left_f = _path((365, 560), [
+        ((399, 612), (342, 672), (358, 730)),
+        ((378, 782), (372, 833), (344, 882)),
+    ])
+    right_f = _path((659, 560), [
+        ((625, 612), (682, 672), (666, 730)),
+        ((646, 782), (652, 833), (680, 882)),
+    ])
+    d.line(left_f, fill=(226, 211, 178, 190), width=14, joint="curve")
+    d.line(right_f, fill=(226, 211, 178, 190), width=14, joint="curve")
+
+    # Four strings run lengthwise. Their left-to-right order is G-D-A-E.
+    for x in (450, 490, 534, 574):
+        d.line((x, 310, x, 1000), fill=(226, 211, 178, 120), width=4)
+        d.line((x-1, 310, x-1, 1000), fill=(255, 242, 210, 220), width=1)
+
+    # The bass bar is glued lengthwise beneath the G-side portion of the top plate.
+    bass_bar = [(365, 392), (405, 376), (430, 918), (394, 936)]
+    d.polygon(bass_bar, fill=(176, 116, 64, 250), outline=(67, 48, 34, 255))
+    d.line((386, 412, 411, 900), fill=(239, 197, 126, 200), width=5)
+
+    # The bridge crosses the strings. The two feet are marked separately.
+    bridge = _path((340, 535), [
+        ((392, 500), (452, 486), (512, 486)),
+        ((572, 486), (632, 500), (684, 535)),
+        ((674, 586), (642, 608), (620, 610)),
+        ((562, 597), (462, 597), (404, 610)),
+        ((382, 608), (350, 586), (340, 535)),
+    ])
+    d.polygon(bridge, fill=(157, 103, 59, 255), outline=(58, 40, 28, 255))
+    d.line((402, 574, 422, 628), fill=(236, 190, 120, 255), width=14)
+    d.line((602, 574, 622, 628), fill=(236, 190, 120, 255), width=14)
+    d.ellipse((393, 565, 433, 605), fill=(226, 190, 122, 235), outline=(58, 40, 28, 255), width=4)
+    d.ellipse((592, 565, 632, 605), fill=(226, 190, 122, 235), outline=(58, 40, 28, 255), width=4)
+
+    # In plan view the fitted soundpost appears as a small round end beneath
+    # the treble/E-side bridge foot, slightly towards the tailpiece.
+    d.ellipse((594, 660, 660, 726), fill=(188, 142, 82, 255),
+              outline=(65, 48, 33, 255), width=6)
+    d.ellipse((606, 672, 648, 714), outline=(245, 213, 154, 245), width=4)
+    d.ellipse((621, 687, 633, 699), fill=(61, 46, 33, 255))
+
+    d.text((66, 760), "BASS BAR", font=label_font, fill=(*GOLD_LIGHT, 255))
+    d.line((224, 787, 375, 810), fill=(*GOLD_LIGHT, 245), width=4)
+    d.text((732, 760), "SOUNDPOST", font=label_font, fill=(*IVORY, 255))
+    d.line((742, 804, 652, 705), fill=(*IVORY, 235), width=4)
+    d.text((88, 1004), "LONGITUDINAL MEMBER", font=small_font, fill=(*GOLD_LIGHT, 230))
+    d.text((690, 1004), "FITTED BETWEEN PLATES", font=small_font, fill=(*TEAL_LIGHT, 245))
+
+    # Bridge-line section: show the bass bar attached to the top plate and the
+    # soundpost spanning the cavity to the back plate. This view is schematic.
+    d.text((84, 1170), "CROSS-SECTION AT THE BRIDGE", font=note_font, fill=(*TEAL_LIGHT, 255))
+    top_curve = _curve((150, 1360), (335, 1274), (689, 1274), (874, 1360), 42)
+    back_curve = _curve((150, 1588), (335, 1675), (689, 1675), (874, 1588), 42)
+    cavity = top_curve + list(reversed(back_curve))
+    d.polygon(cavity, fill=(12, 33, 45, 215))
+    d.line(top_curve, fill=(*GOLD_LIGHT, 255), width=18, joint="curve")
+    d.line(back_curve, fill=(*TEAL_LIGHT, 250), width=18, joint="curve")
+    d.line((150, 1360, 150, 1588), fill=(177, 133, 88, 245), width=18)
+    d.line((874, 1360, 874, 1588), fill=(177, 133, 88, 245), width=18)
+
+    # The bridge stands above the top plate with one foot on each side.
+    bridge_section = [(382, 1315), (405, 1218), (445, 1188),
+                      (579, 1188), (619, 1218), (642, 1315)]
+    d.polygon(bridge_section, fill=(157, 103, 59, 255), outline=(58, 40, 28, 255))
+    d.line((390, 1312, 426, 1318), fill=(66, 48, 35, 255), width=11)
+    d.line((596, 1318, 634, 1312), fill=(66, 48, 35, 255), width=11)
+
+    # Bass bar is bonded to the inside of the top plate under the bass/G foot.
+    d.polygon([(354, 1355), (417, 1350), (432, 1402), (372, 1407)],
+              fill=(176, 116, 64, 255), outline=(67, 48, 34, 255))
+    # Soundpost spans from the inside of the top plate to the inside of the back plate.
+    d.polygon([(625, 1350), (654, 1352), (675, 1552), (645, 1555)],
+              fill=(188, 142, 82, 255), outline=(65, 48, 33, 255))
+    d.line((638, 1370, 656, 1535), fill=(245, 213, 154, 230), width=4)
+
+    d.text((70, 1420), "BASS BAR", font=small_font, fill=(*GOLD_LIGHT, 255))
+    d.line((215, 1442, 375, 1392), fill=(*GOLD_LIGHT, 245), width=4)
+    d.text((700, 1440), "SOUNDPOST", font=small_font, fill=(*IVORY, 255))
+    d.line((700, 1464, 660, 1464), fill=(*IVORY, 235), width=4)
+    d.text((96, 1610), "TOP PLATE", font=small_font, fill=(*GOLD_LIGHT, 255))
+    d.line((250, 1624, 300, 1344), fill=(*GOLD_LIGHT, 210), width=3)
+    d.text((720, 1610), "BACK PLATE", font=small_font, fill=(*TEAL_LIGHT, 255))
+    d.line((720, 1624, 684, 1604), fill=(*TEAL_LIGHT, 220), width=3)
+    d.text((610, 1712), "SCHEMATIC - NOT TO SCALE", font=small_font, fill=(*TEAL_LIGHT, 235))
+    return image
+
+
 def _waveform(transparent: bool = False):
     image = _background(transparent=transparent)
     _draw_violin(image, center=(495,1150), scale=.70, angle=18)
@@ -618,6 +745,7 @@ def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
         "macro_illustration": _studio_macro if profile == "studio_acoustics" else _macro,
         "mechanism_illustration": _mechanism,
         "internal_anatomy_illustration": _internal_anatomy,
+        "violin_internal_cutaway": _violin_internal_cutaway,
         "waveform": _studio_measurement if profile == "studio_acoustics" else _waveform,
         "melody_map": _melody_map,
         "comparison": _comparison,

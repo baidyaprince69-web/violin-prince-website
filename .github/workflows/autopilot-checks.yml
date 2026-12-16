@@ -72,6 +72,13 @@ jobs:
       - name: Install daily-plan test dependencies
         run: python -m pip install --disable-pip-version-check "Pillow>=10.4,<12" "requests>=2.31,<3" "cryptography>=42,<47" "numpy>=1.24,<3"
 
+      - name: Render every local vector mode and test procedural asset staging
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          python -m unittest discover -s autopilot/engine/tests -p "test_local_vector_illustrator.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_procedural_director_renderer.py" -v
+
       - name: Test checksum-pinned Mint CC0 image staging
         env:
           PYTHONPATH: autopilot/engine

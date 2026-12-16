@@ -119,16 +119,22 @@ class VisualAssetPickerTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualAssetCatalogError, "1 to 4"):
             pick_visual_assets({"topic": "music", "max_objects": 5}, self.catalog)
 
-    def test_unknown_required_concept_becomes_asset_gap(self):
+    def test_soundpost_cutaway_concept_selects_the_dedicated_cutaway_plate(self):
         result = pick_visual_assets({
             "topic": "A violin soundpost cutaway",
+            "shot_purpose": "explain",
             "required_concepts": ["soundpost-cutaway"],
-            "concept_tags": ["violin"],
+            "concept_tags": ["violin", "bridge"],
         }, self.catalog)
-        self.assertEqual(result["status"], "asset_gap")
-        self.assertEqual(result["asset_gaps"][0]["concept"], "soundpost-cutaway")
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["asset_gaps"], [])
+        cutaway = next(
+            item for item in result["selected_assets"]
+            if item["asset_id"] == "plate.violin.internal-cutaway"
+        )
+        self.assertEqual(cutaway["render_binding"]["visual_mode"], "violin_internal_cutaway")
 
-
+    
     def test_mint_instrument_images_are_available_to_the_picker(self):
         cases = [
             ("violin bowing", "image.mint.violin", "violin.png"),

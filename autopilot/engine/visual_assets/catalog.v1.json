@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.2.0",
+  "catalog_version": "1.3.0",
   "description": "Curated local visual assets and supported animation behaviours for Violin Prince Autopilot.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
@@ -960,6 +960,54 @@
         "status": "verified",
         "evidence": "Original deterministic Violin Prince schematic rendered from source code. Placement follows the How Violins OY luthier reference and published Cambridge soundpost research; proportions are schematic, not dimensional CAD."
       }
+    },
+    {
+      "id": "plate.violin.internal-cutaway",
+      "type": "visual_plate",
+      "name": "Violin soundpost and bass-bar internal cutaway",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "violin_internal_cutaway"
+      },
+      "tags": [
+        "violin",
+        "soundpost",
+        "bass-bar",
+        "bassbar",
+        "cutaway",
+        "internal-structure",
+        "bridge",
+        "top-plate",
+        "back-plate",
+        "treble-side",
+        "bass-side",
+        "soundpost-cutaway",
+        "internal-cutaway"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince schematic; no third-party diagram artwork is copied."
+      },
+      "technical_references": [
+        {
+          "title": "UNSW - Violin acoustics: the soundpost and bass bar",
+          "url": "https://www.phys.unsw.edu.au/jw/violintro.html"
+        },
+        {
+          "title": "KTH / Royal Swedish Academy of Music - How the violin works",
+          "url": "https://www.speech.kth.se/music/publications/kma/papers/kma29-ocr.pdf#page=151"
+        }
+      ]
     }
   ],
   "behaviors": [
