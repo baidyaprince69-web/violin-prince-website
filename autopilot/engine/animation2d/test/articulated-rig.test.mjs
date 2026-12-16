@@ -135,6 +135,51 @@ test("forearms and hands follow their parent arm pivots without separating", () 
     "wrist pivot must follow the forearm without a detached hand");
 });
 
+test("speech word timings drive the speaking face plate between closed and open mouth", () => {
+  const speechCharacter = {
+    ...character,
+    expressions: {
+      neutral: { src: "neutral.png", x: 42, y: 20, width: 16, height: 18 },
+      speaking: { src: "speaking.png", x: 42, y: 20, width: 16, height: 18 }
+    },
+    scene_actions: {
+      "speech-sync-test": {
+        expression: "focused",
+        speech_timing_source: "test_word_level_alignment",
+        speech_word_cues: [
+          { text: "Hello", start: 0.20, end: 0.44 },
+          { text: "again", start: 0.78, end: 1.10 }
+        ]
+      }
+    }
+  };
+  const project = {
+    fps: 25,
+    width: 100,
+    height: 100,
+    scenes: [{ id: "speech-sync-test", start: 0, duration: 1.5 }],
+    characters: [speechCharacter]
+  };
+  const tracks = compileMotionTracks(project, { fps: 25 });
+  const mouth = tracks.find(track =>
+    track.target === "speech-sync-test-violin-prince-expression-speaking" &&
+    track.property === "opacity" &&
+    track.speech_sync_timing_source === "test_word_level_alignment"
+  );
+  assert.ok(mouth, "speaking expression must get a speech-timed opacity track");
+  assert.equal(mouth.speech_sync_word_count, 2);
+  assert.equal(mouth.values.length, mouth.offsets.length);
+  const valueAt = seconds => {
+    const index = Math.round(seconds / 1.5 * (mouth.values.length - 1));
+    return mouth.values[index];
+  };
+  assert.equal(valueAt(0.10), 0, "mouth should be closed before speech");
+  assert.ok(valueAt(0.32) > 0.8, "mouth should open inside the first word");
+  assert.equal(valueAt(0.60), 0, "mouth should close in a silence gap");
+  assert.ok(valueAt(0.94) > 0.8, "mouth should open inside the second word");
+  assert.equal(valueAt(1.30), 0, "mouth should close after the final word");
+});
+
 test("two-arm explanation animates both independently separated upper arms", () => {
   const targets = new Set(tracksFor("two-arm-test").map(track => track.target));
   assert.ok(targets.has("two-arm-test-violin-prince-part-left_upper_arm"));

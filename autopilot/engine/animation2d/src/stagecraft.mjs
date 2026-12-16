@@ -390,48 +390,68 @@ export function renderStagecraftMarkup(scene, width = 720, height = 1280, sceneI
     env.base + svgNodes.filter(item => item.depthPlane === "background").map(nodeMarkup).join(""));
   const midground = depthPlane("midground",
     svgNodes.filter(item => item.depthPlane === "midground").map(nodeMarkup).join(""));
-  const foreground = depthPlane("foreground",
-    svgNodes.filter(item => item.depthPlane === "foreground").map(nodeMarkup).join(""));
   const svgMarkup = '<div class="clip scene-stagecraft scene-stagecraft--' + env.theme +
     '" id="' + elementId + '" data-start="' + start + '" data-duration="' + duration +
-    '" data-track-index="' + (5 + sceneIndex * 3) + '" aria-hidden="true">' +
+    '" data-track-index="' + (5 + sceneIndex * 10) + '" aria-hidden="true">' +
     '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid slice">' +
-    env.defs + background + midground + foreground + '</svg></div>';
+    env.defs + background + midground + '</svg></div>';
   const imageNodes = objects.filter(item => item.imageSrc);
-  const imageItems = imageNodes.map(item => {
-    const side = item.imageSize * 2;
-    return '<div class="stagecraft-image-position" style="left:' + item.x.toFixed(1) +
-      'px;top:' + item.y.toFixed(1) + 'px;width:' + side.toFixed(1) +
-      'px;height:' + side.toFixed(1) + 'px"><img class="stagecraft-image-node" id="' +
-      escape(item.id) + '" src="' + escape(item.imageSrc) +
-      '" alt="" draggable="false"></div>';
+  const imageMarkup = ["background", "midground", "foreground"].map((plane, planeIndex) => {
+    const planeItems = imageNodes.filter(item => item.depthPlane === plane);
+    if (!planeItems.length) return "";
+    const imageItems = planeItems.map(item => {
+      const side = item.imageSize * 2;
+      return '<div class="stagecraft-image-position" style="left:' + item.x.toFixed(1) +
+        'px;top:' + item.y.toFixed(1) + 'px;width:' + side.toFixed(1) +
+        'px;height:' + side.toFixed(1) + 'px"><img class="stagecraft-image-node" id="' +
+        escape(item.id) + '" src="' + escape(item.imageSrc) +
+        '" alt="" draggable="false"></div>';
+    }).join("");
+    return '<div class="clip scene-stagecraft-images scene-stagecraft-images--' + plane +
+      '" id="' + sceneId + '-stagecraft-images-' + plane +
+      '" data-start="' + start + '" data-duration="' + duration +
+      '" data-track-index="' + (6 + sceneIndex * 10 + planeIndex) + '" aria-hidden="true">' +
+      imageItems + '</div>';
   }).join("");
-  const imageMarkup = imageItems
-    ? '<div class="clip scene-stagecraft-images" id="' + sceneId +
-      '-stagecraft-images" data-start="' + start + '" data-duration="' + duration +
-      '" data-track-index="' + (6 + sceneIndex * 3) + '" aria-hidden="true">' +
-      imageItems + '</div>'
-    : "";
   return svgMarkup + imageMarkup;
 }
 export function renderStagecraftForegroundMarkup(scene, width = 720, height = 1280, sceneIndex = 0) {
-  if (String(scene?.stagecraft?.environment || "").toLowerCase() !== "concert_stage") return "";
-  const sceneId=safeId(scene.id), start=Math.max(0,Number(scene.start)||0), duration=Math.max(.1,Number(scene.duration)||1);
-  const audience=[[-26,1192,78,94],[78,1214,76,82],[198,1195,82,98],[324,1221,74,76],[455,1198,84,92],[584,1214,78,82],[706,1190,82,98]];
-  const silhouettes=audience.map(([cx,cy,rx,ry],i)=>{
-    const hx=cx+(i%2?6:-4),hy=cy-ry*.55;
-    return '<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+(17+i%3*2)+'" ry="'+(21+i%2*2)+'"/>' +
-      '<path d="M'+(cx-rx)+' '+height+' Q'+(cx-rx*.96)+' '+(cy-10)+' '+cx+' '+(cy-8)+' Q'+(cx+rx*.96)+' '+(cy-10)+' '+(cx+rx)+' '+height+'Z"/>';
-  }).join("");
-  const bokeh=[[40,1100,3],[142,1121,2],[283,1106,3],[505,1108,2],[642,1124,3],[690,1088,2]]
-    .map(([x,y,r],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%2?"#c9e6df":"#e9c891")+'" opacity=".52"/>').join("");
-  return '<div class="clip scene-stagecraft-foreground" id="'+sceneId+'-stagecraft-foreground" data-start="'+start+'" data-duration="'+duration+'" data-track-index="'+(6+sceneIndex*3)+'" aria-hidden="true">' +
-    '<svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid slice"><defs>' +
-    '<linearGradient id="'+sceneId+'-audience-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070912" stop-opacity="0"/><stop offset="58%" stop-color="#070912" stop-opacity=".46"/><stop offset="100%" stop-color="#02040a" stop-opacity=".98"/></linearGradient>' +
-    '<filter id="'+sceneId+'-audience-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
-    '<g fill="#03050b" opacity=".9" filter="url(#'+sceneId+'-audience-soft)">'+silhouettes+'</g>' +
-    '<rect x="0" y="'+height*.84+'" width="'+width+'" height="'+height*.16+'" fill="url(#'+sceneId+'-audience-fade)"/>' +
-    '<g filter="url(#'+sceneId+'-audience-soft)">'+bokeh+'</g></svg></div>';
+  if (!scene?.stagecraft) return "";
+  const { env, objects } = allSceneNodes(scene, width, height);
+  const sceneId = safeId(scene.id), start = Math.max(0, Number(scene.start) || 0),
+    duration = Math.max(.1, Number(scene.duration) || 1);
+  const foregroundNodes = [...env.nodes, ...objects]
+    .filter(item => item.depthPlane === "foreground" && !item.imageSrc);
+  const foregroundPlane = foregroundNodes.length
+    ? '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid slice">' +
+      env.defs + '<g class="stagecraft-depth-plane stagecraft-depth-plane--foreground" ' +
+      'data-depth-plane="foreground" id="' + sceneId + '-stagecraft-plane-foreground">' +
+      foregroundNodes.map(nodeMarkup).join("") + '</g></svg>'
+    : "";
+
+  let audienceMarkup = "";
+  if (String(scene.stagecraft.environment || "").toLowerCase() === "concert_stage") {
+    const audience = [[-26,1192,78,94],[78,1214,76,82],[198,1195,82,98],[324,1221,74,76],[455,1198,84,92],[584,1214,78,82],[706,1190,82,98]];
+    const silhouettes = audience.map(([cx,cy,rx,ry],i) => {
+      const hx=cx+(i%2?6:-4),hy=cy-ry*.55;
+      return '<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+(17+i%3*2)+'" ry="'+(21+i%2*2)+'"/>' +
+        '<path d="M'+(cx-rx)+' '+height+' Q'+(cx-rx*.96)+' '+(cy-10)+' '+cx+' '+(cy-8)+' Q'+(cx+rx*.96)+' '+(cy-10)+' '+(cx+rx)+' '+height+'Z"/>';
+    }).join("");
+    const bokeh = [[40,1100,3],[142,1121,2],[283,1106,3],[505,1108,2],[642,1124,3],[690,1088,2]]
+      .map(([x,y,r],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%2?"#c9e6df":"#e9c891")+'" opacity=".52"/>').join("");
+    audienceMarkup =
+      '<svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid slice"><defs>' +
+      '<linearGradient id="'+sceneId+'-audience-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070912" stop-opacity="0"/><stop offset="58%" stop-color="#070912" stop-opacity=".46"/><stop offset="100%" stop-color="#02040a" stop-opacity=".98"/></linearGradient>' +
+      '<filter id="'+sceneId+'-audience-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
+      '<g fill="#03050b" opacity=".9" filter="url(#'+sceneId+'-audience-soft)">'+silhouettes+'</g>' +
+      '<rect x="0" y="'+height*.84+'" width="'+width+'" height="'+height*.16+'" fill="url(#'+sceneId+'-audience-fade)"/>' +
+      '<g filter="url(#'+sceneId+'-audience-soft)">'+bokeh+'</g></svg>';
+  }
+  if (!foregroundPlane && !audienceMarkup) return "";
+  return '<div class="clip scene-stagecraft-foreground" id="'+sceneId+
+    '-stagecraft-foreground" data-start="'+start+'" data-duration="'+duration+
+    '" data-track-index="'+(9+sceneIndex*10)+'" aria-hidden="true">' +
+    foregroundPlane + audienceMarkup + '</div>';
 }
 
 function motionFrames(type, amount) {

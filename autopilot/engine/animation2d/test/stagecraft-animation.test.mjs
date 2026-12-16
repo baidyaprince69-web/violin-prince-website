@@ -170,7 +170,7 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   const ids = stagecraftMotionNodeIds(scene);
   const counts = stagecraftNodeCounts(scene);
   const tracks = buildStagecraftMotion(scene);
-  assert.ok(markup.includes("scene-stagecraft-images"));
+  assert.ok(markup.includes("scene-stagecraft-images--midground"));
   assert.ok(markup.includes('class="stagecraft-image-node"'));
   assert.ok(markup.includes('src="assets/visual-instruments/mint-cc0/violin.png"'));
   assert.ok(ids.includes("mint-image-test-stagecraft-object-mint-violin"));
@@ -179,6 +179,47 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   assert.ok(!markup.includes('mix-blend-mode'), "image blending is controlled separately from SVG light effects");
 });
 
+
+test("catalogue image cutouts respect background, midground and foreground depth planes", () => {
+  const scene = {
+    id: "image-depth-test", start: 0, duration: 4,
+    stagecraft: {
+      environment: "abstract",
+      objects: [],
+      image_assets: [
+        {
+          id: "background-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .2, y: .5, size: 120, motion: "float", depth_plane: "background"
+        },
+        {
+          id: "midground-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .5, y: .5, size: 120, motion: "float", depth_plane: "midground"
+        },
+        {
+          id: "foreground-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .8, y: .5, size: 120, motion: "float", depth_plane: "foreground"
+        }
+      ]
+    }
+  };
+  const markup = renderStagecraftMarkup(scene);
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--background"'));
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--midground"'));
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--foreground"'));
+  assert.ok(markup.indexOf("background-violin") < markup.indexOf("midground-violin"));
+  assert.ok(markup.indexOf("midground-violin") < markup.indexOf("foreground-violin"));
+  const buildSource = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), "../build.mjs"),
+    "utf8"
+  );
+  assert.ok(buildSource.includes(".scene-stagecraft-images--background{z-index:1}"));
+  assert.ok(buildSource.includes(".scene-stagecraft-images--midground{z-index:6}"));
+  assert.ok(buildSource.includes(".scene-stagecraft-images--foreground{z-index:40}"));
+  assert.equal(stagecraftNodeCounts(scene).objects, 3);
+});
 
 test("original transparent local vector plates render on the independent image plane", () => {
   const scene = {
@@ -358,14 +399,24 @@ test("stagecraft enters the real Motion composition with independent loop tracks
       "the environment must render as its own stagecraft container");
     assert.ok(performerRoot > stagecraftRootEnd,
       "the performer rig must be emitted outside the transformed environment-layer container");
-    for (const plane of ["background", "midground", "foreground"]) {
+    for (const plane of ["background", "midground"]) {
       const planeId = 'id="night-drive-stagecraft-plane-' + plane + '"';
       assert.ok(html.includes(planeId), "missing " + plane + " environment plane");
       assert.ok(html.indexOf(planeId) < stagecraftRootEnd,
-        plane + " plane must remain inside the environment-only container");
+        plane + " plane must remain inside the behind-performer environment container");
     }
-    assert.ok(!html.slice(stagecraftRoot, stagecraftRootEnd).includes("night-drive-violin-prince"),
-      "the performer must never be nested inside a depth-aware environment transform");
+    const foregroundOverlay = html.indexOf(
+      'class="clip scene-stagecraft-foreground" id="night-drive-stagecraft-foreground"'
+    );
+    const foregroundPlane = html.indexOf('id="night-drive-stagecraft-plane-foreground"');
+    assert.ok(foregroundOverlay > performerRoot,
+      "the separate foreground layer must be emitted after the presenter rig");
+    assert.ok(foregroundPlane > foregroundOverlay,
+      "the foreground plane must be inside the post-presenter overlay");
+    assert.ok(!html.slice(stagecraftRoot, stagecraftRootEnd).includes("night-drive-stagecraft-plane-foreground"),
+      "foreground SVG props must not stay trapped behind the presenter in the environment container");
+    assert.ok(html.indexOf("night-drive-violin-prince") < foregroundOverlay,
+      "foreground SVG props must follow the presenter, not cover it before it is drawn");
 
     const lint = spawnSync(resolve(engineDirectory, "node_modules/.bin/hyperframes"), [
       "lint", outputDirectory
@@ -409,13 +460,18 @@ test("every environment has its own moving near-camera depth plane", () => {
     const ids = stagecraftMotionNodeIds(scene);
     const nearIds = ids.filter(value => value.includes("-depth-foreground-"));
     const markup = renderStagecraftMarkup(scene);
+    const foregroundMarkup = renderStagecraftForegroundMarkup(scene);
     const counts = stagecraftNodeCounts(scene);
     const tracks = buildStagecraftMotion(scene);
 
     assert.ok(nearIds.length >= 1, environment + " must define a near-camera element");
     assert.equal(counts.foreground_depth, nearIds.length);
-    assert.ok(markup.includes('data-depth-plane="foreground"'), environment + " must mark the near plane");
-    assert.ok(markup.includes("stagecraft-node--foreground"), environment + " must render a distinct foreground node class");
+    assert.ok(!markup.includes('data-depth-plane="foreground"'),
+      environment + " foreground elements must be moved out of the behind-presenter container");
+    assert.ok(foregroundMarkup.includes('data-depth-plane="foreground"'),
+      environment + " must mark the near plane in its separate overlay");
+    assert.ok(foregroundMarkup.includes("stagecraft-node--foreground"),
+      environment + " must render a distinct foreground node class above the presenter");
     for (const id of nearIds) {
       const track = tracks.find(item => item.target === id && item.property === "transform");
       assert.ok(track, environment + " is missing independent foreground motion for " + id);
@@ -441,23 +497,25 @@ test("story objects render into explicit background, midground and foreground pl
     }
   };
   const html = renderStagecraftMarkup(scene);
+  const foregroundHtml = renderStagecraftForegroundMarkup(scene);
   const counts = stagecraftNodeCounts(scene);
   assert.ok(html.includes('id="story-depth-planes-stagecraft-plane-background"'));
   assert.ok(html.includes('id="story-depth-planes-stagecraft-plane-midground"'));
-  assert.ok(html.includes('id="story-depth-planes-stagecraft-plane-foreground"'));
+  assert.ok(!html.includes('id="story-depth-planes-stagecraft-plane-foreground"'));
+  assert.ok(foregroundHtml.includes('id="story-depth-planes-stagecraft-plane-foreground"'));
   assert.ok(html.includes('data-depth-plane="background"'));
   const backgroundStart = html.indexOf('id="story-depth-planes-stagecraft-plane-background"');
   const midgroundStart = html.indexOf('id="story-depth-planes-stagecraft-plane-midground"');
-  const foregroundStart = html.indexOf('id="story-depth-planes-stagecraft-plane-foreground"');
+  const foregroundStart = foregroundHtml.indexOf('id="story-depth-planes-stagecraft-plane-foreground"');
   const backgroundObject = html.indexOf('id="story-depth-planes-stagecraft-object-far-lights"');
   const midgroundObject = html.indexOf('id="story-depth-planes-stagecraft-object-story-core"');
-  const foregroundObject = html.indexOf('id="story-depth-planes-stagecraft-object-lens-trail"');
+  const foregroundObject = foregroundHtml.indexOf('id="story-depth-planes-stagecraft-object-lens-trail"');
   assert.ok(backgroundObject > backgroundStart && backgroundObject < midgroundStart,
     "background-authored story object must be inside the background plane");
-  assert.ok(midgroundObject > midgroundStart && midgroundObject < foregroundStart,
-    "midground-authored story object must be inside the midground plane");
+  assert.ok(midgroundObject > midgroundStart,
+    "midground-authored story object must be inside the behind-presenter midground plane");
   assert.ok(foregroundObject > foregroundStart,
-    "foreground-authored story object must be inside the foreground plane");
+    "foreground-authored story object must be inside the separate above-presenter foreground plane");
   assert.equal(counts.background_depth, 2);
   assert.ok(counts.midground_depth >= 1, "the concert environment also contributes midground nodes");
   assert.ok(counts.foreground_depth >= 1, "the story foreground object must be counted");

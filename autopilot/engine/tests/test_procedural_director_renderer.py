@@ -120,6 +120,11 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
+                        if (
+                            "visual-instruments/mint-cc0/" in image_asset["image_src"]
+                            and source_shot["character_action"].get("visible") is True
+                        ):
+                            self.assertEqual(image_asset["depth_plane"], "foreground")
                         image_path = root / image_asset["image_src"]
                         self.assertTrue(image_path.is_file(), image_asset["image_src"])
                         if "visual-plates/local-vector/" in image_asset["image_src"]:
@@ -164,6 +169,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         shot["setting"] = "A carefully lit, warm schematic of the violin's internal support."
         shot["composition"] = "Internal plate layout above a simplified transverse section."
         shot["required_visual_concepts"] = ["soundpost", "bass-bar"]
+        shot["catalog_image_depth_plane"] = "foreground"
 
         with tempfile.TemporaryDirectory() as temporary:
             project = build_procedural_director_project(
@@ -185,10 +191,11 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                 self.assertEqual(image.mode, "RGBA")
                 self.assertEqual(image.size, (1024, 1792))
                 self.assertEqual(image.getchannel("A").getextrema()[0], 0)
-            self.assertTrue(any(
-                item.get("image_src") == manifest["relative_path"]
-                for item in project["scenes"][0]["stagecraft"]["image_assets"]
-            ))
+            anatomy_image = next(
+                item for item in project["scenes"][0]["stagecraft"]["image_assets"]
+                if item.get("image_src") == manifest["relative_path"]
+            )
+            self.assertEqual(anatomy_image["depth_plane"], "foreground")
 
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
@@ -307,10 +314,45 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertIn("leg joints", readme)
             self.assertIn("violin/bow props", readme)
 
+    def test_narration_word_cues_are_attached_to_visible_presenter_actions(self):
+        narration_info = {
+            "timing_source": "verified_test_word_alignment",
+            "word_cues": [
+                {"text": "The", "start": 0.12, "end": 0.24},
+                {"text": "violin", "start": 0.31, "end": 0.62},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                self.plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+                narration_info=narration_info,
+            )
+        visible_scenes = [
+            scene for scene in project["scenes"]
+            if scene["character_actions"].get("violin-prince", {}).get("visible") is True
+        ]
+        self.assertTrue(visible_scenes)
+        action = visible_scenes[0]["character_actions"]["violin-prince"]
+        self.assertEqual(action["speech_word_cues"], narration_info["word_cues"])
+        self.assertEqual(action["speech_timing_source"], "verified_test_word_alignment")
+        self.assertEqual(
+            project["diagnostics"]["speech_sync"]["status"],
+            "word_timing_attached",
+        )
+        self.assertEqual(project["diagnostics"]["speech_sync"]["word_timing_count"], 2)
+
     def test_invalid_procedural_scene_is_rejected_before_project_creation(self):
         bad = json.loads(json.dumps(self.plan))
         bad["storyboard"]["shots"][0]["procedural_scene"]["objects"][0]["kind"] = "background_jpeg"
         self.assertTrue(any("kind is unsupported" in issue for issue in validate_director_plan(bad)))
+        bad_depth = json.loads(json.dumps(self.plan))
+        bad_depth["storyboard"]["shots"][0]["catalog_image_depth_plane"] = "under-character"
+        self.assertTrue(any(
+            "catalog_image_depth_plane must be background, midground or foreground" in issue
+            for issue in validate_director_plan(bad_depth)
+        ))
         with tempfile.TemporaryDirectory() as temporary:
             with self.assertRaises(ProceduralDirectorError):
                 build_procedural_director_project(bad, temporary, rig_bundle_dir=RIG_BUNDLE)
