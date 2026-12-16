@@ -18,16 +18,19 @@ LIBRARY_PATH = SPIKE_ROOT / "character-library.json"
 def main() -> None:
     library = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
     fixture_ids = library.get("preview_fixture_ids")
-    if not isinstance(fixture_ids, list) or len(fixture_ids) != 1:
-        raise SystemExit("The 3D fixture layout expects exactly one registered technical model.")
-    fixture_id = fixture_ids[0]
+    if not isinstance(fixture_ids, list) or len(fixture_ids) != 2 or len(set(fixture_ids)) != 2:
+        raise SystemExit("The 3D fixture layout expects two distinct registered technical models.")
     character_ids = {
         entry.get("id")
         for entry in library.get("characters", [])
         if isinstance(entry, dict)
     }
-    if fixture_id not in character_ids:
-        raise SystemExit("The preview fixture id is missing from the Character Library manifest.")
+    if any(fixture_id not in character_ids for fixture_id in fixture_ids):
+        raise SystemExit("A preview fixture id is missing from the Character Library manifest.")
+    fixture_id_by_actor = {
+        "character3d.listener": fixture_ids[0],
+        "character3d.explainer": fixture_ids[1],
+    }
 
     result = smart_place_visual_assets(
         [
@@ -63,7 +66,7 @@ def main() -> None:
         gesture, phase = gesture_by_id[placement["asset_id"]]
         actors.append({
             "id": placement["asset_id"],
-            "character_id": fixture_id,
+            "character_id": fixture_id_by_actor[placement["asset_id"]],
             "x": placement["x"],
             "y": placement["y"],
             "width_fraction": placement["width_fraction"],

@@ -29,5 +29,20 @@ The file's Git blob SHA-1 is checked in the Node test against the exact vendored
 
 - Fixture only; do not expose it as a selectable production character.
 - Do not replace or retarget the approved Violin Prince presenter rig.
-- The two actors in the spike are independent clones of this same fixture to test the renderer and placement; they are not two distinct character designs.
+- The two actors in the spike are independent skeleton instances loaded from separate male and female base-rig fixtures. Both are generic models, not finished scientist, educator, musician or other role-specific identities.
 - A role-appropriate visual model and human visual review are required before the Character Library can promote any external character.
+
+
+## Female base-rig fixture
+
+- Original creator and pack: Quaternius, Universal Base Characters — Standard (free version).
+- Official pack: https://quaternius.com/packs/universalbasecharacters
+- Free distribution: https://quaternius.itch.io/universal-base-characters
+- Original source model: `Superhero_Female_FullBody.gltf`, from `Base Characters/Godot - UE/`.
+- Original source glTF Git blob SHA-1: `f7180f55296cd868e75abf2ecddc49b2d5fd6c5f`.
+- Original geometry buffer Git blob SHA-1: `6e6507c85a4993e97d31f187b4d0715af300400d`.
+- Licence: [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/); evidence is shared in `assets/QUATERNIUS-LICENSE.txt`.
+- Packaged local GLB: `assets/quaternius-superhero-female.glb`; Git blob SHA-1 `d5fec41c8f3925d0cdadef593e023b035d20b94d`; SHA-256 `79fa6f5f60732bf59a14237e3f88bc0f5056945152daecd3aecb2c904a392828`.
+- Packaged file: 2,332,332 bytes; 3 meshes, 3 materials, 1 skin, 65 joints and 15,060 triangles.
+- Packaging retains the original skinned geometry and bind rig, embeds the body base-colour map and uses flat local material colours for hair and eyes. All GLB resources are embedded; no external texture or buffer URL is needed.
+- This is a second technical fixture only. It is not a production-selectable character identity.

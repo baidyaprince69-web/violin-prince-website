@@ -9,6 +9,7 @@ import { validateCharacterLibraryManifest } from "../3d-character-spike/src/char
 
 const root = new URL("../3d-character-spike/", import.meta.url);
 const assetPath = fileURLToPath(new URL("assets/quaternius-superhero-male.glb", root));
+const femaleAssetPath = fileURLToPath(new URL("assets/quaternius-superhero-female.glb", root));
 const licensePath = fileURLToPath(new URL("assets/QUATERNIUS-LICENSE.txt", root));
 const sourcePath = fileURLToPath(new URL("SOURCE.md", root));
 const manifestPath = fileURLToPath(new URL("character-library.json", root));
@@ -37,7 +38,7 @@ function countTriangles(gltf) {
 test("3D Character Library manifest is explicit, locally pinned and fail-closed", () => {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const library = validateCharacterLibraryManifest(manifest);
-  assert.equal(library.charactersById.size, 1);
+  assert.equal(library.charactersById.size, 2);
   assert.equal(library.rigProfilesById.size, 1);
 
   const fixtureId = manifest.preview_fixture_ids[0];
@@ -47,6 +48,15 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   assert.equal(fixture.production_selectable, false);
   assert.equal(fixture.license.id, "CC0-1.0");
   assert.equal(fixture.source.git_blob_sha1, "b3fd79533fdb9fcedd077744f7e120920eb6cc97");
+  const femaleFixtureId = manifest.preview_fixture_ids[1];
+  const femaleFixture = library.charactersById.get(femaleFixtureId);
+  assert.equal(femaleFixtureId, "quaternius.superhero-female.fixture");
+  assert.equal(femaleFixture.status, "technical_fixture");
+  assert.equal(femaleFixture.role, "fixture");
+  assert.equal(femaleFixture.production_selectable, false);
+  assert.equal(femaleFixture.file, "assets/quaternius-superhero-female.glb");
+  assert.equal(femaleFixture.source.git_blob_sha1, "d5fec41c8f3925d0cdadef593e023b035d20b94d");
+  assert.equal(femaleFixture.source.sha256, "79fa6f5f60732bf59a14237e3f88bc0f5056945152daecd3aecb2c904a392828");
 
   const duplicate = structuredClone(manifest);
   duplicate.characters.push(structuredClone(duplicate.characters[0]));
@@ -117,6 +127,50 @@ test("Quaternius rig fixture meets the manifest's GLB, rig and performance budge
   assert.match(source, /production Character Library/i);
 });
 
+test("Quaternius female base fixture meets the local GLB, rig and performance budgets", () => {
+  const bytes = readFileSync(femaleAssetPath);
+  const gitBlobSha = createHash("sha1")
+    .update(Buffer.from("blob " + bytes.length + "\0"))
+    .update(bytes)
+    .digest("hex");
+  assert.equal(bytes.length, 2332332);
+  assert.equal(gitBlobSha, "d5fec41c8f3925d0cdadef593e023b035d20b94d");
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),
+    "79fa6f5f60732bf59a14237e3f88bc0f5056945152daecd3aecb2c904a392828");
+
+  const gltf = parseGlb(bytes);
+  assert.equal(gltf.asset?.version, "2.0");
+  assert.equal(gltf.meshes?.length, 3);
+  assert.equal(gltf.materials?.length, 3);
+  assert.equal(gltf.skins?.length, 1);
+  assert.equal(gltf.skins[0].joints.length, 65);
+  assert.equal(gltf.nodes?.length, 69);
+  assert.deepEqual(gltf.animations || [], []);
+  assert.ok(!gltf.buffers?.some(buffer => buffer.uri), "female GLB must not require an external buffer");
+  assert.ok(!gltf.images?.some(image => image.uri), "female GLB must not require external image URLs");
+  assert.equal(gltf.images?.length, 1);
+  assert.ok(Number.isSafeInteger(gltf.images[0].bufferView), "female colour map must be embedded in the GLB");
+  assert.equal(countTriangles(gltf), 15060);
+
+  const nodeNames = new Set(gltf.nodes.map(node => node.name).filter(Boolean));
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const library = validateCharacterLibraryManifest(manifest);
+  const female = library.charactersById.get("quaternius.superhero-female.fixture");
+  const profile = library.rigProfilesById.get(female.rig_profile_id);
+  for (const name of profile.required_bones) {
+    assert.ok(nodeNames.has(name), "female base rig missing bone: " + name);
+  }
+  assert.equal(female.metrics.bytes, bytes.length);
+  assert.equal(female.metrics.meshes, gltf.meshes.length);
+  assert.equal(female.metrics.materials, gltf.materials.length);
+  assert.equal(female.metrics.skins, gltf.skins.length);
+  assert.equal(female.metrics.joints, gltf.skins[0].joints.length);
+  assert.equal(female.metrics.triangles, countTriangles(gltf));
+  assert.ok(bytes.length <= library.performanceBudget.max_glb_bytes);
+  assert.match(readFileSync(licensePath, "utf8"), /CC0 1\.0 Universal/);
+  assert.match(readFileSync(sourcePath, "utf8"), /Superhero_Female_FullBody/);
+});
+
 test("3D preview consumes manifest-backed full-body placements from the presenter-safe smart placer", () => {
   // Generate the fixture from the actual Python placer in every workflow.
   // This keeps the Autopilot and presenter-review test paths self-contained.
@@ -134,6 +188,10 @@ test("3D preview consumes manifest-backed full-body placements from the presente
   assert.equal(layout.presenter_reserved, true);
   assert.equal(layout.diagnostics?.collision_free, true);
   assert.equal(layout.actors?.length, 2);
+  assert.deepEqual(
+    layout.actors.map(actor => actor.character_id),
+    ["quaternius.superhero-male.fixture", "quaternius.superhero-female.fixture"]
+  );
 
   const boxes = [];
   for (const actor of layout.actors) {
