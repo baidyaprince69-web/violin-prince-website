@@ -100,6 +100,15 @@ class VisualAssetPickerTests(unittest.TestCase):
         character = next(item for item in included["selected_assets"] if item["type"] == "character")
         self.assertEqual(character["selected_behavior"]["id"], "gesture.violin_bow")
 
+    def test_preferred_behaviours_accept_engine_values_with_underscore_or_hyphen(self):
+        result = pick_visual_assets({
+            "topic": "Musical notes move across a melody",
+            "concept_tags": ["melody"],
+            "preferred_behaviors": ["travel-left"],
+        }, self.catalog)
+        note = next(item for item in result["selected_assets"] if item["asset_id"] == "object.music-note")
+        self.assertEqual(note["selected_behavior"]["value"], "travel_left")
+
     def test_object_limit_cannot_exceed_renderer_contract(self):
         with self.assertRaisesRegex(VisualAssetCatalogError, "1 to 4"):
             pick_visual_assets({"topic": "music", "max_objects": 5}, self.catalog)
