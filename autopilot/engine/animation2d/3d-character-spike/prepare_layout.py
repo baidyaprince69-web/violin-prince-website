@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Generate the isolated GLB demo layout using Autopilot's real smart placer."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE))
+
+from visual_asset_placer import smart_place_visual_assets  # noqa: E402
+
+
+def main() -> None:
+    result = smart_place_visual_assets(
+        [
+            {
+                "asset_id": "character3d.listener",
+                "render_type": "character3d",
+                "width_fraction": 0.22,
+                "height_fraction": 0.38,
+            },
+            {
+                "asset_id": "character3d.explainer",
+                "render_type": "character3d",
+                "width_fraction": 0.22,
+                "height_fraction": 0.38,
+            },
+        ],
+        presenter_visible=True,
+        canvas_width=720,
+        canvas_height=1280,
+    )
+    if result["unplaced"] or len(result["placements"]) != 2:
+        raise SystemExit(
+            "The presenter-safe smart placer must fit both 3D character fixtures: "
+            + json.dumps(result, sort_keys=True)
+        )
+
+    gesture_by_id = {
+        "character3d.listener": ("listening", 0.0),
+        "character3d.explainer": ("explaining", 1.05),
+    }
+    actors = []
+    for placement in result["placements"]:
+        gesture, phase = gesture_by_id[placement["asset_id"]]
+        actors.append({
+            "id": placement["asset_id"],
+            "x": placement["x"],
+            "y": placement["y"],
+            "width_fraction": placement["width_fraction"],
+            "height_fraction": placement["height_fraction"],
+            "depth_plane": placement["depth_plane"],
+            "gesture": gesture,
+            "phase": phase,
+        })
+
+    payload = {
+        "schema_version": 1,
+        "canvas": {"width": 720, "height": 1280},
+        "presenter_reserved": result["diagnostics"]["presenter_reserved"],
+        "placer_version": result["placer_version"],
+        "actors": actors,
+        "diagnostics": result["diagnostics"],
+    }
+    destination = Path(__file__).resolve().parent / "layout.json"
+    destination.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Generated {len(actors)} presenter-safe 3D character placements: {destination}")
+
+
+if __name__ == "__main__":
+    main()
