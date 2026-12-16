@@ -1,5 +1,5 @@
 const ENVIRONMENTS = new Set(["city_night", "forest_dusk", "space", "concert_stage", "laboratory", "abstract"]);
-const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin", "image_asset", "microscope", "book", "lightbulb", "smartphone", "laptop", "camera", "atom", "dna", "plant", "clock", "house", "car", "magnifying_glass"]);
+const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin", "image_asset", "microscope", "book", "lightbulb", "smartphone", "laptop", "camera", "atom", "dna", "plant", "clock", "house", "car", "magnifying_glass", "scientist", "educator", "musician"]);
 const MOTIONS = new Set(["float", "drift", "orbit", "rotate", "pulse", "flicker", "sway", "travel_left", "travel_right", "bob"]);
 
 const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -282,6 +282,53 @@ function objectShape(kind, size, colour) {
       '<path d="M-7 31 Q0 25 7 31 L13 67 Q0 75 -13 67Z" fill="#3a2118" stroke="#d7a56e" stroke-width="2.5"/>' +
       '<circle cx="0" cy="69" r="4" fill="#e5c69b"/>' +
       '<path d="M-4 -224 L-4 66 M-1.3 -224 L-1.3 66 M1.3 -224 L1.3 66 M4 -224 L4 66" stroke="#f2e3c6" stroke-width="1.35" opacity=".9"/>' +
+      '</g>';
+  }
+  if (kind === "scientist") {
+    const k = size / 64;
+    return '<g transform="scale(' + k + ')" stroke-linecap="round" stroke-linejoin="round">' +
+      '<ellipse cx="0" cy="77" rx="31" ry="7" fill="#050a11" opacity=".25"/>' +
+      '<path d="M-25 -4 Q-40 15 -34 64 L34 64 Q40 15 25 -4Z" fill="#e6eee9" stroke="#79928e" stroke-width="3"/>' +
+      '<path d="M-22 2 L0 29 L22 2 M0 29 L-4 66 M0 29 L4 66" fill="none" stroke="#9bb4af" stroke-width="3"/>' +
+      '<path d="M-23 4 L-43 38 L-31 47 L-12 17 M23 4 L43 38 L31 47 L12 17" fill="#d7e5df" stroke="#78938e" stroke-width="4"/>' +
+      '<path d="M-13 35 H13 L17 58 H-17Z" fill="#d9ba76" stroke="#8d7950" stroke-width="3"/>' +
+      '<rect x="-9" y="10" width="18" height="23" rx="2" fill="#b5d6d2" stroke="#657e7b" stroke-width="2"/>' +
+      '<circle cx="0" cy="-28" r="18" fill="#c88f70" stroke="#704f42" stroke-width="3"/>' +
+      '<path d="M-18 -30 Q-21 -51 0 -51 Q19 -50 18 -30 L12 -39 Q0 -31 -12 -38Z" fill="#58473f" stroke="#3b342f" stroke-width="3"/>' +
+      '<path d="M-10 -28 H-2 M3 -28 H11 M-2 -28 H3" stroke="#4d5552" stroke-width="3"/>' +
+      '<circle cx="-6" cy="-28" r="5" fill="none" stroke="#596e70" stroke-width="2"/><circle cx="7" cy="-28" r="5" fill="none" stroke="#596e70" stroke-width="2"/>' +
+      '<path d="M-5 -19 Q0 -16 5 -19" fill="none" stroke="#805545" stroke-width="2"/>' +
+      '</g>';
+  }
+  if (kind === "educator") {
+    const k = size / 64;
+    return '<g transform="scale(' + k + ')" stroke-linecap="round" stroke-linejoin="round">' +
+      '<ellipse cx="0" cy="77" rx="31" ry="7" fill="#050a11" opacity=".25"/>' +
+      '<path d="M-24 -3 Q-39 14 -34 64 H34 Q39 14 24 -3Z" fill="#486875" stroke="#283f4b" stroke-width="3"/>' +
+      '<path d="M-15 -1 L0 18 L15 -1 L7 65 H-7Z" fill="#e6dcc7" stroke="#c4b69c" stroke-width="2"/>' +
+      '<path d="M-23 4 L-46 33 L-37 42 L-14 19 M23 4 L43 27 L35 38 L13 17" fill="none" stroke="#c88f70" stroke-width="8"/>' +
+      '<path d="M-45 33 L-53 18 M42 27 L50 13" stroke="#c88f70" stroke-width="7"/>' +
+      '<rect x="-16" y="23" width="31" height="28" rx="2" fill="#a66c48" stroke="#5e4638" stroke-width="3"/>' +
+      '<path d="M0 24 V50 M-11 30 H-3 M4 30 H12 M-11 37 H-3 M4 37 H12" stroke="#f0e0c4" stroke-width="2"/>' +
+      '<circle cx="0" cy="-29" r="18" fill="#d39a78" stroke="#795444" stroke-width="3"/>' +
+      '<path d="M-19 -30 Q-20 -54 0 -51 Q18 -49 19 -29 L13 -39 Q0 -34 -13 -39Z" fill="#3d3431" stroke="#292525" stroke-width="3"/>' +
+      '<circle cx="-6" cy="-29" r="2.2" fill="#2f302f"/><circle cx="7" cy="-29" r="2.2" fill="#2f302f"/>' +
+      '<path d="M-6 -19 Q0 -14 6 -19" fill="none" stroke="#855b4a" stroke-width="2.5"/>' +
+      '</g>';
+  }
+  if (kind === "musician") {
+    const k = size / 64;
+    return '<g transform="scale(' + k + ')" stroke-linecap="round" stroke-linejoin="round">' +
+      '<ellipse cx="0" cy="77" rx="31" ry="7" fill="#050a11" opacity=".25"/>' +
+      '<path d="M-25 -3 Q-40 12 -34 64 H34 Q40 12 25 -3Z" fill="#483b4d" stroke="#28212c" stroke-width="3"/>' +
+      '<path d="M-12 0 L0 18 L12 0 L7 64 H-7Z" fill="#dfc08b" stroke="#987d55" stroke-width="2"/>' +
+      '<path d="M-24 2 L-43 31 L-35 42 L-11 17 M24 2 L42 25 L33 36 L11 17" fill="none" stroke="#bd866c" stroke-width="8"/>' +
+      '<path d="M-36 40 L-25 48 M34 36 L44 44" stroke="#bd866c" stroke-width="7"/>' +
+      '<path d="M-24 -42 Q-11 -56 4 -48 Q18 -44 20 -25 L14 -12 H-19Z" fill="#49352e" stroke="#281e1a" stroke-width="3"/>' +
+      '<circle cx="0" cy="-28" r="17" fill="#bd866c" stroke="#704b40" stroke-width="3"/>' +
+      '<path d="M-8 -29 H-2 M4 -29 H10" stroke="#3b3230" stroke-width="2.8"/>' +
+      '<path d="M-5 -19 Q0 -16 5 -19" fill="none" stroke="#714a3e" stroke-width="2"/>' +
+      '<path d="M-45 -1 Q-55 -17 -50 -32 M-51 -32 L-59 -39 M-50 -32 L-41 -39" fill="none" stroke="#d8b16e" stroke-width="3"/>' +
       '</g>';
   }
   if (kind === "microscope") return '<g stroke="' + colour + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-25 -72 L10 -100 L40 -55 L5 -30Z" fill="#8ca9ad" stroke="#d8e4e0"/><path d="M28 -46 Q72 -12 47 34 Q29 68 -14 66 L-56 66"/><path d="M-5 66 L-5 86 M-48 86 H36 M-32 31 H35" stroke-width="10"/><circle cx="48" cy="34" r="12" fill="#8accc8" stroke="none"/></g>';
