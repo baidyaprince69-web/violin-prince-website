@@ -13,7 +13,9 @@ This is an isolated technical fixture for the 3D character adapter spike. It is 
 - Standard archive SHA-256 recorded by the upstream asset preparation project: `fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40`
 - Vendored source file: [programasweights/avatar — public/assets/character.glb](https://github.com/programasweights/avatar/blob/main/public/assets/character.glb)
 - Upstream Git blob SHA-1: `b3fd79533fdb9fcedd077744f7e120920eb6cc97`
+- Vendored file SHA-256: `d6f3b64cab629f6ddca9ba063811aeffd3663a8a4e49ade47cd9505dc2bbd70f`
 - Vendored file size: 741,320 bytes
+- Measured geometry: 14,318 triangles, 3 meshes and 65 joints
 
 The GLB is an upstream-prepared, texture-free derivative of the Quaternius Standard model. Its mesh geometry, normals, skin weights, bone names and bind transforms are retained; its material is a matte jade material. The upstream preparation record and source hash are documented in the linked asset repository. Only the CC0 model asset and original Quaternius notice are reused here; no upstream application code is copied.
 

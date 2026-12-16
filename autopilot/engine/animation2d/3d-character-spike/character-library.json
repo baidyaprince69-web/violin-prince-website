@@ -51,14 +51,16 @@
         "meshes": 3,
         "materials": 1,
         "skins": 1,
-        "joints": 65
+        "joints": 65,
+        "triangles": 14318
       },
       "source": {
         "creator": "Quaternius",
         "pack": "Universal Base Characters — Standard",
         "url": "https://quaternius.itch.io/universal-base-characters",
         "file": "Superhero_Male_FullBody",
-        "git_blob_sha1": "b3fd79533fdb9fcedd077744f7e120920eb6cc97"
+        "git_blob_sha1": "b3fd79533fdb9fcedd077744f7e120920eb6cc97",
+        "sha256": "d6f3b64cab629f6ddca9ba063811aeffd3663a8a4e49ade47cd9505dc2bbd70f"
       },
       "license": {
         "id": "CC0-1.0",

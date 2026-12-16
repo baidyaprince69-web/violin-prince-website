@@ -1,6 +1,7 @@
 const CHARACTER_ID = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 const LOCAL_GLB_PATH = /^assets\/[a-z0-9]+(?:-[a-z0-9]+)*\.glb$/;
 const SHA1 = /^[a-f0-9]{40}$/;
+const SHA256 = /^[a-f0-9]{64}$/;
 const ROLES = new Set(["fixture", "generic_supporting", "scientist", "educator", "musician"]);
 const STATUSES = new Set(["technical_fixture", "candidate", "reviewed"]);
 const REQUIRED_POSE_KEYS = [
@@ -107,7 +108,7 @@ export function validateCharacterLibraryManifest(manifest) {
     }
     if (!isRecord(character.metrics)) fail("character " + id + " must declare metrics.");
     const metrics = character.metrics;
-    for (const key of ["bytes", "meshes", "materials", "skins", "joints"]) {
+    for (const key of ["bytes", "meshes", "materials", "skins", "joints", "triangles"]) {
       if (!Number.isSafeInteger(metrics[key]) || metrics[key] < 0) {
         fail("character " + id + " has an invalid " + key + " metric.");
       }
@@ -117,6 +118,8 @@ export function validateCharacterLibraryManifest(manifest) {
       metrics.meshes > budget.max_meshes_per_character ||
       metrics.joints < 1 ||
       metrics.joints > budget.max_joints_per_character ||
+      metrics.triangles < 1 ||
+      metrics.triangles > budget.max_triangles_per_character ||
       metrics.skins < 1
     ) {
       fail("character " + id + " exceeds the approved file, mesh or rig budget.");
@@ -125,7 +128,8 @@ export function validateCharacterLibraryManifest(manifest) {
         typeof character.source.creator !== "string" ||
         typeof character.source.url !== "string" ||
         !character.source.url.startsWith("https://") ||
-        !SHA1.test(String(character.source.git_blob_sha1 || ""))) {
+        !SHA1.test(String(character.source.git_blob_sha1 || "")) ||
+        !SHA256.test(String(character.source.sha256 || ""))) {
       fail("character " + id + " has incomplete source provenance.");
     }
     if (!isRecord(character.license) ||

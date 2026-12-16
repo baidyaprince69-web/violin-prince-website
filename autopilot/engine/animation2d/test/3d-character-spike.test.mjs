@@ -98,6 +98,8 @@ test("Quaternius rig fixture meets the manifest's GLB, rig and performance budge
   assert.equal(fixture.metrics.materials, gltf.materials.length);
   assert.equal(fixture.metrics.skins, gltf.skins.length);
   assert.equal(fixture.metrics.joints, gltf.skins[0].joints.length);
+  assert.equal(fixture.metrics.triangles, countTriangles(gltf));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), fixture.source.sha256);
   assert.ok(countTriangles(gltf) <= budget.max_triangles_per_character,
     "fixture must stay inside the per-character triangle budget");
   assert.ok(countTriangles(gltf) > 0);
