@@ -1,0 +1,62 @@
+name: 3D Character Adapter Spike
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "autopilot/engine/animation2d/package.json"
+      - "autopilot/engine/animation2d/test/3d-character-spike.test.mjs"
+      - "autopilot/engine/animation2d/3d-character-spike/**"
+      - ".github/workflows/3d-character-spike.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-isolated-three-character:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned animation and HyperFrames dependencies
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Test GLB provenance, rig structure and deterministic pose sampling
+        working-directory: autopilot/engine/animation2d
+        run: npm test
+
+      - name: Build the isolated Three.js renderer
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: node build.mjs
+
+      - name: Lint the transparent 3D composition
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../../node_modules/.bin/hyperframes lint
+
+      - name: Capture backward, forward and repeated seeks
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
+
+      - name: Render isolated two-actor technical fixture
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
+
+      - name: Upload isolated 3D render and snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-character-adapter-spike
+          path: |
+            autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
+            autopilot/engine/animation2d/3d-character-spike/snapshots/**
+            autopilot/engine/animation2d/3d-character-spike/*.png
+          if-no-files-found: warn
+          retention-days: 7
