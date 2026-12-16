@@ -180,6 +180,24 @@ class LocalVectorIllustratorTests(unittest.TestCase):
                     self.assertEqual(image.getchannel("A").getextrema()[0], 0)
                     self.assertGreater(image.getchannel("A").getextrema()[1], 0)
 
+    def test_internal_anatomy_plate_distinguishes_bass_bar_and_soundpost_views(self):
+        self.assertIn("internal_anatomy_illustration", illustrator.MODES)
+        with tempfile.TemporaryDirectory() as folder:
+            target = illustrator.render_scene(
+                {"visual_mode": "internal_anatomy_illustration"},
+                0,
+                {"topic": "Violin bass bar and soundpost"},
+                Path(folder) / "internal-anatomy.png",
+                transparent_background=True,
+            )
+            with Image.open(target) as image:
+                self.assertEqual(image.format, "PNG")
+                self.assertEqual(image.mode, "RGBA")
+                self.assertEqual(image.size, (1024, 1792))
+                self.assertEqual(image.getchannel("A").getextrema()[0], 0)
+                self.assertGreater(image.getchannel("A").getextrema()[1], 0)
+                self.assertIsNotNone(image.getchannel("A").getbbox())
+
     def test_transparent_vector_plate_requires_png_output(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, "must be saved as PNG"):
