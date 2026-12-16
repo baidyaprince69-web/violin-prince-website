@@ -318,3 +318,9 @@ jobs:
         env:
           HYPERFRAMES_NO_UPDATE_CHECK: "1"
           CI: "true"
+
+      - name: Test Flair timestamped music SVG frames (isolated, non-production)
+        working-directory: autopilot/engine/visual_assets/flair-smoke
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npm test
