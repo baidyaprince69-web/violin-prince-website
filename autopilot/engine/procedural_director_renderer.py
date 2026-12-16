@@ -20,7 +20,11 @@ from PIL import Image
 from character_presenter import attach_violin_prince_presenter
 from illustration_asset_factory import prepare_character_assets
 from mint_asset_library import VisualAssetDownloadError, stage_mint_cc0_image
-from local_vector_illustrator import MODES as LOCAL_VECTOR_MODES, RENDERER_VERSION as LOCAL_VECTOR_RENDERER_VERSION, render_scene as render_local_vector_scene
+from local_vector_illustrator import (
+    MODES as LOCAL_VECTOR_MODES,
+    RENDERER_VERSION as LOCAL_VECTOR_RENDERER_VERSION,
+    render_scene as render_local_vector_scene,
+)
 from visual_asset_picker import load_catalog, pick_visual_assets
 from master_creative_director import (
     DirectorPlanError,
@@ -340,7 +344,9 @@ def build_procedural_director_project(
                 and any(str(item.get("kind") or "") == "violin" for item in procedural.get("objects", []))
             )
             if has_existing_violin_prop:
-                selection_record["status"] = "existing_violin_prop_retained"
+                selection_record["mint_image_status"] = "existing_violin_prop_retained"
+                if selection_record.get("vector_plate_status") != "staged":
+                    selection_record["status"] = "existing_violin_prop_retained"
             else:
                 try:
                     staged = stage_mint_cc0_image(image_source, root)
@@ -364,6 +370,7 @@ def build_procedural_director_project(
                     })
                     previous_asset_ids.append(asset_id)
                     selection_record["staged_asset_id"] = asset_id
+                    selection_record["mint_image_status"] = "staged"
                     selection_record["status"] = "staged"
                     shot_asset_manifest.append({
                         "shot_id": str(shot["id"]),
@@ -381,7 +388,9 @@ def build_procedural_director_project(
                 except VisualAssetDownloadError as exc:
                     # The remote catalogue image is optional. Keep the authored
                     # procedural shot intact rather than blocking scheduled publishing.
-                    selection_record["status"] = "download_unavailable"
+                    selection_record["mint_image_status"] = "download_unavailable"
+                    if selection_record.get("vector_plate_status") != "staged":
+                        selection_record["status"] = "download_unavailable"
                     selection_record["warning"] = str(exc)
         scene["stagecraft"]["image_assets"] = image_objects
         scene["visual_asset_selection"] = selection_record
