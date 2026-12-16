@@ -117,14 +117,20 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["id"], source_shot["id"])
                     self.assertEqual(scene["visual_mode"], "procedural_2d")
                     self.assertEqual(scene["stagecraft"]["environment"], source_shot["procedural_scene"]["environment"])
-                    self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
+                    original_objects = source_shot["procedural_scene"]["objects"]
+                    self.assertEqual(scene["stagecraft"]["objects"][:len(original_objects)], original_objects)
+                    catalog_objects = scene["stagecraft"]["objects"][len(original_objects):]
+                    for catalog_object in catalog_objects:
+                        self.assertTrue(catalog_object["id"].startswith("catalog-"))
+                        self.assertGreaterEqual(catalog_object["x"], 0.015)
+                        self.assertLessEqual(catalog_object["x"], 0.985)
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
                         if (
                             "visual-instruments/mint-cc0/" in image_asset["image_src"]
                             and source_shot["character_action"].get("visible") is True
                         ):
-                            self.assertEqual(image_asset["depth_plane"], "foreground")
+                            self.assertEqual(image_asset["depth_plane"], "midground")
                         image_path = root / image_asset["image_src"]
                         self.assertTrue(image_path.is_file(), image_asset["image_src"])
                         if "visual-plates/local-vector/" in image_asset["image_src"]:
