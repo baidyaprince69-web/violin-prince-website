@@ -223,6 +223,7 @@ def render_master_director_video(
             height=int(engine.H),
             fps=int(engine.FPS),
             rig_bundle_dir=rig_bundle_dir,
+            narration_info=narration_info,
         )
     elif render_mode == "layered_images":
         project = build_director_hyperframes_project(
