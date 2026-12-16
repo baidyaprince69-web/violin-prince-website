@@ -163,8 +163,51 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertEqual(normalized.get("narration_script"), original_narration)
         self.assertEqual(normalized["visual_concept"]["palette"]["harmony"], "analogous")
         self.assertEqual(normalized["storyboard"]["shots"][0]["procedural_scene"]["environment"], "abstract")
-        self.assertEqual(len(normalized["storyboard"]["shots"][0]["procedural_scene"]["objects"]), 1)
+        self.assertEqual(len(normalized["storyboard"]["shots"][0]["procedural_scene"]["objects"]), 2)
+        self.assertIn(
+            "violin",
+            {item["kind"] for item in normalized["storyboard"]["shots"][0]["procedural_scene"]["objects"]},
+        )
         self.assertTrue(any(shot["character_action"]["visible"] for shot in normalized["storyboard"]["shots"]))
+
+    def test_normalizer_restores_violin_props_in_two_shots_for_graphics_only_explainers(self):
+        fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
+        plan = json.loads(fixture.read_text(encoding="utf-8"))
+        plan["presenter_mode"] = "motion_graphics_only"
+        plan["preview_only"] = True
+        for shot in plan["storyboard"]["shots"]:
+            shot["procedural_scene"]["objects"] = [
+                item for item in shot["procedural_scene"]["objects"] if item["kind"] != "violin"
+            ]
+
+        normalized = normalize_director_plan(plan, story_context={
+            "title": "How Digital Audio Captures Sound",
+            "topic": "How digital audio captures sound",
+            "core_claim": "Digital audio records sound as samples.",
+        })
+        shots = normalized["storyboard"]["shots"]
+        violin_shot_indexes = [
+            index for index, shot in enumerate(shots)
+            if any(item["kind"] == "violin" for item in shot["procedural_scene"]["objects"])
+        ]
+        self.assertEqual(violin_shot_indexes, [0, len(shots) - 1])
+        self.assertTrue(all(
+            1 <= len(shot["procedural_scene"]["objects"]) <= 4
+            for shot in shots
+        ))
+        self.assertTrue(all(
+            not shot["character_action"]["visible"] for shot in shots
+        ))
+        self.assertEqual(validate_director_plan(normalized), [])
+
+        for shot in shots:
+            shot["procedural_scene"]["objects"] = [
+                item for item in shot["procedural_scene"]["objects"] if item["kind"] != "violin"
+            ]
+        self.assertTrue(any(
+            "at least two separate shots" in issue
+            for issue in validate_director_plan(normalized)
+        ))
 
     def test_procedural_demo_fixture_passes_without_image_layers(self):
         fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
@@ -253,6 +296,8 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn("prefer four purposeful shots", request["system"])
         self.assertIn("use six to eight only when the story has that many genuinely", request["system"])
         self.assertIn("Each shot needs 1–4 story-relevant objects", request["system"])
+        self.assertIn("every Violin Prince educational short explainer", request["system"])
+        self.assertIn("at least two", request["system"])
         self.assertIn("at least one time-coded synchronization event", request["system"])
         self.assertIn("graduated parallax rates", request["system"])
         self.assertIn("character_action.visible is a per-shot editorial decision", request["system"])

@@ -19,6 +19,7 @@ from master_creative_director import (
     DIRECTOR_CONTRACT_VERSION,
     DirectorPlanError,
     build_director_request,
+    normalize_director_plan,
     require_valid_director_plan,
 )
 
@@ -33,7 +34,11 @@ MAX_RESPONSE_CHARACTERS = 60000
 MAX_AI_CREDITS_PER_RESPONSE = 8
 
 
-def _decode_director_json(response: str) -> dict[str, Any]:
+def _decode_director_json(
+    response: str,
+    *,
+    story_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Accept strict JSON or one JSON fenced block; reject prose and extra data."""
     value = str(response or "").strip()
     if value.startswith("```"):
@@ -53,7 +58,13 @@ def _decode_director_json(response: str) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise CopilotDirectorError("Copilot response must be a JSON object.")
     try:
-        return require_valid_director_plan(parsed)
+        context = story_context if isinstance(story_context, dict) else {
+            "title": str(parsed.get("title") or parsed.get("story_understanding", {}).get("viewer_question") or "Violin Prince educational short"),
+            "topic": str(parsed.get("topic") or parsed.get("story_understanding", {}).get("central_truth") or "musical subject"),
+            "core_claim": str(parsed.get("core_claim") or parsed.get("story_understanding", {}).get("central_truth") or ""),
+        }
+        normalized = normalize_director_plan(parsed, story_context=context)
+        return require_valid_director_plan(normalized)
     except DirectorPlanError as exc:
         raise CopilotDirectorError(str(exc)) from exc
 
@@ -167,7 +178,7 @@ def generate_director_plan(
             f"Copilot director response exceeded {MAX_RESPONSE_CHARACTERS} characters."
         )
 
-    plan = _decode_director_json(stdout)
+    plan = _decode_director_json(stdout, story_context=story_context)
     plan["_director_provider"] = {
         "provider": "github-copilot-cli",
         "model_selection": "auto",
@@ -185,16 +196,26 @@ def write_director_plan(plan: dict[str, Any], output_path: str | Path) -> Path:
         raise CopilotDirectorError("Director plan must be a JSON object.")
     provider = plan.get("_director_provider")
     clean_plan = {key: value for key, value in plan.items() if key != "_director_provider"}
+    provider = plan.get("_director_provider")
     try:
+        clean_plan = normalize_director_plan(clean_plan, story_context={
+            "title": str(clean_plan.get("title") or clean_plan.get("story_understanding", {}).get("viewer_question") or "Violin Prince educational short"),
+            "topic": str(clean_plan.get("topic") or clean_plan.get("story_understanding", {}).get("central_truth") or "musical subject"),
+            "core_claim": str(clean_plan.get("core_claim") or clean_plan.get("story_understanding", {}).get("central_truth") or ""),
+        })
         require_valid_director_plan(clean_plan)
     except DirectorPlanError as exc:
         raise CopilotDirectorError(str(exc)) from exc
+
+    output_plan = dict(clean_plan)
+    if isinstance(provider, dict):
+        output_plan["_director_provider"] = provider
 
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     temporary.write_text(
-        json.dumps(plan, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(output_plan, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     temporary.replace(destination)

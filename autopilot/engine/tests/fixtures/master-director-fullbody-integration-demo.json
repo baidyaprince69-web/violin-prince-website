@@ -93,6 +93,17 @@
               "motion": "flicker",
               "period_seconds": 1.4,
               "depth_plane": "background"
+            },
+            {
+              "id": "violin-prince-prop",
+              "kind": "violin",
+              "x": 0.78,
+              "y": 0.57,
+              "size": 72,
+              "color": "#D95D39",
+              "motion": "sway",
+              "depth_plane": "midground",
+              "period_seconds": 3.6
             }
           ]
         },
@@ -638,6 +649,17 @@
               "motion": "flicker",
               "period_seconds": 2.8,
               "depth_plane": "background"
+            },
+            {
+              "id": "violin-prince-prop",
+              "kind": "violin",
+              "x": 0.78,
+              "y": 0.57,
+              "size": 72,
+              "color": "#D95D39",
+              "motion": "sway",
+              "depth_plane": "midground",
+              "period_seconds": 3.6
             }
           ]
         },
