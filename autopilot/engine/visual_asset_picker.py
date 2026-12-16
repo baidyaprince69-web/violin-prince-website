@@ -312,8 +312,11 @@ def _asset_score(
         parts = set(tag.split("-"))
         if tag in text_tokens or parts & text_tokens:
             text_hits.add(tag)
+    semantic_match = bool(required_hits or context_hits or text_hits)
     score = len(required_hits) * 1000 + len(context_hits) * 150 + len(text_hits) * 20
-    if shot_purpose and shot_purpose in {
+    # A generic purpose such as "explain" must never make an unrelated object
+    # eligible on its own. Purpose only ranks an object after semantic matching.
+    if semantic_match and shot_purpose and shot_purpose in {
         _slug(value) for value in asset.get("shot_purposes", [])
     }:
         score += 35
