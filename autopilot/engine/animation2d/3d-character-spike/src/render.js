@@ -35,7 +35,7 @@ renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
 scene.background = null;
 const aspect = width / height;
-const viewHeight = 3.45;
+const viewHeight = 4.0;
 const camera = new THREE.OrthographicCamera(
   -(viewHeight * aspect) / 2,
   (viewHeight * aspect) / 2,
@@ -44,8 +44,8 @@ const camera = new THREE.OrthographicCamera(
   0.1,
   100
 );
-camera.position.set(0, 1.2, 10);
-camera.lookAt(0, 1.2, 0);
+camera.position.set(0, 0.9, 10);
+camera.lookAt(0, 0.9, 0);
 camera.updateMatrixWorld(true);
 
 scene.add(new THREE.HemisphereLight(0xeaf2f3, 0x43505a, 1.45));
@@ -71,7 +71,7 @@ function makeActor(gltf, { x, phase, gesture }) {
     throw new Error("The imported character has invalid world bounds.");
   }
 
-  const targetHeight = 2.42;
+  const targetHeight = 1.6;
   const scale = targetHeight / size.y;
   model.scale.setScalar(scale);
   model.position.y -= bounds.min.y * scale;
@@ -131,8 +131,8 @@ async function initialize() {
 
   // The pair is deliberately duplicated from one rig fixture: it verifies
   // independent skeleton state and two-person composition, not finished roles.
-  actors.push(makeActor(gltf, { x: -0.34, phase: 0, gesture: "listening" }));
-  actors.push(makeActor(gltf, { x: 0.34, phase: 1.05, gesture: "explaining" }));
+  actors.push(makeActor(gltf, { x: -0.52, phase: 0, gesture: "listening" }));
+  actors.push(makeActor(gltf, { x: 0.52, phase: 1.05, gesture: "explaining" }));
 
   await renderer.compileAsync(scene, camera);
   renderAt(0);
