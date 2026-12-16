@@ -6,7 +6,7 @@ This route proves the first 3D integration boundary without changing the product
 
 - A checksum-pinned Quaternius CC0 1.0 skinned GLB **technical fixture**.
 - Three.js 0.180.0 and GLTFLoader, bundled locally by esbuild.
-- Two independently posed skeleton clones, used to exercise multi-character rendering. Both clones intentionally use the same generic fixture model; they are not final library roles.
+- Two independently posed skeleton clones, used to exercise multi-character rendering. The portrait camera and actor scale keep both full-body silhouettes inside frame with separate side-by-side space. Both clones intentionally use the same generic fixture model; they are not final library roles.
 - Deterministic authored motions (calm breathing, listening/head movement and a small explanatory arm gesture). The source GLB has no embedded clips, so no third-party animation pack is needed.
 - A transparent 720×1280 WebGL canvas layered in an ordinary HyperFrames composition.
 - A seek handler that registers its promise with HyperFrames' `hf-seek` event. HyperFrames 0.9.58's Three.js adapter emits that event during exact-time frame seeks and includes the loading-manager readiness gate.
