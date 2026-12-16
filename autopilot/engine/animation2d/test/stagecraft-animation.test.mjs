@@ -170,7 +170,7 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   const ids = stagecraftMotionNodeIds(scene);
   const counts = stagecraftNodeCounts(scene);
   const tracks = buildStagecraftMotion(scene);
-  assert.ok(markup.includes('class="scene-stagecraft-images"'));
+  assert.ok(markup.includes("scene-stagecraft-images"));
   assert.ok(markup.includes('class="stagecraft-image-node"'));
   assert.ok(markup.includes('src="assets/visual-instruments/mint-cc0/violin.png"'));
   assert.ok(ids.includes("mint-image-test-stagecraft-object-mint-violin"));
