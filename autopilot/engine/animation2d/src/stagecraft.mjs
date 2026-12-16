@@ -20,7 +20,9 @@ function color(value, fallback) {
 }
 function safeImageAssetPath(value) {
   const source = String(value || "").trim();
-  if (!/^assets\\/visual-instruments\\/mint-cc0\\/[a-z0-9]+(?:-[a-z0-9]+)*\\.png$/.test(source)) {
+  const parts = source.split("/");
+  if (parts.length !== 4 || parts[0] !== "assets" || parts[1] !== "visual-instruments" ||
+      parts[2] !== "mint-cc0" || !/^[a-z0-9]+(?:-[a-z0-9]+)*[.]png$/.test(parts[3])) {
     throw new TypeError("Stagecraft image assets must use a catalogued local Mint CC0 PNG path.");
   }
   return source;
@@ -300,8 +302,16 @@ function allSceneNodes(scene, width, height) {
   if (!scene?.stagecraft) return { env: null, objects: [] };
   if (typeof scene.stagecraft !== "object" || Array.isArray(scene.stagecraft)) throw new TypeError("Stagecraft config must be an object.");
   const env = environmentFor(scene, width, height);
-  const raw = scene.stagecraft.objects || [];
-  if (!Array.isArray(raw) || raw.length > 24) throw new TypeError("A stagecraft scene may contain at most 24 moving objects.");
+  const rawObjects = scene.stagecraft.objects || [];
+  const rawImages = scene.stagecraft.image_assets || [];
+  if (!Array.isArray(rawObjects) || !Array.isArray(rawImages) ||
+      rawObjects.length + rawImages.length > 24) {
+    throw new TypeError("A stagecraft scene may contain at most 24 moving objects and image assets.");
+  }
+  const raw = [
+    ...rawObjects,
+    ...rawImages.map(item => ({ ...item, kind: "image_asset" }))
+  ];
   const seen = new Set();
   const objects = raw.map(item => {
     if (!item || typeof item !== "object") throw new TypeError("Every moving object must be an object.");
