@@ -157,9 +157,9 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
     id: "mint-image-test", start: 0, duration: 4,
     stagecraft: {
       environment: "abstract",
-      objects: [{
+      objects: [],
+      image_assets: [{
         id: "mint-violin",
-        kind: "image_asset",
         image_src: "assets/visual-instruments/mint-cc0/violin.png",
         x: .28, y: .52, size: 180, motion: "sway",
         period_seconds: 4, depth_plane: "midground"
