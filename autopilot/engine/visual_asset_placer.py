@@ -83,6 +83,14 @@ def smart_place_visual_assets(
         if graphic_layout else
         [(x, y) for y in (.20, .50, .80) for x in (.20, .50, .80)]
     )
+    # Full-body 3D assets need a portrait bounding box rather than the
+    # square radius used for vector props. Keep supporting actors outside
+    # the presenter reservation and provide a slightly larger empty-shot slot.
+    character3d_slots = (
+        [(0.12, 0.62), (0.88, 0.62)]
+        if presenter_visible and not graphic_layout else
+        [(0.30, 0.62), (0.70, 0.62)]
+    )
 
     placements: list[dict[str, Any]] = []
     unplaced: list[dict[str, str]] = []
@@ -90,14 +98,19 @@ def smart_place_visual_assets(
         if not isinstance(item, dict) or not str(item.get("asset_id") or "").strip():
             raise VisualAssetPlacementError(f"Placement item {index + 1} needs an asset_id.")
         render_type = str(item.get("render_type") or "vector").casefold()
-        if render_type not in {"image", "vector"}:
+        if render_type not in {"image", "vector", "character3d"}:
             raise VisualAssetPlacementError(f"Unsupported placement render_type: {render_type}.")
         try:
             requested_size = float(item.get("size", 68 if render_type == "image" else 32))
         except (TypeError, ValueError) as exc:
             raise VisualAssetPlacementError("Placement size must be numeric.") from exc
         size = max(18.0 if render_type == "vector" else 42.0, min(110.0 if render_type == "image" else 72.0, requested_size))
-        candidates = image_slots if render_type == "image" else vector_slots
+        if render_type == "image":
+            candidates = image_slots
+        elif render_type == "character3d":
+            candidates = character3d_slots
+        else:
+            candidates = vector_slots
         selected = None
         for slot_index, (slot_x, slot_y) in enumerate(candidates):
             if render_type == "image":
@@ -107,6 +120,41 @@ def smart_place_visual_assets(
                 if candidate_box["right"] > .985 or candidate_box["bottom"] > .985:
                     continue
                 payload = {"x": round(slot_x, 4), "y": round(slot_y, 4), "size": round(size, 2)}
+            elif render_type == "character3d":
+                try:
+                    width_fraction = float(item.get(
+                        "width_fraction",
+                        .22 if presenter_visible else .30
+                    ))
+                    height_fraction = float(item.get(
+                        "height_fraction",
+                        .38 if presenter_visible else .50
+                    ))
+                except (TypeError, ValueError) as exc:
+                    raise VisualAssetPlacementError(
+                        "3D character width_fraction and height_fraction must be numeric."
+                    ) from exc
+                if not (.08 <= width_fraction <= .34 and .24 <= height_fraction <= .58):
+                    raise VisualAssetPlacementError(
+                        "3D character bounds must use width .08–.34 and height .24–.58 of the canvas."
+                    )
+                candidate_box = _box(
+                    slot_x - width_fraction / 2,
+                    slot_y - height_fraction / 2,
+                    width_fraction,
+                    height_fraction,
+                )
+                if (
+                    candidate_box["left"] < .015 or candidate_box["right"] > .985
+                    or candidate_box["top"] < .02 or candidate_box["bottom"] > .98
+                ):
+                    continue
+                payload = {
+                    "x": round(slot_x, 4),
+                    "y": round(slot_y, 4),
+                    "width_fraction": round(width_fraction, 4),
+                    "height_fraction": round(height_fraction, 4),
+                }
             else:
                 radius_x, radius_y = size / canvas_width, size / canvas_height
                 candidate_box = _box(slot_x - radius_x, slot_y - radius_y, radius_x * 2, radius_y * 2)
