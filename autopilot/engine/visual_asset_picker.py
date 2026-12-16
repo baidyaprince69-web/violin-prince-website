@@ -233,6 +233,7 @@ def validate_engine_contract(
     remote_sources = 0
     for asset in catalog["assets"]:
         source = asset["source"]
+        license_record = asset.get("license") or {}
         relative = Path(source["path"])
         resolved = (repo_root / relative).resolve()
         if repo_root not in resolved.parents:
