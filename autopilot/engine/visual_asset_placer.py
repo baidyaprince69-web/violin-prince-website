@@ -70,7 +70,7 @@ def smart_place_visual_assets(
 
     # Each row is spaced far enough apart for the largest supported transparent cutouts.
     image_slots = (
-        [(x, y) for y in (.10, .32, .54, .76) for x in (.018, .765)]
+        [(x, y) for y in (.10, .32, .54, .76) for x in (.018, .79)]
         if presenter_visible and not graphic_layout else
         [(x, y) for y in (.025, .865) for x in (.04, .72)]
         if graphic_layout else
