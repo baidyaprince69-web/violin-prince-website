@@ -349,8 +349,10 @@ def build_procedural_director_project(
         "visual_asset_selections": asset_selection_reports,
         "visual_asset_policy": {
             "mode": (
-                "procedural_vectors_and_catalog_images_only" if graphics_only
-                else "procedural_vectors_catalog_images_and_articulated_rig"
+                "procedural_vectors_and_catalog_images_only" if graphics_only and shot_asset_manifest
+                else "procedural_vectors_only" if graphics_only
+                else "procedural_vectors_catalog_images_and_articulated_rig" if shot_asset_manifest
+                else "procedural_vectors_and_articulated_rig"
             ),
             "catalog_image_layers": len(shot_asset_manifest),
             "catalog_image_source": "Mint CC0 1.0 Universal",
@@ -387,10 +389,11 @@ def build_procedural_director_project(
         "production" if director_plan.get("preview_only") is False else "preview"
     )
     (root / "README.txt").write_text(
-        "Procedural Master Director " + project_scope + " project. Environments and props are "
-        "live SVG Motion elements, camera movement targets the full scene world. This composition "
-        "contains no generated scene plates or cutout images; publication remains controlled by "
-        "the external verified production and uploader gates. " + rig_description + "\n",
+        "Procedural Master Director " + project_scope + " project. Environments and authored props are "
+        "live SVG Motion elements; any selected Mint CC0 instrument cutouts are checksum-verified, "
+        "staged as separate seekable image layers and recorded in shot_asset_manifest. No generated "
+        "scene plates are used; publication remains controlled by the external verified production "
+        "and uploader gates. " + rig_description + "\n",
         encoding="utf-8",
     )
     return project
