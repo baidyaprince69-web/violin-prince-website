@@ -394,24 +394,27 @@ export function renderStagecraftMarkup(scene, width = 720, height = 1280, sceneI
     svgNodes.filter(item => item.depthPlane === "foreground").map(nodeMarkup).join(""));
   const svgMarkup = '<div class="clip scene-stagecraft scene-stagecraft--' + env.theme +
     '" id="' + elementId + '" data-start="' + start + '" data-duration="' + duration +
-    '" data-track-index="' + (5 + sceneIndex * 3) + '" aria-hidden="true">' +
+    '" data-track-index="' + (5 + sceneIndex * 10) + '" aria-hidden="true">' +
     '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid slice">' +
     env.defs + background + midground + foreground + '</svg></div>';
   const imageNodes = objects.filter(item => item.imageSrc);
-  const imageItems = imageNodes.map(item => {
-    const side = item.imageSize * 2;
-    return '<div class="stagecraft-image-position" style="left:' + item.x.toFixed(1) +
-      'px;top:' + item.y.toFixed(1) + 'px;width:' + side.toFixed(1) +
-      'px;height:' + side.toFixed(1) + 'px"><img class="stagecraft-image-node" id="' +
-      escape(item.id) + '" src="' + escape(item.imageSrc) +
-      '" alt="" draggable="false"></div>';
+  const imageMarkup = ["background", "midground", "foreground"].map((plane, planeIndex) => {
+    const planeItems = imageNodes.filter(item => item.depthPlane === plane);
+    if (!planeItems.length) return "";
+    const imageItems = planeItems.map(item => {
+      const side = item.imageSize * 2;
+      return '<div class="stagecraft-image-position" style="left:' + item.x.toFixed(1) +
+        'px;top:' + item.y.toFixed(1) + 'px;width:' + side.toFixed(1) +
+        'px;height:' + side.toFixed(1) + 'px"><img class="stagecraft-image-node" id="' +
+        escape(item.id) + '" src="' + escape(item.imageSrc) +
+        '" alt="" draggable="false"></div>';
+    }).join("");
+    return '<div class="clip scene-stagecraft-images scene-stagecraft-images--' + plane +
+      '" id="' + sceneId + '-stagecraft-images-' + plane +
+      '" data-start="' + start + '" data-duration="' + duration +
+      '" data-track-index="' + (6 + sceneIndex * 10 + planeIndex) + '" aria-hidden="true">' +
+      imageItems + '</div>';
   }).join("");
-  const imageMarkup = imageItems
-    ? '<div class="clip scene-stagecraft-images" id="' + sceneId +
-      '-stagecraft-images" data-start="' + start + '" data-duration="' + duration +
-      '" data-track-index="' + (6 + sceneIndex * 3) + '" aria-hidden="true">' +
-      imageItems + '</div>'
-    : "";
   return svgMarkup + imageMarkup;
 }
 export function renderStagecraftForegroundMarkup(scene, width = 720, height = 1280, sceneIndex = 0) {
@@ -425,7 +428,7 @@ export function renderStagecraftForegroundMarkup(scene, width = 720, height = 12
   }).join("");
   const bokeh=[[40,1100,3],[142,1121,2],[283,1106,3],[505,1108,2],[642,1124,3],[690,1088,2]]
     .map(([x,y,r],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%2?"#c9e6df":"#e9c891")+'" opacity=".52"/>').join("");
-  return '<div class="clip scene-stagecraft-foreground" id="'+sceneId+'-stagecraft-foreground" data-start="'+start+'" data-duration="'+duration+'" data-track-index="'+(6+sceneIndex*3)+'" aria-hidden="true">' +
+  return '<div class="clip scene-stagecraft-foreground" id="'+sceneId+'-stagecraft-foreground" data-start="'+start+'" data-duration="'+duration+'" data-track-index="'+(9+sceneIndex*10)+'" aria-hidden="true">' +
     '<svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid slice"><defs>' +
     '<linearGradient id="'+sceneId+'-audience-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070912" stop-opacity="0"/><stop offset="58%" stop-color="#070912" stop-opacity=".46"/><stop offset="100%" stop-color="#02040a" stop-opacity=".98"/></linearGradient>' +
     '<filter id="'+sceneId+'-audience-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
