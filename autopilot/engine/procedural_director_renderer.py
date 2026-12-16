@@ -324,7 +324,7 @@ def build_procedural_director_project(
             "preferred_libraries": list(shot.get("preferred_visual_libraries") or []),
             "include_character": action.get("visible") is True and not graphics_only,
             "include_supporting_characters": True,
-            "max_supporting_characters": 1,
+            "max_supporting_characters": shot.get("max_supporting_characters", 2),
             "max_objects": 3,
         }
         try:
