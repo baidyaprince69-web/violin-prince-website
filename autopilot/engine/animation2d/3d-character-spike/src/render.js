@@ -60,7 +60,7 @@ const loader = new GLTFLoader();
 const actors = [];
 let shownTime = null;
 
-function makeActor(gltf, { x, phase }) {
+function makeActor(gltf, { x, phase, gesture }) {
   const model = cloneSkeleton(gltf.scene);
   const group = new THREE.Group();
   group.add(model);
@@ -88,11 +88,11 @@ function makeActor(gltf, { x, phase }) {
     bones.set(name, bone);
     rest.set(name, bone.quaternion.clone());
   }
-  return { group, model, bones, rest, phase, targetHeight };
+  return { group, model, bones, rest, phase, gesture, targetHeight };
 }
 
 function applyActorPose(actor, timeSeconds) {
-  const sampled = sampleSupportingPose(timeSeconds, actor.phase);
+  const sampled = sampleSupportingPose(timeSeconds, actor.phase, actor.gesture);
   for (const [name, angles] of Object.entries(sampled)) {
     const bone = actor.bones.get(name);
     const base = actor.rest.get(name);
@@ -131,8 +131,8 @@ async function initialize() {
 
   // The pair is deliberately duplicated from one rig fixture: it verifies
   // independent skeleton state and two-person composition, not finished roles.
-  actors.push(makeActor(gltf, { x: -0.47, phase: 0 }));
-  actors.push(makeActor(gltf, { x: 0.47, phase: 1.05 }));
+  actors.push(makeActor(gltf, { x: -0.34, phase: 0, gesture: "listening" }));
+  actors.push(makeActor(gltf, { x: 0.34, phase: 1.05, gesture: "explaining" }));
 
   await renderer.compileAsync(scene, camera);
   renderAt(0);
