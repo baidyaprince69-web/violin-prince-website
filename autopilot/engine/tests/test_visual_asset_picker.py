@@ -44,6 +44,8 @@ class VisualAssetPickerTests(unittest.TestCase):
         ids = {item["asset_id"] for item in result["selected_assets"]}
         self.assertEqual(result["status"], "selected")
         self.assertIn("plate.violin.mechanism", ids)
+        mechanism = next(item for item in result["selected_assets"] if item["asset_id"] == "plate.violin.mechanism")
+        self.assertEqual(mechanism["render_binding"]["visual_mode"], "mechanism_illustration")
         self.assertIn("object.violin", ids)
         violin = next(item for item in result["selected_assets"] if item["asset_id"] == "object.violin")
         self.assertEqual(violin["render_binding"]["stagecraft_kind"], "violin")
