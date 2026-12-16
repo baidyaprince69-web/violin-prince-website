@@ -173,7 +173,9 @@ class VisualAssetPickerTests(unittest.TestCase):
         ):
             self.assertIn(library_id, libraries)
             self.assertTrue(libraries[library_id]["asset_ids"])
-        self.assertEqual(len(self.catalog["assets"]), 40)
+        self.assertEqual(len(self.catalog["assets"]), 43)
+        characters = next(item for item in self.catalog["libraries"] if item["id"] == "characters")
+        self.assertEqual(len(characters["asset_ids"]), 4)
 
     def test_smart_picker_reaches_science_education_and_everyday_libraries(self):
         cases = [
@@ -220,6 +222,44 @@ class VisualAssetPickerTests(unittest.TestCase):
             item["render_binding"].get("stagecraft_kind") == "microscope"
             for item in result["selected_assets"]
         ))
+
+    def test_supporting_character_library_selects_roles_from_story_context(self):
+        cases = [
+            ("A scientist investigates a biology experiment", "character.scientist", "science-education"),
+            ("The teacher explains a new lesson to the class", "character.educator", "education-learning"),
+            ("A musician prepares for a rehearsal on stage", "character.musician", "musical-instruments"),
+        ]
+        for topic, expected_id, library_id in cases:
+            with self.subTest(topic=topic):
+                result = pick_visual_assets({
+                    "topic": topic,
+                    "include_supporting_characters": True,
+                    "max_supporting_characters": 1,
+                    "max_objects": 1,
+                }, self.catalog)
+                selected = next(
+                    item for item in result["selected_assets"]
+                    if item["asset_id"] == expected_id
+                )
+                self.assertEqual(selected["type"], "character")
+                self.assertEqual(selected["character_role"], "supporting")
+                self.assertIn(library_id, selected["library_ids"])
+                self.assertEqual(selected["render_binding"]["source"]["kind"], "stagecraft_character")
+                self.assertEqual(selected["render_binding"]["stagecraft_kind"], expected_id.rsplit(".", 1)[1])
+                self.assertEqual(selected["selected_behavior"]["value"], "sway")
+
+    def test_presenter_and_supporting_characters_are_selected_as_separate_roles(self):
+        result = pick_visual_assets({
+            "topic": "A scientist demonstrates a violin experiment",
+            "concept_tags": ["violin"],
+            "include_character": True,
+            "include_supporting_characters": True,
+            "max_supporting_characters": 1,
+        }, self.catalog)
+        selected = {item["asset_id"] for item in result["selected_assets"] if item["type"] == "character"}
+        self.assertIn("character.violin-prince", selected)
+        self.assertIn("character.scientist", selected)
+        self.assertEqual(len(selected), 2)
 
     def test_mint_assets_have_verified_cc0_and_pinned_downloads(self):
         mint_assets = [item for item in self.catalog["assets"] if item["source"]["kind"] == "mint_cc0_image"]
