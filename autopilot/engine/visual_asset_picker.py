@@ -31,14 +31,17 @@ def _slug(value: object) -> str:
     return re.sub(r"[^a-z0-9]+", "-", str(value or "").casefold()).strip("-")
 
 
-def _behavior_id(value: object) -> str:
+def _behavior_id(value: object, behavior_by_id: dict[str, dict[str, Any]]) -> str:
     raw = str(value or "").strip().casefold()
-    if "." not in raw and raw:
-        for prefix in ("motion", "gesture"):
-            candidate = f"{prefix}.{raw.replace('-', '_')}"
-            if candidate:
-                return candidate
-    return raw
+    if raw in behavior_by_id:
+        return raw
+    wanted = _slug(raw.split(".", 1)[-1])
+    matches = [
+        behavior_id for behavior_id, behavior in behavior_by_id.items()
+        if _slug(behavior.get("value")) == wanted
+        or _slug(behavior_id.split(".", 1)[-1]) == wanted
+    ]
+    return matches[0] if len(matches) == 1 else ""
 
 
 def _as_string_list(value: object, field: str) -> list[str]:
@@ -286,7 +289,7 @@ def _preferred_behavior_ids(values: object, behavior_by_id: dict[str, dict[str, 
         raise VisualAssetCatalogError("preferred_behaviors must be an array.")
     result = []
     for value in values:
-        requested = _behavior_id(value)
+        requested = _behavior_id(value, behavior_by_id)
         if requested in behavior_by_id and requested not in result:
             result.append(requested)
     return result
@@ -370,7 +373,12 @@ def pick_visual_assets(
         {value["id"]: value for value in data["behaviors"]},
     )
     behavior_by_id = {value["id"]: value for value in data["behaviors"]}
-    previous_ids = set(_as_string_list(shot.get("previous_asset_ids"), "previous_asset_ids"))
+    raw_previous_ids = shot.get("previous_asset_ids") or []
+    if not isinstance(raw_previous_ids, list) or any(
+        not isinstance(value, str) or not value.strip() for value in raw_previous_ids
+    ):
+        raise VisualAssetCatalogError("previous_asset_ids must be an array of non-empty asset IDs.")
+    previous_ids = {value.strip().casefold() for value in raw_previous_ids}
 
     try:
         max_objects = int(shot.get("max_objects", 3))
