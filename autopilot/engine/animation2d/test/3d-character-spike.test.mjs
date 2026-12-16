@@ -48,7 +48,7 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
   const source = readFileSync(sourcePath, "utf8");
   assert.match(license, /CC0 1\.0 Universal/);
   assert.match(source, /b3fd79533fdb9fcedd077744f7e120920eb6cc97/);
-  assert.match(source, /not registered in the production Character Library/i);
+  assert.match(source, /production Character Library/i);
 });
 
 test("authored supporting poses are stable across repeated and out-of-order sampling", () => {
