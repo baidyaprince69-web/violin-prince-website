@@ -17,9 +17,9 @@ From this directory:
 
 ```sh
 node build.mjs
-../../node_modules/.bin/hyperframes lint
-../../node_modules/.bin/hyperframes snapshot --at 0.2,0.8,1.6,0.8 --no-end
-../../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
+../node_modules/.bin/hyperframes lint
+../node_modules/.bin/hyperframes snapshot --at 0.2,0.8,1.6,0.8 --no-end
+../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
 ```
 
 The package dependencies are pinned in the parent `animation2d/package.json`. The workflow `3D Character Adapter Spike` runs the Node tests, bundles the page, lints it, renders out-of-order snapshots and produces an MP4 inspection artifact on a software-rendered GitHub runner.
