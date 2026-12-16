@@ -52,20 +52,22 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
 });
 
 test("authored supporting poses are stable across repeated and out-of-order sampling", () => {
-  const expected = sampleSupportingPose(1.2, 0.25);
+  const expected = sampleSupportingPose(1.2, 0.25, "listening");
   sampleSupportingPose(0.1, 0.25);
   sampleSupportingPose(2.8, 0.25);
   assert.deepEqual(sampleSupportingPose(1.2, 0.25), expected);
 
-  const otherActor = sampleSupportingPose(1.2, 1.05);
+  const otherActor = sampleSupportingPose(1.2, 1.05, "explaining");
   assert.notDeepEqual(otherActor, expected);
 
-  for (const pose of [expected, otherActor, sampleSupportingPose(0, 0), sampleSupportingPose(3.9, 0)]) {
+  assert.notDeepEqual(sampleSupportingPose(1.2, 0.25, "explaining"), expected);
+
+  for (const pose of [expected, otherActor, sampleSupportingPose(0, 0, "listening"), sampleSupportingPose(3.9, 0, "explaining")]) {
     for (const angles of Object.values(pose)) {
       assert.equal(angles.length, 3);
       for (const angle of angles) {
         assert.ok(Number.isFinite(angle));
-        assert.ok(Math.abs(angle) <= 0.12, "fixture gesture must remain a small neutral motion");
+        assert.ok(Math.abs(angle) <= 1.1, "fixture gesture must remain within the authored safe pose range");
       }
     }
   }
@@ -75,4 +77,5 @@ test("pose sampler rejects invalid or negative seek values", () => {
   assert.throws(() => sampleSupportingPose(-0.1), /finite non-negative time/);
   assert.throws(() => sampleSupportingPose(Number.NaN), /finite non-negative time/);
   assert.throws(() => sampleSupportingPose(1, Number.POSITIVE_INFINITY), /finite phase/);
+  assert.throws(() => sampleSupportingPose(1, 0, "unknown"), /gesture must be listening or explaining/);
 });
