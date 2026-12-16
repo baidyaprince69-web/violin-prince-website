@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -23,6 +24,9 @@ results = []
 
 for index, asset in enumerate(assets):
     path = root / asset["file"]
+    actual_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual_sha256 != asset.get("sha256"):
+        raise SystemExit(f"{asset['slug']}: SHA-256 does not match the downloaded manifest")
     with Image.open(path) as source:
         source.verify()
     with Image.open(path) as source:
@@ -63,6 +67,7 @@ for index, asset in enumerate(assets):
 
         results.append({
             "slug": asset["slug"],
+            "sha256": actual_sha256,
             "mode": source.mode,
             "size": list(source.size),
             "alpha_min": alpha_min,
