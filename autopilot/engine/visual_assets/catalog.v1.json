@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.3.0",
-  "description": "Curated local visual assets and supported animation behaviours for Violin Prince Autopilot.",
+  "catalog_version": "1.4.0",
+  "description": "Multi-library visual asset registry for Violin Prince. The smart picker searches across purpose-based libraries and returns explicit source, licence, behaviour and placement metadata.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
     "character_gestures": "autopilot/engine/animation2d/src/contract.mjs",
@@ -14,7 +14,9 @@
       "name": "Violin Prince",
       "source": {
         "kind": "repo_directory",
-        "path": "autopilot/engine/assets/characters/violin-prince-reference"
+        "path": "autopilot/engine/assets/characters/violin-prince-rig",
+        "manifest_path": "autopilot/engine/assets/characters/violin-prince-rig/character.json",
+        "character_id": "violin-prince"
       },
       "tags": [
         "violin-prince",
@@ -44,6 +46,42 @@
         "kind": "creator_supplied",
         "status": "verified",
         "evidence": "Existing approved Violin Prince reference library."
+      },
+      "library_ids": [
+        "characters"
+      ],
+      "character_profiles": {
+        "active_profile": "explainer_presenter",
+        "profiles": [
+          {
+            "id": "explainer_presenter",
+            "status": "active",
+            "asset_source": "autopilot/engine/assets/characters/violin-prince-rig/character.json",
+            "expressions": [
+              "neutral",
+              "blink",
+              "speaking",
+              "smile",
+              "shocked",
+              "sad"
+            ],
+            "poses": [
+              "resting_hands",
+              "one_arm_raised",
+              "explaining_two_hands",
+              "open_palms",
+              "point_left",
+              "point_right"
+            ]
+          },
+          {
+            "id": "violin_performance_reference",
+            "status": "source_available_validation_required",
+            "asset_source": "autopilot/engine/assets/characters/violin-prince-performance/performance-regions.json",
+            "props_source": "autopilot/engine/assets/characters/violin-prince-performance/instrument-props.json",
+            "note": "Full-body performance source and articulation regions are tracked separately; not promoted to the active runtime rig until the production validation gate is complete."
+          }
+        ]
       }
     },
     {
@@ -81,7 +119,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object."
-      }
+      },
+      "library_ids": [
+        "musical-instruments"
+      ]
     },
     {
       "id": "object.music-note",
@@ -120,7 +161,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object."
-      }
+      },
+      "library_ids": [
+        "music-theory"
+      ]
     },
     {
       "id": "object.gear",
@@ -152,7 +196,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object."
-      }
+      },
+      "library_ids": [
+        "mechanics-machinery",
+        "science-education"
+      ]
     },
     {
       "id": "plate.violin.overview",
@@ -181,7 +229,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
+      ]
     },
     {
       "id": "plate.violin.mechanism",
@@ -212,7 +264,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration; it does not depict a soundpost cutaway."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
+      ]
     },
     {
       "id": "plate.audio.waveform",
@@ -242,7 +298,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration."
-      }
+      },
+      "library_ids": [
+        "audio-production"
+      ]
     },
     {
       "id": "plate.music.melody-map",
@@ -270,7 +329,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration."
-      }
+      },
+      "library_ids": [
+        "music-theory"
+      ]
     },
     {
       "id": "plate.visual.comparison",
@@ -298,7 +360,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration."
-      }
+      },
+      "library_ids": [
+        "education-learning",
+        "technical-visuals"
+      ]
     },
     {
       "id": "plate.violin.performance",
@@ -327,7 +393,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince vector illustration."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
+      ]
     },
     {
       "id": "decorative.orb",
@@ -360,7 +430,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.spark",
@@ -393,7 +466,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.leaf",
@@ -426,7 +502,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.light_streak",
@@ -459,7 +538,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.ring",
@@ -492,7 +574,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.comet",
@@ -525,7 +610,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "decorative.particle",
@@ -558,7 +646,10 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
-      }
+      },
+      "library_ids": [
+        "cinematic-stagecraft"
+      ]
     },
     {
       "id": "image.mint.violin",
@@ -604,7 +695,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "musical-instruments"
+      ]
     },
     {
       "id": "image.mint.cello",
@@ -648,7 +742,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "musical-instruments"
+      ]
     },
     {
       "id": "image.mint.grand-piano",
@@ -693,7 +790,11 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "audio-production"
+      ]
     },
     {
       "id": "image.mint.acoustic-guitar",
@@ -739,7 +840,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "musical-instruments"
+      ]
     },
     {
       "id": "image.mint.drum-kit",
@@ -784,7 +888,11 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "audio-production"
+      ]
     },
     {
       "id": "image.mint.synthesizer-keyboard",
@@ -829,7 +937,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "audio-production"
+      ]
     },
     {
       "id": "image.mint.studio-condenser-microphone",
@@ -874,7 +985,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "audio-production"
+      ]
     },
     {
       "id": "image.mint.turntable-record-player",
@@ -919,7 +1033,10 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
-      }
+      },
+      "library_ids": [
+        "audio-production"
+      ]
     },
     {
       "id": "plate.violin.internal-anatomy",
@@ -959,7 +1076,11 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original deterministic Violin Prince schematic rendered from source code. Placement follows the How Violins OY luthier reference and published Cambridge soundpost research; proportions are schematic, not dimensional CAD."
-      }
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
+      ]
     },
     {
       "id": "plate.violin.internal-cutaway",
@@ -1007,7 +1128,513 @@
           "title": "KTH / Royal Swedish Academy of Music - How the violin works",
           "url": "https://www.speech.kth.se/music/publications/kma/papers/kma29-ocr.pdf#page=151"
         }
+      ],
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
       ]
+    },
+    {
+      "id": "object.microscope",
+      "type": "object",
+      "name": "Microscope",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "microscope"
+      },
+      "tags": [
+        "microscope",
+        "science",
+        "laboratory",
+        "biology",
+        "optics"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.rotate",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.rotate",
+      "library_ids": [
+        "science-education",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 38,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.book",
+      "type": "object",
+      "name": "Open book",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "book"
+      },
+      "tags": [
+        "book",
+        "reading",
+        "education",
+        "learning",
+        "knowledge",
+        "pages"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.bob",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 34,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.lightbulb",
+      "type": "object",
+      "name": "Light bulb",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "lightbulb"
+      },
+      "tags": [
+        "lightbulb",
+        "idea",
+        "invention",
+        "creativity",
+        "insight",
+        "energy"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.pulse",
+        "motion.sway"
+      ],
+      "default_behavior": "motion.pulse",
+      "library_ids": [
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 30,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.smartphone",
+      "type": "object",
+      "name": "Smartphone",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "smartphone"
+      },
+      "tags": [
+        "smartphone",
+        "phone",
+        "mobile",
+        "app",
+        "communication",
+        "technology"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "everyday-technology"
+      ],
+      "placement": {
+        "preferred_size": 34,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.laptop",
+      "type": "object",
+      "name": "Laptop computer",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "laptop"
+      },
+      "tags": [
+        "laptop",
+        "computer",
+        "technology",
+        "digital",
+        "software",
+        "coding"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "everyday-technology"
+      ],
+      "placement": {
+        "preferred_size": 38,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.camera",
+      "type": "object",
+      "name": "Camera",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "camera"
+      },
+      "tags": [
+        "camera",
+        "photography",
+        "filming",
+        "video",
+        "recording",
+        "lens"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "everyday-technology"
+      ],
+      "placement": {
+        "preferred_size": 36,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.atom",
+      "type": "object",
+      "name": "Atom model",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "atom"
+      },
+      "tags": [
+        "atom",
+        "atomic",
+        "physics",
+        "particle",
+        "proton",
+        "electron",
+        "science"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.rotate",
+        "motion.pulse",
+        "motion.orbit"
+      ],
+      "default_behavior": "motion.rotate",
+      "library_ids": [
+        "science-education",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 36,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.dna",
+      "type": "object",
+      "name": "DNA helix",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "dna"
+      },
+      "tags": [
+        "dna",
+        "genetics",
+        "biology",
+        "gene",
+        "molecule",
+        "science"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.rotate",
+        "motion.float",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.rotate",
+      "library_ids": [
+        "science-education",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 38,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.plant",
+      "type": "object",
+      "name": "Plant",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "plant"
+      },
+      "tags": [
+        "plant",
+        "nature",
+        "leaf",
+        "growth",
+        "botany",
+        "environment",
+        "ecology"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.sway",
+        "motion.float",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.sway",
+      "library_ids": [
+        "nature-world",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 36,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.clock",
+      "type": "object",
+      "name": "Clock",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "clock"
+      },
+      "tags": [
+        "clock",
+        "time",
+        "timing",
+        "schedule",
+        "rhythm",
+        "tempo",
+        "hour"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.rotate",
+        "motion.pulse",
+        "motion.float"
+      ],
+      "default_behavior": "motion.rotate",
+      "library_ids": [
+        "everyday-technology"
+      ],
+      "placement": {
+        "preferred_size": 34,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.house",
+      "type": "object",
+      "name": "House",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "house"
+      },
+      "tags": [
+        "house",
+        "home",
+        "building",
+        "architecture",
+        "room",
+        "environment"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "nature-world"
+      ],
+      "placement": {
+        "preferred_size": 38,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.car",
+      "type": "object",
+      "name": "Car",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "car"
+      },
+      "tags": [
+        "car",
+        "vehicle",
+        "transport",
+        "road",
+        "travel",
+        "engine",
+        "automotive"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "nature-world"
+      ],
+      "placement": {
+        "preferred_size": 42,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
+    },
+    {
+      "id": "object.magnifying-glass",
+      "type": "object",
+      "name": "Magnifying glass",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "magnifying_glass"
+      },
+      "tags": [
+        "magnifying-glass",
+        "magnifier",
+        "lens",
+        "inspect",
+        "discovery",
+        "research",
+        "science"
+      ],
+      "auto_select": true,
+      "decorative_only": false,
+      "supported_behaviors": [
+        "motion.float",
+        "motion.rotate",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.float",
+      "library_ids": [
+        "science-education",
+        "education-learning"
+      ],
+      "placement": {
+        "preferred_size": 32,
+        "render_style": "original_vector_icon"
+      },
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince authored SVG stagecraft object in the procedural renderer."
+      }
     }
   ],
   "behaviors": [
@@ -1249,6 +1876,139 @@
       "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
       "compatible_asset_types": [
         "character"
+      ]
+    }
+  ],
+  "libraries": [
+    {
+      "id": "characters",
+      "name": "Character Library",
+      "description": "Reusable presenter and performer character rigs, identity references, expressions and pose families.",
+      "asset_ids": [
+        "character.violin-prince"
+      ]
+    },
+    {
+      "id": "musical-instruments",
+      "name": "Musical Instrument Library",
+      "description": "String, keyboard and percussion instruments with source and renderer provenance.",
+      "asset_ids": [
+        "image.mint.acoustic-guitar",
+        "image.mint.cello",
+        "image.mint.drum-kit",
+        "image.mint.grand-piano",
+        "image.mint.violin",
+        "object.violin",
+        "plate.violin.internal-anatomy",
+        "plate.violin.internal-cutaway",
+        "plate.violin.mechanism",
+        "plate.violin.overview",
+        "plate.violin.performance"
+      ]
+    },
+    {
+      "id": "audio-production",
+      "name": "Audio and Production Library",
+      "description": "Recording, studio, playback and sound-production assets.",
+      "asset_ids": [
+        "image.mint.drum-kit",
+        "image.mint.grand-piano",
+        "image.mint.studio-condenser-microphone",
+        "image.mint.synthesizer-keyboard",
+        "image.mint.turntable-record-player",
+        "plate.audio.waveform"
+      ]
+    },
+    {
+      "id": "music-theory",
+      "name": "Music Theory Library",
+      "description": "Notation, melody, pitch and musical structure visuals.",
+      "asset_ids": [
+        "object.music-note",
+        "plate.music.melody-map"
+      ]
+    },
+    {
+      "id": "science-education",
+      "name": "Science and Research Library",
+      "description": "Biology, physics, instruments and research objects.",
+      "asset_ids": [
+        "object.atom",
+        "object.dna",
+        "object.gear",
+        "object.magnifying-glass",
+        "object.microscope"
+      ]
+    },
+    {
+      "id": "education-learning",
+      "name": "Education and Learning Library",
+      "description": "Books, ideas, explainers and teaching visuals.",
+      "asset_ids": [
+        "object.atom",
+        "object.book",
+        "object.dna",
+        "object.lightbulb",
+        "object.magnifying-glass",
+        "object.microscope",
+        "object.plant",
+        "plate.visual.comparison"
+      ]
+    },
+    {
+      "id": "everyday-technology",
+      "name": "Everyday Objects and Technology Library",
+      "description": "Common devices and objects used in everyday, digital and practical scenes.",
+      "asset_ids": [
+        "object.camera",
+        "object.clock",
+        "object.laptop",
+        "object.smartphone"
+      ]
+    },
+    {
+      "id": "nature-world",
+      "name": "Nature, Places and Transport Library",
+      "description": "Nature, built environments and transport visuals.",
+      "asset_ids": [
+        "object.car",
+        "object.house",
+        "object.plant"
+      ]
+    },
+    {
+      "id": "mechanics-machinery",
+      "name": "Mechanics and Machinery Library",
+      "description": "Mechanical parts, movement and systems.",
+      "asset_ids": [
+        "object.gear"
+      ]
+    },
+    {
+      "id": "technical-visuals",
+      "name": "Technical Illustration Library",
+      "description": "Purpose-built transparent diagrams and visual plates.",
+      "asset_ids": [
+        "plate.violin.internal-anatomy",
+        "plate.violin.internal-cutaway",
+        "plate.violin.mechanism",
+        "plate.violin.overview",
+        "plate.violin.performance",
+        "plate.visual.comparison"
+      ]
+    },
+    {
+      "id": "cinematic-stagecraft",
+      "name": "Cinematic Stagecraft Library",
+      "description": "Original atmosphere, transition and decorative elements; excluded from default semantic selection.",
+      "asset_ids": [
+        "decorative.comet",
+        "decorative.leaf",
+        "decorative.light_streak",
+        "decorative.orb",
+        "decorative.particle",
+        "decorative.ring",
+        "decorative.spark"
       ]
     }
   ]
