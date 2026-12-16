@@ -103,6 +103,37 @@ test("violin props render a recognizable instrument with body, neck, strings and
   assert.ok(buildStagecraftMotion(scene).some(track => track.target.includes("object-hero-violin")));
 });
 
+test("purpose-based object library props render as original animated SVG assets", () => {
+  const cases = [
+    ["microscope", "microscope"],
+    ["book", "book"],
+    ["lightbulb", "lightbulb"],
+    ["smartphone", "smartphone"],
+    ["laptop", "laptop"],
+    ["camera", "camera"],
+    ["atom", "atom"],
+    ["dna", "dna"],
+    ["plant", "plant"],
+    ["clock", "clock"],
+    ["house", "house"],
+    ["car", "car"],
+    ["magnifying_glass", "magnifying-glass"]
+  ];
+  for (const [kind, id] of cases) {
+    const scene = {
+      id: "library-" + id, start: 0, duration: 3,
+      stagecraft: {
+        environment: "abstract",
+        objects: [{ id: "catalog-object", kind, x: .2, y: .25, motion: "float", size: 34 }]
+      }
+    };
+    const markup = renderStagecraftMarkup(scene);
+    assert.ok(markup.includes("stagecraft-node"), kind + " should render an SVG node");
+    assert.equal(stagecraftNodeCounts(scene).objects, 1);
+    assert.ok(buildStagecraftMotion(scene).some(track => track.target.includes("object-catalog-object")));
+  }
+});
+
 test("measured music cues create timed non-looping accents on animated props", () => {
   const scene = {
     id: "sync-test", start: 2, duration: 4,
