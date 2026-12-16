@@ -21,7 +21,7 @@ def make_plan(duration=24):
                        "graphic_action":"","depth_motion":"Foreground and background move at different rates.",
                        "motion_rationale":"Movement follows the phrase."},
           "procedural_scene":{"environment":"concert_stage","objects":[
-            {"id":f"orb-{i}","kind":"orb","x":.25,"y":.35,"size":22,"color":"#DDAA55","motion":"pulse","period_seconds":1.8,"depth_plane":"midground"},
+            {"id":f"violin-{i}" if i in {0, 7} else f"orb-{i}","kind":"violin" if i in {0, 7} else "orb","x":.25,"y":.35,"size":48 if i in {0, 7} else 22,"color":"#DDAA55","motion":"sway" if i in {0, 7} else "pulse","period_seconds":1.8,"depth_plane":"midground"},
             {"id":f"spark-{i}","kind":"spark","x":.75,"y":.62,"size":16,"color":"#AABBCC","motion":"float","period_seconds":2.2,"depth_plane":"foreground"}]},
           "character_action":{"visible":i in {0, 1, 4, 7},"gesture":"violin_performance","expression":"happy" if i == 4 else "focused","loop":True,"cycle_duration_seconds":2.4},
           "transition_to_next":"match_cut" if i==0 else "whip_pan" if i==1 else "cut" if i<7 else "none",
@@ -82,6 +82,7 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertTrue(project["diagnostics"]["character_rig_manifest_preserved"])
         self.assertTrue(project["diagnostics"]["camera_linked_environment_depth"])
         self.assertEqual(project["diagnostics"]["story_depth_plane_object_count"],16)
+        self.assertGreaterEqual(sum(any(item.get("kind")=="violin" for item in scene["stagecraft"]["objects"]) for scene in project["scenes"]),2)
         self.assertTrue(project["diagnostics"]["story_depth_plane_assignments_complete"])
         self.assertEqual(project["scenes"][0]["stagecraft"]["objects"][0]["depth_plane"],"midground")
         self.assertEqual(project["scenes"][0]["stagecraft"]["objects"][1]["depth_plane"],"foreground")
