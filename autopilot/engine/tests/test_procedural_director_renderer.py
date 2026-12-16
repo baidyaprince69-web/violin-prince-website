@@ -29,9 +29,15 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             side_effect=self._stage_test_image,
         )
         self.image_stager.start()
+        self.plate_stager = patch(
+            "procedural_director_renderer.render_local_vector_scene",
+            side_effect=self._render_test_plate,
+        )
+        self.plate_stager.start()
 
     def tearDown(self):
         self.image_stager.stop()
+        self.plate_stager.stop()
 
     @staticmethod
     def _stage_test_image(source, project_dir):
@@ -51,6 +57,18 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             "bytes": target.stat().st_size,
             "alpha": True,
         }
+
+
+    @staticmethod
+    def _render_test_plate(scene, index, plan, output_path, *, transparent_background=False):
+        if transparent_background is not True:
+            raise AssertionError("Catalogued vector plates must use transparent output.")
+        target = Path(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image = Image.new("RGBA", (1024, 1792), (0, 0, 0, 0))
+        image.putpixel((512, 896), (230, 180, 120, 255))
+        image.save(target, format="PNG")
+        return target
 
     def test_source_grounded_procedural_plan_passes_v3_contract(self):
         self.assertEqual(validate_director_plan(self.plan), [])
@@ -72,7 +90,15 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertEqual(project["visual_asset_policy"]["generated_scene_images"], 0)
             self.assertEqual(project["visual_asset_policy"]["generated_cutout_images"], 0)
             self.assertGreater(len(project["shot_asset_manifest"]), 0)
-            self.assertEqual(project["visual_asset_policy"]["catalog_image_layers"], len(project["shot_asset_manifest"]))
+            self.assertGreater(len(project["vector_plate_manifest"]), 0)
+            self.assertEqual(
+                project["visual_asset_policy"]["catalog_image_layers"],
+                len(project["shot_asset_manifest"]) + len(project["vector_plate_manifest"]),
+            )
+            self.assertEqual(
+                project["visual_asset_policy"]["local_vector_plate_layers"],
+                len(project["vector_plate_manifest"]),
+            )
             self.assertTrue(any(item["status"] == "staged" for item in project["visual_asset_selections"]))
 
             character = next(item for item in project["characters"] if item["id"] == "violin-prince")
@@ -94,7 +120,12 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
-                        self.assertTrue((root / image_asset["image_src"]).is_file(), image_asset["image_src"])
+                        image_path = root / image_asset["image_src"]
+                        self.assertTrue(image_path.is_file(), image_asset["image_src"])
+                        if "visual-plates/local-vector/" in image_asset["image_src"]:
+                            with Image.open(image_path) as plate:
+                                self.assertEqual(plate.mode, "RGBA")
+                                self.assertEqual(plate.getchannel("A").getextrema()[0], 0)
                     self.assertEqual(scene["director_camera"], source_shot["camera"])
                     expected_action = dict(source_shot["character_action"])
                     if source_shot.get("graphic_data"):
@@ -133,7 +164,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         )
         self.assertEqual(
             project["visual_asset_policy"]["catalog_image_layers"],
-            len(project["shot_asset_manifest"]),
+            len(project["shot_asset_manifest"]) + len(project["vector_plate_manifest"]),
         )
         self.assertEqual(project["diagnostics"]["rig_scope"], "none_motion_graphics_only")
         self.assertTrue(project["diagnostics"]["preview_only"])

@@ -24,7 +24,9 @@ WOOD = (156, 105, 61)
 WOOD_DARK = (78, 52, 37)
 
 
-def _background() -> Image.Image:
+def _background(transparent: bool = False) -> Image.Image:
+    if transparent:
+        return Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     image = Image.new("RGB", (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(image)
     for y in range(HEIGHT):
@@ -159,9 +161,9 @@ def _draw_violin(image: Image.Image, center=(512, 1050), scale=1.0, angle=0.0):
     image.alpha_composite(layer)
 
 
-def _macro():
+def _macro(transparent: bool = False):
     """A deliberate close crop of the violin's lower bout, bridge and four strings."""
-    image = _background()
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
     d.ellipse((100,240,924,1280), outline=(211,171,105,64), width=4)
     d.ellipse((155,300,869,1220), outline=(211,171,105,30), width=2)
@@ -175,9 +177,9 @@ def _macro():
     return image
 
 
-def _mechanism():
+def _mechanism(transparent: bool = False):
     """Show a violin soundboard in profile with four correctly oriented strings over one bridge."""
-    image = _background()
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
 
     # Upright violin top plate: the strings run along its length, bridge across its width.
@@ -252,8 +254,8 @@ def _mechanism():
     return image
 
 
-def _waveform():
-    image = _background()
+def _waveform(transparent: bool = False):
+    image = _background(transparent=transparent)
     _draw_violin(image, center=(495,1150), scale=.70, angle=18)
     d = ImageDraw.Draw(image, "RGBA")
     for row in range(6):
@@ -268,8 +270,8 @@ def _waveform():
     return image
 
 
-def _melody_map():
-    image = _background()
+def _melody_map(transparent: bool = False):
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
     for y in (570,640,710,780,850):
         d.line((90,y,930,y), fill=(*GOLD_LIGHT,80), width=3)
@@ -283,8 +285,8 @@ def _melody_map():
     return image
 
 
-def _comparison():
-    image = _background()
+def _comparison(transparent: bool = False):
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
     d.line((512,280,512,1470), fill=(*GOLD_LIGHT,90), width=3)
     d.ellipse((100,330,480,710), outline=(*TEAL_LIGHT,125), width=5)
@@ -302,8 +304,8 @@ def _comparison():
     return image
 
 
-def _cover():
-    image = _background()
+def _cover(transparent: bool = False):
+    image = _background(transparent=transparent)
     _draw_violin(image, center=(480,1180), scale=.89, angle=-18)
     d = ImageDraw.Draw(image, "RGBA")
     bow = _curve((145,480),(340,520),(680,1020),(890,1190),80)
@@ -387,9 +389,9 @@ def _draw_measurement_mic(draw: ImageDraw.ImageDraw, x: int, y: int, scale: floa
               fill=(*GOLD_LIGHT, 255), width=max(2, round(4*scale)))
 
 
-def _studio_macro():
+def _studio_macro(transparent: bool = False):
     """A listening-room overview: nearfield monitors, calibration mic and violin context."""
-    image = _background()
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
     # Acoustic wall panels and perspective floor.
     for x in (115, 335, 555, 775):
@@ -413,9 +415,9 @@ def _studio_macro():
     return image
 
 
-def _studio_measurement():
+def _studio_measurement(transparent: bool = False):
     """A conceptual calibration path with a mic, two monitors and an illustrative response curve."""
-    image = _background()
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
 
     # Response plot; no ticks or numeric values because no real-room measurement is supplied.
@@ -457,9 +459,9 @@ def _studio_measurement():
     return image
 
 
-def _studio_cover():
+def _studio_cover(transparent: bool = False):
     """A violin performance payoff placed inside the same treated listening room."""
-    image = _background()
+    image = _background(transparent=transparent)
     d = ImageDraw.Draw(image, "RGBA")
     _draw_studio_monitor(d, 80, 760, .58)
     _draw_studio_monitor(d, 770, 760, .58)
@@ -475,7 +477,7 @@ def _studio_cover():
 
 
 def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
-                 output_path: str | Path) -> Path:
+                 output_path: str | Path, *, transparent_background: bool = False) -> Path:
     """Render a reviewed visual mode from a closed set of deterministic local compositions."""
     del index  # Scene prompts are descriptive metadata, never executable input.
     if not isinstance(scene, dict):
@@ -491,14 +493,18 @@ def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
         "cover_performance": _studio_cover if profile == "studio_acoustics" else _cover,
     }
     renderer = renderers.get(mode)
+    if not isinstance(transparent_background, bool):
+        raise ValueError("transparent_background must be a boolean.")
     if renderer is None:
         raise ValueError(f"Unsupported local vector illustration mode: {mode or '[missing]'}")
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    image = renderer()
+    image = renderer(transparent=transparent_background)
     if image.size != (WIDTH, HEIGHT):
         raise ValueError(f"Unexpected illustration size: {image.size}")
     suffix = target.suffix.casefold()
+    if transparent_background and suffix in {".jpg", ".jpeg"}:
+        raise ValueError("Transparent local vector plates must be saved as PNG.")
     if suffix in {".jpg", ".jpeg"}:
         image.convert("RGB").save(target, format="JPEG", quality=93, optimize=True, progressive=True)
     elif suffix == ".png":

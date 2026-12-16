@@ -145,6 +145,52 @@ class LocalVectorIllustratorTests(unittest.TestCase):
                 self.assertEqual(image.size, (1024, 1792))
             self.assertEqual(target.name, "scene-bridge-detail.jpg")
 
+
+    def test_transparent_vector_plate_png_keeps_only_visible_artwork(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = illustrator.render_scene(
+                {"visual_mode": "mechanism_illustration"},
+                0,
+                {"topic": "Violin bridge and strings"},
+                Path(folder) / "mechanism-transparent.png",
+                transparent_background=True,
+            )
+            with Image.open(target) as image:
+                self.assertEqual(image.format, "PNG")
+                self.assertEqual(image.mode, "RGBA")
+                self.assertEqual(image.size, (1024, 1792))
+                alpha = image.getchannel("A")
+                self.assertEqual(alpha.getextrema()[0], 0)
+                self.assertGreater(alpha.getextrema()[1], 0)
+                self.assertIsNotNone(alpha.getbbox())
+
+    def test_all_catalogued_modes_render_transparent_vertical_png_plates(self):
+        for mode in sorted(illustrator.MODES):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                target = illustrator.render_scene(
+                    {"visual_mode": mode},
+                    0,
+                    {"topic": "Violin and music illustration"},
+                    Path(folder) / f"{mode}-transparent.png",
+                    transparent_background=True,
+                )
+                with Image.open(target) as image:
+                    self.assertEqual(image.mode, "RGBA")
+                    self.assertEqual(image.size, (1024, 1792))
+                    self.assertEqual(image.getchannel("A").getextrema()[0], 0)
+                    self.assertGreater(image.getchannel("A").getextrema()[1], 0)
+
+    def test_transparent_vector_plate_requires_png_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, "must be saved as PNG"):
+                illustrator.render_scene(
+                    {"visual_mode": "mechanism_illustration"},
+                    0,
+                    {},
+                    Path(folder) / "mechanism-transparent.jpg",
+                    transparent_background=True,
+                )
+
     def test_unknown_scene_mode_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, "Unsupported local vector illustration mode"):
