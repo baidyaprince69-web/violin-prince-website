@@ -7,14 +7,19 @@ requested) the existing articulated Violin Prince presenter rig.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+
 from character_presenter import attach_violin_prince_presenter
 from illustration_asset_factory import prepare_character_assets
 from mint_asset_library import VisualAssetDownloadError, stage_mint_cc0_image
+from local_vector_illustrator import MODES as LOCAL_VECTOR_MODES, RENDERER_VERSION as LOCAL_VECTOR_RENDERER_VERSION, render_scene as render_local_vector_scene
 from visual_asset_picker import load_catalog, pick_visual_assets
 from master_creative_director import (
     DirectorPlanError,
@@ -24,6 +29,85 @@ from master_creative_director import (
 
 class ProceduralDirectorError(RuntimeError):
     """Raised when a procedural Director plan cannot become a Motion project."""
+
+
+class VisualPlateRenderError(RuntimeError):
+    """Raised when a catalogued local visual plate cannot be staged safely."""
+
+
+LOCAL_VECTOR_SOURCE_PATH = "autopilot/engine/local_vector_illustrator.py"
+
+
+def stage_local_vector_plate(
+    asset_id: str,
+    source: dict[str, Any],
+    director_plan: dict[str, Any],
+    project_dir: str | Path,
+) -> dict[str, Any]:
+    """Render one catalogued original vector plate as a transparent, local PNG."""
+    if not re.fullmatch(r"plate\\.[a-z0-9]+(?:[.-][a-z0-9]+)*", str(asset_id or "")):
+        raise VisualPlateRenderError("Local vector plate asset ID is not a catalogued plate ID.")
+    if not isinstance(source, dict) or source.get("kind") != "local_vector_mode":
+        raise VisualPlateRenderError("Selected visual plate does not declare a local vector source.")
+    if source.get("path") != LOCAL_VECTOR_SOURCE_PATH:
+        raise VisualPlateRenderError("Selected visual plate source path is not allow-listed.")
+    visual_mode = str(source.get("visual_mode") or "").strip().casefold()
+    if visual_mode not in LOCAL_VECTOR_MODES:
+        raise VisualPlateRenderError("Selected visual plate mode is not supported by the local illustrator.")
+
+    filename = asset_id.replace(".", "-") + ".png"
+    relative_path = Path("assets") / "visual-plates" / "local-vector" / filename
+    root = Path(project_dir).expanduser().resolve()
+    target = (root / relative_path).resolve()
+    if root not in target.parents:
+        raise VisualPlateRenderError("Local vector plate path escapes the render project.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    if not target.is_file():
+        try:
+            render_local_vector_scene(
+                {"visual_mode": visual_mode},
+                0,
+                director_plan,
+                target,
+                transparent_background=True,
+            )
+        except Exception as exc:
+            raise VisualPlateRenderError(
+                f"Local vector plate {asset_id} could not be rendered: {exc}"
+            ) from exc
+
+    try:
+        with Image.open(target) as image:
+            image.load()
+            if image.format != "PNG" or image.mode != "RGBA" or image.size != (1024, 1792):
+                raise VisualPlateRenderError(
+                    f"Local vector plate {asset_id} must be a 1024x1792 RGBA PNG."
+                )
+            alpha = image.getchannel("A")
+            alpha_min, alpha_max = alpha.getextrema()
+            if alpha_min != 0 or alpha_max <= 0 or alpha.getbbox() is None:
+                raise VisualPlateRenderError(
+                    f"Local vector plate {asset_id} must contain visible artwork on a transparent background."
+                )
+    except VisualPlateRenderError:
+        raise
+    except Exception as exc:
+        raise VisualPlateRenderError(
+            f"Local vector plate {asset_id} is not a readable PNG."
+        ) from exc
+
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    return {
+        "relative_path": relative_path.as_posix(),
+        "absolute_path": target,
+        "sha256": digest,
+        "width": 1024,
+        "height": 1792,
+        "visual_mode": visual_mode,
+        "renderer_version": LOCAL_VECTOR_RENDERER_VERSION,
+        "license": "original_repository",
+    }
 
 
 TRANSITION_SECONDS = 0.36
@@ -80,6 +164,7 @@ def build_procedural_director_project(
     scenes: list[dict[str, Any]] = []
     transition_summary: list[dict[str, Any]] = []
     shot_asset_manifest: list[dict[str, Any]] = []
+    vector_plate_manifest: list[dict[str, Any]] = []
     asset_selection_reports: list[dict[str, Any]] = []
     try:
         visual_catalog = load_catalog()
@@ -181,6 +266,11 @@ def build_procedural_director_project(
             ) from exc
 
         image_objects: list[dict[str, Any]] = []
+        selected_plate = next((
+            item for item in asset_selection.get("selected_assets", [])
+            if item.get("type") == "visual_plate"
+            and item.get("render_binding", {}).get("source", {}).get("kind") == "local_vector_mode"
+        ), None)
         selected_image = next((
             item for item in asset_selection.get("selected_assets", [])
             if item.get("render_binding", {}).get("source", {}).get("kind") == "mint_cc0_image"
@@ -194,7 +284,52 @@ def build_procedural_director_project(
             ],
             "asset_gaps": list(asset_selection.get("asset_gaps") or []),
             "staged_asset_id": None,
+            "staged_vector_plate_id": None,
         }
+        if selected_plate:
+            asset_id = str(selected_plate["asset_id"])
+            plate_source = dict(selected_plate["render_binding"]["source"])
+            try:
+                staged_plate = stage_local_vector_plate(
+                    asset_id,
+                    plate_source,
+                    director_plan,
+                    root,
+                )
+                visible_presenter = action.get("visible") is True and not graphics_only
+                image_objects.append({
+                    "id": "plate-" + asset_id.replace(".", "-"),
+                    "image_src": staged_plate["relative_path"],
+                    "x": 0.72 if visible_presenter else 0.50,
+                    "y": 0.52,
+                    "size": 200 if visible_presenter else 250,
+                    "motion": "float",
+                    "period_seconds": 8.4,
+                    "amplitude": 4,
+                    "depth_plane": "midground",
+                })
+                previous_asset_ids.append(asset_id)
+                selection_record["staged_vector_plate_id"] = asset_id
+                selection_record["vector_plate_status"] = "staged"
+                selection_record["status"] = "staged"
+                vector_plate_manifest.append({
+                    "shot_id": str(shot["id"]),
+                    "asset_id": asset_id,
+                    "name": str(selected_plate.get("name") or ""),
+                    "relative_path": staged_plate["relative_path"],
+                    "sha256": staged_plate["sha256"],
+                    "width": staged_plate["width"],
+                    "height": staged_plate["height"],
+                    "visual_mode": staged_plate["visual_mode"],
+                    "renderer_version": staged_plate["renderer_version"],
+                    "license": "original_repository",
+                })
+            except VisualPlateRenderError as exc:
+                # The authored stagecraft scene remains renderable when an optional
+                # local illustration layer cannot be staged.
+                selection_record["vector_plate_status"] = "render_unavailable"
+                selection_record["vector_plate_warning"] = str(exc)
+
         if selected_image:
             asset_id = str(selected_image["asset_id"])
             image_source = dict(selected_image["render_binding"]["image_asset_source"])
@@ -329,6 +464,7 @@ def build_procedural_director_project(
             )
 
     concept = dict(director_plan["visual_concept"])
+    catalog_image_layer_count = len(shot_asset_manifest) + len(vector_plate_manifest)
     project = {
         "schema_version": 4,
         "title": str(director_plan.get("title") or "Violin Prince — Procedural Master Director"),
@@ -349,16 +485,19 @@ def build_procedural_director_project(
         "scenes": scenes,
         "characters": characters,
         "shot_asset_manifest": shot_asset_manifest,
+        "vector_plate_manifest": vector_plate_manifest,
         "visual_asset_selections": asset_selection_reports,
         "visual_asset_policy": {
             "mode": (
-                "procedural_vectors_and_catalog_images_only" if graphics_only and shot_asset_manifest
+                "procedural_vectors_and_catalog_images_only" if graphics_only and catalog_image_layer_count
                 else "procedural_vectors_only" if graphics_only
-                else "procedural_vectors_catalog_images_and_articulated_rig" if shot_asset_manifest
+                else "procedural_vectors_catalog_images_and_articulated_rig" if catalog_image_layer_count
                 else "procedural_vectors_and_articulated_rig"
             ),
-            "catalog_image_layers": len(shot_asset_manifest),
-            "catalog_image_source": "Mint CC0 1.0 Universal",
+            "catalog_image_layers": catalog_image_layer_count,
+            "mint_cc0_image_layers": len(shot_asset_manifest),
+            "local_vector_plate_layers": len(vector_plate_manifest),
+            "catalog_image_source": "Mint CC0 1.0 Universal and original local vector plates",
             "generated_scene_images": 0,
             "generated_cutout_images": 0,
             "static_image_fallback_allowed": False,
@@ -393,9 +532,9 @@ def build_procedural_director_project(
     )
     (root / "README.txt").write_text(
         "Procedural Master Director " + project_scope + " project. Environments and authored props are "
-        "live SVG Motion elements; any selected Mint CC0 instrument cutouts are checksum-verified, "
-        "staged as separate seekable image layers and recorded in shot_asset_manifest. No generated "
-        "scene plates are used; publication remains controlled by the external verified production "
+        "live SVG Motion elements; selected original local vector plates are rendered as transparent PNG "
+        "layers and selected Mint CC0 instrument cutouts are checksum-verified. Both are staged as "
+        "separate seekable image layers with provenance manifests; publication remains controlled by the external verified production "
         "and uploader gates. " + rig_description + "\n",
         encoding="utf-8",
     )
