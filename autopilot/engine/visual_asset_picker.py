@@ -199,6 +199,9 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
             raise VisualAssetCatalogError(f"Asset {asset_id} must belong to at least one visual library.")
         if any(value not in library_by_id for value in memberships):
             raise VisualAssetCatalogError(f"Asset {asset_id} references an unknown visual library.")
+        for library_id in memberships:
+            if asset_id not in library_by_id[library_id]["asset_ids"]:
+                raise VisualAssetCatalogError(f"Library membership mismatch for {asset_id} in {library_id}.")
 
     contracts = catalog.get("engine_contracts")
     if not isinstance(contracts, dict):
