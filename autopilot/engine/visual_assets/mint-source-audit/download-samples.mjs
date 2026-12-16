@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const pageUrl = "https://mint.gg/free-3d-models/png/collection/music-and-audio";
@@ -50,6 +51,7 @@ for (const slug of samples) {
   if (width !== 1200 || height !== 1200) throw new Error(`Mint PNG ${slug} expected 1200x1200, got ${width}x${height}`);
   if (![4, 6].includes(colorType)) throw new Error(`Mint PNG ${slug} does not declare an alpha-capable color type (type ${colorType})`);
   const filename = `${slug}.png`;
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
   await writeFile(path.join(outDir, filename), bytes);
   records.push({
     slug,
@@ -59,6 +61,7 @@ for (const slug of samples) {
     license: "CC0 1.0 Universal (as stated by Mint collection/model page)",
     file: filename,
     bytes: bytes.length,
+    sha256,
     width,
     height,
     bit_depth: bitDepth,
