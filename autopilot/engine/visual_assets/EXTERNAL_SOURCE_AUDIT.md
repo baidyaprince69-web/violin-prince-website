@@ -186,3 +186,65 @@ No new assets or runtime dependencies have been downloaded or installed as part 
 ## 11. Current task boundary
 
 The current work remains source discovery and documentation. No GLB, PNG, SVG, Lottie, character model, animation clip, new dependency, or renderer integration has been added to the production repository. The next implementation decision should be made only after the selected transparent PNG and Flair frame-output paths are inspected with exact files and test frames. Do not change daily publishing, upload scheduling, private voice, or the existing character identity during these evaluations.
+
+
+## 12. Renderer handoff clarified from the production code (2026-12-16)
+
+The code inspection confirms that the earlier statement "the current procedural Director route does not accept arbitrary image layers" needs a more precise distinction:
+
+### Existing layered-image path can already take transparent PNG assets
+
+`autopilot/engine/director_shot_renderer.py` exposes:
+
+`build_director_hyperframes_project(director_plan, image_paths, project_dir, layer_assets=...)`
+
+The existing contract:
+- one opaque full-frame background is supplied per shot;
+- transparent PNG subject, foreground and graphic layers are supplied via `layer_assets`, keyed by shot ID and layer ID;
+- the layer map must contain exactly the planned non-background layers;
+- image files are checked through Pillow for supported format, dimensions, alpha properties and duplicate content;
+- staged media metadata includes SHA-256, width, height, format, alpha and file size;
+- each layer is copied into the HyperFrames project and receives its own planned Motion treatment.
+
+Therefore, **Mint CC0 transparent PNGs are compatible with the existing legacy layered-image renderer's asset format**. They do not require a new renderer just to be staged as a transparent visual layer.
+
+### Current procedural v3 route explicitly refuses those layers
+
+`autopilot/engine/hyperframes_pipeline.py` checks `director_plan.render_mode`:
+- `layered_images` calls the existing layer renderer with `shot_images` and `layer_assets`;
+- `procedural_2d` explicitly refuses non-empty `shot_images` or `layer_assets` with: "Procedural Director mode refuses generated scene plates or cutout image layers."
+
+Procedural v3 instead builds its environments and objects as independent vector/Motion elements and uses the articulated presenter rig.
+
+### Integration decision
+
+Do **not** switch production videos back to legacy layered-image rendering merely to use a downloaded PNG pack. Do **not** weaken the procedural v3 fail-closed check.
+
+The next safe implementation should be one of:
+1. a picker output/asset adapter that stages selected transparent PNGs only for a separately validated `layered_images`/manual-preview route; or
+2. a narrowly scoped procedural-v3 image-layer feature that explicitly models an external PNG as a deterministic scene object (position, scale, opacity, z-order and time-based motion), with validation and CI tests.
+
+The second route is the desired long-term choice if external cutouts materially improve the cinematic v3 videos. It must be added without changing the character rig, publishing workflow, or daily upload schedule.
+
+## 13. Mint source correction and current exact inventory
+
+Use the canonical [Mint Music and Audio transparent PNG collection](https://mint.gg/free-3d-models/png/collection/music-and-audio), not similarly named overlapping category collections. Its current index lists **33 total cutouts: 23 musical instruments + 10 electronics/audio objects**.
+
+The 23 instruments are: Acoustic Guitar, Banjo, Bass Guitar, Cello, Clarinet, Concert Harp, Conga Drum, Djembe Drum, Drum Kit, Electric Guitar, Grand Piano, Harmonica, Mandolin, Marimba, Snare Drum, Synthesizer Keyboard, Timpani Kettle Drum, Trombone, Trumpet, Ukulele, Upright Piano, Violin, Xylophone.
+
+The 10 electronics/audio objects are: Audio Cassette Tape, Bookshelf Speaker, DJ Controller, Guitar Amplifier, Portable Speaker, Smart Speaker, Studio Condenser Microphone, Turntable Record Player, Vintage Wooden Radio and Retro Boombox.
+
+A similarly named Mint category and a concert-gear subcollection have different counts. Keep those model records distinct in the eventual manifest; do not merge them by name without source IDs.
+
+Mint also lists a separate CC0 model called [Violinist Character](https://mint.gg/free-3d-models/violinist-character). It is not to be used as the Violin Prince presenter, and no generic or downloaded character should replace the approved identity. Its existence is only a source-discovery note.
+
+### Outstanding binary validation
+
+No Mint PNG has yet been downloaded into this repository or validated by the project's own Pillow/HyperFrames runner. The collection page documents 1200 × 1200 true-alpha PNGs and CC0 1.0, but our next source gate remains:
+- resolve the direct Download PNG URL for each individual chosen model;
+- download a small representative sample in a separate non-publishing Actions job;
+- validate PNG signature, dimensions, alpha channel and non-empty non-white foreground bounds;
+- produce a contact-sheet preview and source manifest in the workflow artifact;
+- approve a coherent visual subset before importing any binaries or connecting the picker.
+
+The source page and individual model page remain the authority for the current licence and downloaded-file identity.
