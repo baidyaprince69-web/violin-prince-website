@@ -11,8 +11,24 @@ sys.path.insert(0, str(ENGINE))
 
 from visual_asset_placer import smart_place_visual_assets  # noqa: E402
 
+SPIKE_ROOT = Path(__file__).resolve().parent
+LIBRARY_PATH = SPIKE_ROOT / "character-library.json"
+
 
 def main() -> None:
+    library = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
+    fixture_ids = library.get("preview_fixture_ids")
+    if not isinstance(fixture_ids, list) or len(fixture_ids) != 1:
+        raise SystemExit("The 3D fixture layout expects exactly one registered technical model.")
+    fixture_id = fixture_ids[0]
+    character_ids = {
+        entry.get("id")
+        for entry in library.get("characters", [])
+        if isinstance(entry, dict)
+    }
+    if fixture_id not in character_ids:
+        raise SystemExit("The preview fixture id is missing from the Character Library manifest.")
+
     result = smart_place_visual_assets(
         [
             {
@@ -47,6 +63,7 @@ def main() -> None:
         gesture, phase = gesture_by_id[placement["asset_id"]]
         actors.append({
             "id": placement["asset_id"],
+            "character_id": fixture_id,
             "x": placement["x"],
             "y": placement["y"],
             "width_fraction": placement["width_fraction"],
@@ -64,7 +81,7 @@ def main() -> None:
         "actors": actors,
         "diagnostics": result["diagnostics"],
     }
-    destination = Path(__file__).resolve().parent / "layout.json"
+    destination = SPIKE_ROOT / "layout.json"
     destination.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(f"Generated {len(actors)} presenter-safe 3D character placements: {destination}")
 

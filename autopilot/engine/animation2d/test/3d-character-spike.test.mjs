@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { sampleSupportingPose } from "../3d-character-spike/rig-pose.mjs";
+import { validateCharacterLibraryManifest } from "../3d-character-spike/src/character-library.mjs";
 
 const root = new URL("../3d-character-spike/", import.meta.url);
 const assetPath = fileURLToPath(new URL("assets/quaternius-superhero-male.glb", root));
 const licensePath = fileURLToPath(new URL("assets/QUATERNIUS-LICENSE.txt", root));
 const sourcePath = fileURLToPath(new URL("SOURCE.md", root));
+const manifestPath = fileURLToPath(new URL("character-library.json", root));
 const layoutPath = fileURLToPath(new URL("layout.json", root));
 
 function parseGlb(bytes) {
@@ -21,7 +23,53 @@ function parseGlb(bytes) {
   return JSON.parse(bytes.toString("utf8", 20, 20 + jsonLength));
 }
 
-test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", () => {
+function countTriangles(gltf) {
+  return gltf.meshes.reduce((total, mesh) => total + mesh.primitives.reduce((meshTotal, primitive) => {
+    assert.equal(primitive.mode ?? 4, 4, "the current adapter expects triangle primitives");
+    const accessor = primitive.indices === undefined
+      ? gltf.accessors[primitive.attributes.POSITION]
+      : gltf.accessors[primitive.indices];
+    assert.ok(accessor && Number.isSafeInteger(accessor.count), "triangle geometry needs a valid accessor");
+    return meshTotal + Math.floor(accessor.count / 3);
+  }, 0), 0);
+}
+
+test("3D Character Library manifest is explicit, locally pinned and fail-closed", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const library = validateCharacterLibraryManifest(manifest);
+  assert.equal(library.charactersById.size, 1);
+  assert.equal(library.rigProfilesById.size, 1);
+
+  const fixtureId = manifest.preview_fixture_ids[0];
+  const fixture = library.charactersById.get(fixtureId);
+  assert.equal(fixture.status, "technical_fixture");
+  assert.equal(fixture.role, "fixture");
+  assert.equal(fixture.production_selectable, false);
+  assert.equal(fixture.license.id, "CC0-1.0");
+  assert.equal(fixture.source.git_blob_sha1, "b3fd79533fdb9fcedd077744f7e120920eb6cc97");
+
+  const duplicate = structuredClone(manifest);
+  duplicate.characters.push(structuredClone(duplicate.characters[0]));
+  assert.throws(() => validateCharacterLibraryManifest(duplicate), /duplicate character id/);
+
+  const traversal = structuredClone(manifest);
+  traversal.characters[0].file = "assets/../../outside.glb";
+  assert.throws(() => validateCharacterLibraryManifest(traversal), /approved local GLB path/);
+
+  const presenter = structuredClone(manifest);
+  presenter.characters[0].role = "presenter";
+  assert.throws(() => validateCharacterLibraryManifest(presenter), /presenter rig is separate/);
+
+  const premature = structuredClone(manifest);
+  premature.characters[0].production_selectable = true;
+  assert.throws(() => validateCharacterLibraryManifest(premature), /technical fixtures cannot be assigned/);
+
+  const missingProvenance = structuredClone(manifest);
+  missingProvenance.characters[0].source.git_blob_sha1 = "";
+  assert.throws(() => validateCharacterLibraryManifest(missingProvenance), /incomplete source provenance/);
+});
+
+test("Quaternius rig fixture meets the manifest's GLB, rig and performance budgets", () => {
   const bytes = readFileSync(assetPath);
   const gitBlobSha = createHash("sha1")
     .update(Buffer.from("blob " + bytes.length + "\0"))
@@ -41,10 +89,24 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
   assert.ok(!gltf.buffers?.some(buffer => buffer.uri), "GLB must not require external buffers");
   assert.ok(!gltf.images?.some(image => image.uri), "GLB must not require external images");
 
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const library = validateCharacterLibraryManifest(manifest);
+  const fixture = library.charactersById.get(manifest.preview_fixture_ids[0]);
+  const budget = library.performanceBudget;
+  assert.equal(fixture.metrics.bytes, bytes.length);
+  assert.equal(fixture.metrics.meshes, gltf.meshes.length);
+  assert.equal(fixture.metrics.materials, gltf.materials.length);
+  assert.equal(fixture.metrics.skins, gltf.skins.length);
+  assert.equal(fixture.metrics.joints, gltf.skins[0].joints.length);
+  assert.ok(countTriangles(gltf) <= budget.max_triangles_per_character,
+    "fixture must stay inside the per-character triangle budget");
+  assert.ok(countTriangles(gltf) > 0);
+
   const nodeNames = new Set(gltf.nodes.map(node => node.name).filter(Boolean));
-  for (const name of [
-    "spine_02", "Head", "upperarm_l", "lowerarm_l", "upperarm_r", "lowerarm_r"
-  ]) assert.ok(nodeNames.has(name), "missing rig bone: " + name);
+  const profile = library.rigProfilesById.get(fixture.rig_profile_id);
+  for (const name of profile.required_bones) {
+    assert.ok(nodeNames.has(name), "missing rig bone: " + name);
+  }
 
   const license = readFileSync(licensePath, "utf8");
   const source = readFileSync(sourcePath, "utf8");
@@ -53,7 +115,7 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
   assert.match(source, /production Character Library/i);
 });
 
-test("3D preview consumes two full-body placements from the presenter-safe smart placer", () => {
+test("3D preview consumes manifest-backed full-body placements from the presenter-safe smart placer", () => {
   // Generate the fixture from the actual Python placer in every workflow.
   // This keeps the Autopilot and presenter-review test paths self-contained.
   const layoutScript = fileURLToPath(new URL("../3d-character-spike/prepare_layout.py", import.meta.url));
@@ -63,18 +125,18 @@ test("3D preview consumes two full-body placements from the presenter-safe smart
     stdio: "pipe"
   });
   const layout = JSON.parse(readFileSync(layoutPath, "utf8"));
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const library = validateCharacterLibraryManifest(manifest);
   assert.equal(layout.schema_version, 1);
   assert.deepEqual(layout.canvas, { width: 720, height: 1280 });
   assert.equal(layout.presenter_reserved, true);
   assert.equal(layout.diagnostics?.collision_free, true);
   assert.equal(layout.actors?.length, 2);
-  assert.deepEqual(
-    layout.actors.map(actor => actor.id),
-    ["character3d.listener", "character3d.explainer"]
-  );
 
   const boxes = [];
   for (const actor of layout.actors) {
+    assert.ok(library.charactersById.has(actor.character_id),
+      "every actor must resolve to a registered Character Library entry");
     assert.ok(actor.x >= 0 && actor.x <= 1);
     assert.ok(actor.y >= 0 && actor.y <= 1);
     assert.ok(actor.width_fraction > 0 && actor.height_fraction > 0);

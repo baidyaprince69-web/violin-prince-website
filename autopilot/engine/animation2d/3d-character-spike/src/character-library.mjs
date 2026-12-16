@@ -1,0 +1,175 @@
+const CHARACTER_ID = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
+const LOCAL_GLB_PATH = /^assets\/[a-z0-9]+(?:-[a-z0-9]+)*\.glb$/;
+const SHA1 = /^[a-f0-9]{40}$/;
+const ROLES = new Set(["fixture", "generic_supporting", "scientist", "educator", "musician"]);
+const STATUSES = new Set(["technical_fixture", "candidate", "reviewed"]);
+const REQUIRED_POSE_KEYS = [
+  "spine_02",
+  "Head",
+  "upperarm_l",
+  "lowerarm_l",
+  "upperarm_r",
+  "lowerarm_r"
+];
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function fail(message) {
+  throw new TypeError("Invalid 3D Character Library manifest: " + message);
+}
+
+export function validateCharacterLibraryManifest(manifest) {
+  if (!isRecord(manifest) || manifest.schema_version !== 1) {
+    fail("schema_version must be 1.");
+  }
+  if (!isRecord(manifest.performance_budget)) {
+    fail("performance_budget is required.");
+  }
+  const budget = manifest.performance_budget;
+  for (const key of [
+    "max_glb_bytes",
+    "max_triangles_per_character",
+    "max_meshes_per_character",
+    "max_joints_per_character"
+  ]) {
+    if (!Number.isSafeInteger(budget[key]) || budget[key] <= 0) {
+      fail("performance_budget." + key + " must be a positive integer.");
+    }
+  }
+  if (!isRecord(manifest.rig_profiles) || !Object.keys(manifest.rig_profiles).length) {
+    fail("at least one rig profile is required.");
+  }
+
+  const rigProfilesById = new Map();
+  for (const [profileId, profile] of Object.entries(manifest.rig_profiles)) {
+    if (!CHARACTER_ID.test(profileId) || !isRecord(profile)) {
+      fail("rig profile identifiers and values must be valid.");
+    }
+    if (profile.pose_adapter !== "supporting_pose_v1") {
+      fail("unsupported pose adapter for rig profile " + profileId + ".");
+    }
+    if (!Array.isArray(profile.required_bones) || profile.required_bones.length < 6) {
+      fail("rig profile " + profileId + " must define its required bones.");
+    }
+    if (
+      profile.required_bones.some(name => typeof name !== "string" || !name.trim()) ||
+      new Set(profile.required_bones).size !== profile.required_bones.length
+    ) {
+      fail("rig profile " + profileId + " has invalid or duplicate required bones.");
+    }
+    if (!isRecord(profile.pose_bone_map)) {
+      fail("rig profile " + profileId + " must map pose bones.");
+    }
+    for (const poseKey of REQUIRED_POSE_KEYS) {
+      const boneName = profile.pose_bone_map[poseKey];
+      if (
+        typeof boneName !== "string" ||
+        !boneName.trim() ||
+        !profile.required_bones.includes(boneName)
+      ) {
+        fail("rig profile " + profileId + " does not map pose bone " + poseKey + ".");
+      }
+    }
+    rigProfilesById.set(profileId, profile);
+  }
+
+  if (!Array.isArray(manifest.characters) || manifest.characters.length < 1) {
+    fail("characters must be a non-empty array.");
+  }
+  const charactersById = new Map();
+  for (const character of manifest.characters) {
+    if (!isRecord(character)) fail("each character entry must be an object.");
+    const id = character.id;
+    if (typeof id !== "string" || !CHARACTER_ID.test(id)) {
+      fail("each character must have a stable lowercase id.");
+    }
+    if (charactersById.has(id)) fail("duplicate character id " + id + ".");
+    if (typeof character.label !== "string" || !character.label.trim()) {
+      fail("character " + id + " must have a label.");
+    }
+    if (!ROLES.has(character.role) || character.role === "presenter") {
+      fail("character " + id + " has an unsupported role; the presenter rig is separate.");
+    }
+    if (!STATUSES.has(character.status)) {
+      fail("character " + id + " has an unsupported review status.");
+    }
+    if (typeof character.file !== "string" || !LOCAL_GLB_PATH.test(character.file)) {
+      fail("character " + id + " must use an approved local GLB path.");
+    }
+    if (!rigProfilesById.has(character.rig_profile_id)) {
+      fail("character " + id + " references an unknown rig profile.");
+    }
+    if (!Array.isArray(character.tags) || character.tags.length < 1 ||
+        character.tags.some(tag => typeof tag !== "string" || !tag.trim())) {
+      fail("character " + id + " must declare semantic tags.");
+    }
+    if (!isRecord(character.metrics)) fail("character " + id + " must declare metrics.");
+    const metrics = character.metrics;
+    for (const key of ["bytes", "meshes", "materials", "skins", "joints"]) {
+      if (!Number.isSafeInteger(metrics[key]) || metrics[key] < 0) {
+        fail("character " + id + " has an invalid " + key + " metric.");
+      }
+    }
+    if (
+      metrics.bytes > budget.max_glb_bytes ||
+      metrics.meshes > budget.max_meshes_per_character ||
+      metrics.joints < 1 ||
+      metrics.joints > budget.max_joints_per_character ||
+      metrics.skins < 1
+    ) {
+      fail("character " + id + " exceeds the approved file, mesh or rig budget.");
+    }
+    if (!isRecord(character.source) ||
+        typeof character.source.creator !== "string" ||
+        typeof character.source.url !== "string" ||
+        !character.source.url.startsWith("https://") ||
+        !SHA1.test(String(character.source.git_blob_sha1 || ""))) {
+      fail("character " + id + " has incomplete source provenance.");
+    }
+    if (!isRecord(character.license) ||
+        character.license.id !== "CC0-1.0" ||
+        character.license.status !== "verified" ||
+        typeof character.license.url !== "string" ||
+        !character.license.url.startsWith("https://") ||
+        typeof character.license.evidence_file !== "string" ||
+        !/^assets\/[a-z0-9-]+\.txt$/.test(character.license.evidence_file)) {
+      fail("character " + id + " lacks a verified CC0 provenance record.");
+    }
+    if (character.previewable !== true) {
+      fail("character " + id + " must be explicitly enabled for isolated preview.");
+    }
+    if (character.status === "technical_fixture") {
+      if (character.role !== "fixture" || character.production_selectable !== false) {
+        fail("technical fixtures cannot be assigned a production role.");
+      }
+    } else if (character.status === "candidate") {
+      if (character.role === "fixture" || character.production_selectable !== false) {
+        fail("candidate characters must remain non-production.");
+      }
+    } else if (
+      character.role === "fixture" ||
+      character.production_selectable !== true ||
+      !isRecord(character.visual_review) ||
+      character.visual_review.approved !== true ||
+      typeof character.visual_review.reference !== "string" ||
+      !character.visual_review.reference.trim()
+    ) {
+      fail("reviewed characters need an approved visual review before production selection.");
+    }
+    charactersById.set(id, character);
+  }
+
+  if (!Array.isArray(manifest.preview_fixture_ids) || manifest.preview_fixture_ids.length < 1) {
+    fail("preview_fixture_ids must list at least one technical fixture.");
+  }
+  for (const id of manifest.preview_fixture_ids) {
+    const entry = charactersById.get(id);
+    if (!entry || entry.status !== "technical_fixture" || entry.role !== "fixture") {
+      fail("preview_fixture_ids may contain only registered technical fixtures.");
+    }
+  }
+
+  return { charactersById, rigProfilesById, performanceBudget: budget };
+}

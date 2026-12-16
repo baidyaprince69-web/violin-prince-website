@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "library_id": "violin-prince-supporting-characters-3d",
+  "performance_budget": {
+    "max_glb_bytes": 4194304,
+    "max_triangles_per_character": 40000,
+    "max_meshes_per_character": 8,
+    "max_joints_per_character": 96
+  },
+  "rig_profiles": {
+    "quaternius-supporting-v1": {
+      "pose_adapter": "supporting_pose_v1",
+      "required_bones": [
+        "spine_02",
+        "Head",
+        "upperarm_l",
+        "lowerarm_l",
+        "upperarm_r",
+        "lowerarm_r"
+      ],
+      "pose_bone_map": {
+        "spine_02": "spine_02",
+        "Head": "Head",
+        "upperarm_l": "upperarm_l",
+        "lowerarm_l": "lowerarm_l",
+        "upperarm_r": "upperarm_r",
+        "lowerarm_r": "lowerarm_r"
+      }
+    }
+  },
+  "preview_fixture_ids": [
+    "quaternius.superhero-male.fixture"
+  ],
+  "characters": [
+    {
+      "id": "quaternius.superhero-male.fixture",
+      "label": "Quaternius Standard Male — Technical Fixture",
+      "role": "fixture",
+      "status": "technical_fixture",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/quaternius-superhero-male.glb",
+      "rig_profile_id": "quaternius-supporting-v1",
+      "tags": [
+        "humanoid",
+        "skinned-mesh",
+        "technical-fixture"
+      ],
+      "metrics": {
+        "bytes": 741320,
+        "meshes": 3,
+        "materials": 1,
+        "skins": 1,
+        "joints": 65
+      },
+      "source": {
+        "creator": "Quaternius",
+        "pack": "Universal Base Characters — Standard",
+        "url": "https://quaternius.itch.io/universal-base-characters",
+        "file": "Superhero_Male_FullBody",
+        "git_blob_sha1": "b3fd79533fdb9fcedd077744f7e120920eb6cc97"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/QUATERNIUS-LICENSE.txt"
+      }
+    }
+  ]
+}

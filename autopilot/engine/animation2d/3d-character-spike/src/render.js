@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { sampleSupportingPose } from "../rig-pose.mjs";
+import { validateCharacterLibraryManifest } from "./character-library.mjs";
 
 const READY_KEY = "vp-3d-character-spike";
-const REQUIRED_BONES = ["spine_02", "Head", "upperarm_l", "lowerarm_l", "upperarm_r", "lowerarm_r"];
 const root = document.getElementById("root");
 const canvas = document.getElementById("character-canvas");
 if (!root || !canvas) throw new Error("3D character spike root/canvas is missing.");
@@ -59,6 +59,7 @@ rimLight.position.set(4, 3, -4);
 scene.add(rimLight);
 
 const loader = new GLTFLoader();
+const modelCache = new Map();
 const actors = [];
 let shownTime = null;
 
@@ -72,6 +73,9 @@ function validatePlacement(placement) {
   ].filter(value => value !== undefined);
   if (values.some(value => !Number.isFinite(Number(value)))) {
     throw new TypeError("The smart placer returned non-finite 3D character coordinates.");
+  }
+  if (typeof placement?.character_id !== "string" || !placement.character_id.trim()) {
+    throw new TypeError("Every 3D actor placement must reference a Character Library id.");
   }
   const x = Number(placement.x);
   const y = Number(placement.y);
@@ -89,11 +93,14 @@ function validatePlacement(placement) {
   return { x, y, width_fraction: actorWidth, height_fraction: actorHeight };
 }
 
-function applyPoseToBones(bones, rest, timeSeconds, phase, gesture) {
+function applyPoseToBones(bones, rest, rigProfile, timeSeconds, phase, gesture) {
   const sampled = sampleSupportingPose(timeSeconds, phase, gesture);
-  for (const [name, angles] of Object.entries(sampled)) {
-    const bone = bones.get(name);
-    const base = rest.get(name);
+  for (const [poseKey, angles] of Object.entries(sampled)) {
+    const bone = bones.get(poseKey);
+    const base = rest.get(poseKey);
+    if (!bone || !base) {
+      throw new Error("The selected rig profile is missing pose bone: " + poseKey);
+    }
     const offset = new THREE.Quaternion().setFromEuler(
       new THREE.Euler(angles[0], angles[1], angles[2], "XYZ")
     );
@@ -101,7 +108,7 @@ function applyPoseToBones(bones, rest, timeSeconds, phase, gesture) {
   }
 }
 
-function makeActor(gltf, placement) {
+function makeActor(gltf, placement, rigProfile) {
   const safePlacement = validatePlacement(placement);
   const phase = Number(placement.phase || 0);
   const gesture = String(placement.gesture || "listening");
@@ -111,18 +118,18 @@ function makeActor(gltf, placement) {
 
   const bones = new Map();
   const rest = new Map();
-  for (const name of REQUIRED_BONES) {
-    const bone = model.getObjectByName(name);
+  for (const [poseKey, boneName] of Object.entries(rigProfile.pose_bone_map)) {
+    const bone = model.getObjectByName(boneName);
     if (!bone || bone.isBone !== true) {
-      throw new Error("The imported character is missing required rig bone: " + name);
+      throw new Error("The imported character is missing rig bone " + boneName + " for pose " + poseKey);
     }
-    bones.set(name, bone);
-    rest.set(name, bone.quaternion.clone());
+    bones.set(poseKey, bone);
+    rest.set(poseKey, bone.quaternion.clone());
   }
 
   // Fit from the requested neutral gesture, not the source T-pose. This gives
   // the smart placer a truthful full-body footprint after the arms are lowered.
-  applyPoseToBones(bones, rest, 0, phase, gesture);
+  applyPoseToBones(bones, rest, rigProfile, 0, phase, gesture);
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
@@ -155,6 +162,7 @@ function makeActor(gltf, placement) {
     model,
     bones,
     rest,
+    rigProfile,
     phase,
     gesture,
     placement: safePlacement,
@@ -163,7 +171,14 @@ function makeActor(gltf, placement) {
 }
 
 function applyActorPose(actor, timeSeconds) {
-  applyPoseToBones(actor.bones, actor.rest, timeSeconds, actor.phase, actor.gesture);
+  applyPoseToBones(
+    actor.bones,
+    actor.rest,
+    actor.rigProfile,
+    timeSeconds,
+    actor.phase,
+    actor.gesture
+  );
 }
 
 function waitForGpu() {
@@ -189,6 +204,13 @@ function renderAt(timeSeconds) {
 }
 
 async function initialize() {
+  const manifestUrl = new URL("../character-library.json", import.meta.url);
+  const manifestResponse = await fetch(manifestUrl.href, { cache: "no-store" });
+  if (!manifestResponse.ok) {
+    throw new Error("The 3D Character Library manifest is missing: " + manifestResponse.status);
+  }
+  const characterLibrary = validateCharacterLibraryManifest(await manifestResponse.json());
+
   const layoutUrl = new URL("../layout.json", import.meta.url);
   const layoutResponse = await fetch(layoutUrl.href, { cache: "no-store" });
   if (!layoutResponse.ok) {
@@ -206,10 +228,25 @@ async function initialize() {
     throw new Error("The generated 3D layout is not a valid two-character presenter-safe placement.");
   }
 
-  const assetUrl = new URL("../assets/quaternius-superhero-male.glb", import.meta.url);
-  const gltf = await loader.loadAsync(assetUrl.href);
+  const libraryBaseUrl = new URL("../", import.meta.url);
   for (const placement of layout.actors) {
-    actors.push(makeActor(gltf, placement));
+    validatePlacement(placement);
+    const character = characterLibrary.charactersById.get(placement.character_id);
+    if (!character || character.previewable !== true) {
+      throw new Error("The 3D layout references an unknown or non-previewable Character Library entry.");
+    }
+    const rigProfile = characterLibrary.rigProfilesById.get(character.rig_profile_id);
+    if (!rigProfile) {
+      throw new Error("The selected Character Library entry has no supported rig profile.");
+    }
+
+    let gltf = modelCache.get(character.id);
+    if (!gltf) {
+      const assetUrl = new URL(character.file, libraryBaseUrl);
+      gltf = await loader.loadAsync(assetUrl.href);
+      modelCache.set(character.id, gltf);
+    }
+    actors.push(makeActor(gltf, placement, rigProfile));
   }
 
   await renderer.compileAsync(scene, camera);
