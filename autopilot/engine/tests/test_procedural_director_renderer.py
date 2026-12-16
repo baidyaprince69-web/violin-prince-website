@@ -91,6 +91,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertEqual(project["visual_asset_policy"]["generated_cutout_images"], 0)
             self.assertGreater(len(project["shot_asset_manifest"]), 0)
             self.assertGreater(len(project["vector_plate_manifest"]), 0)
+            self.assertTrue(any(item["asset_id"] == "plate.violin.internal-cutaway" for item in project["vector_plate_manifest"]))
             self.assertEqual(
                 project["visual_asset_policy"]["catalog_image_layers"],
                 len(project["shot_asset_manifest"]) + len(project["vector_plate_manifest"]),
