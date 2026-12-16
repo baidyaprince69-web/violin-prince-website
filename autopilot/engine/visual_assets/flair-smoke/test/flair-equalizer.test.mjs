@@ -36,7 +36,7 @@ test("timestamped SVG frames are deterministic and respond to time", () => {
   assert.ok(at250, "Flair should produce the 250 ms frame");
   assert.equal(at250, at250Again, "the same timestamp must produce byte-identical markup");
   assert.notEqual(at0, at250, "the equalizer should visibly change between 0 and 250 ms");
-  assert.match(at250, new RegExp(ACCENT.replace("#", "#")));
+  assert.match(at250, new RegExp(ACCENT, "i"), "the accent colour may be normalised to lowercase");
   assert.doesNotMatch(at250, /<script\b|\son\w+=/i, "the rendered SVG must contain no script or inline event handler");
 });
 
