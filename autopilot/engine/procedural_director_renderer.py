@@ -42,6 +42,7 @@ class VisualPlateRenderError(RuntimeError):
     """Raised when a catalogued local visual plate cannot be staged safely."""
 
 
+ENGINE_DIR = Path(__file__).resolve().parent
 LOCAL_VECTOR_SOURCE_PATH = "autopilot/engine/local_vector_illustrator.py"
 
 
