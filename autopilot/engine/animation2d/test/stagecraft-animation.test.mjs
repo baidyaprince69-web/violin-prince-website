@@ -179,10 +179,36 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   assert.ok(!markup.includes('mix-blend-mode'), "image blending is controlled separately from SVG light effects");
 });
 
+
+test("original transparent local vector plates render on the independent image plane", () => {
+  const scene = {
+    id: "vector-plate-test", start: 0, duration: 5,
+    stagecraft: {
+      environment: "abstract",
+      objects: [],
+      image_assets: [{
+        id: "plate-violin-mechanism",
+        image_src: "assets/visual-plates/local-vector/plate-violin-mechanism.png",
+        x: .72, y: .52, size: 200, motion: "float",
+        period_seconds: 8.4, depth_plane: "midground"
+      }]
+    }
+  };
+  const markup = renderStagecraftMarkup(scene);
+  const ids = stagecraftMotionNodeIds(scene);
+  const tracks = buildStagecraftMotion(scene);
+  assert.ok(markup.includes("scene-stagecraft-images"));
+  assert.ok(markup.includes('src="assets/visual-plates/local-vector/plate-violin-mechanism.png"'));
+  assert.ok(ids.includes("vector-plate-test-stagecraft-object-plate-violin-mechanism"));
+  assert.ok(tracks.some(track => track.target === "vector-plate-test-stagecraft-object-plate-violin-mechanism"));
+  assert.equal(stagecraftNodeCounts(scene).objects, 1);
+});
+
 test("image_asset stagecraft objects reject remote URLs and path traversal", () => {
   for (const image_src of [
     "https://mint.gg/free-3d-models/png/violin.png",
-    "assets/visual-instruments/mint-cc0/../../private.png"
+    "assets/visual-instruments/mint-cc0/../../private.png",
+    "assets/visual-plates/local-vector/../../private.png"
   ]) {
     assert.throws(() => renderStagecraftMarkup({
       id: "unsafe-image-test",
@@ -190,7 +216,7 @@ test("image_asset stagecraft objects reject remote URLs and path traversal", () 
         environment: "abstract",
         objects: [{ id: "unsafe", kind: "image_asset", image_src }]
       }
-    }), /catalogued local Mint CC0 PNG path/);
+    }), /catalogued local PNG path/);
   }
 });
 
