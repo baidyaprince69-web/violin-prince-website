@@ -60,6 +60,12 @@ test("authored supporting poses are stable across repeated and out-of-order samp
   const otherActor = sampleSupportingPose(1.2, 1.05, "explaining");
   assert.notDeepEqual(otherActor, expected);
 
+  // The explaining character raises the inward-facing arm; the outer arm
+  // remains lowered to avoid clipping at the side of a portrait frame.
+  assert.ok(otherActor.upperarm_l[2] < -0.8);
+  assert.ok(otherActor.upperarm_r[2] > 0.3);
+  assert.ok(otherActor.lowerarm_r[2] > 0.3);
+
   assert.notDeepEqual(sampleSupportingPose(1.2, 0.25, "explaining"), expected);
 
   for (const pose of [expected, otherActor, sampleSupportingPose(0, 0, "listening"), sampleSupportingPose(3.9, 0, "explaining")]) {
