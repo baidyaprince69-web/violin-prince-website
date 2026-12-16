@@ -302,12 +302,16 @@ def build_procedural_director_project(
                     root,
                 )
                 visible_presenter = action.get("visible") is True and not graphics_only
+                plate_size = (
+                    260 if staged_plate["visual_mode"] == "violin_internal_cutaway"
+                    else 200 if visible_presenter else 250
+                )
                 image_objects.append({
                     "id": "plate-" + asset_id.replace(".", "-"),
                     "image_src": staged_plate["relative_path"],
                     "x": 0.72 if visible_presenter else 0.50,
                     "y": 0.52,
-                    "size": 200 if visible_presenter else 250,
+                    "size": plate_size,
                     "motion": "float",
                     "period_seconds": 8.4,
                     "amplitude": 4,
