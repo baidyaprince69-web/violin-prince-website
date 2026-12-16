@@ -170,7 +170,7 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   const ids = stagecraftMotionNodeIds(scene);
   const counts = stagecraftNodeCounts(scene);
   const tracks = buildStagecraftMotion(scene);
-  assert.ok(markup.includes("scene-stagecraft-images"));
+  assert.ok(markup.includes("scene-stagecraft-images--midground"));
   assert.ok(markup.includes('class="stagecraft-image-node"'));
   assert.ok(markup.includes('src="assets/visual-instruments/mint-cc0/violin.png"'));
   assert.ok(ids.includes("mint-image-test-stagecraft-object-mint-violin"));
@@ -179,6 +179,40 @@ test("catalogued instrument PNGs render on a normal-blend image plane with indep
   assert.ok(!markup.includes('mix-blend-mode'), "image blending is controlled separately from SVG light effects");
 });
 
+
+test("catalogue image cutouts respect background, midground and foreground depth planes", () => {
+  const scene = {
+    id: "image-depth-test", start: 0, duration: 4,
+    stagecraft: {
+      environment: "abstract",
+      objects: [],
+      image_assets: [
+        {
+          id: "background-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .2, y: .5, size: 120, motion: "float", depth_plane: "background"
+        },
+        {
+          id: "midground-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .5, y: .5, size: 120, motion: "float", depth_plane: "midground"
+        },
+        {
+          id: "foreground-violin",
+          image_src: "assets/visual-instruments/mint-cc0/violin.png",
+          x: .8, y: .5, size: 120, motion: "float", depth_plane: "foreground"
+        }
+      ]
+    }
+  };
+  const markup = renderStagecraftMarkup(scene);
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--background"'));
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--midground"'));
+  assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--foreground"'));
+  assert.ok(markup.indexOf("background-violin") < markup.indexOf("midground-violin"));
+  assert.ok(markup.indexOf("midground-violin") < markup.indexOf("foreground-violin"));
+  assert.equal(stagecraftNodeCounts(scene).objects, 3);
+});
 
 test("original transparent local vector plates render on the independent image plane", () => {
   const scene = {
