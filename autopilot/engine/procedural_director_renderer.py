@@ -14,6 +14,8 @@ from typing import Any
 
 from character_presenter import attach_violin_prince_presenter
 from illustration_asset_factory import prepare_character_assets
+from mint_asset_library import VisualAssetDownloadError, stage_mint_cc0_image
+from visual_asset_picker import load_catalog, pick_visual_assets
 from master_creative_director import (
     DirectorPlanError,
     require_valid_director_plan,
@@ -77,6 +79,13 @@ def build_procedural_director_project(
     graphics_only = presenter_mode == "motion_graphics_only"
     scenes: list[dict[str, Any]] = []
     transition_summary: list[dict[str, Any]] = []
+    shot_asset_manifest: list[dict[str, Any]] = []
+    asset_selection_reports: list[dict[str, Any]] = []
+    try:
+        visual_catalog = load_catalog()
+    except Exception as exc:
+        raise ProceduralDirectorError("The curated visual asset catalogue is invalid: " + str(exc)) from exc
+    previous_asset_ids: list[str] = []
 
     for index, shot in enumerate(shots):
         start = float(shot["start_seconds"])
@@ -147,6 +156,101 @@ def build_procedural_director_project(
                 action["x"] = 315
                 action["scale"] = 0.56
                 scene["character_actions"] = {"violin-prince": action}
+        picker_request = {
+            "topic": str(shot.get("visual_subject") or ""),
+            "narration": str(shot.get("narration_cue") or ""),
+            "description": " ".join(str(shot.get(key) or "") for key in ("visual_description", "setting", "composition")),
+            "shot_purpose": str(shot.get("purpose") or ""),
+            "concept_tags": [
+                str(item.get("kind") or "")
+                for item in procedural.get("objects", [])
+                if isinstance(item, dict) and item.get("kind")
+            ],
+            "required_concepts": (
+                shot.get("required_visual_concepts")
+                if isinstance(shot.get("required_visual_concepts"), list) else []
+            ),
+            "previous_asset_ids": previous_asset_ids[-4:],
+            "max_objects": 1,
+        }
+        try:
+            asset_selection = pick_visual_assets(picker_request, visual_catalog)
+        except Exception as exc:
+            raise ProceduralDirectorError(
+                f"Visual asset selection failed for shot {shot.get('id')}: {exc}"
+            ) from exc
+
+        image_objects: list[dict[str, Any]] = []
+        selected_image = next((
+            item for item in asset_selection.get("selected_assets", [])
+            if item.get("render_binding", {}).get("source", {}).get("kind") == "mint_cc0_image"
+        ), None)
+        selection_record: dict[str, Any] = {
+            "shot_id": str(shot["id"]),
+            "status": str(asset_selection.get("status") or "no_match"),
+            "selected_asset_ids": [
+                str(item.get("asset_id") or "")
+                for item in asset_selection.get("selected_assets", [])
+            ],
+            "asset_gaps": list(asset_selection.get("asset_gaps") or []),
+            "staged_asset_id": None,
+        }
+        if selected_image:
+            asset_id = str(selected_image["asset_id"])
+            image_source = dict(selected_image["render_binding"]["image_asset_source"])
+            filename = str(image_source["filename"])
+            has_existing_violin_prop = (
+                filename == "violin.png"
+                and any(str(item.get("kind") or "") == "violin" for item in procedural.get("objects", []))
+            )
+            if has_existing_violin_prop:
+                selection_record["status"] = "existing_violin_prop_retained"
+            else:
+                try:
+                    staged = stage_mint_cc0_image(image_source, root)
+                    wide_asset = filename in {
+                        "grand-piano.png", "drum-kit.png",
+                        "synthesizer-keyboard.png", "turntable-record-player.png",
+                    }
+                    image_x = 0.50 if graphics_only else (0.31 if wide_asset else 0.27)
+                    image_y = 0.60 if not wide_asset else 0.64
+                    image_size = 210 if wide_asset else 180
+                    image_objects.append({
+                        "id": "mint-" + filename[:-4],
+                        "image_src": staged["relative_path"],
+                        "x": image_x,
+                        "y": image_y,
+                        "size": image_size,
+                        "motion": str((selected_image.get("selected_behavior") or {}).get("value") or "float"),
+                        "period_seconds": 4.8,
+                        "amplitude": 10,
+                        "depth_plane": "midground",
+                    })
+                    previous_asset_ids.append(asset_id)
+                    selection_record["staged_asset_id"] = asset_id
+                    selection_record["status"] = "staged"
+                    shot_asset_manifest.append({
+                        "shot_id": str(shot["id"]),
+                        "asset_id": asset_id,
+                        "name": str(selected_image.get("name") or ""),
+                        "filename": filename,
+                        "relative_path": staged["relative_path"],
+                        "sha256": staged["sha256"],
+                        "width": staged["width"],
+                        "height": staged["height"],
+                        "source_url": str(image_source["url"]),
+                        "license": "CC0 1.0 Universal",
+                        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                    })
+                except VisualAssetDownloadError as exc:
+                    # The remote catalogue image is optional. Keep the authored
+                    # procedural shot intact rather than blocking scheduled publishing.
+                    selection_record["status"] = "download_unavailable"
+                    selection_record["warning"] = str(exc)
+        scene["stagecraft"]["image_assets"] = image_objects
+        scene["visual_asset_selection"] = selection_record
+        asset_selection_reports.append(selection_record)
+
         scenes.append(scene)
         if index < len(shots) - 1:
             transition_summary.append({
@@ -244,12 +348,17 @@ def build_procedural_director_project(
         "director_transition_summary": transition_summary,
         "scenes": scenes,
         "characters": characters,
-        "shot_asset_manifest": [],
+        "shot_asset_manifest": shot_asset_manifest,
+        "visual_asset_selections": asset_selection_reports,
         "visual_asset_policy": {
             "mode": (
-                "procedural_vectors_only" if graphics_only
+                "procedural_vectors_and_catalog_images_only" if graphics_only and shot_asset_manifest
+                else "procedural_vectors_only" if graphics_only
+                else "procedural_vectors_catalog_images_and_articulated_rig" if shot_asset_manifest
                 else "procedural_vectors_and_articulated_rig"
             ),
+            "catalog_image_layers": len(shot_asset_manifest),
+            "catalog_image_source": "Mint CC0 1.0 Universal",
             "generated_scene_images": 0,
             "generated_cutout_images": 0,
             "static_image_fallback_allowed": False,
@@ -283,10 +392,11 @@ def build_procedural_director_project(
         "production" if director_plan.get("preview_only") is False else "preview"
     )
     (root / "README.txt").write_text(
-        "Procedural Master Director " + project_scope + " project. Environments and props are "
-        "live SVG Motion elements, camera movement targets the full scene world. This composition "
-        "contains no generated scene plates or cutout images; publication remains controlled by "
-        "the external verified production and uploader gates. " + rig_description + "\n",
+        "Procedural Master Director " + project_scope + " project. Environments and authored props are "
+        "live SVG Motion elements; any selected Mint CC0 instrument cutouts are checksum-verified, "
+        "staged as separate seekable image layers and recorded in shot_asset_manifest. No generated "
+        "scene plates are used; publication remains controlled by the external verified production "
+        "and uploader gates. " + rig_description + "\n",
         encoding="utf-8",
     )
     return project

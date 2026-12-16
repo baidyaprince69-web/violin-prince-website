@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.0.0",
+  "catalog_version": "1.1.0",
   "description": "Curated local visual assets and supported animation behaviours for Violin Prince Autopilot.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
@@ -558,6 +558,367 @@
         "kind": "original_repository",
         "status": "verified",
         "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "image.mint.violin",
+      "type": "object",
+      "name": "Violin",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/violin.png",
+        "filename": "violin.png",
+        "url": "https://mint.gg/free-3d-models/png/violin.png?v=2026-12-02",
+        "sha256": "ed689fb2074cbb8f5ef07754931601d3f249ddc64d1b56404e5e0ef9e64381bc",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "violin",
+        "instrument",
+        "string-instrument",
+        "bowed-instrument",
+        "strings",
+        "wooden-body"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "perform",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.cello",
+      "type": "object",
+      "name": "Cello",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/cello.png",
+        "filename": "cello.png",
+        "url": "https://mint.gg/free-3d-models/png/cello.png?v=2026-12-02",
+        "sha256": "1da70350554d592cb06b76cb44c7b4c680c24fdd9bf18374542497394d60cde5",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "cello",
+        "instrument",
+        "string-instrument",
+        "bowed-instrument",
+        "strings"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.grand-piano",
+      "type": "object",
+      "name": "Grand piano",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/grand-piano.png",
+        "filename": "grand-piano.png",
+        "url": "https://mint.gg/free-3d-models/png/grand-piano.png?v=2026-12-02",
+        "sha256": "640c92dfdbdd625e13564dd0be1bcb6dafc40d52bd54fc3be2cf1abe23f16c81",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "grand-piano",
+        "piano",
+        "keyboard-instrument",
+        "instrument",
+        "strings",
+        "keyboard"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.acoustic-guitar",
+      "type": "object",
+      "name": "Acoustic guitar",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/acoustic-guitar.png",
+        "filename": "acoustic-guitar.png",
+        "url": "https://mint.gg/free-3d-models/png/acoustic-guitar.png?v=2026-12-02",
+        "sha256": "459877ddc487404428915a7e9f28d63e4c4c06a66fda3d517143a84aff587967",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "acoustic-guitar",
+        "guitar",
+        "instrument",
+        "string-instrument",
+        "plucked-instrument",
+        "strings"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "perform",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.drum-kit",
+      "type": "object",
+      "name": "Drum kit",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/drum-kit.png",
+        "filename": "drum-kit.png",
+        "url": "https://mint.gg/free-3d-models/png/drum-kit.png?v=2026-12-02",
+        "sha256": "4105a5d33fe8626dda13ebc6a77ba2a7c88cbf209e0776ea8b47f1b834f9fbcd",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "drum-kit",
+        "drum",
+        "drums",
+        "percussion",
+        "instrument",
+        "rhythm"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.synthesizer-keyboard",
+      "type": "object",
+      "name": "Synthesizer keyboard",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/synthesizer-keyboard.png",
+        "filename": "synthesizer-keyboard.png",
+        "url": "https://mint.gg/free-3d-models/png/synthesizer-keyboard.png?v=2026-12-02",
+        "sha256": "174673407e5e3b3ee05ee11272eece1c532b2648e6cb2cbda43c1fb8488781fa",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "synthesizer",
+        "keyboard",
+        "electronic-instrument",
+        "instrument",
+        "sound-design",
+        "production"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.studio-condenser-microphone",
+      "type": "object",
+      "name": "Studio condenser microphone",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/studio-condenser-microphone.png",
+        "filename": "studio-condenser-microphone.png",
+        "url": "https://mint.gg/free-3d-models/png/studio-condenser-microphone.png?v=2026-12-02",
+        "sha256": "9d2fe4880379f6e3b89cd9a0fe496ba2f51f4e1e65b82871f49dc18d5fd924a6",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "microphone",
+        "condenser-microphone",
+        "studio",
+        "recording",
+        "production",
+        "audio-gear"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "image.mint.turntable-record-player",
+      "type": "object",
+      "name": "Turntable record player",
+      "source": {
+        "kind": "mint_cc0_image",
+        "path": "autopilot/engine/assets/visual-instruments/mint-cc0/turntable-record-player.png",
+        "filename": "turntable-record-player.png",
+        "url": "https://mint.gg/free-3d-models/png/turntable-record-player.png?v=2026-12-02",
+        "sha256": "5e037030c6658a21d89543cc25abfb290ad564185ef775f9aa6ee956d1cb920a",
+        "width": 1200,
+        "height": 1200,
+        "visual_style": "stylised_3d_transparent_cutout",
+        "renderer_kind": "image_asset"
+      },
+      "tags": [
+        "turntable",
+        "record-player",
+        "vinyl",
+        "dj",
+        "audio-gear",
+        "music-production"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.sway",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "CC0 1.0 Universal",
+        "license_name": "CC0 1.0 Universal",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "verified",
+        "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
       }
     }
   ],

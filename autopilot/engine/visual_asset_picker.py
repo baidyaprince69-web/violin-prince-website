@@ -134,12 +134,12 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
         if not isinstance(source, dict) or not str(source.get("path") or "").strip():
             raise VisualAssetCatalogError(f"Asset {asset_id} has no local source path.")
         source_kind = source.get("kind")
-        if source_kind not in {"repo_directory", "stagecraft_object", "local_vector_mode", "external"}:
+        if source_kind not in {"repo_directory", "stagecraft_object", "local_vector_mode", "external", "mint_cc0_image"}:
             raise VisualAssetCatalogError(f"Asset {asset_id} has an unsupported source kind.")
         license_record = asset.get("license")
         if not isinstance(license_record, dict) or license_record.get("status") != "verified":
             raise VisualAssetCatalogError(f"Asset {asset_id} has no verified licence record.")
-        if source_kind == "external":
+        if source_kind in {"external", "mint_cc0_image"}:
             if not license_record.get("license_name") or not license_record.get("license_url"):
                 raise VisualAssetCatalogError(
                     f"External asset {asset_id} needs the exact licence name and licence URL."
@@ -230,8 +230,10 @@ def validate_engine_contract(
     ))
 
     repo_paths = 0
+    remote_sources = 0
     for asset in catalog["assets"]:
         source = asset["source"]
+        license_record = asset.get("license") or {}
         relative = Path(source["path"])
         resolved = (repo_root / relative).resolve()
         if repo_root not in resolved.parents:
@@ -252,9 +254,26 @@ def validate_engine_contract(
                     f"Visual plate {asset['id']} is not supported by local_vector_illustrator."
                 )
             repo_paths += 1
+        elif source["kind"] == "mint_cc0_image":
+            filename = str(source.get("filename") or "")
+            url = str(source.get("url") or "")
+            digest = str(source.get("sha256") or "").lower()
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*[.]png", filename):
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " has an unsafe filename.")
+            if not re.fullmatch(r"[a-f0-9]{64}", digest):
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " has no pinned SHA-256.")
+            if not url.startswith("https://mint.gg/free-3d-models/png/" + filename + "?"):
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " has an unapproved source URL.")
+            if relative.name != filename:
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " path and filename disagree.")
+            if source.get("width") != 1200 or source.get("height") != 1200:
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " must declare 1200x1200 dimensions.")
+            if license_record.get("license_name") != "CC0 1.0 Universal":
+                raise VisualAssetCatalogError("Mint image " + asset["id"] + " must declare the exact CC0 1.0 licence.")
+            remote_sources += 1
         elif source["kind"] == "external":
             raise VisualAssetCatalogError(
-                "External assets are not enabled in catalogue v1; import them only after licence review."
+                "Unverified external assets are not enabled in this catalogue."
             )
 
     for behavior in catalog["behaviors"]:
@@ -279,6 +298,7 @@ def validate_engine_contract(
         "visual_modes": len(visual_modes),
         "character_gestures": len(gestures),
         "local_sources_checked": repo_paths,
+        "pinned_mint_images_checked": remote_sources,
     }
 
 
@@ -320,6 +340,8 @@ def _asset_score(
         _slug(value) for value in asset.get("shot_purposes", [])
     }:
         score += 35
+    if semantic_match and asset.get("source", {}).get("kind") == "mint_cc0_image":
+        score += 80
     if asset.get("id") in previous_ids and not required_hits:
         score -= 18
     return score, required_hits | context_hits | text_hits
@@ -458,6 +480,16 @@ def pick_visual_assets(
             binding["motion"] = behavior["value"] if behavior and behavior["type"] == "object_motion" else None
         elif source["kind"] == "local_vector_mode":
             binding["visual_mode"] = source["visual_mode"]
+        elif source["kind"] == "mint_cc0_image":
+            binding["stagecraft_kind"] = "image_asset"
+            binding["image_asset_source"] = {
+                "filename": source["filename"],
+                "url": source["url"],
+                "sha256": source["sha256"],
+                "width": source["width"],
+                "height": source["height"],
+                "path": source["path"],
+            }
         selected.append({
             "asset_id": asset["id"],
             "name": asset["name"],

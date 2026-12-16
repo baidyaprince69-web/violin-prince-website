@@ -16,7 +16,7 @@ No external asset pack is imported in v1. External assets remain blocked until t
 
 ## Picker contract
 
-The Python function pick_visual_assets selects at most one visual plate and up to four compatible stagecraft objects. It returns selected asset IDs, render bindings, behaviour IDs and a provenance record.
+The Python function pick_visual_assets selects at most one visual plate and up to four compatible stagecraft objects, including eight pinned Mint CC0 transparent PNG cutouts. It returns selected asset IDs, render bindings, behaviour IDs and a provenance record.
 
 Required concepts that are not represented by a verified catalogue asset are returned as asset_gaps. The caller must treat status=asset_gap as a blocked visual requirement; it must not fill the gap with an unrelated decorative object.
 
@@ -33,4 +33,4 @@ Example request fields:
 
 ## Important v1 limitation
 
-The picker is a tested selection layer, not yet an automatic renderer integration. It can select assets already implemented by the stagecraft and local illustration engines. It does not claim that unsupported items such as a soundpost cutaway, animated sound-wave propagation, a piano, or a cello already exist. Those need real assets and renderer behaviours before the catalogue can select them.
+Mint PNG cutouts are fetched lazily from the exact source URL into the isolated render project and accepted only after SHA-256, format, dimensions and alpha validation. The assets are still images; the existing seekable Motion stagecraft behaviours animate their placement. The catalogue continues to report missing technical cutaways such as a soundpost as asset gaps.

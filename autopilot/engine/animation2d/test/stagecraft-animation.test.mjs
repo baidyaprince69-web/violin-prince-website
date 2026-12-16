@@ -151,6 +151,49 @@ test("music cues outside the scene or without measured timing are rejected", () 
   assert.throws(() => buildStagecraftMotion(base), /aligned to a measured audio beat or onset/);
 });
 
+
+test("catalogued instrument PNGs render on a normal-blend image plane with independent motion", () => {
+  const scene = {
+    id: "mint-image-test", start: 0, duration: 4,
+    stagecraft: {
+      environment: "abstract",
+      objects: [],
+      image_assets: [{
+        id: "mint-violin",
+        image_src: "assets/visual-instruments/mint-cc0/violin.png",
+        x: .28, y: .52, size: 180, motion: "sway",
+        period_seconds: 4, depth_plane: "midground"
+      }]
+    }
+  };
+  const markup = renderStagecraftMarkup(scene);
+  const ids = stagecraftMotionNodeIds(scene);
+  const counts = stagecraftNodeCounts(scene);
+  const tracks = buildStagecraftMotion(scene);
+  assert.ok(markup.includes("scene-stagecraft-images"));
+  assert.ok(markup.includes('class="stagecraft-image-node"'));
+  assert.ok(markup.includes('src="assets/visual-instruments/mint-cc0/violin.png"'));
+  assert.ok(ids.includes("mint-image-test-stagecraft-object-mint-violin"));
+  assert.ok(tracks.some(track => track.target === "mint-image-test-stagecraft-object-mint-violin" && track.property === "transform"));
+  assert.equal(counts.objects, 1);
+  assert.ok(!markup.includes('mix-blend-mode'), "image blending is controlled separately from SVG light effects");
+});
+
+test("image_asset stagecraft objects reject remote URLs and path traversal", () => {
+  for (const image_src of [
+    "https://mint.gg/free-3d-models/png/violin.png",
+    "assets/visual-instruments/mint-cc0/../../private.png"
+  ]) {
+    assert.throws(() => renderStagecraftMarkup({
+      id: "unsafe-image-test",
+      stagecraft: {
+        environment: "abstract",
+        objects: [{ id: "unsafe", kind: "image_asset", image_src }]
+      }
+    }), /catalogued local Mint CC0 PNG path/);
+  }
+});
+
 test("invalid environment, object kind, duplicate id and color are rejected", () => {
   assert.throws(() => renderStagecraftMarkup({ id:"bad", stagecraft:{ environment:"photo" } }), /Unsupported stagecraft environment/);
   assert.throws(() => renderStagecraftMarkup({ id:"bad", stagecraft:{ environment:"space", objects:[{id:"x",kind:"jpeg"}] } }), /Unsupported stagecraft object kind/);
