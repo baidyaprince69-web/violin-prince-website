@@ -212,6 +212,7 @@ def build_procedural_director_project(
     shot_asset_manifest: list[dict[str, Any]] = []
     vector_plate_manifest: list[dict[str, Any]] = []
     object_manifest: list[dict[str, Any]] = []
+    character_cast_manifest: list[dict[str, Any]] = []
     asset_selection_reports: list[dict[str, Any]] = []
     try:
         visual_catalog = load_catalog()
@@ -322,6 +323,8 @@ def build_procedural_director_project(
             "existing_object_kinds": existing_object_kinds,
             "preferred_libraries": list(shot.get("preferred_visual_libraries") or []),
             "include_character": action.get("visible") is True and not graphics_only,
+            "include_supporting_characters": True,
+            "max_supporting_characters": 1,
             "max_objects": 3,
         }
         try:
@@ -341,8 +344,12 @@ def build_procedural_director_project(
         ), None)
         selected_character = next((
             item for item in asset_selection.get("selected_assets", [])
-            if item.get("type") == "character"
+            if item.get("asset_id") == "character.violin-prince"
         ), None)
+        selected_supporting_characters = [
+            item for item in asset_selection.get("selected_assets", [])
+            if item.get("type") == "character" and item.get("character_role") == "supporting"
+        ]
         selection_record: dict[str, Any] = {
             "shot_id": str(shot["id"]),
             "status": str(asset_selection.get("status") or "no_match"),
@@ -359,6 +366,7 @@ def build_procedural_director_project(
             "staged_asset_id": None,
             "staged_vector_plate_id": None,
             "staged_object_ids": [],
+            "supporting_character_ids": [str(item.get("asset_id") or "") for item in selected_supporting_characters],
         }
         if action.get("visible") is True and not graphics_only:
             if not selected_character or selected_character.get("asset_id") != "character.violin-prince":
@@ -370,6 +378,8 @@ def build_procedural_director_project(
             selection_record["character_profile"] = (
                 (selected_character.get("character_profiles") or {}).get("active_profile")
             )
+        elif selected_supporting_characters:
+            selection_record["character_library_status"] = "supporting_characters_selected"
         else:
             selection_record["character_library_status"] = "not_requested_for_shot"
 
@@ -415,13 +425,14 @@ def build_procedural_director_project(
         for selected_object in (
             item for item in asset_selection.get("selected_assets", [])
             if item.get("type") == "object"
+            or (item.get("type") == "character" and item.get("character_role") == "supporting")
         ):
             asset_id = str(selected_object["asset_id"])
             binding = selected_object.get("render_binding") or {}
             source = binding.get("source") or {}
             source_kind = source.get("kind")
             selected_behavior = selected_object.get("selected_behavior") or {}
-            if source_kind == "stagecraft_object":
+            if source_kind in {"stagecraft_object", "stagecraft_character"}:
                 renderer_kind = str(binding.get("stagecraft_kind") or source.get("renderer_kind") or "")
                 if renderer_kind in existing_object_kinds:
                     selection_record["staged_object_ids"].append({
@@ -434,7 +445,8 @@ def build_procedural_director_project(
                     "asset_id": asset_id,
                     "render_type": "vector",
                     "size": preferred_size,
-                    "source_type": "stagecraft_object",
+                    "source_type": source_kind,
+                    "asset_type": str(selected_object.get("type") or "object"),
                     "renderer_kind": renderer_kind,
                     "motion": str(selected_behavior.get("value") or "float"),
                     "selected": selected_object,
@@ -523,6 +535,7 @@ def build_procedural_director_project(
                 object_manifest.append({
                     "shot_id": str(shot["id"]),
                     "asset_id": asset_id,
+                    "asset_type": str(request.get("asset_type") or "object"),
                     "name": str(request["selected"].get("name") or ""),
                     "library_ids": list(request["selected"].get("library_ids") or []),
                     "renderer_kind": request["renderer_kind"],
@@ -530,6 +543,17 @@ def build_procedural_director_project(
                     "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
                     "source": "original_repository_vector",
                 })
+                if request.get("asset_type") == "character":
+                    character_cast_manifest.append({
+                        "shot_id": str(shot["id"]),
+                        "asset_id": asset_id,
+                        "name": str(request["selected"].get("name") or ""),
+                        "library_ids": list(request["selected"].get("library_ids") or []),
+                        "renderer_kind": request["renderer_kind"],
+                        "motion": request["motion"],
+                        "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
+                        "source": "original_repository_vector_character",
+                    })
                 selection_record["staged_object_ids"].append({
                     "asset_id": asset_id,
                     "status": "placed",
@@ -707,6 +731,7 @@ def build_procedural_director_project(
         "shot_asset_manifest": shot_asset_manifest,
         "vector_plate_manifest": vector_plate_manifest,
         "catalog_object_manifest": object_manifest,
+        "catalog_character_manifest": character_cast_manifest,
         "visual_asset_selections": asset_selection_reports,
         "visual_asset_policy": {
             "mode": (
@@ -718,7 +743,8 @@ def build_procedural_director_project(
             "catalog_image_layers": catalog_image_layer_count,
             "mint_cc0_image_layers": len(shot_asset_manifest),
             "local_vector_plate_layers": len(vector_plate_manifest),
-            "catalog_object_instances": len(object_manifest),
+            "catalog_object_instances": sum(1 for item in object_manifest if item.get("asset_type") == "object"),
+            "catalog_character_instances": len(character_cast_manifest),
             "purpose_based_library_count": len(visual_catalog.get("libraries") or []),
             "catalog_image_source": "Mint CC0 1.0 Universal and original local vector plates",
             "generated_scene_images": 0,
