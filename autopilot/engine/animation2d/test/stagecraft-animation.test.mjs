@@ -211,6 +211,13 @@ test("catalogue image cutouts respect background, midground and foreground depth
   assert.ok(markup.includes('class="clip scene-stagecraft-images scene-stagecraft-images--foreground"'));
   assert.ok(markup.indexOf("background-violin") < markup.indexOf("midground-violin"));
   assert.ok(markup.indexOf("midground-violin") < markup.indexOf("foreground-violin"));
+  const buildSource = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), "../build.mjs"),
+    "utf8"
+  );
+  assert.ok(buildSource.includes(".scene-stagecraft-images--background{z-index:1}"));
+  assert.ok(buildSource.includes(".scene-stagecraft-images--midground{z-index:6}"));
+  assert.ok(buildSource.includes(".scene-stagecraft-images--foreground{z-index:40}"));
   assert.equal(stagecraftNodeCounts(scene).objects, 3);
 });
 
