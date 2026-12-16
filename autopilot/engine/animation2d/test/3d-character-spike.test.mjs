@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
+import * as THREE from "three";
+import { createDeterministicAnimationPlayer } from "../3d-character-spike/src/animation-clip-player.mjs";
 import { sampleSupportingPose } from "../3d-character-spike/rig-pose.mjs";
 import { validateCharacterLibraryManifest } from "../3d-character-spike/src/character-library.mjs";
 
@@ -47,6 +49,21 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   assert.equal(fixture.production_selectable, false);
   assert.equal(fixture.license.id, "CC0-1.0");
   assert.equal(fixture.source.git_blob_sha1, "b3fd79533fdb9fcedd077744f7e120920eb6cc97");
+
+  const animatedCandidate = structuredClone(manifest);
+  animatedCandidate.characters[0].animation_clips = {
+    listening: { name: "idle", loop: true },
+    explaining: { name: "wave", loop: false }
+  };
+  assert.equal(validateCharacterLibraryManifest(animatedCandidate).charactersById.size, 1);
+
+  const invalidAnimation = structuredClone(manifest);
+  invalidAnimation.characters[0].animation_clips = { dancing: "dance" };
+  assert.throws(() => validateCharacterLibraryManifest(invalidAnimation), /may map listening and\/or explaining/);
+
+  const invalidClipName = structuredClone(manifest);
+  invalidClipName.characters[0].animation_clips = { listening: { name: "", loop: true } };
+  assert.throws(() => validateCharacterLibraryManifest(invalidClipName), /invalid embedded animation/);
 
   const duplicate = structuredClone(manifest);
   duplicate.characters.push(structuredClone(duplicate.characters[0]));
@@ -194,4 +211,37 @@ test("pose sampler rejects invalid or negative seek values", () => {
   assert.throws(() => sampleSupportingPose(Number.NaN), /finite non-negative time/);
   assert.throws(() => sampleSupportingPose(1, Number.POSITIVE_INFINITY), /finite phase/);
   assert.throws(() => sampleSupportingPose(1, 0, "unknown"), /gesture must be listening or explaining/);
+});
+
+test("embedded GLB clips are evaluated at exact absolute times, including backward seeks", () => {
+  const root = new THREE.Object3D();
+  const track = new THREE.NumberKeyframeTrack(
+    ".position[x]",
+    [0, 1, 2],
+    [0, 2, 0]
+  );
+  const clip = new THREE.AnimationClip("idle", 2, [track]);
+  const player = createDeterministicAnimationPlayer(root, [clip], {
+    name: "idle",
+    loop: true
+  });
+
+  player.seek(0.75);
+  assert.ok(Math.abs(root.position.x - 1.5) < 1e-6);
+
+  player.seek(0.25);
+  assert.ok(Math.abs(root.position.x - 0.5) < 1e-6);
+
+  player.seek(0.75);
+  assert.ok(Math.abs(root.position.x - 1.5) < 1e-6);
+
+  player.seek(2.25);
+  assert.ok(Math.abs(root.position.x - 0.5) < 1e-6);
+
+  player.seek(0.75, 0.25);
+  assert.ok(Math.abs(root.position.x - 2) < 1e-6);
+
+  assert.throws(() => player.seek(-0.1), /finite non-negative time and phase/);
+  assert.throws(() => player.seek(Number.NaN), /finite non-negative time and phase/);
+  assert.throws(() => createDeterministicAnimationPlayer(root, [clip], "walk"), /missing GLB animation clip/);
 });

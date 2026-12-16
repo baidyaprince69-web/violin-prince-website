@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { sampleSupportingPose } from "../rig-pose.mjs";
 import { validateCharacterLibraryManifest } from "./character-library.mjs";
+import { createDeterministicAnimationPlayer } from "./animation-clip-player.mjs";
 
 const READY_KEY = "vp-3d-character-spike";
 const root = document.getElementById("root");
@@ -108,7 +109,7 @@ function applyPoseToBones(bones, rest, rigProfile, timeSeconds, phase, gesture) 
   }
 }
 
-function makeActor(gltf, placement, rigProfile) {
+function makeActor(gltf, placement, rigProfile, character) {
   const safePlacement = validatePlacement(placement);
   const phase = Number(placement.phase || 0);
   const gesture = String(placement.gesture || "listening");
@@ -127,9 +128,19 @@ function makeActor(gltf, placement, rigProfile) {
     rest.set(poseKey, bone.quaternion.clone());
   }
 
-  // Fit from the requested neutral gesture, not the source T-pose. This gives
-  // the smart placer a truthful full-body footprint after the arms are lowered.
-  applyPoseToBones(bones, rest, rigProfile, 0, phase, gesture);
+  // Prefer the declared animation clip when the source GLB supplies one.
+  // The technical fixture has no clips, so it continues through the procedural pose adapter.
+  const clipConfiguration = character.animation_clips?.[gesture];
+  const animationPlayer = clipConfiguration
+    ? createDeterministicAnimationPlayer(model, gltf.animations || [], clipConfiguration)
+    : null;
+  if (animationPlayer) {
+    animationPlayer.seek(0, phase);
+  } else {
+    // Fit from the requested neutral gesture, not the source T-pose. This gives
+    // the smart placer a truthful full-body footprint after the arms are lowered.
+    applyPoseToBones(bones, rest, rigProfile, 0, phase, gesture);
+  }
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
@@ -163,6 +174,7 @@ function makeActor(gltf, placement, rigProfile) {
     bones,
     rest,
     rigProfile,
+    animationPlayer,
     phase,
     gesture,
     placement: safePlacement,
@@ -171,6 +183,10 @@ function makeActor(gltf, placement, rigProfile) {
 }
 
 function applyActorPose(actor, timeSeconds) {
+  if (actor.animationPlayer) {
+    actor.animationPlayer.seek(timeSeconds, actor.phase);
+    return;
+  }
   applyPoseToBones(
     actor.bones,
     actor.rest,
@@ -246,7 +262,7 @@ async function initialize() {
       gltf = await loader.loadAsync(assetUrl.href);
       modelCache.set(character.id, gltf);
     }
-    actors.push(makeActor(gltf, placement, rigProfile));
+    actors.push(makeActor(gltf, placement, rigProfile, character));
   }
 
   await renderer.compileAsync(scene, camera);

@@ -106,6 +106,34 @@ export function validateCharacterLibraryManifest(manifest) {
         character.tags.some(tag => typeof tag !== "string" || !tag.trim())) {
       fail("character " + id + " must declare semantic tags.");
     }
+
+    if (character.animation_clips !== undefined) {
+      if (!isRecord(character.animation_clips)) {
+        fail("character " + id + " animation_clips must be an object.");
+      }
+      const gestures = Object.keys(character.animation_clips);
+      if (
+        gestures.length < 1 ||
+        gestures.some(gesture => !["listening", "explaining"].includes(gesture))
+      ) {
+        fail("character " + id + " animation_clips may map listening and/or explaining only.");
+      }
+      for (const [gesture, configuration] of Object.entries(character.animation_clips)) {
+        const clipName = typeof configuration === "string"
+          ? configuration
+          : isRecord(configuration) ? configuration.name : null;
+        const loop = typeof configuration === "string"
+          ? true
+          : isRecord(configuration) ? configuration.loop : undefined;
+        if (
+          typeof clipName !== "string" ||
+          !/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,119}$/.test(clipName.trim()) ||
+          (loop !== undefined && typeof loop !== "boolean")
+        ) {
+          fail("character " + id + " has an invalid embedded animation for " + gesture + ".");
+        }
+      }
+    }
     if (!isRecord(character.metrics)) fail("character " + id + " must declare metrics.");
     const metrics = character.metrics;
     for (const key of ["bytes", "meshes", "materials", "skins", "joints", "triangles"]) {
