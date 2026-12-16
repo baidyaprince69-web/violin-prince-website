@@ -29,7 +29,7 @@ class VisualAssetPickerTests(unittest.TestCase):
         self.assertGreaterEqual(report["behaviors_checked"], 20)
         self.assertGreaterEqual(report["stagecraft_kinds"], 10)
         self.assertGreaterEqual(report["stagecraft_motions"], 10)
-        self.assertGreaterEqual(report["visual_modes"], 6)
+        self.assertGreaterEqual(report["visual_modes"], 7)
         self.assertGreaterEqual(report["character_gestures"], 10)
 
     def test_violin_mechanism_topic_selects_violin_assets_and_pulse(self):
@@ -51,19 +51,23 @@ class VisualAssetPickerTests(unittest.TestCase):
         self.assertEqual(violin["render_binding"]["stagecraft_kind"], "violin")
         self.assertEqual(violin["selected_behavior"]["value"], "pulse")
 
-    def test_missing_soundpost_asset_is_reported_without_fabricated_substitute(self):
+    def test_soundpost_and_bass_bar_topic_selects_the_original_internal_anatomy_plate(self):
         result = pick_visual_assets({
-            "topic": "How does a violin soundpost affect sound?",
+            "topic": "How the violin soundpost and bass bar support the top and back plates",
+            "narration": "The spruce bass bar runs lengthwise beneath the G-side bridge foot. The soundpost stands between the top and back plates, just behind the E-side bridge foot.",
             "shot_purpose": "explain",
-            "required_concepts": ["soundpost"],
-            "concept_tags": ["violin", "vibration"],
+            "required_concepts": ["soundpost", "bass-bar"],
+            "concept_tags": ["violin", "bridge", "vibration"],
         }, self.catalog)
-        self.assertEqual(result["status"], "asset_gap")
-        self.assertEqual(result["asset_gaps"][0]["concept"], "soundpost")
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["asset_gaps"], [])
         selected_ids = {item["asset_id"] for item in result["selected_assets"]}
+        self.assertIn("plate.violin.internal-anatomy", selected_ids)
         self.assertIn("object.violin", selected_ids)
         self.assertNotIn("object.gear", selected_ids)
         self.assertFalse(any(item["asset_id"].startswith("decorative.") for item in result["selected_assets"]))
+        plate = next(item for item in result["selected_assets"] if item["asset_id"] == "plate.violin.internal-anatomy")
+        self.assertEqual(plate["render_binding"]["visual_mode"], "internal_anatomy_illustration")
 
     def test_melody_topic_selects_melody_plate_and_music_note(self):
         result = pick_visual_assets({

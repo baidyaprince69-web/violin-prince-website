@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.1.0",
+  "catalog_version": "1.2.0",
   "description": "Curated local visual assets and supported animation behaviours for Violin Prince Autopilot.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
@@ -919,6 +919,46 @@
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "status": "verified",
         "evidence": "Mint individual model page states CC0 1.0 Universal. The exact 1200x1200 PNG download is pinned by SHA-256 in this catalogue."
+      }
+    },
+    {
+      "id": "plate.violin.internal-anatomy",
+      "type": "visual_plate",
+      "name": "Violin internal anatomy: bass bar and soundpost schematic",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "internal_anatomy_illustration"
+      },
+      "tags": [
+        "violin",
+        "internal-anatomy",
+        "soundpost",
+        "bass-bar",
+        "bassbar",
+        "bridge",
+        "top-plate",
+        "back-plate",
+        "g-side",
+        "e-side",
+        "bass-foot",
+        "treble-foot",
+        "f-hole",
+        "vibration",
+        "mechanics"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince schematic rendered from source code. Placement follows the How Violins OY luthier reference and published Cambridge soundpost research; proportions are schematic, not dimensional CAD."
       }
     }
   ],

@@ -147,6 +147,49 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertEqual(saved["director_contract"], "violin-prince-master-director-v3")
             self.assertEqual(saved["diagnostics"]["publishing"], "disabled")
 
+    def test_soundpost_and_bass_bar_shot_stages_the_internal_anatomy_plate(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["visual_subject"] = "How the violin soundpost and bass bar work"
+        shot["narration_cue"] = (
+            "The bass bar runs lengthwise beneath the G-side bridge foot. "
+            "The soundpost stands between the top and back plates, just behind the E-side foot."
+        )
+        shot["visual_description"] = (
+            "An interior violin anatomy view, showing the lengthwise bass bar and separate "
+            "soundpost between the top and back plates."
+        )
+        shot["setting"] = "A carefully lit, warm schematic of the violin's internal support."
+        shot["composition"] = "Internal plate layout above a simplified transverse section."
+        shot["required_visual_concepts"] = ["soundpost", "bass-bar"]
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+            )
+            selected = project["visual_asset_selections"][0]
+            self.assertIn("plate.violin.internal-anatomy", selected["selected_asset_ids"])
+            self.assertEqual(selected["staged_vector_plate_id"], "plate.violin.internal-anatomy")
+            self.assertEqual(selected["vector_plate_status"], "staged")
+            manifest = next(
+                item for item in project["vector_plate_manifest"]
+                if item["asset_id"] == "plate.violin.internal-anatomy"
+            )
+            image_path = Path(temporary) / manifest["relative_path"]
+            self.assertTrue(image_path.is_file())
+            with Image.open(image_path) as image:
+                self.assertEqual(image.mode, "RGBA")
+                self.assertEqual(image.size, (1024, 1792))
+                self.assertEqual(image.getchannel("A").getextrema()[0], 0)
+            self.assertTrue(any(
+                item.get("image_src") == manifest["relative_path"]
+                for item in project["scenes"][0]["stagecraft"]["image_assets"]
+            ))
+
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
         self.plan["preview_only"] = True

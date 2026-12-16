@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 WIDTH, HEIGHT = 1024, 1792
 RENDERER_VERSION = "violin-prince-vector-illustrator-v1"
 MODES = {
-    "macro_illustration", "mechanism_illustration", "waveform",
-    "melody_map", "comparison", "cover_performance",
+    "macro_illustration", "mechanism_illustration", "internal_anatomy_illustration",
+    "waveform", "melody_map", "comparison", "cover_performance",
 }
 NAVY = (7, 17, 31)
 NAVY_MID = (11, 31, 47)
@@ -254,6 +254,136 @@ def _mechanism(transparent: bool = False):
     return image
 
 
+def _internal_anatomy(transparent: bool = False):
+    """Schematic interior plan and section showing the bass bar and soundpost."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+
+    # Upper view: looking down at the inside of the removed spruce top plate.
+    # Scroll end is at the top; tailpiece end is at the bottom.
+    body = _path((512, 230), [
+        ((395, 198), (290, 252), (256, 355)),
+        ((224, 452), (262, 520), (340, 548)),
+        ((298, 600), (288, 684), (316, 752)),
+        ((356, 854), (430, 925), (512, 942)),
+        ((594, 925), (668, 854), (708, 752)),
+        ((736, 684), (726, 600), (684, 548)),
+        ((762, 520), (800, 452), (768, 355)),
+        ((734, 252), (629, 198), (512, 230)),
+    ])
+    shadow = [(x + 12, y + 17) for x, y in body]
+    d.polygon(shadow, fill=(0, 0, 0, 78))
+    d.polygon(body, fill=(91, 58, 39, 235), outline=(*GOLD_LIGHT, 240))
+    d.line(body + [body[0]], fill=(239, 213, 170, 150), width=5, joint="curve")
+
+    # Inner edge and light longitudinal grain identify the plate as spruce.
+    inner = [(512, 254), (414, 238), (315, 312), (286, 404),
+             (350, 530), (329, 635), (367, 775), (435, 883),
+             (512, 906), (589, 883), (653, 775), (695, 635),
+             (674, 530), (738, 404), (709, 312), (610, 238), (512, 254)]
+    d.line(inner, fill=(220, 181, 126, 135), width=4, joint="curve")
+    for y in range(350, 840, 70):
+        d.line((390, y, 634, y + 8), fill=(222, 182, 126, 42), width=3)
+
+    # Paired f-hole openings, shown as dark cut-outs in the spruce plate.
+    left_f = _path((392, 430), [
+        ((416, 458), (374, 490), (388, 525)),
+        ((405, 555), (402, 580), (384, 612)),
+    ])
+    right_f = _path((632, 430), [
+        ((608, 458), (650, 490), (636, 525)),
+        ((619, 555), (622, 580), (640, 612)),
+    ])
+    d.line(left_f, fill=(27, 24, 22, 255), width=17, joint="curve")
+    d.line(right_f, fill=(27, 24, 22, 255), width=17, joint="curve")
+    for x, y in ((392, 430), (384, 612), (632, 430), (640, 612)):
+        d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(226, 190, 122, 220))
+
+    # The bridge crosses the strings. Its two feet sit on the top plate.
+    bridge_y = 585
+    d.rounded_rectangle((336, bridge_y - 13, 688, bridge_y + 13),
+                        radius=12, fill=(181, 129, 76, 255),
+                        outline=(244, 207, 144, 255), width=5)
+    d.rounded_rectangle((400, bridge_y - 28, 447, bridge_y + 28),
+                        radius=9, fill=(211, 165, 105, 255),
+                        outline=(73, 47, 31, 255), width=4)
+    d.rounded_rectangle((577, bridge_y - 28, 624, bridge_y + 28),
+                        radius=9, fill=(211, 165, 105, 255),
+                        outline=(73, 47, 31, 255), width=4)
+    for x in (458, 494, 530, 566):
+        d.line((x, 310, x, 864), fill=(239, 224, 192, 190), width=3)
+
+    # Bass bar: long spruce brace on the G side, lengthwise under the bass foot.
+    d.rounded_rectangle((399, 386, 442, 844), radius=18,
+                        fill=(175, 122, 74, 255),
+                        outline=(247, 205, 137, 255), width=5)
+    d.line((411, 410, 411, 818), fill=(245, 212, 159, 165), width=4)
+    d.line((429, 410, 429, 818), fill=(83, 53, 36, 135), width=3)
+    d.ellipse((397, 564, 444, 608), outline=(255, 223, 167, 220), width=4)
+
+    # Soundpost: end-grain circle just behind the E-side bridge foot.
+    # It is not glued; in section it is shown as a fitted post between the plates.
+    d.ellipse((591, 608, 655, 672), fill=(30, 74, 75, 255),
+              outline=(163, 221, 205, 255), width=6)
+    d.ellipse((605, 622, 641, 658), fill=(212, 191, 145, 255),
+              outline=(246, 226, 181, 255), width=3)
+    d.ellipse((617, 634, 629, 646), fill=(63, 47, 34, 255))
+    d.arc((575, 592, 671, 688), 195, 345, fill=(126, 201, 187, 170), width=4)
+
+    # Two slim leaders carry the marked locations into the lower cross-section.
+    d.line([(420, 862), (420, 1002), (390, 1038)],
+           fill=(233, 184, 117, 190), width=5)
+    d.line([(624, 686), (700, 930), (646, 1038)],
+           fill=(126, 201, 187, 190), width=5)
+
+    # Lower view: simplified cross-section through the body near the bridge.
+    # Arched top and back plates are kept separate; ribs connect their edges.
+    top_curve = _curve((244, 1198), (340, 1072), (684, 1072), (780, 1198), 72)
+    back_curve = _curve((244, 1510), (340, 1620), (684, 1620), (780, 1510), 72)
+    d.line(top_curve, fill=(226, 192, 143, 255), width=34, joint="curve")
+    d.line(back_curve, fill=(162, 112, 75, 255), width=34, joint="curve")
+    d.line(top_curve, fill=(255, 227, 177, 235), width=5, joint="curve")
+    d.line(back_curve, fill=(221, 173, 119, 190), width=4, joint="curve")
+
+    # Ribs and interior cavity edge.
+    d.line((244, 1198, 244, 1510), fill=(118, 78, 52, 255), width=28)
+    d.line((780, 1198, 780, 1510), fill=(118, 78, 52, 255), width=28)
+    d.line((262, 1222, 262, 1488), fill=(230, 187, 133, 145), width=4)
+    d.line((762, 1222, 762, 1488), fill=(230, 187, 133, 145), width=4)
+
+    # A restrained bridge profile rests on the arched top plate.
+    bridge_profile = [
+        (438, 1100), (448, 1058), (471, 1028), (500, 1007),
+        (524, 1007), (553, 1028), (576, 1058), (586, 1100),
+        (566, 1104), (548, 1082), (476, 1082), (458, 1104),
+    ]
+    d.polygon(bridge_profile, fill=(181, 129, 76, 255),
+              outline=(255, 215, 156, 255))
+    d.line((452, 1091, 572, 1091), fill=(64, 45, 32, 190), width=4)
+
+    # Bass bar is attached to the inside of the top plate under the G-side foot.
+    d.polygon([(366, 1130), (433, 1112), (450, 1168), (382, 1186)],
+              fill=(178, 126, 76, 255), outline=(245, 204, 143, 255))
+    d.line((383, 1143, 427, 1130), fill=(255, 221, 171, 190), width=4)
+
+    # Soundpost stands between the inside faces of the top and back plates.
+    # The slightly offset location is represented in the upper plan view.
+    d.line((644, 1132, 644, 1558), fill=(67, 51, 37, 100), width=38)
+    d.line((638, 1134, 638, 1556), fill=(184, 132, 82, 255), width=26)
+    d.ellipse((623, 1117, 653, 1147), fill=(217, 173, 119, 255),
+              outline=(255, 225, 173, 255), width=4)
+    d.ellipse((623, 1542, 653, 1572), fill=(150, 104, 69, 255),
+              outline=(225, 184, 130, 255), width=4)
+
+    # Soft vibration arcs distinguish the structural support from decoration.
+    for radius in (62, 100, 140):
+        d.arc((644-radius, 1260-radius*.36, 644+radius, 1260+radius*.36),
+              195, 345, fill=(115, 190, 178, 125), width=4)
+    d.arc((390, 1195, 520, 1288), 195, 345,
+          fill=(234, 187, 122, 115), width=4)
+    return image
+
+
 def _waveform(transparent: bool = False):
     image = _background(transparent=transparent)
     _draw_violin(image, center=(495,1150), scale=.70, angle=18)
@@ -487,6 +617,7 @@ def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
     renderers = {
         "macro_illustration": _studio_macro if profile == "studio_acoustics" else _macro,
         "mechanism_illustration": _mechanism,
+        "internal_anatomy_illustration": _internal_anatomy,
         "waveform": _studio_measurement if profile == "studio_acoustics" else _waveform,
         "melody_map": _melody_map,
         "comparison": _comparison,
