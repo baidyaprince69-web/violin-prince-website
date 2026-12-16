@@ -1,0 +1,806 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "description": "Curated local visual assets and supported animation behaviours for Violin Prince Autopilot.",
+  "engine_contracts": {
+    "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
+    "character_gestures": "autopilot/engine/animation2d/src/contract.mjs",
+    "local_vector_illustrator": "autopilot/engine/local_vector_illustrator.py"
+  },
+  "assets": [
+    {
+      "id": "character.violin-prince",
+      "type": "character",
+      "name": "Violin Prince",
+      "source": {
+        "kind": "repo_directory",
+        "path": "autopilot/engine/assets/characters/violin-prince-reference"
+      },
+      "tags": [
+        "violin-prince",
+        "presenter",
+        "performer",
+        "violinist",
+        "explainer",
+        "character"
+      ],
+      "shot_purposes": [
+        "explain",
+        "perform",
+        "present"
+      ],
+      "supported_behaviors": [
+        "gesture.explain",
+        "gesture.talking",
+        "gesture.violin_bow",
+        "gesture.violin_performance",
+        "gesture.point_left",
+        "gesture.point_right"
+      ],
+      "default_behavior": "gesture.explain",
+      "auto_select": false,
+      "decorative_only": false,
+      "license": {
+        "kind": "creator_supplied",
+        "status": "verified",
+        "evidence": "Existing approved Violin Prince reference library."
+      }
+    },
+    {
+      "id": "object.violin",
+      "type": "object",
+      "name": "Recognizable animated violin",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "violin"
+      },
+      "tags": [
+        "violin",
+        "instrument",
+        "string-instrument",
+        "bowed-instrument",
+        "strings"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "perform",
+        "reveal"
+      ],
+      "supported_behaviors": [
+        "motion.sway",
+        "motion.float",
+        "motion.pulse",
+        "motion.rotate"
+      ],
+      "default_behavior": "motion.sway",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object."
+      }
+    },
+    {
+      "id": "object.music-note",
+      "type": "object",
+      "name": "Musical note",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "music_note"
+      },
+      "tags": [
+        "music-note",
+        "note",
+        "musical-notation",
+        "melody",
+        "pitch"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.bob",
+        "motion.pulse",
+        "motion.travel-left",
+        "motion.travel-right",
+        "motion.orbit"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object."
+      }
+    },
+    {
+      "id": "object.gear",
+      "type": "object",
+      "name": "Mechanical gear",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "gear"
+      },
+      "tags": [
+        "gear",
+        "machine-part",
+        "mechanical",
+        "rotation"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate"
+      ],
+      "supported_behaviors": [
+        "motion.rotate",
+        "motion.pulse"
+      ],
+      "default_behavior": "motion.rotate",
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object."
+      }
+    },
+    {
+      "id": "plate.violin.overview",
+      "type": "visual_plate",
+      "name": "Violin overview illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "macro_illustration"
+      },
+      "tags": [
+        "violin",
+        "instrument",
+        "overview",
+        "wooden-body"
+      ],
+      "shot_purposes": [
+        "introduce",
+        "explain",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration."
+      }
+    },
+    {
+      "id": "plate.violin.mechanism",
+      "type": "visual_plate",
+      "name": "Violin soundboard, bridge and strings illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "mechanism_illustration"
+      },
+      "tags": [
+        "violin",
+        "bridge",
+        "soundboard",
+        "strings",
+        "vibration",
+        "mechanics"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration; it does not depict a soundpost cutaway."
+      }
+    },
+    {
+      "id": "plate.audio.waveform",
+      "type": "visual_plate",
+      "name": "Audio waveform illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "waveform"
+      },
+      "tags": [
+        "waveform",
+        "audio",
+        "signal",
+        "amplitude",
+        "sound"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "compare"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration."
+      }
+    },
+    {
+      "id": "plate.music.melody-map",
+      "type": "visual_plate",
+      "name": "Melody map illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "melody_map"
+      },
+      "tags": [
+        "melody",
+        "pitch",
+        "note-sequence",
+        "music-theory"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration."
+      }
+    },
+    {
+      "id": "plate.visual.comparison",
+      "type": "visual_plate",
+      "name": "Comparison illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "comparison"
+      },
+      "tags": [
+        "comparison",
+        "compare",
+        "difference",
+        "versus"
+      ],
+      "shot_purposes": [
+        "compare",
+        "explain"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration."
+      }
+    },
+    {
+      "id": "plate.violin.performance",
+      "type": "visual_plate",
+      "name": "Violin performance illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "cover_performance"
+      },
+      "tags": [
+        "performance",
+        "violin",
+        "playing",
+        "bow"
+      ],
+      "shot_purposes": [
+        "perform",
+        "performance",
+        "introduce"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration."
+      }
+    },
+    {
+      "id": "decorative.orb",
+      "type": "object",
+      "name": "Decorative orb",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "orb"
+      },
+      "tags": [
+        "ambient-orb",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.spark",
+      "type": "object",
+      "name": "Decorative spark",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "spark"
+      },
+      "tags": [
+        "ambient-spark",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.leaf",
+      "type": "object",
+      "name": "Decorative leaf",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "leaf"
+      },
+      "tags": [
+        "ambient-leaf",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.light_streak",
+      "type": "object",
+      "name": "Decorative light streak",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "light_streak"
+      },
+      "tags": [
+        "ambient-light-streak",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.ring",
+      "type": "object",
+      "name": "Decorative ring",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "ring"
+      },
+      "tags": [
+        "ambient-ring",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.comet",
+      "type": "object",
+      "name": "Decorative comet",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "comet"
+      },
+      "tags": [
+        "ambient-comet",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    },
+    {
+      "id": "decorative.particle",
+      "type": "object",
+      "name": "Decorative particle",
+      "source": {
+        "kind": "stagecraft_object",
+        "path": "autopilot/engine/animation2d/src/stagecraft.mjs",
+        "renderer_kind": "particle"
+      },
+      "tags": [
+        "ambient-particle",
+        "ambient",
+        "transition-accent"
+      ],
+      "shot_purposes": [
+        "transition"
+      ],
+      "supported_behaviors": [
+        "motion.float",
+        "motion.drift",
+        "motion.orbit",
+        "motion.pulse",
+        "motion.flicker"
+      ],
+      "default_behavior": "motion.float",
+      "auto_select": false,
+      "decorative_only": true,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original Violin Prince stagecraft SVG object; decorative use only."
+      }
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "motion.float",
+      "type": "object_motion",
+      "value": "float",
+      "description": "Float gently",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.drift",
+      "type": "object_motion",
+      "value": "drift",
+      "description": "Drift through the scene",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.orbit",
+      "type": "object_motion",
+      "value": "orbit",
+      "description": "Orbit around a point",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.rotate",
+      "type": "object_motion",
+      "value": "rotate",
+      "description": "Rotate around the object's centre",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.pulse",
+      "type": "object_motion",
+      "value": "pulse",
+      "description": "Pulse as a visual emphasis",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.flicker",
+      "type": "object_motion",
+      "value": "flicker",
+      "description": "Flicker as a light accent",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.sway",
+      "type": "object_motion",
+      "value": "sway",
+      "description": "Sway gently",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.travel-left",
+      "type": "object_motion",
+      "value": "travel_left",
+      "description": "Travel to the left",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.travel-right",
+      "type": "object_motion",
+      "value": "travel_right",
+      "description": "Travel to the right",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "motion.bob",
+      "type": "object_motion",
+      "value": "bob",
+      "description": "Bob gently",
+      "engine_ref": "autopilot/engine/animation2d/src/stagecraft.mjs",
+      "compatible_asset_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "gesture.wave",
+      "type": "character_gesture",
+      "value": "wave",
+      "description": "Approved Violin Prince character gesture: wave.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.point",
+      "type": "character_gesture",
+      "value": "point",
+      "description": "Approved Violin Prince character gesture: point.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.point_left",
+      "type": "character_gesture",
+      "value": "point_left",
+      "description": "Approved Violin Prince character gesture: point left.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.point_right",
+      "type": "character_gesture",
+      "value": "point_right",
+      "description": "Approved Violin Prince character gesture: point right.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.open_palms",
+      "type": "character_gesture",
+      "value": "open_palms",
+      "description": "Approved Violin Prince character gesture: open palms.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.explain",
+      "type": "character_gesture",
+      "value": "explain",
+      "description": "Approved Violin Prince character gesture: explain.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.nod",
+      "type": "character_gesture",
+      "value": "nod",
+      "description": "Approved Violin Prince character gesture: nod.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.thinking",
+      "type": "character_gesture",
+      "value": "thinking",
+      "description": "Approved Violin Prince character gesture: thinking.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.idle_breath",
+      "type": "character_gesture",
+      "value": "idle_breath",
+      "description": "Approved Violin Prince character gesture: idle breath.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.talking",
+      "type": "character_gesture",
+      "value": "talking",
+      "description": "Approved Violin Prince character gesture: talking.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.violin_bow",
+      "type": "character_gesture",
+      "value": "violin_bow",
+      "description": "Approved Violin Prince character gesture: violin bow.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.violin_performance",
+      "type": "character_gesture",
+      "value": "violin_performance",
+      "description": "Approved Violin Prince character gesture: violin performance.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.walk_cycle",
+      "type": "character_gesture",
+      "value": "walk_cycle",
+      "description": "Approved Violin Prince character gesture: walk cycle.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    },
+    {
+      "id": "gesture.dance_groove",
+      "type": "character_gesture",
+      "value": "dance_groove",
+      "description": "Approved Violin Prince character gesture: dance groove.",
+      "engine_ref": "autopilot/engine/animation2d/src/contract.mjs",
+      "compatible_asset_types": [
+        "character"
+      ]
+    }
+  ]
+}
