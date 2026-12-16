@@ -134,6 +134,37 @@ test("purpose-based object library props render as original animated SVG assets"
   }
 });
 
+test("supporting character library profiles render as original SVG cast members", () => {
+  const cases = [
+    ["scientist", "scientist"],
+    ["educator", "educator"],
+    ["musician", "musician"]
+  ];
+  for (const [kind, id] of cases) {
+    const scene = {
+      id: "cast-" + id, start: 0, duration: 4,
+      stagecraft: {
+        environment: "laboratory",
+        objects: [{
+          id: "supporting-character",
+          kind,
+          x: .88,
+          y: .52,
+          size: 64,
+          motion: "sway",
+          depth_plane: "midground"
+        }]
+      }
+    };
+    const markup = renderStagecraftMarkup(scene);
+    assert.ok(markup.includes("stagecraft-node"), kind + " should render a vector character");
+    assert.equal(stagecraftNodeCounts(scene).objects, 1);
+    assert.ok(buildStagecraftMotion(scene).some(track =>
+      track.target.includes("object-supporting-character") && track.property === "transform"
+    ));
+  }
+});
+
 test("measured music cues create timed non-looping accents on animated props", () => {
   const scene = {
     id: "sync-test", start: 2, duration: 4,
