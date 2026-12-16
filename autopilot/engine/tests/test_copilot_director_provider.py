@@ -220,7 +220,7 @@ class CopilotDirectorProviderTests(unittest.TestCase):
         with self.assertRaises(CopilotDirectorError):
             _decode_director_json("Here is your storyboard.")
         invalid = valid_plan()
-        invalid["storyboard"]["shots"] = invalid["storyboard"]["shots"][:3]
+        invalid["production_format"] = "unsupported_format"
         with self.assertRaises(CopilotDirectorError):
             _decode_director_json(json.dumps(invalid))
 
