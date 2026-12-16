@@ -58,7 +58,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         self.assertEqual(len(self.plan["storyboard"]["shots"]), 8)
         self.assertTrue(all(shot["procedural_scene"]["objects"] for shot in self.plan["storyboard"]["shots"]))
 
-    def test_director_shots_become_real_motion_scenes_without_picture_layers(self):
+    def test_director_shots_become_motion_scenes_with_catalogue_image_layers(self):
         with tempfile.TemporaryDirectory() as temporary:
             project = build_procedural_director_project(
                 self.plan,
@@ -91,10 +91,10 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["id"], source_shot["id"])
                     self.assertEqual(scene["visual_mode"], "procedural_2d")
                     self.assertEqual(scene["stagecraft"]["environment"], source_shot["procedural_scene"]["environment"])
-                    self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
-            self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
-            for image_asset in scene["stagecraft"]["image_assets"]:
-                self.assertTrue((root / image_asset["image_src"]).is_file(), image_asset["image_src"])
+                            self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
+                    self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
+                    for image_asset in scene["stagecraft"]["image_assets"]:
+                        self.assertTrue((root / image_asset["image_src"]).is_file(), image_asset["image_src"])
                     self.assertEqual(scene["director_camera"], source_shot["camera"])
                     expected_action = dict(source_shot["character_action"])
                     if source_shot.get("graphic_data"):
@@ -127,7 +127,14 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                 rig_bundle_dir=None,
             )
         self.assertEqual(project["characters"], [])
-        self.assertEqual(project["visual_asset_policy"]["mode"], "procedural_vectors_only")
+        self.assertIn(
+            project["visual_asset_policy"]["mode"],
+            {"procedural_vectors_only", "procedural_vectors_and_catalog_images_only"},
+        )
+        self.assertEqual(
+            project["visual_asset_policy"]["catalog_image_layers"],
+            len(project["shot_asset_manifest"]),
+        )
         self.assertEqual(project["diagnostics"]["rig_scope"], "none_motion_graphics_only")
         self.assertTrue(project["diagnostics"]["preview_only"])
         self.assertTrue(all(scene["character_actions"] == {} for scene in project["scenes"]))
