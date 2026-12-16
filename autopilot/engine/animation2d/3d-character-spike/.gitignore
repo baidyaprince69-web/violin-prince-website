@@ -1,4 +1,5 @@
 /dist/
+.hyperframes/
 *.mp4
 *.png
 /snapshots/
