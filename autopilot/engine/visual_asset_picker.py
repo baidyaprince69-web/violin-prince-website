@@ -286,7 +286,7 @@ def validate_engine_contract(
                     raise VisualAssetCatalogError(f"Character manifest is invalid: {manifest_path}") from exc
                 expected_character_id = str(source.get("character_id") or "")
                 if not expected_character_id or str(character_spec.get("id") or "") != expected_character_id:
-                    raise VisualAssetCatalogError(f"Character manifest identity does not match {asset["id"]}.")
+                    raise VisualAssetCatalogError(f"Character manifest identity does not match {asset['id']}.")
             repo_paths += 1
         elif source["kind"] == "stagecraft_object":
             if not resolved.is_file() or source.get("renderer_kind") not in kinds:
