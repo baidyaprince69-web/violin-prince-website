@@ -29,10 +29,6 @@ jobs:
         working-directory: autopilot/engine/animation2d
         run: npm install --no-audit --no-fund
 
-      - name: Generate presenter-safe 3D actor coordinates with the existing smart placer
-        working-directory: autopilot/engine/animation2d/3d-character-spike
-        run: python prepare_layout.py
-
       - name: Test GLB provenance, rig structure and deterministic pose sampling
         working-directory: autopilot/engine/animation2d
         run: npm test
