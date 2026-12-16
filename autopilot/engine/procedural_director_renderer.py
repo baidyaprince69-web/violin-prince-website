@@ -623,7 +623,7 @@ def build_procedural_director_project(
         attach_violin_prince_presenter(
             presenter_plan,
             package_dir=package,
-            rig_bundle_dir=selected_character_bundle or rig_bundle_dir,
+            rig_bundle_dir=rig_bundle_dir or selected_character_bundle,
         )
         characters = prepare_character_assets(
             presenter_plan,
