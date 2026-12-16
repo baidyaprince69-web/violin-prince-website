@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { sampleSupportingPose } from "../3d-character-spike/rig-pose.mjs";
 
@@ -53,6 +54,14 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
 });
 
 test("3D preview consumes two full-body placements from the presenter-safe smart placer", () => {
+  // Generate the fixture from the actual Python placer in every workflow.
+  // This keeps the Autopilot and presenter-review test paths self-contained.
+  const layoutScript = fileURLToPath(new URL("../3d-character-spike/prepare_layout.py", import.meta.url));
+  const animationRoot = fileURLToPath(new URL("..", import.meta.url));
+  execFileSync(process.env.PYTHON || "python", [layoutScript], {
+    cwd: animationRoot,
+    stdio: "pipe"
+  });
   const layout = JSON.parse(readFileSync(layoutPath, "utf8"));
   assert.equal(layout.schema_version, 1);
   assert.deepEqual(layout.canvas, { width: 720, height: 1280 });
