@@ -141,3 +141,48 @@ The new candidates do not invalidate the earlier recommendation to test Flair; t
 5. Only if the first three formats cannot meet a shot, test a Three.js GLB overlay in HyperFrames.
 
 No new assets or runtime dependencies have been downloaded or installed as part of this follow-up audit.
+
+
+## 9. Character animation and audio-reactive visualizer follow-up
+
+### Humanoid animation libraries
+
+| Source | What it supplies | Licence / access | Fit for Violin Prince |
+|---|---|---|---|
+| [Quaternius Universal Animation Library](https://quaternius.itch.io/universal-animation-library) | 120+ humanoid animations on a universal retarget-friendly skeleton, covering locomotion, emotes, swimming/crawling, sitting, and other movements. The free Standard download is 15 MB; the Pro and Source tiers are paid. | CC0 1.0. The standard pack is name-your-own-price with a $0 option. | **Potential future 3D motion source only.** The existing Violin Prince presenter is a 2D cutout/part rig, so these GLB/FBX/Blender humanoid clips are not drop-in animation data for it. They must not replace the approved character identity. |
+| [Cinevva Character Animation Library](https://app.cinevva.com/tools/animations) | Browser tool exposes 260 Quaternius CC0 motion clips and 99 MakeHuman Community CC0 poses. It retargets selected clips to an uploaded humanoid GLB/FBX and exports one GLB. | CC0 motion clips and poses; local preview/retarget/export is stated to be free with no sign-in. Custom prompted-motion generation uses credits. | **Useful for a later 3D Violin Prince model**, provided we create/obtain a matching rigged humanoid model. It does not animate the current separated 2D PNG character. Do not import its proprietary `@cinevva/rt` runtime; the platform documentation says it is not licensed for third-party use. |
+| [MakeHuman Community poses](https://static.makehumancommunity.org/assets/assetpacks/index.html) | Community pose asset packs include sitting, sports, standing, and dramatic/fantasy poses. | Listed pose packs use CC0. Other asset categories have their own licence; check each pack. | Secondary 3D humanoid pose source only. |
+| [Tiddybub/2d-assets](https://github.com/Tiddybub/2d-assets) | Curated GitHub catalogue of 1,101 CC0 packs, including 29 character packs and 21 effects packs. Each pack has its original files and a SOURCE.md. | Repository states all archived assets are CC0; verify each pack's source file before importing. | Broad discovery source, but the catalogue is mostly game art. No curated music-instrument family was identified, and generic characters should not replace the Violin Prince character. |
+| [RGS Dev — Modular Animated Vector Characters](https://rgsdev.itch.io/free-cc0-modular-animated-vector-characters-2d) | 8 pre-made characters, separated body parts, plus idle, walk, roll, jump, hit and death motions. | CC0. A 69 MB downloadable pack. | Technically 2D, but it is a generic white modular fantasy-character pack with a different style. **Not a character-library candidate for the channel identity.** Keep only as an example of a modular sprite rig format. |
+
+### Audio-reactive visualizer repositories
+
+| Project | Publicly documented capability | Confirmed licence | Audit decision |
+|---|---|---|---|
+| [Phase-viz](https://github.com/7g3n/phase-viz) | Three.js/WebGL visualiser with 3D, waveform and image-FX modes, browser audio analysis, visual presets, and MP4 export through WebCodecs with an FFmpeg.wasm fallback. | MIT (repository LICENSE verified). | **Strong reference / possible overlay candidate.** It is a full React 19 + Three.js application with its own export engine and WebGL requirements; do not replace HyperFrames with it. |
+| [Cymatic](https://github.com/coreyepstein/cymatic) | WebGPU/WebGL visualiser library with 12 cinematic presets, a live gallery, audio analysis, and offline frame-perfect music-video export. | MIT (repository LICENSE and package.json verified). | **Worth a focused evaluation** for selected audio-reactive overlays and presets. It is a full TypeScript/pnpm monorepo, so test its offline frame API and output compatibility before adopting any package. |
+| [Fluid Music Visualizer](https://github.com/oliver-kopcik/fluid-music-visualizer) | Fluid simulation driven by audio analysis; README describes deterministic frame-accurate export, seeded random streams, fixed timestep and reproducibility tests. | MIT (repository LICENSE verified, including notice for Pavel Dobryakov's upstream MIT fluid simulation). | **Useful technique/reference project.** Very strong determinism idea and rich musical colour/flow visuals, but it produces a particular abstract fluid visual rather than reusable instruments. It has very little adoption, so treat it as an isolated research project. |
+| [Fosfora](https://github.com/kevinraymond/fosfora) | Native VJ/audio-reactive visualizer with 58 effects, an eight-layer stack, GPU shaders and MIDI/OSC controls. | Apache-2.0 repository metadata; read subcomponent notices before reuse. | **Inspiration only.** A real-time native VJ application is not a direct headless HyperFrames component. |
+| [PulseForge](https://github.com/TheAwaken1/PulseForge) | Described as a local audio-visualizer editor with PixiJS layered graphics and frame-perfect MP4 exports. | The README claims MIT, but the repository has no root LICENSE file and GitHub returns no SPDX licence. | **Do not import until the licence is clarified.** Interesting features, but not cleared for reuse. |
+| [Neothesia](https://github.com/PolyMeilex/Neothesia) | MIDI/piano-roll visualiser application. | GPL-3.0. | **Reference only.** Do not import its code into this project under the current licence policy. |
+
+### Further character-source observations
+
+- [Free Game Dev Assets — Characters](https://tmhsdigital.github.io/Free-Game-Dev-Assets/category/characters/) is a useful index for CC0 rigged 3D characters (KayKit, Kenney, MakeHuman and Quaternius among others). It is not a reason to replace our owned presenter.
+- [KayKit Skeletons](https://tyrbo.ai/free-game-assets/kaykit-character-pack-skeletons) are four low-poly rigs with 95 shared CC0 animations, but the characters are fantasy skeletons; not appropriate for Violin Prince's artist identity.
+- [Kenney Animated Characters](https://kenney.nl/assets/animated-characters) are CC0 generic low-poly people. They can serve as non-presenter background crowd elements only after visual approval; they are not a Violin Prince replacement.
+- [Rive's character-animation runtime](https://rive.app/use-cases/character-animation) is MIT and has no runtime fee, but Rive community files are separate works with their own rights. The existence of an MIT runtime does not make every downloadable Rive file CC0 or MIT. No specific community file has yet passed licence review for this project.
+
+## 10. Final source ranking for the current 2D-first workflow
+
+1. **Mint transparent instrument PNGs (CC0)** — easiest route to detailed hero instruments and studio props without introducing a 3D renderer.
+2. **FreeSVG instrument collection (CC0)** — largest permissive SVG source found for instrument diagrams, but requires style filtering.
+3. **FreeSVG / selected public-domain technical diagrams** — good for music-science and instrument anatomy shots.
+4. **Flair (MIT)** — strongest initial SVG/effect library candidate; selected timestamp-based effects should be tested against our renderer.
+5. **Cymatic (MIT) and Phase-viz (MIT)** — audio-reactive effect references and possible isolated overlays, not full renderer replacements.
+6. **Quaternius/Cinevva CC0 humanoid animations** — only for a separate future 3D character rig; not the current 2D Violin Prince character.
+7. **LottieFiles and other non-CC0 file libraries** — use selected licensed animations in finished video output only; do not build a mirrored asset repository.
+
+## 11. Current task boundary
+
+The current work remains source discovery and documentation. No GLB, PNG, SVG, Lottie, character model, animation clip, new dependency, or renderer integration has been added to the production repository. The next implementation decision should be made only after the selected transparent PNG and Flair frame-output paths are inspected with exact files and test frames. Do not change daily publishing, upload scheduling, private voice, or the existing character identity during these evaluations.
