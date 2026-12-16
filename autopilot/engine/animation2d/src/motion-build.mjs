@@ -1803,15 +1803,60 @@ export function compileMotionTracks(project, { fps = 25 } = {}) {
         (!compositeBaseMode || segmentedBodyBaseMode) &&
         (Object.keys(character.head_variants || {}).length > 0 ||
          Object.keys(character.head_angles || {}).length > 0);
+      const speechWordCues = (Array.isArray(action.speech_word_cues) ? action.speech_word_cues : [])
+        .map(cue => ({
+          start: Number(cue?.start),
+          end: Number(cue?.end)
+        }))
+        .filter(cue =>
+          Number.isFinite(cue.start) && Number.isFinite(cue.end) &&
+          cue.start >= 0 && cue.end > cue.start
+        );
+      const mouthSyncEnabled = speechWordCues.length > 0 &&
+        Boolean(character.expressions?.neutral) &&
+        Boolean(character.expressions?.speaking) &&
+        !compositeBaseMode && !activePoseAsset && !hasHeadPlates;
+      const restingExpression = mouthSyncEnabled ? "neutral" : selectedExpression;
       if (!activePoseAsset && !hasHeadPlates) {
         for (const name of Object.keys(character.expressions || {})) {
+          if (mouthSyncEnabled && name === "speaking") continue;
           addSpring(prefix + "-expression-" + name, "opacity",
-            name === selectedExpression ? 0 : 1,
-            name === selectedExpression ? 1 : 0,
+            name === restingExpression ? 0 : 1,
+            name === restingExpression ? 1 : 0,
             actionStart, 140);
         }
       }
-
+      if (mouthSyncEnabled) {
+        const sampleCount = Math.max(2, Math.ceil(sceneDuration * fps) + 1);
+        const mouthOffsets = Array.from(
+          { length: sampleCount },
+          (_unused, index) => index / (sampleCount - 1)
+        );
+        const mouthValues = mouthOffsets.map(offset => {
+          const absoluteTime = sceneStart + offset * sceneDuration;
+          let openness = 0;
+          for (const cue of speechWordCues) {
+            if (absoluteTime < cue.start || absoluteTime > cue.end) continue;
+            const wordDuration = cue.end - cue.start;
+            const edgeRamp = Math.min(0.055, wordDuration * 0.25);
+            const attack = edgeRamp > 0 ? (absoluteTime - cue.start) / edgeRamp : 1;
+            const release = edgeRamp > 0 ? (cue.end - absoluteTime) / edgeRamp : 1;
+            openness = Math.max(openness, Math.max(0, Math.min(1, attack, release)));
+          }
+          return Number(openness.toFixed(4));
+        });
+        tracks.push({
+          target: prefix + "-expression-speaking",
+          property: "opacity",
+          values: mouthValues,
+          offsets: mouthOffsets,
+          start: sceneStart,
+          duration: sceneDuration,
+          easing: "linear",
+          speech_sync_timing_source: String(action.speech_timing_source || "word_level_alignment"),
+          speech_sync_word_count: speechWordCues.length
+        });
+      }
       const headVariantNames = Object.keys(character.head_variants || {});
       const headAngleNames = Object.keys(character.head_angles || {});
       const selectedHeadAngle = String(action.head_angle || "front").toLowerCase();
