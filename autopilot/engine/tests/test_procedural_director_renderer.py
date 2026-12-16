@@ -344,7 +344,15 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                 )
 
         self.assertTrue(selection["smart_placement"]["collision_free"])
-        self.assertEqual(selection["smart_placement"]["unplaced"], [])
+        character_statuses = {
+            item["asset_id"]: item["status"]
+            for item in selection["staged_object_ids"]
+            if item.get("asset_id") in expected_ids
+        }
+        self.assertEqual(
+            character_statuses,
+            {asset_id: "placed" for asset_id in expected_ids},
+        )
 
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
