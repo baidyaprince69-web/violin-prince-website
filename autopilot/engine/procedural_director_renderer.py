@@ -166,7 +166,10 @@ def build_procedural_director_project(
                 for item in procedural.get("objects", [])
                 if isinstance(item, dict) and item.get("kind")
             ],
-            "required_concepts": shot.get("required_visual_concepts") or [],
+            "required_concepts": (
+                shot.get("required_visual_concepts")
+                if isinstance(shot.get("required_visual_concepts"), list) else []
+            ),
             "previous_asset_ids": previous_asset_ids[-4:],
             "max_objects": 1,
         }
