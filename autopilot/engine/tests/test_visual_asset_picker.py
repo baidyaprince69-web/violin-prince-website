@@ -122,6 +122,35 @@ class VisualAssetPickerTests(unittest.TestCase):
         self.assertEqual(result["status"], "asset_gap")
         self.assertEqual(result["asset_gaps"][0]["concept"], "soundpost-cutaway")
 
+
+    def test_mint_instrument_images_are_available_to_the_picker(self):
+        cases = [
+            ("violin bowing", "image.mint.violin", "violin.png"),
+            ("cello strings", "image.mint.cello", "cello.png"),
+            ("grand piano keys", "image.mint.grand-piano", "grand-piano.png"),
+            ("acoustic guitar", "image.mint.acoustic-guitar", "acoustic-guitar.png"),
+            ("drum kit percussion", "image.mint.drum-kit", "drum-kit.png"),
+            ("synthesizer keyboard", "image.mint.synthesizer-keyboard", "synthesizer-keyboard.png"),
+            ("studio condenser microphone recording", "image.mint.studio-condenser-microphone", "studio-condenser-microphone.png"),
+            ("turntable record player", "image.mint.turntable-record-player", "turntable-record-player.png"),
+        ]
+        for topic, expected_id, filename in cases:
+            with self.subTest(topic=topic):
+                result = pick_visual_assets({"topic": topic, "max_objects": 1}, self.catalog)
+                selected = next(item for item in result["selected_assets"] if item["asset_id"] == expected_id)
+                binding = selected["render_binding"]
+                self.assertEqual(binding["stagecraft_kind"], "image_asset")
+                self.assertEqual(binding["image_asset_source"]["filename"], filename)
+                self.assertEqual(selected["selected_behavior"]["type"], "object_motion")
+
+    def test_mint_assets_have_verified_cc0_and_pinned_downloads(self):
+        mint_assets = [item for item in self.catalog["assets"] if item["source"]["kind"] == "mint_cc0_image"]
+        self.assertEqual(len(mint_assets), 8)
+        for asset in mint_assets:
+            self.assertEqual(asset["license"]["license_name"], "CC0 1.0 Universal")
+            self.assertRegex(asset["source"]["sha256"], r"^[a-f0-9]{64}$")
+            self.assertTrue(asset["source"]["url"].startswith("https://mint.gg/free-3d-models/png/"))
+
     def test_duplicate_asset_ids_are_rejected(self):
         malformed = copy.deepcopy(self.catalog)
         malformed["assets"].append(copy.deepcopy(malformed["assets"][0]))
