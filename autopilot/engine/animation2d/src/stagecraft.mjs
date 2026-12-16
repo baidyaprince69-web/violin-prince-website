@@ -21,9 +21,11 @@ function color(value, fallback) {
 function safeImageAssetPath(value) {
   const source = String(value || "").trim();
   const parts = source.split("/");
-  if (parts.length !== 4 || parts[0] !== "assets" || parts[1] !== "visual-instruments" ||
-      parts[2] !== "mint-cc0" || !/^[a-z0-9]+(?:-[a-z0-9]+)*[.]png$/.test(parts[3])) {
-    throw new TypeError("Stagecraft image assets must use a catalogued local Mint CC0 PNG path.");
+  const safeFilename = parts.length === 4 && /^[a-z0-9]+(?:-[a-z0-9]+)*[.]png$/.test(parts[3]);
+  const mintPath = safeFilename && parts[0] === "assets" && parts[1] === "visual-instruments" && parts[2] === "mint-cc0";
+  const vectorPlatePath = safeFilename && parts[0] === "assets" && parts[1] === "visual-plates" && parts[2] === "local-vector";
+  if (!mintPath && !vectorPlatePath) {
+    throw new TypeError("Stagecraft image assets must use a catalogued local PNG path.");
   }
   return source;
 }
