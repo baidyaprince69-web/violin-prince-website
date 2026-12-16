@@ -1,9 +1,10 @@
 """Build procedural Motion scenes directly from a Master Creative Director v3 plan.
 
-No generated scene plates or transparent cutouts are accepted in procedural mode.
-The renderer translates each authored shot into an animated environment, authored
-moving vector objects, a whole-scene camera track, kinetic graphics and (where
-requested) the existing articulated Violin Prince presenter rig.
+No remotely generated or AI-generated scene images are accepted. Approved local vector
+illustrations may be rendered deterministically as transparent PNG overlays. The renderer
+translates each authored shot into an animated environment, authored moving vector objects,
+a whole-scene camera track, kinetic graphics and (where requested) the existing articulated
+Violin Prince presenter rig.
 """
 from __future__ import annotations
 
@@ -45,7 +46,7 @@ def stage_local_vector_plate(
     project_dir: str | Path,
 ) -> dict[str, Any]:
     """Render one catalogued original vector plate as a transparent, local PNG."""
-    if not re.fullmatch(r"plate\\.[a-z0-9]+(?:[.-][a-z0-9]+)*", str(asset_id or "")):
+    if not re.fullmatch(r"plate\.[a-z0-9]+(?:[.-][a-z0-9]+)*", str(asset_id or "")):
         raise VisualPlateRenderError("Local vector plate asset ID is not a catalogued plate ID.")
     if not isinstance(source, dict) or source.get("kind") != "local_vector_mode":
         raise VisualPlateRenderError("Selected visual plate does not declare a local vector source.")
