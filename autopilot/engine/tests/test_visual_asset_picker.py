@@ -51,19 +51,21 @@ class VisualAssetPickerTests(unittest.TestCase):
         self.assertEqual(violin["render_binding"]["stagecraft_kind"], "violin")
         self.assertEqual(violin["selected_behavior"]["value"], "pulse")
 
-    def test_missing_soundpost_asset_is_reported_without_fabricated_substitute(self):
+    def test_soundpost_and_bass_bar_topic_selects_the_internal_cutaway(self):
         result = pick_visual_assets({
-            "topic": "How does a violin soundpost affect sound?",
+            "topic": "How does a violin soundpost and bass bar work?",
             "shot_purpose": "explain",
-            "required_concepts": ["soundpost"],
-            "concept_tags": ["violin", "vibration"],
+            "required_concepts": ["soundpost", "bass bar"],
+            "concept_tags": ["violin", "bridge", "vibration"],
         }, self.catalog)
-        self.assertEqual(result["status"], "asset_gap")
-        self.assertEqual(result["asset_gaps"][0]["concept"], "soundpost")
-        selected_ids = {item["asset_id"] for item in result["selected_assets"]}
-        self.assertIn("object.violin", selected_ids)
-        self.assertNotIn("object.gear", selected_ids)
-        self.assertFalse(any(item["asset_id"].startswith("decorative.") for item in result["selected_assets"]))
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["asset_gaps"], [])
+        cutaway = next(
+            item for item in result["selected_assets"]
+            if item["asset_id"] == "plate.violin.internal-cutaway"
+        )
+        self.assertEqual(cutaway["render_binding"]["visual_mode"], "violin_internal_cutaway")
+        self.assertNotIn("object.gear", {item["asset_id"] for item in result["selected_assets"]})
 
     def test_melody_topic_selects_melody_plate_and_music_note(self):
         result = pick_visual_assets({
