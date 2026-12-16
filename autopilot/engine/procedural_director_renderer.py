@@ -592,6 +592,27 @@ def build_procedural_director_project(
                 "duration_seconds": _transition_seconds(transition_out, duration),
             })
 
+    selected_character_ids = {
+        str(report.get("character_asset_id"))
+        for report in asset_selection_reports
+        if report.get("character_asset_id")
+    }
+    selected_character_bundle: Path | None = None
+    if selected_character_ids:
+        if selected_character_ids != {"character.violin-prince"}:
+            raise ProceduralDirectorError(
+                "The selected character library entry has no registered runtime adapter."
+            )
+        selected_character_asset = next(
+            item for item in visual_catalog["assets"]
+            if item["id"] == "character.violin-prince"
+        )
+        selected_character_bundle = (
+            ENGINE_DIR.resolve().parents[1] / Path(selected_character_asset["source"]["path"])
+        ).resolve()
+        if not selected_character_bundle.is_dir():
+            raise ProceduralDirectorError("The selected character library bundle is missing.")
+
     presenter_plan = {
         "use_violin_prince_presenter": not graphics_only,
         "scenes": scenes,
@@ -601,7 +622,7 @@ def build_procedural_director_project(
         attach_violin_prince_presenter(
             presenter_plan,
             package_dir=package,
-            rig_bundle_dir=rig_bundle_dir,
+            rig_bundle_dir=selected_character_bundle or rig_bundle_dir,
         )
         characters = prepare_character_assets(
             presenter_plan,
