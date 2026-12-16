@@ -1,5 +1,5 @@
 const ENVIRONMENTS = new Set(["city_night", "forest_dusk", "space", "concert_stage", "laboratory", "abstract"]);
-const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin"]);
+const KINDS = new Set(["orb", "spark", "leaf", "light_streak", "music_note", "gear", "ring", "comet", "particle", "violin", "image_asset"]);
 const MOTIONS = new Set(["float", "drift", "orbit", "rotate", "pulse", "flicker", "sway", "travel_left", "travel_right", "bob"]);
 
 const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -17,6 +17,13 @@ function color(value, fallback) {
   if (value == null || value === "") return fallback;
   if (!/^#[0-9a-fA-F]{6}$/.test(String(value))) throw new TypeError("Stagecraft colours must be six-digit hexadecimal values.");
   return String(value);
+}
+function safeImageAssetPath(value) {
+  const source = String(value || "").trim();
+  if (!/^assets\\/visual-instruments\\/mint-cc0\\/[a-z0-9]+(?:-[a-z0-9]+)*\\.png$/.test(source)) {
+    throw new TypeError("Stagecraft image assets must use a catalogued local Mint CC0 PNG path.");
+  }
+  return source;
 }
 function createNode(sceneId, id, x, y, content, motion, amplitude, period, depthPlane = "midground") {
   return {
@@ -311,16 +318,25 @@ function allSceneNodes(scene, width, height) {
     if (!["background", "midground", "foreground"].includes(depthPlane)) {
       throw new TypeError("Stagecraft object depth_plane must be background, midground or foreground.");
     }
-    return createNode(
+    const imageSrc = kind === "image_asset" ? safeImageAssetPath(item.image_src) : "";
+    if (kind !== "image_asset" && item.image_src != null) {
+      throw new TypeError("Only image_asset stagecraft objects may declare image_src.");
+    }
+    const node = createNode(
       safeId(scene.id), "object-" + key,
       bounded(item.x, .5, 0, 1) * width,
       bounded(item.y, .5, 0, 1) * height,
-      objectShape(kind, size, colour),
+      kind === "image_asset" ? "" : objectShape(kind, size, colour),
       motion,
       bounded(item.amplitude, Math.max(16, size), 2, Math.max(width, height) * .8),
       bounded(item.period_seconds, 3.5, .6, 30),
       depthPlane
     );
+    if (imageSrc) {
+      node.imageSrc = imageSrc;
+      node.imageSize = size;
+    }
+    return node;
   });
   return { env, objects };
 }
@@ -357,17 +373,34 @@ export function renderStagecraftMarkup(scene, width = 720, height = 1280, sceneI
     '<g class="stagecraft-depth-plane stagecraft-depth-plane--' + plane +
     '" data-depth-plane="' + plane + '" id="' + sceneId + '-stagecraft-plane-' + plane + '">' +
     content + '</g>';
+  const svgNodes = nodes.filter(item => !item.imageSrc);
   const background = depthPlane("background",
-    env.base + nodes.filter(item => item.depthPlane === "background").map(nodeMarkup).join(""));
+    env.base + svgNodes.filter(item => item.depthPlane === "background").map(nodeMarkup).join(""));
   const midground = depthPlane("midground",
-    nodes.filter(item => item.depthPlane === "midground").map(nodeMarkup).join(""));
+    svgNodes.filter(item => item.depthPlane === "midground").map(nodeMarkup).join(""));
   const foreground = depthPlane("foreground",
-    nodes.filter(item => item.depthPlane === "foreground").map(nodeMarkup).join(""));
-  return '<div class="clip scene-stagecraft scene-stagecraft--' + env.theme +
+    svgNodes.filter(item => item.depthPlane === "foreground").map(nodeMarkup).join(""));
+  const svgMarkup = '<div class="clip scene-stagecraft scene-stagecraft--' + env.theme +
     '" id="' + elementId + '" data-start="' + start + '" data-duration="' + duration +
     '" data-track-index="' + (5 + sceneIndex * 3) + '" aria-hidden="true">' +
     '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid slice">' +
     env.defs + background + midground + foreground + '</svg></div>';
+  const imageNodes = objects.filter(item => item.imageSrc);
+  const imageItems = imageNodes.map(item => {
+    const side = item.imageSize * 2;
+    return '<div class="stagecraft-image-position" style="left:' + item.x.toFixed(1) +
+      'px;top:' + item.y.toFixed(1) + 'px;width:' + side.toFixed(1) +
+      'px;height:' + side.toFixed(1) + 'px"><img class="stagecraft-image-node" id="' +
+      escape(item.id) + '" src="' + escape(item.imageSrc) +
+      '" alt="" draggable="false"></div>';
+  }).join("");
+  const imageMarkup = imageItems
+    ? '<div class="clip scene-stagecraft-images" id="' + sceneId +
+      '-stagecraft-images" data-start="' + start + '" data-duration="' + duration +
+      '" data-track-index="' + (6 + sceneIndex * 3) + '" aria-hidden="true">' +
+      imageItems + '</div>'
+    : "";
+  return svgMarkup + imageMarkup;
 }
 export function renderStagecraftForegroundMarkup(scene, width = 720, height = 1280, sceneIndex = 0) {
   if (String(scene?.stagecraft?.environment || "").toLowerCase() !== "concert_stage") return "";
