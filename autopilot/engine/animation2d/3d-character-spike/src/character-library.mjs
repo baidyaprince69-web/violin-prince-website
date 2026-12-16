@@ -134,7 +134,7 @@ export function validateCharacterLibraryManifest(manifest) {
         typeof character.license.url !== "string" ||
         !character.license.url.startsWith("https://") ||
         typeof character.license.evidence_file !== "string" ||
-        !/^assets\/[a-z0-9-]+\.txt$/.test(character.license.evidence_file)) {
+        !/^assets\/[A-Za-z0-9-]+\.txt$/.test(character.license.evidence_file)) {
       fail("character " + id + " lacks a verified CC0 provenance record.");
     }
     if (character.previewable !== true) {
