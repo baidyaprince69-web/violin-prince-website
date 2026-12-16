@@ -242,6 +242,7 @@ class VisualAssetPickerTests(unittest.TestCase):
         asset["source"] = {"kind": "external", "path": "external/test.svg"}
         asset["license"] = {"kind": "unknown", "status": "verified"}
         malformed["assets"].append(asset)
+        malformed["libraries"][0]["asset_ids"].append(asset["id"])
         with self.assertRaisesRegex(VisualAssetCatalogError, "exact licence name"):
             validate_catalog(malformed)
 
