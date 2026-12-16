@@ -338,6 +338,7 @@ def validate_engine_contract(
 
     return {
         "assets_checked": len(catalog["assets"]),
+        "libraries_checked": len(catalog["libraries"]),
         "behaviors_checked": len(catalog["behaviors"]),
         "stagecraft_kinds": len(kinds),
         "stagecraft_motions": len(motions),
