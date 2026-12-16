@@ -33,25 +33,27 @@ export function sampleSupportingPose(timeSeconds, phaseOffset = 0, gesture = "li
     ],
     // In this rig, the left and right upper-arm local Z axes are mirrored.
     // These opposing signs lower both arms from the source T-pose.
+    // Keep the outer arm lowered on both actors. The explaining actor
+    // raises the opposite (inward-facing) arm so the gesture stays on-screen.
     upperarm_l: [
       0.008 * breath,
       0.004 * headTurn,
-      explaining ? 0.34 + 0.045 * explainPulse : -0.96 + 0.025 * explainPulse
+      -0.96 + 0.025 * explainPulse
     ],
     lowerarm_l: [
       0.004 * explainPulse,
       0,
-      explaining ? -0.16 - 0.025 * explainPulse : -0.18 - 0.018 * breath
+      -0.18 - 0.018 * breath
     ],
     upperarm_r: [
       0,
       -0.004 * headTurn,
-      0.96 - 0.025 * explainPulse
+      explaining ? 0.36 + 0.045 * explainPulse : 0.96 - 0.025 * explainPulse
     ],
     lowerarm_r: [
       0.003 * breath,
       0,
-      0.18 + 0.018 * breath
+      explaining ? 0.32 + 0.025 * explainPulse : 0.18 + 0.018 * breath
     ]
   };
 }
