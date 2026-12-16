@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-ENGINE = Path(__file__).resolve().parents[1]
+ENGINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ENGINE))
 
 from visual_asset_placer import smart_place_visual_assets  # noqa: E402
