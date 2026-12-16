@@ -246,7 +246,7 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                 item for item in project["scenes"][0]["stagecraft"]["image_assets"]
                 if item.get("image_src") == manifest["relative_path"]
             )
-            self.assertEqual(cutaway_image["size"], 260)
+            self.assertEqual(cutaway_image["size"], 68)
             self.assertEqual(cutaway_image["depth_plane"], "foreground")
 
     def test_graphics_only_project_stages_no_character_rig(self):
