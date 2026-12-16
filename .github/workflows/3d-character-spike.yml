@@ -41,6 +41,13 @@ jobs:
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes lint
 
+      - name: Install FFmpeg and FFprobe for HyperFrames media encoding
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
       - name: Capture backward, forward and repeated seeks
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
@@ -56,7 +63,9 @@ jobs:
           name: 3d-character-adapter-spike
           path: |
             autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
-            autopilot/engine/animation2d/3d-character-spike/snapshots/**
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/video-state.json
             autopilot/engine/animation2d/3d-character-spike/*.png
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
