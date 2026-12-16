@@ -287,6 +287,65 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         self.assertIn("character.scientist", selection["supporting_character_ids"])
         self.assertTrue(selection["smart_placement"]["collision_free"])
 
+    def test_two_contextual_supporting_characters_are_placed_without_collisions(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["visual_subject"] = "A scientist and educator explore sound waves together"
+        shot["narration_cue"] = (
+            "A scientist and an educator demonstrate how sound waves travel through a room."
+        )
+        shot["visual_description"] = (
+            "A scientist and educator collaborate on a sound-wave experiment."
+        )
+        shot["setting"] = "A combined research laboratory and classroom."
+        shot["composition"] = (
+            "The presenter remains central while both supporting characters occupy separate side spaces."
+        )
+        shot["required_visual_concepts"] = ["scientist", "educator"]
+        shot["max_supporting_characters"] = 2
+        shot["character_action"]["visible"] = True
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+            )
+
+        scene = project["scenes"][0]
+        selection = scene["visual_asset_selection"]
+        expected_ids = ["character.scientist", "character.educator"]
+        self.assertCountEqual(selection["supporting_character_ids"], expected_ids)
+
+        cast = [
+            item for item in scene["stagecraft"]["objects"]
+            if item.get("kind") in {"scientist", "educator"}
+        ]
+        self.assertCountEqual([item["kind"] for item in cast], ["scientist", "educator"])
+        for item in cast:
+            self.assertTrue(
+                item["x"] < 0.235 or item["x"] > 0.765,
+                "supporting characters must remain outside the presenter's reserved region",
+            )
+
+        for index, first in enumerate(cast):
+            for second in cast[index + 1:]:
+                horizontal_overlap = abs(first["x"] - second["x"]) < (
+                    first["size"] + second["size"]
+                ) / 720 + 0.012
+                vertical_overlap = abs(first["y"] - second["y"]) < (
+                    first["size"] + second["size"]
+                ) / 1280 + 0.012
+                self.assertFalse(
+                    horizontal_overlap and vertical_overlap,
+                    "supporting characters must not overlap each other",
+                )
+
+        self.assertTrue(selection["smart_placement"]["collision_free"])
+        self.assertEqual(selection["smart_placement"]["unplaced"], [])
+
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
         self.plan["preview_only"] = True
