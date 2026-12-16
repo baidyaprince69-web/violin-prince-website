@@ -25,7 +25,21 @@ jobs:
       - name: Inspect Mint's public collection page and identify official file links
         run: node autopilot/engine/visual_assets/mint-source-audit/inspect-source.mjs ./audit-output
 
-      - name: Upload source-link audit report
+      - name: Download selected Mint CC0 transparent instrument PNGs
+        run: node autopilot/engine/visual_assets/mint-source-audit/download-samples.mjs ./audit-output/assets
+
+      - name: Set up Python for PNG alpha validation and contact sheet
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow for image inspection
+        run: python -m pip install --disable-pip-version-check "Pillow>=10.4,<12"
+
+      - name: Verify PNG dimensions, real transparency and visible bounds
+        run: python autopilot/engine/visual_assets/mint-source-audit/validate-png-sample.py ./audit-output/assets
+
+      - name: Upload source, binary validation and contact-sheet audit
         uses: actions/upload-artifact@v4
         with:
           name: mint-transparent-instrument-source-audit
