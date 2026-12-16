@@ -12,24 +12,27 @@
   "publishing_enabled": false,
   "existing_topic_count": 26,
   "excluded_recent_topic_count": 12,
-  "progress_updated_at": "2026-12-16T23:47:33.251329+00:00",
+  "progress_updated_at": "2026-12-16T23:53:26.964637+00:00",
   "research_item_count": 56,
-  "eligible_research_item_count": 62,
+  "eligible_research_item_count": 64,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 2,
+  "curated_deterministic_story_count": 3,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 7,
+  "verified_story_group_count": 8,
   "selected_story_group_ids": [
     "CURATED_27A56A36F5B4",
+    "CURATED_B565599673D7",
     "CURATED_F0A30305A0CE"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -404,6 +407,18 @@
       "url": "https://www.open.edu/openlearn/digital-computing/exploring-communications-technology/content-section-3.2",
       "publisher_domain": "open.edu",
       "published_at": ""
+    },
+    {
+      "title": "Melodic Motion",
+      "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+      "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+      "published_at": ""
+    },
+    {
+      "title": "4.3: Melody - Humanities LibreTexts",
+      "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.03%3A_Melody",
+      "publisher_domain": "human.libretexts.org",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -643,6 +658,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_B565599673D7",
+      "topic_hint": "How melodic motion moves between repeated, stepwise, and skipped pitches",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_6E1093ED907ACF59"
+      ],
+      "publisher_families": [
+        "umasscreate.net"
+      ],
+      "sources": [
+        {
+          "title": "Melodic Motion",
+          "url": "https://fundamentalsofmusictheory.umasscreate.net/unit-14/",
+          "publisher_domain": "fundamentalsofmusictheory.umasscreate.net",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -673,9 +707,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "The Three Ways a Melody Moves",
+      "source_group_id": "CURATED_B565599673D7",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "42e4917bedc57144258aa48e574e25a5ff3b327b9883dcaaff4ebdeb182638e5"
+  "batch_sha256": "3e7ed2e1d18a467a164d2432c41291ae3cd72137b31730a2494a915c3338149f"
 }
