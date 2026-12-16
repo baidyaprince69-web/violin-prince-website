@@ -1,0 +1,11 @@
+{
+  "name": "violin-prince-flair-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@pixerate/flair": "0.173.1"
+  }
+}
