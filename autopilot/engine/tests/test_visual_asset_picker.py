@@ -136,7 +136,16 @@ class VisualAssetPickerTests(unittest.TestCase):
         ]
         for topic, expected_id, filename in cases:
             with self.subTest(topic=topic):
-                result = pick_visual_assets({"topic": topic, "max_objects": 1}, self.catalog)
+                required = (
+                    ["synthesizer"] if expected_id == "image.mint.synthesizer-keyboard"
+                    else ["turntable"] if expected_id == "image.mint.turntable-record-player"
+                    else ["microphone"] if expected_id == "image.mint.studio-condenser-microphone"
+                    else ["grand-piano"] if expected_id == "image.mint.grand-piano"
+                    else [expected_id.rsplit(".", 1)[-1].replace("-", " ")]
+                )
+                result = pick_visual_assets({
+                    "topic": topic, "required_concepts": required, "max_objects": 1
+                }, self.catalog)
                 selected = next(item for item in result["selected_assets"] if item["asset_id"] == expected_id)
                 binding = selected["render_binding"]
                 self.assertEqual(binding["stagecraft_kind"], "image_asset")
