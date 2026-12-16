@@ -29,6 +29,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mint-transparent-instrument-source-audit
-          path: audit-output/mint-source-scan.json
+          path: audit-output/
           if-no-files-found: error
           retention-days: 7
