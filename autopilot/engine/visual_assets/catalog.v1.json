@@ -215,6 +215,52 @@
       }
     },
     {
+      "id": "plate.violin.internal-cutaway",
+      "type": "visual_plate",
+      "name": "Violin soundpost and bass-bar internal cutaway",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "violin_internal_cutaway"
+      },
+      "tags": [
+        "violin",
+        "soundpost",
+        "bass-bar",
+        "bassbar",
+        "cutaway",
+        "internal-structure",
+        "bridge",
+        "top-plate",
+        "back-plate",
+        "treble-side",
+        "bass-side"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince schematic; no third-party diagram artwork is copied."
+      },
+      "technical_references": [
+        {
+          "title": "UNSW - Violin acoustics: the soundpost and bass bar",
+          "url": "https://www.phys.unsw.edu.au/jw/violintro.html"
+        },
+        {
+          "title": "KTH / Royal Swedish Academy of Music - How the violin works",
+          "url": "https://www.speech.kth.se/music/publications/kma/papers/kma29-ocr.pdf#page=151"
+        }
+      ]
+    },
+    {
       "id": "plate.audio.waveform",
       "type": "visual_plate",
       "name": "Audio waveform illustration",
