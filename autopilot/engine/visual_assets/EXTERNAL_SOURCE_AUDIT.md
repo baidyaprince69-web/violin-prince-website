@@ -99,3 +99,45 @@ No third-party asset becomes production-selectable until these gates pass:
 - Rigby2D: https://github.com/jaisurya-dev-art/rigby2d
 - Phase-viz: https://github.com/7g3n/phase-viz
 - HyperFrames frame capture package: https://www.npmjs.com/package/@hyperframes/engine
+
+
+## 6. Additional 2D cutout and SVG discoveries (2026-12-16 follow-up)
+
+These sources may be a lower-friction route than GLB for shots that only need a 2D instrument plate.
+
+| Source | Coverage and format | Licence / restrictions | Audit decision |
+|---|---|---|---|
+| [Mint transparent music/audio renders](https://mint.gg/free-3d-models/png/collection/music-and-audio) | 33 transparent 1200×1200 renders. 23 are instruments: acoustic guitar, banjo, bass guitar, cello, clarinet, concert harp, conga/djembe/drum kit, electric guitar, grand piano, harmonica, mandolin, marimba, snare, synth keyboard, timpani, trombone, trumpet, ukulele, upright piano, violin and xylophone. 10 are audio/electronics including speakers, DJ controller, amplifier and studio condenser microphone. PNGs have a real alpha channel. | CC0 1.0. Commercial use, modification and redistribution allowed without attribution. Each PNG is generated from a linked published GLB. | **Best immediate 2D cutout candidate.** The transparent PNGs can be evaluated without a GLB loader. They still need visual/style review and an explicit supported image-layer route; the current procedural Director route does not accept arbitrary image layers directly. |
+| [FreeSVG — Music Instruments](https://freesvg.org/collections/music-instruments) | 332 SVG/PNG illustrations, including violin silhouettes, violin drawings and other instruments. | CC0 / public domain. Commercial use and modification allowed. | **Strong 2D vector pool.** Search and curate individual pieces; the collection has mixed visual styles and quality. |
+| [IconHub — Orchestral Musical Instrument pack](https://iconhub.com/packs/orchestral-musical-instrument) | 24 consistent lineal-colour stickers in SVG, PNG and React formats; includes violin, piano, harp, guitar, tambourine, flute, banjo, brass and percussion. Full-pack download needs a free verified account. | IconHub's own royalty-free terms permit use in video and commercial projects without attribution, but forbid redistribution as standalone files/packs and bulk scraping. | **Useful for small secondary icons and diagrams**, not realistic hero instruments. Do not mirror the set in the repository as a reusable public asset pack. |
+| [InfySVG — Musical Instruments](https://infysvg.com/free-svg/instrument) | 214 instrument SVG designs and transparent PNG cutouts; catalogue includes violin, cello, piano, violin-with-bow, guitar, harp, sitar, tabla, flute, trumpet and percussion. | Free for personal and commercial use, no attribution. No resale or redistribution of source files as files/bundles; no logo/trademark use. | **Useful source for individual diagram components**, subject to visual selection. Do not redistribute source vector files as a library. |
+| [Plotcaster — Musical Instrument SVG](https://www.plotcaster.com/svg/musical-instruments/) | 25 proportion-based SVG designs: violin with bow, brass, woodwinds, string instruments, percussion, line art, engraving, stained-glass and a band set. | Free personal and commercial use; cannot resell or share source files or bundles. | **Potential detailed line-art source.** Useful for educational diagrams but inspect the exact style and file layers before selection. |
+| [itch.io — CC0 + Music asset search](https://itch.io/game-assets/free/tag-cc0/tag-music) | Search index reports 36 results tagged both CC0 and Music; content types include sprites, backgrounds, icons and 2D/3D assets. | The CC0 tag describes the public-domain permission, but each actual pack still needs its own file and licence check. | **Discovery index only.** Search individual assets; do not assume all 36 are instrument assets. |
+
+### Consequence for renderer choice
+
+Do not force every shot through a new 3D pipeline. The best source format depends on the shot:
+
+- **Transparent PNG cutouts:** best for a quick hero instrument, instrument family lineup, static prop with parallax, or layered explainer. They need transparent-image compositing, not a GLB renderer.
+- **SVG drawings:** best for flat technical diagrams, silhouettes, simplified labels and line-draw animations.
+- **GLB models:** best for orbit/turntable shots, camera moves, spatial placement, or assets with genuine model-level animation clips.
+- **Flair or current Motion/HyperFrames SVG animations:** best for animated vectors, transitions, callouts, waveform/spectrum motion and background treatments.
+
+The new candidates do not invalidate the earlier recommendation to test Flair; they add a much simpler candidate image path that should be considered before adopting Three.js for every instrument shot.
+
+## 7. Additional source exclusions and caveats
+
+- [HeadJams](https://github.com/marx1980/HeadJams) contains a custom SVG violin drawing function, but its repository listing has no declared licence file or repository licence metadata. It is not cleared for reuse.
+- [Neothesia](https://github.com/PolyMeilex/Neothesia) is a substantial MIDI/piano visualiser project, but its repository is GPL-3.0. Use it as a reference for piano-roll visualisation only; do not import its code or assume its bundled content is suitable for the project's current licence policy.
+- Sketchfab search results for violin models often use CC BY or other model-specific terms; check the model page rather than treating a downloadable model as CC0.
+- [Smithsonian Open Access 3D dataset](https://huggingface.co/datasets/hugging-3d/smithsonian-open-access-3d) includes thousands of CC0 GLB scans, but its documented holdings are mostly museum natural-history/cultural objects, not a focused musical-instrument pack. It is a secondary search source, not a first-choice source for this project.
+
+## 8. Revised next-step order
+
+1. Compare the **Mint transparent violin, cello, grand piano, harp, drum kit and studio microphone PNGs** visually; these are the simplest route to test and avoid the 3D runtime question for ordinary hero shots.
+2. Compare a small **FreeSVG** violin and instrument SVG shortlist for diagrams.
+3. Use **Vinish.Dev's GLB violin/piano** only when a shot needs the detailed object to rotate or use the piano-lid animation.
+4. Smoke-test **Flair** for transparent, timestamped SVG effects.
+5. Only if the first three formats cannot meet a shot, test a Three.js GLB overlay in HyperFrames.
+
+No new assets or runtime dependencies have been downloaded or installed as part of this follow-up audit.
