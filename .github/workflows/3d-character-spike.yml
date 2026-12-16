@@ -39,15 +39,15 @@ jobs:
 
       - name: Lint the transparent 3D composition
         working-directory: autopilot/engine/animation2d/3d-character-spike
-        run: ../../node_modules/.bin/hyperframes lint
+        run: ../node_modules/.bin/hyperframes lint
 
       - name: Capture backward, forward and repeated seeks
         working-directory: autopilot/engine/animation2d/3d-character-spike
-        run: ../../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
+        run: ../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
 
       - name: Render isolated two-actor technical fixture
         working-directory: autopilot/engine/animation2d/3d-character-spike
-        run: ../../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
+        run: ../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
 
       - name: Upload isolated 3D render and snapshots
         if: always()
