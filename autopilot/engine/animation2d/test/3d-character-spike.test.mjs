@@ -9,6 +9,7 @@ const root = new URL("../3d-character-spike/", import.meta.url);
 const assetPath = fileURLToPath(new URL("assets/quaternius-superhero-male.glb", root));
 const licensePath = fileURLToPath(new URL("assets/QUATERNIUS-LICENSE.txt", root));
 const sourcePath = fileURLToPath(new URL("SOURCE.md", root));
+const layoutPath = fileURLToPath(new URL("layout.json", root));
 
 function parseGlb(bytes) {
   assert.equal(bytes.toString("ascii", 0, 4), "glTF", "GLB magic");
@@ -49,6 +50,42 @@ test("Quaternius rig fixture is byte-pinned and has a closed CC0 asset record", 
   assert.match(license, /CC0 1\.0 Universal/);
   assert.match(source, /b3fd79533fdb9fcedd077744f7e120920eb6cc97/);
   assert.match(source, /production Character Library/i);
+});
+
+test("3D preview consumes two full-body placements from the presenter-safe smart placer", () => {
+  const layout = JSON.parse(readFileSync(layoutPath, "utf8"));
+  assert.equal(layout.schema_version, 1);
+  assert.deepEqual(layout.canvas, { width: 720, height: 1280 });
+  assert.equal(layout.presenter_reserved, true);
+  assert.equal(layout.diagnostics?.collision_free, true);
+  assert.equal(layout.actors?.length, 2);
+  assert.deepEqual(
+    layout.actors.map(actor => actor.id),
+    ["character3d.listener", "character3d.explainer"]
+  );
+
+  const boxes = [];
+  for (const actor of layout.actors) {
+    assert.ok(actor.x >= 0 && actor.x <= 1);
+    assert.ok(actor.y >= 0 && actor.y <= 1);
+    assert.ok(actor.width_fraction > 0 && actor.height_fraction > 0);
+    const left = actor.x - actor.width_fraction / 2;
+    const right = actor.x + actor.width_fraction / 2;
+    const top = actor.y - actor.height_fraction / 2;
+    const bottom = actor.y + actor.height_fraction / 2;
+    assert.ok(left >= 0.015 && right <= 0.985, "actor must fit horizontally");
+    assert.ok(top >= 0.02 && bottom <= 0.98, "actor must fit vertically");
+    assert.ok(
+      right <= 0.235 || left >= 0.765,
+      "3D supporting character must remain outside the reserved presenter silhouette"
+    );
+    boxes.push({ left, right, top, bottom });
+  }
+
+  const [first, second] = boxes;
+  const horizontalOverlap = first.left < second.right && second.left < first.right;
+  const verticalOverlap = first.top < second.bottom && second.top < first.bottom;
+  assert.equal(horizontalOverlap && verticalOverlap, false, "3D actor bounds must not overlap");
 });
 
 test("authored supporting poses are stable across repeated and out-of-order sampling", () => {
