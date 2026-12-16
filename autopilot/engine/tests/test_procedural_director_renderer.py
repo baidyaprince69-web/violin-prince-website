@@ -117,14 +117,20 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                     self.assertEqual(scene["id"], source_shot["id"])
                     self.assertEqual(scene["visual_mode"], "procedural_2d")
                     self.assertEqual(scene["stagecraft"]["environment"], source_shot["procedural_scene"]["environment"])
-                    self.assertEqual(scene["stagecraft"]["objects"], source_shot["procedural_scene"]["objects"])
+                    original_objects = source_shot["procedural_scene"]["objects"]
+                    self.assertEqual(scene["stagecraft"]["objects"][:len(original_objects)], original_objects)
+                    catalog_objects = scene["stagecraft"]["objects"][len(original_objects):]
+                    for catalog_object in catalog_objects:
+                        self.assertTrue(catalog_object["id"].startswith("catalog-"))
+                        self.assertGreaterEqual(catalog_object["x"], 0.015)
+                        self.assertLessEqual(catalog_object["x"], 0.985)
                     self.assertIsInstance(scene["stagecraft"]["image_assets"], list)
                     for image_asset in scene["stagecraft"]["image_assets"]:
                         if (
                             "visual-instruments/mint-cc0/" in image_asset["image_src"]
                             and source_shot["character_action"].get("visible") is True
                         ):
-                            self.assertEqual(image_asset["depth_plane"], "foreground")
+                            self.assertEqual(image_asset["depth_plane"], "midground")
                         image_path = root / image_asset["image_src"]
                         self.assertTrue(image_path.is_file(), image_asset["image_src"])
                         if "visual-plates/local-vector/" in image_asset["image_src"]:
@@ -240,8 +246,46 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
                 item for item in project["scenes"][0]["stagecraft"]["image_assets"]
                 if item.get("image_src") == manifest["relative_path"]
             )
-            self.assertEqual(cutaway_image["size"], 260)
+            self.assertEqual(cutaway_image["size"], 68)
             self.assertEqual(cutaway_image["depth_plane"], "foreground")
+
+    def test_contextual_supporting_character_is_placed_from_character_library(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["visual_subject"] = "A scientist investigates how sound moves"
+        shot["narration_cue"] = "A scientist studies the way sound travels through the room."
+        shot["visual_description"] = "A stylized scientist observes a sound-wave experiment."
+        shot["setting"] = "A quiet research laboratory."
+        shot["composition"] = "A supporting scientist stands in clear side space beside the presenter."
+        shot["required_visual_concepts"] = ["scientist"]
+        shot["character_action"]["visible"] = True
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+            )
+        scientist = next(
+            item for item in project["catalog_character_manifest"]
+            if item["asset_id"] == "character.scientist"
+        )
+        self.assertEqual(scientist["renderer_kind"], "scientist")
+        scene = project["scenes"][0]
+        staged_character = next(
+            item for item in scene["stagecraft"]["objects"]
+            if item["kind"] == "scientist"
+        )
+        self.assertEqual(staged_character["depth_plane"], "midground")
+        self.assertTrue(
+            staged_character["x"] < 0.235 or staged_character["x"] > 0.765,
+            "supporting character must use a side safe area clear of the presenter",
+        )
+        selection = scene["visual_asset_selection"]
+        self.assertIn("character.scientist", selection["supporting_character_ids"])
+        self.assertTrue(selection["smart_placement"]["collision_free"])
 
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"

@@ -27,6 +27,7 @@ from local_vector_illustrator import (
     render_scene as render_local_vector_scene,
 )
 from visual_asset_picker import load_catalog, pick_visual_assets
+from visual_asset_placer import smart_place_visual_assets
 from master_creative_director import (
     DirectorPlanError,
     require_valid_director_plan,
@@ -41,6 +42,7 @@ class VisualPlateRenderError(RuntimeError):
     """Raised when a catalogued local visual plate cannot be staged safely."""
 
 
+ENGINE_DIR = Path(__file__).resolve().parent
 LOCAL_VECTOR_SOURCE_PATH = "autopilot/engine/local_vector_illustrator.py"
 
 
@@ -209,6 +211,8 @@ def build_procedural_director_project(
     transition_summary: list[dict[str, Any]] = []
     shot_asset_manifest: list[dict[str, Any]] = []
     vector_plate_manifest: list[dict[str, Any]] = []
+    object_manifest: list[dict[str, Any]] = []
+    character_cast_manifest: list[dict[str, Any]] = []
     asset_selection_reports: list[dict[str, Any]] = []
     try:
         visual_catalog = load_catalog()
@@ -296,6 +300,11 @@ def build_procedural_director_project(
             action["speech_word_cues"] = speech_word_cues
             action["speech_timing_source"] = speech_timing_source
             scene["character_actions"] = {"violin-prince": action}
+        existing_object_kinds = [
+            str(item.get("kind") or "")
+            for item in procedural.get("objects", [])
+            if isinstance(item, dict) and item.get("kind")
+        ]
         picker_request = {
             "topic": str(shot.get("visual_subject") or ""),
             "narration": str(shot.get("narration_cue") or ""),
@@ -311,7 +320,12 @@ def build_procedural_director_project(
                 if isinstance(shot.get("required_visual_concepts"), list) else []
             ),
             "previous_asset_ids": previous_asset_ids[-4:],
-            "max_objects": 1,
+            "existing_object_kinds": existing_object_kinds,
+            "preferred_libraries": list(shot.get("preferred_visual_libraries") or []),
+            "include_character": action.get("visible") is True and not graphics_only,
+            "include_supporting_characters": True,
+            "max_supporting_characters": 1,
+            "max_objects": 3,
         }
         try:
             asset_selection = pick_visual_assets(picker_request, visual_catalog)
@@ -321,15 +335,21 @@ def build_procedural_director_project(
             ) from exc
 
         image_objects: list[dict[str, Any]] = []
+        placement_requests: list[dict[str, Any]] = []
+        staged_image_by_asset: dict[str, dict[str, Any]] = {}
         selected_plate = next((
             item for item in asset_selection.get("selected_assets", [])
             if item.get("type") == "visual_plate"
             and item.get("render_binding", {}).get("source", {}).get("kind") == "local_vector_mode"
         ), None)
-        selected_image = next((
+        selected_character = next((
             item for item in asset_selection.get("selected_assets", [])
-            if item.get("render_binding", {}).get("source", {}).get("kind") == "mint_cc0_image"
+            if item.get("asset_id") == "character.violin-prince"
         ), None)
+        selected_supporting_characters = [
+            item for item in asset_selection.get("selected_assets", [])
+            if item.get("type") == "character" and item.get("character_role") == "supporting"
+        ]
         selection_record: dict[str, Any] = {
             "shot_id": str(shot["id"]),
             "status": str(asset_selection.get("status") or "no_match"),
@@ -337,10 +357,32 @@ def build_procedural_director_project(
                 str(item.get("asset_id") or "")
                 for item in asset_selection.get("selected_assets", [])
             ],
+            "selected_library_ids": sorted({
+                str(library_id)
+                for item in asset_selection.get("selected_assets", [])
+                for library_id in (item.get("library_ids") or [])
+            }),
             "asset_gaps": list(asset_selection.get("asset_gaps") or []),
             "staged_asset_id": None,
             "staged_vector_plate_id": None,
+            "staged_object_ids": [],
+            "supporting_character_ids": [str(item.get("asset_id") or "") for item in selected_supporting_characters],
         }
+        if action.get("visible") is True and not graphics_only:
+            if not selected_character or selected_character.get("asset_id") != "character.violin-prince":
+                raise ProceduralDirectorError(
+                    f"Visible presenter in {shot.get('id')} was not resolved from the character library."
+                )
+            selection_record["character_library_status"] = "selected"
+            selection_record["character_asset_id"] = selected_character["asset_id"]
+            selection_record["character_profile"] = (
+                (selected_character.get("character_profiles") or {}).get("active_profile")
+            )
+        elif selected_supporting_characters:
+            selection_record["character_library_status"] = "supporting_characters_selected"
+        else:
+            selection_record["character_library_status"] = "not_requested_for_shot"
+
         if selected_plate:
             asset_id = str(selected_plate["asset_id"])
             plate_source = dict(selected_plate["render_binding"]["source"])
@@ -351,26 +393,19 @@ def build_procedural_director_project(
                     director_plan,
                     root,
                 )
-                visible_presenter = action.get("visible") is True and not graphics_only
-                plate_size = (
-                    260 if staged_plate["visual_mode"] == "violin_internal_cutaway"
-                    else 200 if visible_presenter else 250
-                )
-                image_objects.append({
-                    "id": "plate-" + asset_id.replace(".", "-"),
-                    "image_src": staged_plate["relative_path"],
-                    "x": 0.72 if visible_presenter else 0.50,
-                    "y": 0.52,
+                plate_size = 68 if action.get("visible") is True and not graphics_only else 92
+                placement_requests.append({
+                    "asset_id": asset_id,
+                    "render_type": "image",
                     "size": plate_size,
-                    "motion": "float",
-                    "period_seconds": 8.4,
-                    "amplitude": 4,
+                    "source_type": "local_vector_mode",
+                    "staged": staged_plate,
+                    "selected": selected_plate,
                     "depth_plane": catalog_image_depth or "midground",
                 })
                 previous_asset_ids.append(asset_id)
                 selection_record["staged_vector_plate_id"] = asset_id
-                selection_record["vector_plate_status"] = "staged"
-                selection_record["status"] = "staged"
+                selection_record["vector_plate_status"] = "staged_pending_placement"
                 vector_plate_manifest.append({
                     "shot_id": str(shot["id"]),
                     "asset_id": asset_id,
@@ -384,56 +419,175 @@ def build_procedural_director_project(
                     "license": "original_repository",
                 })
             except VisualPlateRenderError as exc:
-                # The authored stagecraft scene remains renderable when an optional
-                # local illustration layer cannot be staged.
                 selection_record["vector_plate_status"] = "render_unavailable"
                 selection_record["vector_plate_warning"] = str(exc)
 
-        if selected_image:
-            asset_id = str(selected_image["asset_id"])
-            image_source = dict(selected_image["render_binding"]["image_asset_source"])
-            filename = str(image_source["filename"])
-            has_existing_violin_prop = (
-                filename == "violin.png"
-                and any(str(item.get("kind") or "") == "violin" for item in procedural.get("objects", []))
-            )
-            if has_existing_violin_prop:
-                selection_record["mint_image_status"] = "existing_violin_prop_retained"
-                if selection_record.get("vector_plate_status") != "staged":
-                    selection_record["status"] = "existing_violin_prop_retained"
-            else:
+        for selected_object in (
+            item for item in asset_selection.get("selected_assets", [])
+            if item.get("type") == "object"
+            or (item.get("type") == "character" and item.get("character_role") == "supporting")
+        ):
+            asset_id = str(selected_object["asset_id"])
+            binding = selected_object.get("render_binding") or {}
+            source = binding.get("source") or {}
+            source_kind = source.get("kind")
+            selected_behavior = selected_object.get("selected_behavior") or {}
+            if source_kind in {"stagecraft_object", "stagecraft_character"}:
+                renderer_kind = str(binding.get("stagecraft_kind") or source.get("renderer_kind") or "")
+                if renderer_kind in existing_object_kinds:
+                    selection_record["staged_object_ids"].append({
+                        "asset_id": asset_id,
+                        "status": "existing_story_object_retained",
+                    })
+                    continue
+                preferred_size = (selected_object.get("placement") or {}).get("preferred_size", 32)
+                placement_requests.append({
+                    "asset_id": asset_id,
+                    "render_type": "vector",
+                    "size": preferred_size,
+                    "source_type": source_kind,
+                    "asset_type": str(selected_object.get("type") or "object"),
+                    "renderer_kind": renderer_kind,
+                    "motion": str(selected_behavior.get("value") or "float"),
+                    "selected": selected_object,
+                    "depth_plane": "midground",
+                })
+            elif source_kind == "mint_cc0_image":
+                image_source = dict(binding.get("image_asset_source") or {})
+                filename = str(image_source.get("filename") or "")
+                has_existing_violin_prop = (
+                    filename == "violin.png" and "violin" in existing_object_kinds
+                )
+                if has_existing_violin_prop:
+                    selection_record["staged_object_ids"].append({
+                        "asset_id": asset_id,
+                        "status": "existing_story_object_retained",
+                    })
+                    continue
                 try:
                     staged = stage_mint_cc0_image(image_source, root)
-                    wide_asset = filename in {
-                        "grand-piano.png", "drum-kit.png",
-                        "synthesizer-keyboard.png", "turntable-record-player.png",
-                    }
-                    image_x = 0.50 if graphics_only else (0.31 if wide_asset else 0.27)
-                    image_y = 0.60 if not wide_asset else 0.64
-                    image_size = 210 if wide_asset else 180
-                    image_objects.append({
-                        "id": "mint-" + filename[:-4],
-                        "image_src": staged["relative_path"],
-                        "x": image_x,
-                        "y": image_y,
-                        "size": image_size,
-                        "motion": str((selected_image.get("selected_behavior") or {}).get("value") or "float"),
-                        "period_seconds": 4.8,
-                        "amplitude": 10,
-                        "depth_plane": (
-                            catalog_image_depth
-                            or ("foreground" if action.get("visible") is True and not graphics_only else "midground")
-                        ),
+                    preferred_size = (
+                        (selected_object.get("placement") or {}).get("preferred_size")
+                        or (66 if action.get("visible") is True and not graphics_only else 88)
+                    )
+                    placement_requests.append({
+                        "asset_id": asset_id,
+                        "render_type": "image",
+                        "size": preferred_size,
+                        "source_type": "mint_cc0_image",
+                        "staged": staged,
+                        "selected": selected_object,
+                        "image_source": image_source,
+                        "depth_plane": catalog_image_depth or "midground",
                     })
-                    previous_asset_ids.append(asset_id)
-                    selection_record["staged_asset_id"] = asset_id
-                    selection_record["mint_image_status"] = "staged"
-                    selection_record["status"] = "staged"
+                    staged_image_by_asset[asset_id] = staged
+                except VisualAssetDownloadError as exc:
+                    selection_record.setdefault("download_warnings", []).append({
+                        "asset_id": asset_id,
+                        "warning": str(exc),
+                    })
+            else:
+                selection_record["staged_object_ids"].append({
+                    "asset_id": asset_id,
+                    "status": "unsupported_source_kind",
+                })
+
+        try:
+            placement = smart_place_visual_assets(
+                placement_requests,
+                presenter_visible=action.get("visible") is True and not graphics_only,
+                graphic_layout=bool(graphic is not None and not graphics_only),
+                existing_objects=[
+                    dict(item) for item in procedural.get("objects", [])
+                    if isinstance(item, dict)
+                ],
+            )
+        except Exception as exc:
+            raise ProceduralDirectorError(
+                f"Smart visual placement failed for shot {shot.get('id')}: {exc}"
+            ) from exc
+
+        placements_by_id = {
+            item["asset_id"]: item for item in placement.get("placements", [])
+        }
+        for request in placement_requests:
+            asset_id = request["asset_id"]
+            placed = placements_by_id.get(asset_id)
+            if not placed:
+                selection_record["staged_object_ids"].append({
+                    "asset_id": asset_id,
+                    "status": "blocked_no_safe_placement",
+                })
+                continue
+            if request["render_type"] == "vector":
+                scene["stagecraft"]["objects"].append({
+                    "id": "catalog-" + asset_id.replace(".", "-"),
+                    "kind": request["renderer_kind"],
+                    "x": placed["x"],
+                    "y": placed["y"],
+                    "size": placed["size"],
+                    "color": str(palette.get("accent") or dominant),
+                    "motion": request["motion"],
+                    "period_seconds": 5.2,
+                    "amplitude": 5,
+                    "depth_plane": placed["depth_plane"],
+                })
+                object_manifest.append({
+                    "shot_id": str(shot["id"]),
+                    "asset_id": asset_id,
+                    "asset_type": str(request.get("asset_type") or "object"),
+                    "name": str(request["selected"].get("name") or ""),
+                    "library_ids": list(request["selected"].get("library_ids") or []),
+                    "renderer_kind": request["renderer_kind"],
+                    "motion": request["motion"],
+                    "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
+                    "source": "original_repository_vector",
+                })
+                if request.get("asset_type") == "character":
+                    character_cast_manifest.append({
+                        "shot_id": str(shot["id"]),
+                        "asset_id": asset_id,
+                        "name": str(request["selected"].get("name") or ""),
+                        "library_ids": list(request["selected"].get("library_ids") or []),
+                        "renderer_kind": request["renderer_kind"],
+                        "motion": request["motion"],
+                        "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
+                        "source": "original_repository_vector_character",
+                    })
+                selection_record["staged_object_ids"].append({
+                    "asset_id": asset_id,
+                    "status": "placed",
+                    "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
+                })
+            else:
+                staged = request["staged"]
+                image_objects.append({
+                    "id": "catalog-" + asset_id.replace(".", "-"),
+                    "image_src": staged["relative_path"],
+                    "x": placed["x"],
+                    "y": placed["y"],
+                    "size": placed["size"],
+                    "motion": str((request["selected"].get("selected_behavior") or {}).get("value") or "float"),
+                    "period_seconds": 6.2,
+                    "amplitude": 4,
+                    "depth_plane": placed["depth_plane"],
+                })
+                selection_record["staged_object_ids"].append({
+                    "asset_id": asset_id,
+                    "status": "placed",
+                    "placement": {key: placed[key] for key in ("x", "y", "size", "depth_plane")},
+                })
+                if request["source_type"] == "local_vector_mode":
+                    selection_record["staged_vector_plate_id"] = asset_id
+                    selection_record["vector_plate_status"] = "staged"
+                elif request["source_type"] == "mint_cc0_image":
+                    image_source = request["image_source"]
                     shot_asset_manifest.append({
                         "shot_id": str(shot["id"]),
                         "asset_id": asset_id,
-                        "name": str(selected_image.get("name") or ""),
-                        "filename": filename,
+                        "name": str(request["selected"].get("name") or ""),
+                        "library_ids": list(request["selected"].get("library_ids") or []),
+                        "filename": str(image_source["filename"]),
                         "relative_path": staged["relative_path"],
                         "sha256": staged["sha256"],
                         "width": staged["width"],
@@ -442,13 +596,15 @@ def build_procedural_director_project(
                         "license": "CC0 1.0 Universal",
                         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
                     })
-                except VisualAssetDownloadError as exc:
-                    # The remote catalogue image is optional. Keep the authored
-                    # procedural shot intact rather than blocking scheduled publishing.
-                    selection_record["mint_image_status"] = "download_unavailable"
-                    if selection_record.get("vector_plate_status") != "staged":
-                        selection_record["status"] = "download_unavailable"
-                    selection_record["warning"] = str(exc)
+        selection_record["smart_placement"] = {
+            **placement["diagnostics"],
+            "placer_version": placement["placer_version"],
+            "unplaced": placement["unplaced"],
+        }
+        if selection_record["status"] not in {"asset_gap", "no_match"} and placement_requests:
+            selection_record["status"] = (
+                "staged" if not placement["unplaced"] else "partially_placed"
+            )
         scene["stagecraft"]["image_assets"] = image_objects
         scene["visual_asset_selection"] = selection_record
         asset_selection_reports.append(selection_record)
@@ -461,6 +617,27 @@ def build_procedural_director_project(
                 "duration_seconds": _transition_seconds(transition_out, duration),
             })
 
+    selected_character_ids = {
+        str(report.get("character_asset_id"))
+        for report in asset_selection_reports
+        if report.get("character_asset_id")
+    }
+    selected_character_bundle: Path | None = None
+    if selected_character_ids:
+        if selected_character_ids != {"character.violin-prince"}:
+            raise ProceduralDirectorError(
+                "The selected character library entry has no registered runtime adapter."
+            )
+        selected_character_asset = next(
+            item for item in visual_catalog["assets"]
+            if item["id"] == "character.violin-prince"
+        )
+        selected_character_bundle = (
+            ENGINE_DIR.resolve().parents[1] / Path(selected_character_asset["source"]["path"])
+        ).resolve()
+        if not selected_character_bundle.is_dir():
+            raise ProceduralDirectorError("The selected character library bundle is missing.")
+
     presenter_plan = {
         "use_violin_prince_presenter": not graphics_only,
         "scenes": scenes,
@@ -470,7 +647,7 @@ def build_procedural_director_project(
         attach_violin_prince_presenter(
             presenter_plan,
             package_dir=package,
-            rig_bundle_dir=rig_bundle_dir,
+            rig_bundle_dir=rig_bundle_dir or selected_character_bundle,
         )
         characters = prepare_character_assets(
             presenter_plan,
@@ -553,6 +730,8 @@ def build_procedural_director_project(
         "characters": characters,
         "shot_asset_manifest": shot_asset_manifest,
         "vector_plate_manifest": vector_plate_manifest,
+        "catalog_object_manifest": object_manifest,
+        "catalog_character_manifest": character_cast_manifest,
         "visual_asset_selections": asset_selection_reports,
         "visual_asset_policy": {
             "mode": (
@@ -564,6 +743,9 @@ def build_procedural_director_project(
             "catalog_image_layers": catalog_image_layer_count,
             "mint_cc0_image_layers": len(shot_asset_manifest),
             "local_vector_plate_layers": len(vector_plate_manifest),
+            "catalog_object_instances": sum(1 for item in object_manifest if item.get("asset_type") == "object"),
+            "catalog_character_instances": len(character_cast_manifest),
+            "purpose_based_library_count": len(visual_catalog.get("libraries") or []),
             "catalog_image_source": "Mint CC0 1.0 Universal and original local vector plates",
             "generated_scene_images": 0,
             "generated_cutout_images": 0,

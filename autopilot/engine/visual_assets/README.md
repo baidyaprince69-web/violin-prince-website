@@ -1,49 +1,58 @@
-# Violin Prince Visual Asset Catalogue v1.3.0
+# Violin Prince Multi-Library Visual Asset System
 
-This folder is the source of truth for reusable character references, visual plates, stagecraft objects, animation behaviours, source paths and licence evidence.
+Catalogue version **1.5.0** registers **43 verified entries** across **11 purpose-based libraries**. One deterministic picker searches these libraries for each shot, then sends selected assets to a collision-aware placement pass.
 
-## Current asset coverage
+## Libraries
 
-The catalogue currently registers 27 assets:
+| Library | Purpose |
+|---|---|
+| Character Library | Violin Prince's active presenter rig plus role-based supporting scientist, educator and musician characters. |
+| Musical Instrument Library | Violin, cello, piano, guitar, drums and violin-specific visual plates. |
+| Audio Production Library | Studio, playback, synthesizer, microphone, turntable and waveform visuals. |
+| Music Theory Library | Notes, melody and pitch structures. |
+| Science and Research Library | Microscope, atom, DNA, magnifying glass, mechanical concepts and scientist cast. |
+| Education and Learning Library | Books, ideas, explainers, teaching visuals and educator cast. |
+| Everyday Objects and Technology Library | Phone, laptop, camera and clock. |
+| Nature, Places and Transport Library | Plants, houses and cars. |
+| Mechanics and Machinery Library | Gears and motion systems. |
+| Technical Visuals Library | Purpose-built transparent diagrams and anatomy plates. |
+| Cinematic Stagecraft Library | Atmosphere and transition accents; decorative-only assets remain excluded from default semantic selection. |
 
-- 1 creator-character source, tied to the approved Violin Prince reference artwork.
-- 10 authored stagecraft objects with compatible Motion behaviours.
-- 8 deterministic local vector plates, including the general violin anatomy plate and a separately selectable soundpost/bass-bar cutaway.
-- 8 checksum-pinned Mint CC0 transparent PNG cutouts for violin, cello, piano, guitar, drums, synthesizer, condenser microphone and turntable.
+The registry is additive: assets may belong to more than one library, and each library records the asset IDs it exposes. The validator checks both directions of that relationship, source paths, licences, renderer kinds, animation behaviours and the active character manifest.
 
-Decorative-only geometry is excluded from automatic selection. Source kinds, renderer modes, asset paths and licence evidence are validated rather than inferred.
+## Character Library
+
+The library distinguishes two different kinds of character assets:
+
+- **Creator presenter:** `character.violin-prince` is bound to the actual articulated runtime bundle at `autopilot/engine/assets/characters/violin-prince-rig/character.json`. Its six expressions and six authored pose assets remain in the existing runtime. The separate full-body performance source is tracked as requiring its own runtime validation.
+- **Supporting cast:** `character.scientist`, `character.educator` and `character.musician` are original vector characters built into the stagecraft renderer. They have safe, loopable whole-character movement and semantic role tags. They are supporting illustrative cast, not separate bone-articulated rigs and not replacements for the Violin Prince presenter.
+
+A visible presenter shot explicitly selects the presenter role. Supporting characters are selected separately only when the shot's topic or narration matches their role tags; the picker does not substitute one for the other.
+
+## Smart picker
+
+`pick_visual_assets` performs one deterministic search across all registered libraries. It ranks verified concept matches, supports preferred libraries without making irrelevant assets eligible, excludes decorative-only assets by default, avoids reselecting objects already authored in a shot, and distinguishes the creator presenter from supporting cast. Each result includes asset/library IDs, source and licence bindings, compatible movement, role metadata, required-concept gaps and picker provenance.
+
+The renderer stages the selected presenter bundle and routes selected supporting characters, vector props, CC0 cutouts and local illustration plates into the actual scene.
+
+## Smart placer
+
+`smart_place_visual_assets` provides deterministic, collision-aware layouts. The placement pass reserves the presenter silhouette and graphic area, accounts for objects already placed by the director, checks overlap between catalogue assets, and returns normalized positions plus any blocked placements. The renderer applies the resulting coordinates before producing the Motion project.
+
+Images use top-left normalized coordinates; SVG vector objects and supporting characters use normalized centre coordinates. Presenter shots preferentially use side safe areas. Each shot records placement results so blocked or partial placements remain visible to validation rather than silently disappearing.
+
+## External library evaluation
+
+The source review considered the MIT-licensed Posecraft 2D character/animation project and its example character format, plus the CC0 2D pack index from Tiddybub. Those repositories contain reusable assets, but their existing character art is a different game/sprite style and their runtimes are not drop-in replacements for the current Violin Prince Motion pipeline. A separate CC0 Quaternius GLB example was also reviewed; it is a 3D asset and is not claimed to be rendered by this 2D pipeline. These are future adapter/source candidates, not silently imported production assets.
 
 ## Asset sourcing and provenance
 
-- Repository-authored vector plates are generated by closed, deterministic local renderer modes. They do not fetch artwork from prompts or execute external content.
-- The eight Mint CC0 cutouts are retrieved lazily from their exact recorded source URLs and accepted only after SHA-256, format, dimensions and alpha-channel validation.
-- No additional external asset source is admitted automatically. New sources require explicit source and licence evidence, a pinned identity, and validation before catalogue registration.
+- Repository-authored vector objects, supporting characters and plates are deterministic local renderers.
+- Eight Mint cutouts are retrieved from exact recorded source URLs and accepted only after SHA-256, format, dimensions and alpha-channel validation.
+- No unverified third-party source is admitted automatically. Additional external libraries require exact source, licence and pinned identity evidence.
 
-## Picker contract
+## Rendering limitations
 
-The Python function `pick_visual_assets` selects at most one visual plate and up to four compatible stagecraft objects. It returns selected asset IDs, render bindings, behaviour IDs and a provenance record.
+Mint PNG cutouts are still images; motion animates their placement rather than internal pixels. The science, education, everyday-technology, nature and transport props are original animated vector artwork, not photorealistic 3D models. Supporting cast currently uses whole-character vector motion, not detailed skeletal or facial animation. New character adapters can be added without changing the picker's role/library-search contract.
 
-Required concepts that are not represented by a verified catalogue asset are returned as `asset_gaps`. The caller must treat `status=asset_gap` as a blocked visual requirement; it must not fill the gap with an unrelated decorative object.
-
-Example request fields:
-
-- `topic`, `narration`, `description`
-- `shot_purpose`
-- `required_concepts`: concepts that must be represented
-- `concept_tags`: supporting subject tags
-- `preferred_behaviors`
-- `max_objects` (1-4)
-- `include_character`
-- `allow_decorative`
-
-## Violin technical plates
-
-- General soundpost and bass-bar explanations can select `plate.violin.internal-anatomy`.
-- A shot that explicitly requires a soundpost cutaway can select `plate.violin.internal-cutaway`, which contains an internal plan and a bridge-line cross-section. Both drawings are schematic and not to scale.
-- The dedicated cutaway remains additive; it does not replace the existing internal-anatomy plate.
-
-## Rendering limitation
-
-Mint PNG cutouts are still images. The existing Motion stagecraft behaviours animate their placement, not the internal pixels of the cutouts. Local vector plates are rendered deterministically as opaque images or transparent RGBA overlays, depending on the renderer request.
-
-A missing technical concept remains a hard asset gap until a reviewed, source-backed asset is added. The system must never silently substitute an unrelated visual.
+A missing required concept remains an explicit asset gap. The engine must not substitute an unrelated decorative object.

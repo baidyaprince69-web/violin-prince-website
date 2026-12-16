@@ -92,6 +92,27 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
     if not isinstance(behaviors, list) or not behaviors:
         raise VisualAssetCatalogError("The catalogue must contain a behaviors array.")
 
+    libraries = catalog.get("libraries")
+    if not isinstance(libraries, list) or not libraries:
+        raise VisualAssetCatalogError("The catalogue must declare at least one purpose-based library.")
+    library_by_id: dict[str, dict[str, Any]] = {}
+    for library in libraries:
+        if not isinstance(library, dict):
+            raise VisualAssetCatalogError("Each library must be an object.")
+        library_id = str(library.get("id") or "")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,63}", library_id):
+            raise VisualAssetCatalogError(f"Invalid visual library ID: {library_id!r}")
+        if library_id in library_by_id:
+            raise VisualAssetCatalogError(f"Duplicate visual library ID: {library_id}")
+        if not str(library.get("name") or "").strip():
+            raise VisualAssetCatalogError(f"Visual library {library_id} has no name.")
+        asset_ids = library.get("asset_ids")
+        if not isinstance(asset_ids, list) or any(not isinstance(value, str) or not value.strip() for value in asset_ids):
+            raise VisualAssetCatalogError(f"Visual library {library_id} must declare asset_ids.")
+        if len(set(asset_ids)) != len(asset_ids):
+            raise VisualAssetCatalogError(f"Visual library {library_id} contains duplicate asset IDs.")
+        library_by_id[library_id] = library
+
     behavior_by_id: dict[str, dict[str, Any]] = {}
     for behavior in behaviors:
         if not isinstance(behavior, dict):
@@ -134,7 +155,7 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
         if not isinstance(source, dict) or not str(source.get("path") or "").strip():
             raise VisualAssetCatalogError(f"Asset {asset_id} has no local source path.")
         source_kind = source.get("kind")
-        if source_kind not in {"repo_directory", "stagecraft_object", "local_vector_mode", "external", "mint_cc0_image"}:
+        if source_kind not in {"repo_directory", "stagecraft_object", "stagecraft_character", "local_vector_mode", "external", "mint_cc0_image"}:
             raise VisualAssetCatalogError(f"Asset {asset_id} has an unsupported source kind.")
         license_record = asset.get("license")
         if not isinstance(license_record, dict) or license_record.get("status") != "verified":
@@ -155,6 +176,16 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
                 raise VisualAssetCatalogError(
                     f"Asset {asset_id} is incompatible with behavior {behavior_id}."
                 )
+        if asset["type"] == "character":
+            character_role = str(asset.get("character_role") or "")
+            if character_role not in {"presenter", "supporting"}:
+                raise VisualAssetCatalogError(f"Character {asset_id} needs a presenter or supporting role.")
+            if character_role == "presenter" and asset_id != "character.violin-prince":
+                raise VisualAssetCatalogError("Only the registered Violin Prince may use the presenter role.")
+            if character_role == "supporting" and source_kind != "stagecraft_character":
+                raise VisualAssetCatalogError(f"Supporting character {asset_id} needs a stagecraft_character adapter.")
+        elif asset.get("character_role") is not None:
+            raise VisualAssetCatalogError(f"Non-character asset {asset_id} cannot declare character_role.")
         default_behavior = asset.get("default_behavior")
         if default_behavior and default_behavior not in supported:
             raise VisualAssetCatalogError(
@@ -165,6 +196,22 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
                 f"Decorative asset {asset_id} cannot be auto-selected."
             )
         asset_by_id[asset_id] = asset
+
+    for library_id, library in library_by_id.items():
+        for asset_id in library["asset_ids"]:
+            if asset_id not in asset_by_id:
+                raise VisualAssetCatalogError(f"Library {library_id} references unknown asset {asset_id}.")
+            if library_id not in asset_by_id[asset_id].get("library_ids", []):
+                raise VisualAssetCatalogError(f"Library membership mismatch for {asset_id} in {library_id}.")
+    for asset_id, asset in asset_by_id.items():
+        memberships = asset.get("library_ids")
+        if not isinstance(memberships, list) or not memberships:
+            raise VisualAssetCatalogError(f"Asset {asset_id} must belong to at least one visual library.")
+        if any(value not in library_by_id for value in memberships):
+            raise VisualAssetCatalogError(f"Asset {asset_id} references an unknown visual library.")
+        for library_id in memberships:
+            if asset_id not in library_by_id[library_id]["asset_ids"]:
+                raise VisualAssetCatalogError(f"Library membership mismatch for {asset_id} in {library_id}.")
 
     contracts = catalog.get("engine_contracts")
     if not isinstance(contracts, dict):
@@ -241,11 +288,34 @@ def validate_engine_contract(
         if source["kind"] == "repo_directory":
             if not resolved.is_dir():
                 raise VisualAssetCatalogError(f"Character asset directory is missing: {relative}")
+            manifest_path = source.get("manifest_path")
+            if manifest_path:
+                manifest = (repo_root / Path(str(manifest_path))).resolve()
+                if repo_root not in manifest.parents or not manifest.is_file():
+                    raise VisualAssetCatalogError(f"Character manifest is missing or outside the repository: {manifest_path}")
+                try:
+                    character_spec = json.loads(manifest.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    raise VisualAssetCatalogError(f"Character manifest is invalid: {manifest_path}") from exc
+                expected_character_id = str(source.get("character_id") or "")
+                if not expected_character_id or str(character_spec.get("id") or "") != expected_character_id:
+                    raise VisualAssetCatalogError(f"Character manifest identity does not match {asset['id']}.")
             repo_paths += 1
         elif source["kind"] == "stagecraft_object":
             if not resolved.is_file() or source.get("renderer_kind") not in kinds:
                 raise VisualAssetCatalogError(
                     f"Stagecraft object {asset['id']} is not supported by the renderer."
+                )
+            repo_paths += 1
+        elif source["kind"] == "stagecraft_character":
+            if (
+                resolved != stagecraft_path
+                or not resolved.is_file()
+                or asset["type"] != "character"
+                or source.get("renderer_kind") not in kinds
+            ):
+                raise VisualAssetCatalogError(
+                    f"Stagecraft character {asset['id']} is not supported by the renderer."
                 )
             repo_paths += 1
         elif source["kind"] == "local_vector_mode":
@@ -292,6 +362,7 @@ def validate_engine_contract(
 
     return {
         "assets_checked": len(catalog["assets"]),
+        "libraries_checked": len(catalog["libraries"]),
         "behaviors_checked": len(catalog["behaviors"]),
         "stagecraft_kinds": len(kinds),
         "stagecraft_motions": len(motions),
@@ -413,19 +484,48 @@ def pick_visual_assets(
         raise VisualAssetCatalogError("max_objects must be an integer from 1 to 4.")
 
     include_character = shot.get("include_character") is True
+    include_supporting_characters = shot.get("include_supporting_characters") is True
+    try:
+        max_supporting_characters = int(shot.get("max_supporting_characters", 1))
+    except (TypeError, ValueError) as exc:
+        raise VisualAssetCatalogError("max_supporting_characters must be an integer from 0 to 2.") from exc
+    if not 0 <= max_supporting_characters <= 2:
+        raise VisualAssetCatalogError("max_supporting_characters must be an integer from 0 to 2.")
     allow_decorative = shot.get("allow_decorative") is True
+    preferred_library_ids = _as_string_list(shot.get("preferred_libraries"), "preferred_libraries")
+    available_library_ids = {value["id"] for value in data["libraries"]}
+    unknown_libraries = sorted(set(preferred_library_ids) - available_library_ids)
+    if unknown_libraries:
+        raise VisualAssetCatalogError("Unknown preferred visual libraries: " + ", ".join(unknown_libraries))
+    existing_object_kinds = set(_as_string_list(shot.get("existing_object_kinds"), "existing_object_kinds"))
     scored = []
     excluded_decorative = 0
 
     for asset in data["assets"]:
-        if asset["type"] == "character" and not include_character:
+        if asset["type"] == "character":
+            role = str(asset.get("character_role") or "")
+            if role == "presenter" and not include_character:
+                continue
+            if role == "supporting" and not include_supporting_characters:
+                continue
+        if (
+            asset["type"] in {"object", "character"}
+            and asset.get("source", {}).get("kind") in {"stagecraft_object", "stagecraft_character"}
+            and _slug(asset.get("source", {}).get("renderer_kind")) in existing_object_kinds
+        ):
             continue
         if asset.get("decorative_only") is True and not allow_decorative:
             excluded_decorative += 1
             continue
         if asset.get("auto_select") is not True and not (
             asset.get("decorative_only") is True and allow_decorative
-        ) and not (asset["type"] == "character" and include_character):
+        ) and not (
+            asset["type"] == "character"
+            and (
+                asset.get("character_role") == "presenter" and include_character
+                or asset.get("character_role") == "supporting" and include_supporting_characters
+            )
+        ):
             continue
         score, matched = _asset_score(
             asset,
@@ -435,9 +535,22 @@ def pick_visual_assets(
             shot_purpose=purpose,
             previous_ids=previous_ids,
         )
-        if asset["type"] == "character" and include_character:
+        if asset["type"] == "character" and asset.get("character_role") == "supporting":
+            role_text_hits = {
+                _slug(tag) for tag in asset.get("tags", [])
+                if _slug(tag) in text_tokens
+                or set(_slug(tag).split("-")) & text_tokens
+            }
+            score += len(role_text_hits) * 180
+        if asset["type"] == "character" and asset.get("character_role") == "presenter" and include_character:
             score += 100
             matched.add("violin-prince")
+        if (
+            matched
+            and preferred_library_ids
+            and set(asset.get("library_ids") or []) & set(preferred_library_ids)
+        ):
+            score += 45
         if score > 0:
             scored.append((score, asset, matched))
 
@@ -451,8 +564,19 @@ def pick_visual_assets(
     if plate_candidate:
         selected_candidates.append(plate_candidate)
     selected_candidates.extend(object_candidates[:max_objects])
-    if include_character and character_candidates:
-        selected_candidates.append(character_candidates[0])
+    if include_character:
+        presenter_candidate = next(
+            (value for value in character_candidates if value[1].get("character_role") == "presenter"),
+            None,
+        )
+        if presenter_candidate:
+            selected_candidates.append(presenter_candidate)
+    if include_supporting_characters and max_supporting_characters:
+        supporting_candidates = [
+            value for value in character_candidates
+            if value[1].get("character_role") == "supporting"
+        ]
+        selected_candidates.extend(supporting_candidates[:max_supporting_characters])
 
     covered_required = set()
     for _score, asset, _matched in scored:
@@ -478,6 +602,9 @@ def pick_visual_assets(
         if source["kind"] == "stagecraft_object":
             binding["stagecraft_kind"] = source["renderer_kind"]
             binding["motion"] = behavior["value"] if behavior and behavior["type"] == "object_motion" else None
+        elif source["kind"] == "stagecraft_character":
+            binding["stagecraft_kind"] = source["renderer_kind"]
+            binding["motion"] = behavior["value"] if behavior and behavior["type"] == "object_motion" else "sway"
         elif source["kind"] == "local_vector_mode":
             binding["visual_mode"] = source["visual_mode"]
         elif source["kind"] == "mint_cc0_image":
@@ -494,6 +621,10 @@ def pick_visual_assets(
             "asset_id": asset["id"],
             "name": asset["name"],
             "type": asset["type"],
+            "character_role": asset.get("character_role"),
+            "library_ids": list(asset.get("library_ids") or []),
+            "character_profiles": asset.get("character_profiles"),
+            "placement": dict(asset.get("placement") or {}),
             "matched_tags": sorted(matched),
             "score": score,
             "selection_reason": (
@@ -514,7 +645,9 @@ def pick_visual_assets(
         "selected_behaviors": selected_behaviors,
         "asset_gaps": gaps,
         "provenance": {
-            "picker_version": "1.0.0",
+            "picker_version": "1.1.0",
+            "library_count": len(data["libraries"]),
+            "libraries_searched": [value["id"] for value in data["libraries"]],
             "candidate_count": len(scored),
             "selected_asset_ids": [item["asset_id"] for item in selected],
             "excluded_decorative_count": excluded_decorative,

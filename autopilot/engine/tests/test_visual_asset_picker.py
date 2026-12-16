@@ -164,6 +164,104 @@ class VisualAssetPickerTests(unittest.TestCase):
                 self.assertEqual(binding["image_asset_source"]["filename"], filename)
                 self.assertEqual(selected["selected_behavior"]["type"], "object_motion")
 
+    def test_catalogue_exposes_distinct_purpose_based_libraries(self):
+        libraries = {item["id"]: item for item in self.catalog["libraries"]}
+        for library_id in (
+            "characters", "musical-instruments", "audio-production", "music-theory",
+            "science-education", "education-learning", "everyday-technology",
+            "nature-world", "mechanics-machinery", "technical-visuals",
+        ):
+            self.assertIn(library_id, libraries)
+            self.assertTrue(libraries[library_id]["asset_ids"])
+        self.assertEqual(len(self.catalog["assets"]), 43)
+        characters = next(item for item in self.catalog["libraries"] if item["id"] == "characters")
+        self.assertEqual(len(characters["asset_ids"]), 4)
+
+    def test_smart_picker_reaches_science_education_and_everyday_libraries(self):
+        cases = [
+            ("How a microscope magnifies a specimen", "object.microscope", "science-education"),
+            ("DNA carries genetic information", "object.dna", "science-education"),
+            ("A book helps explain a new idea", "object.book", "education-learning"),
+            ("How a smartphone connects people", "object.smartphone", "everyday-technology"),
+            ("How a camera records video", "object.camera", "everyday-technology"),
+            ("A plant grows toward the light", "object.plant", "nature-world"),
+            ("How a clock measures time", "object.clock", "everyday-technology"),
+        ]
+        for topic, expected_id, library_id in cases:
+            with self.subTest(topic=topic):
+                result = pick_visual_assets({"topic": topic, "max_objects": 3}, self.catalog)
+                selected = next(item for item in result["selected_assets"] if item["asset_id"] == expected_id)
+                self.assertIn(library_id, selected["library_ids"])
+                self.assertEqual(
+                    selected["render_binding"]["stagecraft_kind"],
+                    expected_id.split(".", 1)[1].replace("-", "_"),
+                )
+
+    def test_character_library_uses_the_real_runtime_rig_manifest(self):
+        report = validate_engine_contract(self.catalog, ENGINE)
+        character = next(item for item in self.catalog["assets"] if item["id"] == "character.violin-prince")
+        self.assertEqual(character["source"]["path"], "autopilot/engine/assets/characters/violin-prince-rig")
+        self.assertTrue(character["source"]["manifest_path"].endswith("/character.json"))
+        self.assertEqual(character["source"]["character_id"], "violin-prince")
+        self.assertGreaterEqual(report["libraries_checked"], 10)
+        self.assertEqual(character["character_profiles"]["active_profile"], "explainer_presenter")
+        performance = next(
+            item for item in character["character_profiles"]["profiles"]
+            if item["id"] == "violin_performance_reference"
+        )
+        self.assertEqual(performance["status"], "source_available_validation_required")
+
+    def test_existing_stagecraft_object_is_not_selected_twice(self):
+        result = pick_visual_assets({
+            "topic": "How a microscope works",
+            "concept_tags": ["science"],
+            "existing_object_kinds": ["microscope"],
+            "max_objects": 3,
+        }, self.catalog)
+        self.assertFalse(any(
+            item["render_binding"].get("stagecraft_kind") == "microscope"
+            for item in result["selected_assets"]
+        ))
+
+    def test_supporting_character_library_selects_roles_from_story_context(self):
+        cases = [
+            ("A scientist investigates a biology experiment", "character.scientist", "science-education"),
+            ("The teacher explains a new lesson to the class", "character.educator", "education-learning"),
+            ("A musician prepares for a rehearsal on stage", "character.musician", "musical-instruments"),
+        ]
+        for topic, expected_id, library_id in cases:
+            with self.subTest(topic=topic):
+                result = pick_visual_assets({
+                    "topic": topic,
+                    "include_supporting_characters": True,
+                    "max_supporting_characters": 1,
+                    "max_objects": 1,
+                }, self.catalog)
+                selected = next(
+                    item for item in result["selected_assets"]
+                    if item["asset_id"] == expected_id
+                )
+                self.assertEqual(selected["type"], "character")
+                self.assertEqual(selected["character_role"], "supporting")
+                self.assertIn(library_id, selected["library_ids"])
+                self.assertEqual(selected["render_binding"]["source"]["kind"], "stagecraft_character")
+                self.assertEqual(selected["render_binding"]["stagecraft_kind"], expected_id.rsplit(".", 1)[1])
+                self.assertEqual(selected["selected_behavior"]["value"], "sway")
+
+    def test_presenter_and_supporting_characters_are_selected_as_separate_roles(self):
+        result = pick_visual_assets({
+            "topic": "A scientist demonstrates a violin experiment",
+            "required_concepts": ["scientist"],
+            "concept_tags": ["violin"],
+            "include_character": True,
+            "include_supporting_characters": True,
+            "max_supporting_characters": 1,
+        }, self.catalog)
+        selected = {item["asset_id"] for item in result["selected_assets"] if item["type"] == "character"}
+        self.assertIn("character.violin-prince", selected)
+        self.assertIn("character.scientist", selected)
+        self.assertEqual(len(selected), 2)
+
     def test_mint_assets_have_verified_cc0_and_pinned_downloads(self):
         mint_assets = [item for item in self.catalog["assets"] if item["source"]["kind"] == "mint_cc0_image"]
         self.assertEqual(len(mint_assets), 8)
@@ -185,6 +283,7 @@ class VisualAssetPickerTests(unittest.TestCase):
         asset["source"] = {"kind": "external", "path": "external/test.svg"}
         asset["license"] = {"kind": "unknown", "status": "verified"}
         malformed["assets"].append(asset)
+        malformed["libraries"][0]["asset_ids"].append(asset["id"])
         with self.assertRaisesRegex(VisualAssetCatalogError, "exact licence name"):
             validate_catalog(malformed)
 
