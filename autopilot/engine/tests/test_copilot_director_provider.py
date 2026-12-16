@@ -199,6 +199,11 @@ class CopilotDirectorProviderTests(unittest.TestCase):
         self.assertNotIn("GH_TOKEN", child_env)
         self.assertEqual(result["render_mode"], "procedural_2d")
         self.assertEqual(result["_director_provider"]["provider"], "github-copilot-cli")
+        violin_shots = [
+            shot for shot in result["storyboard"]["shots"]
+            if any(item["kind"] == "violin" for item in shot["procedural_scene"]["objects"])
+        ]
+        self.assertGreaterEqual(len(violin_shots), 2)
         self.assertNotIn("test-token", " ".join(command))
 
     def test_reports_provider_failure_without_exposing_token(self):
@@ -232,6 +237,11 @@ class CopilotDirectorProviderTests(unittest.TestCase):
             self.assertEqual(written, destination)
             saved = json.loads(destination.read_text(encoding="utf-8"))
             self.assertEqual(saved["_director_provider"]["provider"], "github-copilot-cli")
+            violin_shots = [
+                shot for shot in saved["storyboard"]["shots"]
+                if any(item["kind"] == "violin" for item in shot["procedural_scene"]["objects"])
+            ]
+            self.assertGreaterEqual(len(violin_shots), 2)
             self.assertFalse(destination.with_suffix(".json.tmp").exists())
 
 
