@@ -1,0 +1,480 @@
+"""Deterministic, fail-closed visual asset selection for Violin Prince Autopilot.
+
+The picker selects only assets and behaviours declared in the local catalogue.
+It does not invent files, import network assets, or silently replace a missing
+semantic asset with decorative geometry.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ENGINE_DIR = Path(__file__).resolve().parent
+CATALOG_PATH = ENGINE_DIR / "visual_assets" / "catalog.v1.json"
+MAX_STAGECRAFT_OBJECTS = 4
+ASSET_TYPES = frozenset({"character", "object", "visual_plate"})
+BEHAVIOR_TYPES = frozenset({"object_motion", "character_gesture"})
+_STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from",
+    "how", "in", "into", "is", "it", "of", "on", "or", "that", "the",
+    "their", "this", "to", "what", "when", "why", "with", "your",
+}
+
+
+class VisualAssetCatalogError(ValueError):
+    """Raised when the visual asset catalogue is incomplete or inconsistent."""
+
+
+def _slug(value: object) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(value or "").casefold()).strip("-")
+
+
+def _behavior_id(value: object) -> str:
+    raw = str(value or "").strip().casefold()
+    if "." not in raw and raw:
+        for prefix in ("motion", "gesture"):
+            candidate = f"{prefix}.{raw.replace('-', '_')}"
+            if candidate:
+                return candidate
+    return raw
+
+
+def _as_string_list(value: object, field: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise VisualAssetCatalogError(f"{field} must be an array of strings.")
+    result = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise VisualAssetCatalogError(f"{field} must contain only non-empty strings.")
+        normalised = _slug(item)
+        if normalised and normalised not in result:
+            result.append(normalised)
+    return result
+
+
+def _text_tokens(value: object) -> set[str]:
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str(value or "").casefold())
+        if len(token) > 2 and token not in _STOP_WORDS
+    }
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise VisualAssetCatalogError(f"Visual asset catalogue is missing: {path}") from exc
+    except json.JSONDecodeError as exc:
+        raise VisualAssetCatalogError(f"Visual asset catalogue is invalid JSON: {path}") from exc
+    if not isinstance(value, dict):
+        raise VisualAssetCatalogError("Visual asset catalogue root must be an object.")
+    return value
+
+
+def validate_catalog(catalog: dict[str, Any]) -> None:
+    """Validate IDs, source declarations, licences and cross-references."""
+    if not isinstance(catalog, dict) or catalog.get("schema_version") != 1:
+        raise VisualAssetCatalogError("Unsupported visual asset catalogue schema.")
+    if not str(catalog.get("catalog_version") or "").strip():
+        raise VisualAssetCatalogError("catalog_version is required.")
+
+    assets = catalog.get("assets")
+    behaviors = catalog.get("behaviors")
+    if not isinstance(assets, list) or not assets:
+        raise VisualAssetCatalogError("The catalogue must contain an assets array.")
+    if not isinstance(behaviors, list) or not behaviors:
+        raise VisualAssetCatalogError("The catalogue must contain a behaviors array.")
+
+    behavior_by_id: dict[str, dict[str, Any]] = {}
+    for behavior in behaviors:
+        if not isinstance(behavior, dict):
+            raise VisualAssetCatalogError("Each behavior must be an object.")
+        behavior_id = str(behavior.get("id") or "")
+        if not re.fullmatch(r"(motion|gesture)\.[a-z0-9_-]+", behavior_id):
+            raise VisualAssetCatalogError(f"Invalid behavior ID: {behavior_id!r}")
+        if behavior_id in behavior_by_id:
+            raise VisualAssetCatalogError(f"Duplicate behavior ID: {behavior_id}")
+        if behavior.get("type") not in BEHAVIOR_TYPES:
+            raise VisualAssetCatalogError(f"Unsupported behavior type for {behavior_id}.")
+        if not str(behavior.get("value") or "").strip():
+            raise VisualAssetCatalogError(f"Behavior {behavior_id} has no engine value.")
+        if not str(behavior.get("engine_ref") or "").strip():
+            raise VisualAssetCatalogError(f"Behavior {behavior_id} has no engine reference.")
+        compatible = behavior.get("compatible_asset_types")
+        if not isinstance(compatible, list) or not compatible:
+            raise VisualAssetCatalogError(f"Behavior {behavior_id} has no compatible asset types.")
+        if any(value not in ASSET_TYPES for value in compatible):
+            raise VisualAssetCatalogError(f"Behavior {behavior_id} has an unknown compatible asset type.")
+        behavior_by_id[behavior_id] = behavior
+
+    asset_by_id: dict[str, dict[str, Any]] = {}
+    for asset in assets:
+        if not isinstance(asset, dict):
+            raise VisualAssetCatalogError("Each asset must be an object.")
+        asset_id = str(asset.get("id") or "")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{1,95}", asset_id):
+            raise VisualAssetCatalogError(f"Invalid asset ID: {asset_id!r}")
+        if asset_id in asset_by_id:
+            raise VisualAssetCatalogError(f"Duplicate asset ID: {asset_id}")
+        if asset.get("type") not in ASSET_TYPES:
+            raise VisualAssetCatalogError(f"Unsupported asset type for {asset_id}.")
+        if not str(asset.get("name") or "").strip():
+            raise VisualAssetCatalogError(f"Asset {asset_id} has no name.")
+        tags = asset.get("tags")
+        if not isinstance(tags, list) or not tags or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
+            raise VisualAssetCatalogError(f"Asset {asset_id} must have non-empty semantic tags.")
+        source = asset.get("source")
+        if not isinstance(source, dict) or not str(source.get("path") or "").strip():
+            raise VisualAssetCatalogError(f"Asset {asset_id} has no local source path.")
+        source_kind = source.get("kind")
+        if source_kind not in {"repo_directory", "stagecraft_object", "local_vector_mode", "external"}:
+            raise VisualAssetCatalogError(f"Asset {asset_id} has an unsupported source kind.")
+        license_record = asset.get("license")
+        if not isinstance(license_record, dict) or license_record.get("status") != "verified":
+            raise VisualAssetCatalogError(f"Asset {asset_id} has no verified licence record.")
+        if source_kind == "external":
+            if not license_record.get("license_name") or not license_record.get("license_url"):
+                raise VisualAssetCatalogError(
+                    f"External asset {asset_id} needs the exact licence name and licence URL."
+                )
+        supported = asset.get("supported_behaviors", [])
+        if not isinstance(supported, list):
+            raise VisualAssetCatalogError(f"Asset {asset_id} supported_behaviors must be an array.")
+        for behavior_id in supported:
+            behavior = behavior_by_id.get(str(behavior_id))
+            if behavior is None:
+                raise VisualAssetCatalogError(f"Asset {asset_id} references unknown behavior {behavior_id}.")
+            if asset["type"] not in behavior["compatible_asset_types"]:
+                raise VisualAssetCatalogError(
+                    f"Asset {asset_id} is incompatible with behavior {behavior_id}."
+                )
+        default_behavior = asset.get("default_behavior")
+        if default_behavior and default_behavior not in supported:
+            raise VisualAssetCatalogError(
+                f"Asset {asset_id} default behavior is not in supported_behaviors."
+            )
+        if asset.get("decorative_only") is True and asset.get("auto_select") is True:
+            raise VisualAssetCatalogError(
+                f"Decorative asset {asset_id} cannot be auto-selected."
+            )
+        asset_by_id[asset_id] = asset
+
+    contracts = catalog.get("engine_contracts")
+    if not isinstance(contracts, dict):
+        raise VisualAssetCatalogError("engine_contracts must be declared.")
+    for key in ("stagecraft", "character_gestures", "local_vector_illustrator"):
+        if not str(contracts.get(key) or "").strip():
+            raise VisualAssetCatalogError(f"Missing engine contract reference: {key}.")
+
+
+def load_catalog(path: str | Path | None = None) -> dict[str, Any]:
+    """Load and validate the default or supplied catalogue."""
+    catalog = _read_json(Path(path) if path else CATALOG_PATH)
+    validate_catalog(catalog)
+    return catalog
+
+
+def _extract_js_set(source: str, name: str) -> set[str]:
+    match = re.search(
+        rf"const\s+{re.escape(name)}\s*=\s*new Set\(\s*\[([^\]]*)\]\s*\)",
+        source,
+        re.DOTALL,
+    )
+    if not match:
+        raise VisualAssetCatalogError(f"Could not find the {name} contract in stagecraft.mjs.")
+    return set(re.findall(r"""["']([^"']+)["']""", match.group(1)))
+
+
+def validate_engine_contract(
+    catalog: dict[str, Any],
+    engine_dir: str | Path | None = None,
+) -> dict[str, int]:
+    """Verify that catalogue entries still exist in the actual renderer contracts."""
+    validate_catalog(catalog)
+    engine_root = Path(engine_dir) if engine_dir else ENGINE_DIR
+    repo_root = engine_root.resolve().parents[1]
+    contracts = catalog["engine_contracts"]
+
+    def read_contract(key: str) -> tuple[Path, str]:
+        relative = Path(contracts[key])
+        path = (repo_root / relative).resolve()
+        if repo_root not in path.parents or not path.is_file():
+            raise VisualAssetCatalogError(f"Engine contract file is missing or outside the repository: {relative}")
+        return path, path.read_text(encoding="utf-8")
+
+    stagecraft_path, stagecraft_source = read_contract("stagecraft")
+    gesture_path, gesture_source = read_contract("character_gestures")
+    illustrator_path, illustrator_source = read_contract("local_vector_illustrator")
+    kinds = _extract_js_set(stagecraft_source, "KINDS")
+    motions = _extract_js_set(stagecraft_source, "MOTIONS")
+
+    mode_match = re.search(r"^MODES\s*=\s*\{([^}]*)\}", illustrator_source, re.MULTILINE | re.DOTALL)
+    if not mode_match:
+        raise VisualAssetCatalogError("Could not find local_vector_illustrator MODES.")
+    visual_modes = set(re.findall(r"""["']([^"']+)["']""", mode_match.group(1)))
+
+    gesture_match = re.search(r"const\s+gestures\s*=\s*\{(.*?)\n\s{2}\};", gesture_source, re.DOTALL)
+    if not gesture_match:
+        raise VisualAssetCatalogError("Could not find the character gesture contract.")
+    gestures = set(re.findall(
+        r"^\s{4}([a-z][a-z0-9_]*)\s*:\s*\{",
+        gesture_match.group(1),
+        re.MULTILINE,
+    ))
+
+    repo_paths = 0
+    for asset in catalog["assets"]:
+        source = asset["source"]
+        relative = Path(source["path"])
+        resolved = (repo_root / relative).resolve()
+        if repo_root not in resolved.parents:
+            raise VisualAssetCatalogError(f"Asset source escapes the repository: {relative}")
+        if source["kind"] == "repo_directory":
+            if not resolved.is_dir():
+                raise VisualAssetCatalogError(f"Character asset directory is missing: {relative}")
+            repo_paths += 1
+        elif source["kind"] == "stagecraft_object":
+            if not resolved.is_file() or source.get("renderer_kind") not in kinds:
+                raise VisualAssetCatalogError(
+                    f"Stagecraft object {asset['id']} is not supported by the renderer."
+                )
+            repo_paths += 1
+        elif source["kind"] == "local_vector_mode":
+            if not resolved.is_file() or source.get("visual_mode") not in visual_modes:
+                raise VisualAssetCatalogError(
+                    f"Visual plate {asset['id']} is not supported by local_vector_illustrator."
+                )
+            repo_paths += 1
+        elif source["kind"] == "external":
+            raise VisualAssetCatalogError(
+                "External assets are not enabled in catalogue v1; import them only after licence review."
+            )
+
+    for behavior in catalog["behaviors"]:
+        engine_ref = Path(behavior["engine_ref"])
+        resolved = (repo_root / engine_ref).resolve()
+        if repo_root not in resolved.parents or not resolved.is_file():
+            raise VisualAssetCatalogError(f"Behavior engine reference is missing: {engine_ref}")
+        if behavior["type"] == "object_motion" and (
+            engine_ref != stagecraft_path.relative_to(repo_root) or behavior["value"] not in motions
+        ):
+            raise VisualAssetCatalogError(f"Unsupported stagecraft motion: {behavior['id']}")
+        if behavior["type"] == "character_gesture" and (
+            engine_ref != gesture_path.relative_to(repo_root) or behavior["value"] not in gestures
+        ):
+            raise VisualAssetCatalogError(f"Unsupported character gesture: {behavior['id']}")
+
+    return {
+        "assets_checked": len(catalog["assets"]),
+        "behaviors_checked": len(catalog["behaviors"]),
+        "stagecraft_kinds": len(kinds),
+        "stagecraft_motions": len(motions),
+        "visual_modes": len(visual_modes),
+        "character_gestures": len(gestures),
+        "local_sources_checked": repo_paths,
+    }
+
+
+def _preferred_behavior_ids(values: object, behavior_by_id: dict[str, dict[str, Any]]) -> list[str]:
+    if values is None:
+        return []
+    if not isinstance(values, list):
+        raise VisualAssetCatalogError("preferred_behaviors must be an array.")
+    result = []
+    for value in values:
+        requested = _behavior_id(value)
+        if requested in behavior_by_id and requested not in result:
+            result.append(requested)
+    return result
+
+
+def _asset_score(
+    asset: dict[str, Any],
+    *,
+    required: set[str],
+    context: set[str],
+    text_tokens: set[str],
+    shot_purpose: str,
+    previous_ids: set[str],
+) -> tuple[int, set[str]]:
+    tags = {_slug(tag) for tag in asset.get("tags", [])}
+    required_hits = tags & required
+    context_hits = tags & context
+    text_hits = set()
+    for tag in tags:
+        parts = set(tag.split("-"))
+        if tag in text_tokens or parts & text_tokens:
+            text_hits.add(tag)
+    score = len(required_hits) * 1000 + len(context_hits) * 150 + len(text_hits) * 20
+    if shot_purpose and shot_purpose in {
+        _slug(value) for value in asset.get("shot_purposes", [])
+    }:
+        score += 35
+    if asset.get("id") in previous_ids and not required_hits:
+        score -= 18
+    return score, required_hits | context_hits | text_hits
+
+
+def _select_behavior(
+    asset: dict[str, Any],
+    preferred: list[str],
+    behavior_by_id: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    supported = asset.get("supported_behaviors") or []
+    selected = next((value for value in preferred if value in supported), None)
+    selected = selected or asset.get("default_behavior")
+    if not selected and supported:
+        selected = supported[0]
+    if not selected:
+        return None
+    behavior = behavior_by_id[selected]
+    return {
+        "id": behavior["id"],
+        "type": behavior["type"],
+        "value": behavior["value"],
+        "description": behavior["description"],
+        "engine_ref": behavior["engine_ref"],
+    }
+
+
+def pick_visual_assets(
+    shot: dict[str, Any],
+    catalog: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Select a visual plate, relevant objects and compatible behaviours for one shot.
+
+    Input fields:
+      topic, narration, description, shot_purpose
+      required_concepts (must be represented or reported as asset gaps)
+      concept_tags (contextual semantic tags)
+      preferred_behaviors (optional compatible animation choices)
+      max_objects (1-4), include_character, allow_decorative, previous_asset_ids
+    """
+    if not isinstance(shot, dict):
+        raise VisualAssetCatalogError("A shot request must be an object.")
+    data = catalog if catalog is not None else load_catalog()
+    validate_catalog(data)
+
+    required_list = _as_string_list(shot.get("required_concepts"), "required_concepts")
+    context_list = _as_string_list(shot.get("concept_tags"), "concept_tags")
+    required, context = set(required_list), set(context_list)
+    text = " ".join(str(shot.get(key) or "") for key in ("topic", "narration", "description"))
+    text_tokens = _text_tokens(text)
+    purpose = _slug(shot.get("shot_purpose"))
+    preferred = _preferred_behavior_ids(
+        shot.get("preferred_behaviors"),
+        {value["id"]: value for value in data["behaviors"]},
+    )
+    behavior_by_id = {value["id"]: value for value in data["behaviors"]}
+    previous_ids = set(_as_string_list(shot.get("previous_asset_ids"), "previous_asset_ids"))
+
+    try:
+        max_objects = int(shot.get("max_objects", 3))
+    except (TypeError, ValueError) as exc:
+        raise VisualAssetCatalogError("max_objects must be an integer from 1 to 4.") from exc
+    if not 1 <= max_objects <= MAX_STAGECRAFT_OBJECTS:
+        raise VisualAssetCatalogError("max_objects must be an integer from 1 to 4.")
+
+    include_character = shot.get("include_character") is True
+    allow_decorative = shot.get("allow_decorative") is True
+    scored = []
+    excluded_decorative = 0
+
+    for asset in data["assets"]:
+        if asset["type"] == "character" and not include_character:
+            continue
+        if asset.get("decorative_only") is True and not allow_decorative:
+            excluded_decorative += 1
+            continue
+        if asset.get("auto_select") is not True and not (
+            asset.get("decorative_only") is True and allow_decorative
+        ) and not (asset["type"] == "character" and include_character):
+            continue
+        score, matched = _asset_score(
+            asset,
+            required=required,
+            context=context,
+            text_tokens=text_tokens,
+            shot_purpose=purpose,
+            previous_ids=previous_ids,
+        )
+        if asset["type"] == "character" and include_character:
+            score += 100
+            matched.add("violin-prince")
+        if score > 0:
+            scored.append((score, asset, matched))
+
+    # Score first, then use stable IDs for deterministic tie-breaking.
+    scored.sort(key=lambda value: (-value[0], value[1]["id"]))
+    plate_candidate = next((value for value in scored if value[1]["type"] == "visual_plate"), None)
+    object_candidates = [value for value in scored if value[1]["type"] == "object"]
+    character_candidates = [value for value in scored if value[1]["type"] == "character"]
+
+    selected_candidates = []
+    if plate_candidate:
+        selected_candidates.append(plate_candidate)
+    selected_candidates.extend(object_candidates[:max_objects])
+    if include_character and character_candidates:
+        selected_candidates.append(character_candidates[0])
+
+    covered_required = set()
+    for _score, asset, _matched in scored:
+        covered_required.update({_slug(tag) for tag in asset.get("tags", [])} & required)
+    gaps = [
+        {
+            "concept": concept,
+            "reason": "No approved local asset in catalogue v1 represents this required concept."
+        }
+        for concept in sorted(required - covered_required)
+    ]
+
+    selected = []
+    selected_behaviors = []
+    for score, asset, matched in selected_candidates:
+        behavior = _select_behavior(asset, preferred, behavior_by_id)
+        if behavior and behavior["id"] not in {
+            item["id"] for item in selected_behaviors
+        }:
+            selected_behaviors.append(behavior)
+        source = dict(asset["source"])
+        binding = {"type": asset["type"], "source": source}
+        if source["kind"] == "stagecraft_object":
+            binding["stagecraft_kind"] = source["renderer_kind"]
+            binding["motion"] = behavior["value"] if behavior and behavior["type"] == "object_motion" else None
+        elif source["kind"] == "local_vector_mode":
+            binding["visual_mode"] = source["visual_mode"]
+        selected.append({
+            "asset_id": asset["id"],
+            "name": asset["name"],
+            "type": asset["type"],
+            "matched_tags": sorted(matched),
+            "score": score,
+            "selection_reason": (
+                "required_concept_match" if matched & required
+                else "concept_or_narration_match"
+            ),
+            "render_binding": binding,
+            "selected_behavior": behavior,
+        })
+
+    status = "asset_gap" if gaps else ("selected" if selected else "no_match")
+    return {
+        "schema_version": 1,
+        "catalog_version": data["catalog_version"],
+        "status": status,
+        "shot_purpose": purpose,
+        "selected_assets": selected,
+        "selected_behaviors": selected_behaviors,
+        "asset_gaps": gaps,
+        "provenance": {
+            "picker_version": "1.0.0",
+            "candidate_count": len(scored),
+            "selected_asset_ids": [item["asset_id"] for item in selected],
+            "excluded_decorative_count": excluded_decorative,
+            "selection_order": "score_descending_then_asset_id",
+        },
+    }
