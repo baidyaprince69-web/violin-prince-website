@@ -1237,7 +1237,10 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '.character-motion{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 70%;will-change:transform}' +
   '.scene-stagecraft{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:screen}' +
   '.scene-stagecraft svg{display:block;width:100%;height:100%;overflow:visible}' +
-  '.scene-stagecraft-images{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:hidden;pointer-events:none;mix-blend-mode:normal}' +
+  '.scene-stagecraft-images{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;mix-blend-mode:normal}' +
+  '.scene-stagecraft-images--background{z-index:1}' +
+  '.scene-stagecraft-images--midground{z-index:6}' +
+  '.scene-stagecraft-images--foreground{z-index:40}' +
   '.stagecraft-image-position{position:absolute;transform:translate(-50%,-50%);transform-origin:center;pointer-events:none}' +
   '.stagecraft-image-node{display:block;width:100%;height:100%;object-fit:contain;max-width:none;pointer-events:none;transform-origin:center;will-change:transform,opacity;filter:drop-shadow(0 10px 22px rgba(0,0,0,.34))}' +
   '.scene-stagecraft-foreground{position:absolute;inset:0;width:100%;height:100%;z-index:45;overflow:hidden;pointer-events:none}' +
