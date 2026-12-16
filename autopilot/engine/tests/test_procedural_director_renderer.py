@@ -249,6 +249,44 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertEqual(cutaway_image["size"], 68)
             self.assertEqual(cutaway_image["depth_plane"], "foreground")
 
+    def test_contextual_supporting_character_is_placed_from_character_library(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["visual_subject"] = "A scientist investigates how sound moves"
+        shot["narration_cue"] = "A scientist studies the way sound travels through the room."
+        shot["visual_description"] = "A stylized scientist observes a sound-wave experiment."
+        shot["setting"] = "A quiet research laboratory."
+        shot["composition"] = "A supporting scientist stands in clear side space beside the presenter."
+        shot["required_visual_concepts"] = ["scientist"]
+        shot["character_action"]["visible"] = True
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=RIG_BUNDLE,
+            )
+        scientist = next(
+            item for item in project["catalog_character_manifest"]
+            if item["asset_id"] == "character.scientist"
+        )
+        self.assertEqual(scientist["renderer_kind"], "scientist")
+        scene = project["scenes"][0]
+        staged_character = next(
+            item for item in scene["stagecraft"]["objects"]
+            if item["kind"] == "scientist"
+        )
+        self.assertEqual(staged_character["depth_plane"], "midground")
+        self.assertTrue(
+            staged_character["x"] < 0.235 or staged_character["x"] > 0.765,
+            "supporting character must use a side safe area clear of the presenter",
+        )
+        selection = scene["visual_asset_selection"]
+        self.assertIn("character.scientist", selection["supporting_character_ids"])
+        self.assertTrue(selection["smart_placement"]["collision_free"])
+
     def test_graphics_only_project_stages_no_character_rig(self):
         self.plan["presenter_mode"] = "motion_graphics_only"
         self.plan["preview_only"] = True
