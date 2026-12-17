@@ -76,6 +76,10 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
     listening: { name: "Idle", loop: true },
     explaining: { name: "Walk", loop: true }
   };
+  syntheticCandidate.hand_review = {
+    status: "pending",
+    reference: "HAND-QUALITY-REVIEW.md#synthetic-test"
+  };
   syntheticCandidate.source = {
     creator: "Synthetic validator fixture",
     url: "https://example.invalid/test-only",
@@ -168,6 +172,52 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   const excessiveSkins = structuredClone(manifest);
   excessiveSkins.characters[0].metrics.skins = manifest.performance_budget.max_skins_per_character + 1;
   assert.throws(() => validateCharacterLibraryManifest(excessiveSkins), /exceeds the approved file, mesh or rig budget/);
+});
+
+test("production promotion requires separately approved hand-anatomy evidence", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const promoted = structuredClone(manifest);
+  const candidate = promoted.characters.find(character => character.role === "scientist");
+  assert.ok(candidate, "test requires a scientist role candidate");
+  candidate.status = "reviewed";
+  candidate.production_selectable = true;
+  candidate.visual_review = { approved: true, reference: "review/scene-composite.png" };
+  delete candidate.hand_review;
+  promoted.review_candidate_ids = promoted.review_candidate_ids.filter(id => id !== candidate.id);
+
+  assert.throws(
+    () => validateCharacterLibraryManifest(promoted),
+    /needs a hand_review status and evidence reference/
+  );
+
+  for (const handReview of [
+    { status: "pending", reference: "review/hand-closeups.png" },
+    { status: "rejected", reference: "review/hand-closeups.png" }
+  ]) {
+    const invalid = structuredClone(promoted);
+    invalid.characters.find(character => character.id === candidate.id).hand_review = handReview;
+    assert.throws(
+      () => validateCharacterLibraryManifest(invalid),
+      /needs approved hand-anatomy evidence/
+    );
+  }
+
+  const emptyHandReference = structuredClone(promoted);
+  emptyHandReference.characters.find(character => character.id === candidate.id).hand_review = {
+    status: "approved", reference: ""
+  };
+  assert.throws(
+    () => validateCharacterLibraryManifest(emptyHandReference),
+    /needs a hand_review status and evidence reference/
+  );
+
+  const approved = structuredClone(promoted);
+  approved.characters.find(character => character.id === candidate.id).hand_review = {
+    status: "approved",
+    reference: "review/hand-anatomy-approval.png"
+  };
+  const library = validateCharacterLibraryManifest(approved);
+  assert.equal(library.charactersById.get(candidate.id).production_selectable, true);
 });
 
 test("Quaternius rig fixture meets the manifest's GLB, rig and performance budgets", () => {

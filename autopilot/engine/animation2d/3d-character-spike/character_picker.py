@@ -41,7 +41,8 @@ def select_character(
 
     Review mode can see only explicitly inventoried preview candidates.
     Production mode can see only reviewed entries with approved visual-review
-    evidence and an explicit production flag. Fixtures and the presenter are
+    evidence, approved hand-anatomy evidence and an explicit production flag.
+    Fixtures and the presenter are
     never selected by this supporting-character picker.
     """
     if not isinstance(manifest, dict):
@@ -78,12 +79,17 @@ def select_character(
                 continue
         else:
             review = character.get("visual_review")
+            hand_review = character.get("hand_review")
             if (character.get("status") != "reviewed"
                 or character.get("production_selectable") is not True
                 or not isinstance(review, dict)
                 or review.get("approved") is not True
                 or not isinstance(review.get("reference"), str)
-                or not review.get("reference", "").strip()):
+                or not review.get("reference", "").strip()
+                or not isinstance(hand_review, dict)
+                or hand_review.get("status") != "approved"
+                or not isinstance(hand_review.get("reference"), str)
+                or not hand_review.get("reference", "").strip()):
                 continue
 
         tags = _normalise_tags(character.get("tags", []), f"tags for {character.get('id', 'unknown')}")

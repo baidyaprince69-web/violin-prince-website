@@ -147,6 +147,10 @@
         "status": "verified",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
       }
     },
     {
@@ -200,6 +204,10 @@
         "status": "verified",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
       }
     },
     {
@@ -258,6 +266,10 @@
         "status": "not_verified",
         "report": "PROP-RIG-ASSESSMENT.md",
         "reason_code": "FUSED_MESH_NO_SEPARATE_PROP_ATTACHMENTS"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
       }
     }
   ],
