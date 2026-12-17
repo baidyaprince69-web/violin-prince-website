@@ -12,6 +12,7 @@
 | review.violin-bow | 14452 | 5 | RightHand |
 
 - MIDI fixture note events: 6
+- Built-in system MIDI phrase: 24 notes / 24s at 80 BPM
 - Production selectable: false
 
-This structural check verifies separate GLB assets, attachment metadata, and the review MIDI fixture. It does not certify physical fingertip-to-string contact or synchronisation against a real recording.
+This structural check verifies separate GLB assets, attachment metadata and the complete built-in system MIDI arrangement. It does not certify exact physical fingertip-to-string contact.

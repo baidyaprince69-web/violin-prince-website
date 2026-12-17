@@ -12,6 +12,8 @@ on:
       - "autopilot/engine/animation2d/src/violin-fingering.mjs"
       - "autopilot/engine/animation2d/src/midi-to-violin-events.mjs"
       - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+      - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
+      - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
       - "autopilot/engine/animation2d/3d-character-spike/**"
       - ".github/workflows/3d-character-spike.yml"
   pull_request:
@@ -23,6 +25,8 @@ on:
       - "autopilot/engine/animation2d/src/violin-fingering.mjs"
       - "autopilot/engine/animation2d/src/midi-to-violin-events.mjs"
       - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+      - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
+      - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
       - "autopilot/engine/animation2d/3d-character-spike/**"
       - ".github/workflows/3d-character-spike.yml"
 
@@ -169,6 +173,25 @@ jobs:
           snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test "$(find "$snapshots_dir" -type f -name '*.png' | wc -l)" -ge 6
           destination=".hyperframes/artifacts/role-candidate-previews/midi-driven-violinist"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
+          python3 prepare_layout.py
+
+
+      - name: Capture the complete built-in 24-second violin MIDI phrase
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-role educator \
+            --right-role musician \
+            --performance-demo \
+            --performance-events assets/performance-events/builtin-sampled-violin-arrangement.json
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.2,0.8,1.6,3,6,9,12,15,18,21,23.5 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name '*.png' | wc -l)" -eq 11
+          destination=".hyperframes/artifacts/role-candidate-previews/builtin-midi-arrangement"
           mkdir -p "$destination"
           while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
           python3 prepare_layout.py

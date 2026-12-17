@@ -38,3 +38,8 @@ The musician candidate has an explicit `--performance-demo` path in the isolated
 
 
 The six-state MIDI event fixture and live adapter render are documented in `HAND-QUALITY-REVIEW.md`. Note events use the shared standard-tuning first-position map extracted to `autopilot/engine/animation2d/src/violin-fingering.mjs`; raw MIDI files can now be converted to that sidecar by the dependency-free Standard MIDI File importer; the six-event fixture remains synthetic test data.
+
+
+### System violin MIDI source
+
+The complete Character Library performance preview is driven by the existing note-event sequence in autopilot/engine/violin_sampler.py. The deterministic 24-second, 80 BPM phrase is exported as assets/performance-events/builtin-sampled-violin-arrangement.mid and imported to the matching JSON sidecar. This reuses the system's existing violin arrangement and avoids introducing a second melody source.

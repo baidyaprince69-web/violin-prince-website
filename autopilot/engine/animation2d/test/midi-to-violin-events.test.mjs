@@ -4,6 +4,7 @@ import { parseStandardMidiFile } from "../src/midi-to-violin-events.mjs";
 import { importMidiFile } from "../tools/import-violin-midi.mjs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -233,4 +234,26 @@ test("CLI accepts explicit track selection and prints a sidecar summary", async 
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+
+test("existing system violin arrangement round-trips through the MIDI importer", () => {
+  const midiPath = new URL(
+    "../3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.mid",
+    import.meta.url
+  );
+  const sidecarPath = new URL(
+    "../3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.json",
+    import.meta.url
+  );
+  const imported = parseStandardMidiFile(readFileSync(midiPath), { sourceName: "builtin-sampled-violin-arrangement.mid" });
+  const saved = JSON.parse(readFileSync(sidecarPath, "utf8"));
+  assert.equal(imported.bpm, 80);
+  assert.equal(imported.duration_seconds, 24);
+  assert.equal(imported.note_events.length, 24);
+  assert.deepEqual(imported.note_events, saved.note_events);
+  assert.equal(imported.midi_metadata.mapped_first_position_notes, 18);
+  assert.equal(imported.midi_metadata.open_string_notes, 6);
+  assert.equal(imported.midi_metadata.unsupported_first_position_notes, 0);
+  assert.equal(imported.midi_metadata.discarded_simultaneous_notes, 0);
 });

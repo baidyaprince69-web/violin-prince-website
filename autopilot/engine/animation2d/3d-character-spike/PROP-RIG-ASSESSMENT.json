@@ -1,4 +1,17 @@
 {
+  "built_in_midi_arrangement": {
+    "bpm": 80,
+    "bytes": 267,
+    "duration_seconds": 24,
+    "format": 0,
+    "mapped_first_position_notes": 18,
+    "midi_file": "assets/performance-events/builtin-sampled-violin-arrangement.mid",
+    "note_event_count": 24,
+    "open_string_notes": 6,
+    "ppq": 480,
+    "sidecar": "assets/performance-events/builtin-sampled-violin-arrangement.json",
+    "tracks": 1
+  },
   "character_id": "ara.studio-violinist",
   "character_sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
   "joint_count": 69,

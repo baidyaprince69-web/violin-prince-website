@@ -81,14 +81,13 @@
   },
   "limitations": [
     "The musician remains a non-production Character Library candidate.",
-    "The included first-position sequence is a review-authored test fixture, not a real recording or user performance.",
-    "Finger-chain articulation selects the mapped digit and relative string lane; exact physical fingertip-to-string contact has not been calibrated against a real violinist recording.",
-    "No MIDI-to-audio extraction is included; the importer requires a Standard MIDI File. Testing against the user\u2019s real recording remains pending."
+    "The full-phrase preview is driven by the system-generated 24-second sampled-violin MIDI arrangement.",
+    "Finger-chain articulation selects the mapped digit and relative string lane; exact physical fingertip-to-string contact has not been calibrated."
   ],
   "event_input": {
     "schema_version": 1,
-    "example": "assets/performance-events/first-position-demo.json",
-    "example_source": "review-authored-test-fixture-not-a-recording",
+    "example": "assets/performance-events/builtin-sampled-violin-arrangement.json",
+    "example_source": "existing_violin_sampler_builtin_24_second_note_sequence",
     "pitch_mapping_module": "../../src/violin-fingering.mjs",
     "timing": "measured beat_times when confidence >= 0.28; deterministic fallback otherwise",
     "raw_midi_parser_included": true,
@@ -103,6 +102,17 @@
     "midi_importer": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
     "cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs",
     "midi_parser": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
-    "midi_cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+    "midi_cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs",
+    "builtin_midi": "assets/performance-events/builtin-sampled-violin-arrangement.mid",
+    "builtin_midi_exporter": "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py",
+    "builtin_phrase": {
+      "duration_seconds": 24,
+      "bpm": 80,
+      "beats": 32,
+      "note_events": 24,
+      "mapped_first_position_notes": 18,
+      "open_string_notes": 6,
+      "unsupported_first_position_notes": 0
+    }
   }
 }

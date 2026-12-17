@@ -102,6 +102,24 @@ def validate() -> dict:
     if events.get("schema_version") != 1 or len(events.get("note_events", [])) < 4:
         raise ValueError("The six-note MIDI event fixture is missing or malformed.")
 
+    builtin_midi_path = ASSETS / "performance-events" / "builtin-sampled-violin-arrangement.mid"
+    builtin_sidecar_path = ASSETS / "performance-events" / "builtin-sampled-violin-arrangement.json"
+    builtin_midi = builtin_midi_path.read_bytes()
+    builtin_sidecar = json.loads(builtin_sidecar_path.read_text(encoding="utf-8"))
+    if len(builtin_midi) < 14 or builtin_midi[:4] != b"MThd":
+        raise ValueError("The built-in violin arrangement is missing a valid Standard MIDI header.")
+    midi_format, midi_tracks, midi_ppq = struct.unpack_from(">HHH", builtin_midi, 8)
+    metadata = builtin_sidecar.get("midi_metadata", {})
+    if (midi_format != 0 or midi_tracks != 1 or midi_ppq != 480 or
+            builtin_sidecar.get("schema_version") != 1 or
+            builtin_sidecar.get("bpm") != 80 or
+            builtin_sidecar.get("duration_seconds") != 24 or
+            len(builtin_sidecar.get("note_events", [])) != 24 or
+            metadata.get("track_name") != "Violin" or
+            metadata.get("channel") != 1 or
+            metadata.get("discarded_simultaneous_notes") != 0):
+        raise ValueError("The built-in 24-second violin MIDI/sidecar does not match the expected system arrangement.")
+
     return {
         "schema_version": 2,
         "status": "review_props_and_attachment_manifest_valid",
@@ -114,6 +132,19 @@ def validate() -> dict:
             "file": "assets/performance-events/first-position-demo.json",
             "note_event_count": len(events["note_events"]),
             "source": events.get("source"),
+        },
+        "built_in_midi_arrangement": {
+            "midi_file": "assets/performance-events/builtin-sampled-violin-arrangement.mid",
+            "sidecar": "assets/performance-events/builtin-sampled-violin-arrangement.json",
+            "bytes": len(builtin_midi),
+            "format": midi_format,
+            "tracks": midi_tracks,
+            "ppq": midi_ppq,
+            "bpm": builtin_sidecar["bpm"],
+            "duration_seconds": builtin_sidecar["duration_seconds"],
+            "note_event_count": len(builtin_sidecar["note_events"]),
+            "mapped_first_position_notes": metadata.get("mapped_first_position_notes"),
+            "open_string_notes": metadata.get("open_string_notes"),
         },
         "production_selectable": False,
         "limitations": [
@@ -143,13 +174,14 @@ def main() -> None:
     lines.extend([
         "",
         f"- MIDI fixture note events: {report['midi_event_fixture']['note_event_count']}",
+        f"- Built-in system MIDI phrase: {report['built_in_midi_arrangement']['note_event_count']} notes / {report['built_in_midi_arrangement']['duration_seconds']}s at {report['built_in_midi_arrangement']['bpm']} BPM",
         "- Production selectable: false",
         "",
-        "This structural check verifies separate GLB assets, attachment metadata, and the review MIDI fixture. It does not certify physical fingertip-to-string contact or synchronisation against a real recording.",
+        "This structural check verifies separate GLB assets, attachment metadata and the complete built-in system MIDI arrangement. It does not certify exact physical fingertip-to-string contact.",
         "",
     ])
     REPORT_MD.write_text("\n".join(lines), encoding="utf-8")
-    print("Prop-rig assessment: separate violin and bow files validated; status=review-only.")
+    print("Prop-rig assessment: separate violin/bow files and built-in 24-second MIDI arrangement validated; status=review-only.")
 
 
 if __name__ == "__main__":

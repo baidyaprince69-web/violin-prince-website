@@ -156,3 +156,13 @@ The importer does not convert raw audio to MIDI. A real Standard MIDI File is re
 ### Reproducible review-asset import
 
 The Ara character GLBs, separate violin/bow props and approved review images are pinned in assets/REMOTE-ASSET-IMPORT.json by exact byte length and SHA-256. The import_review_assets.py script accepts only HTTPS objects from the fixed review asset host, rejects path traversal, verifies each download before writing, and can be run locally with python3 import_review_assets.py. The PR-only GitHub workflow imports these assets into the review branch, then dispatches the 3D adapter and presenter validation workflows. It does not touch the production renderer or publisher.
+
+
+### Existing system violin MIDI phrase
+
+The Character Library's full-phrase input is exported from the existing deterministic arrangement in autopilot/engine/violin_sampler.py. The exported MIDI file assets/performance-events/builtin-sampled-violin-arrangement.mid contains 24 notes, 80 BPM, and 32 beats (24 seconds); the matching JSON file is generated using the shared MIDI importer. To regenerate both files:
+
+    python3 autopilot/engine/animation2d/tools/export_builtin_violin_midi.py --output autopilot/engine/animation2d/3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.mid
+    node autopilot/engine/animation2d/tools/import-violin-midi.mjs autopilot/engine/animation2d/3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.mid --track-name Violin --channel 1 --output autopilot/engine/animation2d/3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.json
+
+This is the existing system-generated solo-violin note arrangement used by the sampled-violin pipeline. It drives a full 24-second 3D character animation preview.
