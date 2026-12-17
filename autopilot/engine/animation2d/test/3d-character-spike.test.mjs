@@ -418,7 +418,7 @@ test("each role candidate can be staged in the 720x1280 presenter-safe review la
   assert.deepEqual(composite.actors.map(actor => actor.character_id), [
     "mint.scientist.lab-coat", "mint.musician.violinist"
   ]);
-  assert.deepEqual(composite.actors.map(actor => actor.gesture), ["listening", "bowing"]);
+  assert.deepEqual(composite.actors.map(actor => actor.gesture), ["listening", "explaining"]);
   assert.equal(composite.presenter_background, null);
 
   // Leave the standard technical-fixture preview ready for the workflow render.
