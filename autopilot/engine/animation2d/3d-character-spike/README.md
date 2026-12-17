@@ -37,7 +37,25 @@ python3 prepare_layout.py --candidate-role musician --required-tag violin
 
 This is a review-only selection path. Production selection requires `status: reviewed`, `production_selectable: true`, approved complete-scene visual-review evidence and a separate `hand_review.status: approved` record with a non-empty evidence reference. The current Mint/EvonX samples have rejected hand reviews, so production requests return no character. The approved Violin Prince presenter is still managed separately.
 
-## Visual review reference\n\nThe contact sheet below shows the three actual imported Mint/EvonX comparison GLBs in a common neutral presentation. The creator rejected their hands after reviewing the actual animation renders. They remain available as historical review renders only, not as approved character choices.\n\n![Mint/EvonX scientist, educator and violinist review candidates](assets/MINT-ROLE-CANDIDATES-REVIEW.jpg)\n\nCandidate layout preview (two independent instances of the selected candidate, using its exact manifest clip mappings):\n\n```sh\npython3 prepare_layout.py --candidate-id mint.scientist.lab-coat\n../node_modules/.bin/hyperframes snapshot --at 0.2,1.2 --no-end\npython3 prepare_layout.py  # restore the technical-fixture layout\n```\n\nThe CI artifact preserves these per-candidate portrait snapshots under `.hyperframes/artifacts/role-candidate-previews/`.\n\n## Build and run
+## Visual review reference
+
+The contact sheet below shows the three actual imported Mint/EvonX comparison GLBs in a common neutral presentation. The creator rejected their hands after reviewing the actual animation renders. They remain available as historical review renders only, not as approved character choices.
+
+![Mint/EvonX scientist, educator and violinist review candidates](assets/MINT-ROLE-CANDIDATES-REVIEW.jpg)
+
+Candidate layout preview (two independent instances of the selected candidate, using its exact manifest clip mappings):
+
+```sh
+python3 prepare_layout.py --candidate-id mint.scientist.lab-coat
+../node_modules/.bin/hyperframes snapshot --at 0.2,1.2 --no-end
+python3 prepare_layout.py  # restore the technical-fixture layout
+```
+
+The CI artifact preserves these historical comparison portrait snapshots under `.hyperframes/artifacts/role-candidate-previews/`.
+
+The first Ara source hand close-ups are documented separately in [`HAND-QUALITY-REVIEW.md`](HAND-QUALITY-REVIEW.md) and `assets/ARA-HAND-REVIEW.jpg`; they are preliminary source assessment renders, not accepted role assets.
+
+## Build and run
 
 From this directory:
 

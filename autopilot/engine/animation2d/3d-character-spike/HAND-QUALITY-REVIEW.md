@@ -39,7 +39,9 @@ Each exported sample had a named `LeftHand` and `RightHand`, with four bones for
 
 ### Direct visual inspection
 
-Actual Three.js renders of the exported GLBs were inspected at 1200×1000, with close-up crops of both hands:
+Actual Three.js renders of the exported GLBs were inspected at 1200×1000, with close-up crops of both hands. The six inspected crops are collected in [`assets/ARA-HAND-REVIEW.jpg`](assets/ARA-HAND-REVIEW.jpg):
+
+![Ara 3D Gen scientist, educator proxy and musician proxy hand close-ups](assets/ARA-HAND-REVIEW.jpg)
 
 - **Scientist:** both hands in `Talk with gestures` at 1.8 seconds. The palms are visible, the fingers are individually separated and the thumb is distinct. No obvious finger merging or collapsed geometry was visible in these sampled poses.
 - **Musician proxy (Jazz Singer):** both hands in `Talk with gestures` at 1.8 seconds. Open-hand gestures have separated fingers and plausible hand silhouettes. This is not a violinist and no violin/bow grip was tested.
