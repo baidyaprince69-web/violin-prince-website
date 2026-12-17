@@ -25,21 +25,24 @@
   "recovery_reason": "Revalidate existing ready plans against the current private Qwen3 narration contract; preserve compatible ready slots and regenerate invalidated/blocked slots: melody-stories, music-secrets, production-tech.",
   "existing_topic_count": 26,
   "excluded_recent_topic_count": 26,
-  "progress_updated_at": "2026-12-17T23:25:42.618022+00:00",
+  "progress_updated_at": "2026-12-17T23:30:11.008691+00:00",
   "research_item_count": 48,
-  "eligible_research_item_count": 49,
+  "eligible_research_item_count": 50,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 6,
+  "verified_story_group_count": 7,
   "selected_story_group_ids": [
+    "CURATED_20486FB8D198",
     "CURATED_35874EF4DDA3"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -336,6 +339,12 @@
       "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
       "publisher_domain": "phys.unsw.edu.au",
       "published_at": ""
+    },
+    {
+      "title": "37. MIDI Data",
+      "url": "https://pages.uoregon.edu/emi/37.php",
+      "publisher_domain": "pages.uoregon.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -556,6 +565,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_20486FB8D198",
+      "topic_hint": "How MIDI encodes musical performance instructions instead of recorded audio",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_CC903192551A5C1E"
+      ],
+      "publisher_families": [
+        "uoregon.edu"
+      ],
+      "sources": [
+        {
+          "title": "37. MIDI Data",
+          "url": "https://pages.uoregon.edu/emi/37.php",
+          "publisher_domain": "pages.uoregon.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -572,9 +600,23 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "What MIDI Data Actually Stores",
+      "source_group_id": "CURATED_20486FB8D198",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 5,
+      "director_provider": "freellmapi",
+      "director_model": "upstage/solar-mini-4-5-free",
+      "director_route": "kilo/upstage/solar-mini-4-5-free",
+      "director_fallback": false
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4df31b5584dcf326119c060ab9c5c7069fc8c0a31df49afa718013200b2fb902"
+  "batch_sha256": "642ce81489fdf405b9d472db13a640c361b87cf1725474091ea915d0f92b430d"
 }
