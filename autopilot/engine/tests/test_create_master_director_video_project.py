@@ -126,9 +126,9 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertFalse(result["production_approved"])
         scenes={scene["id"]:scene for scene in project["scenes"]}
         expected={
-            "shot-01":[0,1.5,2.25],
-            "shot-02":[0,1.5,2.25],
-            "shot-08":[0,0.75,2.25],
+            "director-shot-01":[0,1.5,2.25],
+            "director-shot-02":[0,1.5,2.25],
+            "director-shot-08":[0,0.75,2.25],
         }
         actual={shot_id for shot_id,scene in scenes.items() if "three_d_characters" in scene}
         self.assertEqual(actual,set(expected))
