@@ -1,5 +1,20 @@
 import { mapViolinFirstPositionPitch } from "./violin-fingering.mjs";
 export { mapViolinFirstPositionPitch } from "./violin-fingering.mjs";
+
+export function maxMeasuredBowGripAttachmentErrorPx(sceneReports = []) {
+  if (!Array.isArray(sceneReports)) {
+    throw new TypeError("Bow-grip scene reports must be an array.");
+  }
+  const measuredErrors = sceneReports.flatMap(scene => {
+    const value = scene?.bow_grip_attachment_error_max_px;
+    if (value === null || value === undefined || value === "") return [];
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric >= 0 ? [numeric] : [];
+  });
+  return measuredErrors.length
+    ? Number(Math.max(...measuredErrors).toFixed(4))
+    : null;
+}
 import { spring } from "motion";
 import { gestureKeyframes } from "./contract.mjs";
 import { fitCharacterToCanvas } from "./character-layout.mjs";
