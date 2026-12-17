@@ -8,6 +8,12 @@ import * as THREE from "three";
 import { createDeterministicAnimationPlayer } from "../3d-character-spike/src/animation-clip-player.mjs";
 import { sampleSupportingPose } from "../3d-character-spike/rig-pose.mjs";
 import { sampleViolinBowingPose } from "../3d-character-spike/violin-bow-pose.mjs";
+import {
+  findLargestSkinnedMesh,
+  inspectMixamoBoneCompatibility,
+  polyforkRequiredMixamoBones,
+  retargetMixamoViolinClip
+} from "../3d-character-spike/src/mixamo-violin-retarget.mjs";
 import { validateCharacterLibraryManifest } from "../3d-character-spike/src/character-library.mjs";
 
 const root = new URL("../3d-character-spike/", import.meta.url);
@@ -524,6 +530,92 @@ test("violin bow pose sampling is deterministic, bounded and retains the support
   assert.throws(() => sampleViolinBowingPose(-0.1), /finite non-negative time/);
   assert.throws(() => sampleViolinBowingPose(Number.NaN), /finite non-negative time/);
   assert.throws(() => sampleViolinBowingPose(1, Number.POSITIVE_INFINITY), /finite non-negative time/);
+});
+
+function createSyntheticSkinnedMesh(names, prefix = "") {
+  const geometry = new THREE.BufferGeometry();
+  const material = new THREE.MeshBasicMaterial();
+  const mesh = new THREE.SkinnedMesh(geometry, material);
+  const bones = [];
+  let parent = mesh;
+  for (const name of names) {
+    const bone = new THREE.Bone();
+    bone.name = prefix + name;
+    parent.add(bone);
+    bones.push(bone);
+    parent = bone;
+  }
+  mesh.bind(new THREE.Skeleton(bones));
+  mesh.updateMatrixWorld(true);
+  return mesh;
+}
+
+test("Mixamo-to-Polyfork retarget map covers the required violinist body joints", () => {
+  const target = createSyntheticSkinnedMesh(polyforkRequiredMixamoBones);
+  const source = createSyntheticSkinnedMesh(polyforkRequiredMixamoBones, "mixamorig");
+  const compatibility = inspectMixamoBoneCompatibility(target, source);
+  assert.equal(compatibility.compatible, true);
+  assert.equal(compatibility.mappedBoneCount, polyforkRequiredMixamoBones.length);
+  assert.equal(compatibility.nameMap.LeftForeArm, "mixamorigLeftForeArm");
+  assert.equal(compatibility.nameMap.RightHand, "mixamorigRightHand");
+
+  const missingSource = createSyntheticSkinnedMesh(
+    polyforkRequiredMixamoBones.filter(name => name !== "RightForeArm"),
+    "mixamorig"
+  );
+  const incompatible = inspectMixamoBoneCompatibility(target, missingSource);
+  assert.equal(incompatible.compatible, false);
+  assert.ok(incompatible.missingSource.includes("RightForeArm"));
+});
+
+test("Mixamo violin clip retargeter produces target-named, seekable arm tracks", () => {
+  const target = createSyntheticSkinnedMesh(polyforkRequiredMixamoBones);
+  const source = createSyntheticSkinnedMesh(polyforkRequiredMixamoBones, "mixamorig");
+  const angles = [-0.25, 0.3, -0.15];
+  const quaternions = [];
+  for (const angle of angles) {
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle);
+    quaternions.push(q.x, q.y, q.z, q.w);
+  }
+  const clip = new THREE.AnimationClip("playing-violin-fixture", 1, [
+    new THREE.QuaternionKeyframeTrack(
+      ".bones[mixamorigRightForeArm].quaternion",
+      [0, 0.5, 1],
+      quaternions
+    )
+  ]);
+
+  const result = retargetMixamoViolinClip(target, source, clip, { fps: 30 });
+  assert.equal(result.fps, 30);
+  assert.equal(result.sourceDuration, 1);
+  assert.ok(result.trackCount >= polyforkRequiredMixamoBones.length);
+  assert.ok(result.clip.tracks.some(track => track.name.includes("bones[RightForeArm]")));
+  assert.ok(result.clip.tracks.some(track => track.name.includes("bones[LeftHand]")));
+  assert.ok(result.clip.tracks.every(track => !track.name.includes("mixamorig")));
+
+  const mixer = new THREE.AnimationMixer(target);
+  mixer.clipAction(result.clip).play();
+  mixer.setTime(0);
+  const atStart = target.skeleton.bones.find(bone => bone.name === "RightForeArm").quaternion.clone();
+  mixer.setTime(0.5);
+  const atMiddle = target.skeleton.bones.find(bone => bone.name === "RightForeArm").quaternion.clone();
+  assert.notDeepEqual(atMiddle.toArray(), atStart.toArray());
+
+  assert.throws(() => retargetMixamoViolinClip(target, source, clip, { fps: 8 }), /12 and 120 FPS/);
+  assert.throws(() => retargetMixamoViolinClip(target, source, clip, { trim: [0.8, 1.2] }), /valid/);
+});
+
+test("largest-skinned-mesh selection rejects missing or non-skinned roots", () => {
+  const group = new THREE.Group();
+  assert.throws(() => findLargestSkinnedMesh(group), /no SkinnedMesh/);
+  const small = createSyntheticSkinnedMesh(["Hips"]);
+  small.name = "small";
+  small.geometry.setAttribute("position", new THREE.Float32BufferAttribute([0,0,0],3));
+  const large = createSyntheticSkinnedMesh(["Hips"]);
+  large.name = "large";
+  large.geometry.setAttribute("position", new THREE.Float32BufferAttribute([0,0,0,1,0,0],3));
+  group.add(small,large);
+  assert.equal(findLargestSkinnedMesh(group).name, "large");
 });
 
 test("embedded GLB clips are evaluated at exact absolute times, including backward seeks", () => {

@@ -80,3 +80,10 @@ may be used as an input to the renderer and embedded in finished outputs.
 - Mocai is a candidate motion input, not downloaded or integrated.
 - No production picker, daily batch, private voice or publishing workflow has
   been changed.
+
+
+## Mixamo-to-Polyfork retarget harness
+
+A review-only retarget helper is now available at src/mixamo-violin-retarget.mjs. It normalizes common FBX Mixamo bone-name prefixes/separators, validates the required 20 body joints on both rigs, selects the largest SkinnedMesh from a loaded FBX/GLB root, and converts an AnimationClip using Three.js SkeletonUtils.retargetClip. The caller must still select the Polyfork body skinned mesh and FBX source skinned mesh. It preserves the target armature and returns tracks named for target bones.
+
+Synthetic regression tests cover name mapping, missing-bone rejection, retargeted arm/hand track output, seekability, FPS/trim validation and primary SkinnedMesh selection. These tests prove adapter mechanics only. They do not replace inspection of the actual Mocai FBX source rest pose, bone axes, and prop contact in a rendered scene.
