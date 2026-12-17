@@ -43,6 +43,56 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def test_recent_batch_topics_retain_the_latest_use_of_a_repeated_story(self):
+        old_topic = "How friction holds the violin soundpost between the plates and allows small adjustments"
+        path = self._batch_path("2026-12-03")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "production_date": "2026-12-03",
+            "plans": [{
+                "production_date": "2026-12-03",
+                "slot_id": "music-secrets",
+                "slot_status": "ready",
+                "title": "The Violin's Hidden Soundpost",
+                "topic": old_topic,
+                "core_claim": "The spruce soundpost is held by friction between the violin plates.",
+            }],
+        }), encoding="utf-8")
+
+        recent = generator.load_prior_daily_batch_topics(self.root, "2026-12-04")
+
+        self.assertIn(old_topic, recent)
+
+
+    def test_prior_batch_duplicate_invalidates_only_the_repeated_ready_plan(self):
+        duplicate_topic = "How friction holds the violin soundpost between the plates and allows small adjustments"
+        plans = [
+            {
+                "slot_id": "music-secrets",
+                "slot_status": "ready",
+                "topic": duplicate_topic,
+                "core_claim": "The spruce soundpost is held by friction between the violin plates.",
+                "source_group": {"group_id": "OLD_MUSIC_GROUP"},
+            },
+            {
+                "slot_id": "production-tech",
+                "slot_status": "ready",
+                "topic": "How a digital filter removes selected frequencies from an audio signal",
+                "core_claim": "A digital filter changes the relative level of selected frequency bands.",
+                "source_group": {"group_id": "FRESH_TECH_GROUP"},
+            },
+        ]
+
+        slots, groups = generator.invalidate_prior_batch_duplicates(
+            plans, [duplicate_topic]
+        )
+
+        self.assertEqual(slots, {"music-secrets"})
+        self.assertEqual(groups, {"OLD_MUSIC_GROUP"})
+        self.assertEqual(plans[0]["slot_status"], "blocked")
+        self.assertIn("earlier production batch", plans[0]["blocked_reason"])
+        self.assertEqual(plans[1]["slot_status"], "ready")
+
     def test_expanded_curated_seeds_keep_exact_quotes_and_35_word_voice_contract(self):
         cases = [
             {

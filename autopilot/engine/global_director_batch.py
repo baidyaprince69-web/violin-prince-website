@@ -72,6 +72,90 @@ def story_group_matches_slot(slot_id: str, group: dict[str, Any]) -> bool:
 class GlobalDirectorBatchError(RuntimeError):
     """Raised when the batch cannot be created without risking a duplicate."""
 
+def load_prior_daily_batch_topics(root: str | Path, production_date: str) -> list[str]:
+    """Return recent topics from earlier dated batches, newest batch first.
+
+    The global research index intentionally stores unique topics in first-seen
+    order. Taking its final N entries therefore loses a topic that was repeated
+    across several consecutive days. Recent batch files preserve the actual
+    latest-use order and include blocked plans that were already researched.
+    """
+    batch_root = Path(root) / ".autopilot" / "daily-batches"
+    if not batch_root.is_dir():
+        return []
+
+    topics: list[str] = []
+    recent_batch_count = 8
+    prior_paths = [
+        path for path in sorted(batch_root.glob("????-??-??.json"), reverse=True)
+        if path.stem < production_date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", path.stem)
+    ][:recent_batch_count]
+    for batch_path in prior_paths:
+        try:
+            payload = json.loads(batch_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise GlobalDirectorBatchError(
+                "Prior daily batch history is unreadable; refusing to plan a possibly repeated topic: "
+                + str(batch_path.relative_to(Path(root)))
+            ) from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("plans"), list):
+            raise GlobalDirectorBatchError(
+                "Prior daily batch history has an invalid plans array: "
+                + str(batch_path.relative_to(Path(root)))
+            )
+        if str(payload.get("production_date") or "") != batch_path.stem:
+            raise GlobalDirectorBatchError(
+                "Prior daily batch history has a mismatched production date: "
+                + str(batch_path.relative_to(Path(root)))
+            )
+        for plan in payload["plans"]:
+            if not isinstance(plan, dict):
+                continue
+            for field in ("topic", "core_claim"):
+                value = re.sub(r"\s+", " ", str(plan.get(field) or "")).strip()
+                if value:
+                    topics.append(value[:240])
+    return topics
+
+
+def invalidate_prior_batch_duplicates(
+    existing_plans: list[dict[str, Any]],
+    historical_topics: list[str],
+) -> tuple[set[str], set[str]]:
+    """Block retained ready plans whose topic already appeared in an earlier batch."""
+    from select_public_queue import _same_story_topic
+
+    invalidated_slots: set[str] = set()
+    invalidated_groups: set[str] = set()
+    for plan in existing_plans:
+        if not isinstance(plan, dict) or str(plan.get("slot_status", "ready")).casefold() != "ready":
+            continue
+        repeated_topic = ""
+        for field in ("topic", "core_claim"):
+            candidate = str(plan.get(field) or "").strip()
+            if not candidate:
+                continue
+            repeated_topic = next(
+                (old for old in historical_topics if _same_story_topic(candidate, old)),
+                "",
+            )
+            if repeated_topic:
+                break
+        if not repeated_topic:
+            continue
+        slot_id = str(plan.get("slot_id") or "")
+        group_id = str((plan.get("source_group") or {}).get("group_id") or "")
+        plan["slot_status"] = "blocked"
+        plan["blocked_reason"] = (
+            "Previously ready plan repeats a topic researched in an earlier production batch: "
+            + repeated_topic[:320]
+            + ". Regenerate this slot with a distinct topic before production."
+        )
+        invalidated_slots.add(slot_id)
+        if group_id:
+            invalidated_groups.add(group_id)
+    return invalidated_slots, invalidated_groups
+
 
 def _blocked_plan(production_date: str, slot_id: str, reason: str) -> dict[str, Any]:
     return {
@@ -1005,6 +1089,7 @@ def build_global_director_batch(
 
     invalidated_slot_ids: set[str] = set()
     invalidated_group_ids: set[str] = set()
+    historical_topics = load_prior_daily_batch_topics(root, production_date)
     if batch_path.exists():
         try:
             existing_batch_payload = json.loads(batch_path.read_text(encoding="utf-8"))
@@ -1042,6 +1127,11 @@ def build_global_director_batch(
             invalidated_slot_ids.add(slot_id)
             if group_id:
                 invalidated_group_ids.add(group_id)
+        duplicate_slots, duplicate_groups = invalidate_prior_batch_duplicates(
+            existing_plans, historical_topics
+        )
+        invalidated_slot_ids.update(duplicate_slots)
+        invalidated_group_ids.update(duplicate_groups)
         if invalidated_slot_ids:
             existing_batch_payload["plans"] = existing_plans
 
@@ -1093,13 +1183,19 @@ def build_global_director_batch(
                     if previous_status == "interrupted"
                     else "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained."
                 )
-        elif ready_count:
+        elif ready_count and not invalidated_slot_ids:
             return {
                 "status": "existing_batch_preserved",
                 "production_date": production_date,
                 "ready_slots": ready_count,
                 "reason": "The batch contains ready plans but has no matching run ledger; it is preserved rather than partially replaced.",
             }
+        elif invalidated_slot_ids:
+            recovery_reason = (
+                "Duplicate topics were found in earlier production batches; regenerate only those "
+                "invalidated slots while preserving compatible ready plans: "
+                + ", ".join(sorted(invalidated_slot_ids)) + "."
+            )
         else:
             recovery_reason = "The existing batch contains no ready slots and has no run ledger; retrying its blocked slots with fresh research."
 
@@ -1162,7 +1258,10 @@ def build_global_director_batch(
     engine.WORK.mkdir(parents=True, exist_ok=True)
 
     all_topics = engine.all_researched_topics()
-    recent_topics = list(all_topics[-12:])
+    # Keep the complete unique index plus repeated topics from the latest dated
+    # batches. The unique index is first-seen ordered, so its tail alone is not
+    # a reliable measure of what the channel has published or prepared recently.
+    recent_topics = list(dict.fromkeys(historical_topics + all_topics))
     if previous_run_record:
         # A discovered or source-verified group is not a used story until its
         # slot reaches ready. Director failures must not permanently consume
