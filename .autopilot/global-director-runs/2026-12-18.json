@@ -25,7 +25,7 @@
   "recovery_reason": "Revalidate existing ready plans against the current private Qwen3 narration contract; preserve compatible ready slots and regenerate invalidated/blocked slots: melody-stories, music-secrets, production-tech.",
   "existing_topic_count": 26,
   "excluded_recent_topic_count": 26,
-  "progress_updated_at": "2026-12-17T23:30:11.008691+00:00",
+  "progress_updated_at": "2026-12-17T23:30:37.424835+00:00",
   "research_item_count": 48,
   "eligible_research_item_count": 50,
   "evergreen_ai_story_count": 0,
@@ -38,13 +38,16 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "melody-stories"
+  ],
   "research_items": [
     {
       "title": "Google Unveils Lyria 4, a Music-Generation AI That Helps With Everything From Song Structure to Arrangement",
@@ -614,9 +617,14 @@
       "director_model": "upstage/solar-mini-4-5-free",
       "director_route": "kilo/upstage/solar-mini-4-5-free",
       "director_fallback": false
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Narration rewrite did not pass the flexible format check: it has 42 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "642ce81489fdf405b9d472db13a640c361b87cf1725474091ea915d0f92b430d"
+  "batch_sha256": "cfc30679808d89f9f799b8e7d96040bab756cfc2306f14471a6afc26d3e96a18"
 }
