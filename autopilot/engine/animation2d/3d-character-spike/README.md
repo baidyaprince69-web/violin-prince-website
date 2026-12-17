@@ -23,6 +23,20 @@ The validator rejects duplicate IDs, external or traversal paths, missing proven
 
 The current manifest contains one Quaternius **technical fixture** plus three Mint/EvonX **review candidates**: scientist, educator and violinist. All three candidates have `status: candidate`, are previewable only through this isolated adapter, and have `production_selectable: false`. The existing Violin Prince presenter rig remains in its separate approved runtime and is not listed as a replaceable 3D supporting character.
 
+## Role-based character picker
+
+`character_picker.py` selects supporting characters by semantic role and optional required tags. It resolves a small set of common role aliases (for example, `teacher` to `educator` and `violinist` to `musician`), uses a deterministic ID tie-break, and returns an explicit no-match result instead of silently choosing an unrelated character.
+
+The preview CLI can select candidates without hard-coded asset IDs:
+
+```sh
+python3 prepare_layout.py --candidate-role scientist
+python3 prepare_layout.py --left-role scientist --right-role educator
+python3 prepare_layout.py --candidate-role musician --required-tag violin
+```
+
+This is a review-only selection path. Production selection requires `status: reviewed`, `production_selectable: true` and approved visual-review evidence; the current three candidates do not meet that gate, so production requests return no character. The approved Violin Prince presenter is still managed separately.
+
 ## Visual review reference\n\nThe contact sheet below shows the three actual imported candidate GLBs in a common neutral presentation. The adapter workflow also captures each candidate through the 720×1280 renderer, with the central presenter silhouette reserved and separate listening/explaining actor placements. These are still review renders, not production approval.\n\n![Mint/EvonX scientist, educator and violinist review candidates](assets/MINT-ROLE-CANDIDATES-REVIEW.jpg)\n\nCandidate layout preview (two independent instances of the selected candidate, using its exact manifest clip mappings):\n\n```sh\npython3 prepare_layout.py --candidate-id mint.scientist.lab-coat\n../node_modules/.bin/hyperframes snapshot --at 0.2,1.2 --no-end\npython3 prepare_layout.py  # restore the technical-fixture layout\n```\n\nThe CI artifact preserves these per-candidate portrait snapshots under `.hyperframes/artifacts/role-candidate-previews/`.\n\n## Build and run
 
 From this directory:
@@ -65,4 +79,4 @@ For models with embedded clips, the adapter uses one Three.js `AnimationMixer` p
 
 ## Not yet complete
 
-This does **not** complete external Character Library integration. No role-specific 3D scientist, educator or musician has been admitted yet; the current two preview actors intentionally use the same fixture model. The production picker and production scene renderer are still unchanged. The object library, presenter rig and publishing systems are also unchanged. See `CHARACTER-LIBRARY-SOURCES.md` for the current source evaluation and admission criteria.
+This does **not** complete external Character Library integration. The scientist, educator and musician assets remain isolated review candidates, not production-approved characters. Role-based candidate selection now drives the review layout, but the production picker and production scene renderer are still unchanged. Generic 3D speaking/facial-expression clips are not yet available on these assets; the Violin Prince presenter’s existing speaking system remains separate. The object library, presenter rig and publishing systems are unchanged. No dedicated violin-performance animation is required for general character-library completion. See `CHARACTER-LIBRARY-SOURCES.md` for source evaluation and admission criteria.

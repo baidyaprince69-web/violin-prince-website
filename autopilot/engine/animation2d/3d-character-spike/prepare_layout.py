@@ -11,6 +11,7 @@ ENGINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ENGINE))
 
 from visual_asset_placer import smart_place_visual_assets  # noqa: E402
+from character_picker import CharacterPickerError, select_character  # noqa: E402
 
 SPIKE_ROOT = Path(__file__).resolve().parent
 LIBRARY_PATH = SPIKE_ROOT / "character-library.json"
@@ -21,13 +22,27 @@ def main() -> None:
     parser.add_argument("--candidate-id", help="Render one registered review candidate twice.")
     parser.add_argument("--left-candidate-id", help="Review candidate for left safe zone.")
     parser.add_argument("--right-candidate-id", help="Review candidate for right safe zone.")
+    parser.add_argument("--candidate-role", help="Select one review candidate by role and render it twice.")
+    parser.add_argument("--left-role", help="Select the left review candidate by role.")
+    parser.add_argument("--right-role", help="Select the right review candidate by role.")
+    parser.add_argument("--required-tag", action="append", default=[], help="Require this exact semantic tag (repeatable).")
     parser.add_argument("--presenter-image", help="Optional local presenter still under assets/.")
     args = parser.parse_args()
 
+    id_mode = bool(args.candidate_id or args.left_candidate_id or args.right_candidate_id)
+    role_mode = bool(args.candidate_role or args.left_role or args.right_role)
+    if id_mode and role_mode:
+        raise SystemExit("Use candidate IDs or role-based selection, not both.")
+    if args.required_tag and not role_mode:
+        raise SystemExit("--required-tag can only be used with role-based review selection.")
     if args.candidate_id and (args.left_candidate_id or args.right_candidate_id):
-        raise SystemExit("Use --candidate-id or the left/right pair, not both.")
+        raise SystemExit("Use --candidate-id or the left/right ID pair, not both.")
     if bool(args.left_candidate_id) != bool(args.right_candidate_id):
         raise SystemExit("Both left and right candidate ids are required together.")
+    if args.candidate_role and (args.left_role or args.right_role):
+        raise SystemExit("Use --candidate-role or the left/right role pair, not both.")
+    if bool(args.left_role) != bool(args.right_role):
+        raise SystemExit("Both --left-role and --right-role are required together.")
 
     library = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
     fixtures = library.get("preview_fixture_ids")
@@ -47,7 +62,29 @@ def main() -> None:
     elif args.left_candidate_id and args.right_candidate_id:
         requested_ids = [args.left_candidate_id, args.right_candidate_id]
         review_mode = True
+    elif args.candidate_role:
+        try:
+            picked = select_character(library, role=args.candidate_role, purpose="review", required_tags=args.required_tag)
+        except CharacterPickerError as exc:
+            raise SystemExit(str(exc)) from exc
+        if picked["character"] is None:
+            raise SystemExit(f"No review-only character matches role {args.candidate_role!r}.")
+        requested_ids = [picked["character"]["id"], picked["character"]["id"]]
+        review_mode = True
+    elif args.left_role and args.right_role:
+        requested_ids = []
+        for role in (args.left_role, args.right_role):
+            try:
+                picked = select_character(library, role=role, purpose="review", required_tags=args.required_tag)
+            except CharacterPickerError as exc:
+                raise SystemExit(str(exc)) from exc
+            if picked["character"] is None:
+                raise SystemExit(f"No review-only character matches role {role!r}.")
+            requested_ids.append(picked["character"]["id"])
+        review_mode = True
     else:
+        if args.required_tag:
+            raise SystemExit("--required-tag can only be used with role-based review selection.")
         requested_ids = [fixture_id, fixture_id]
         review_mode = False
 
