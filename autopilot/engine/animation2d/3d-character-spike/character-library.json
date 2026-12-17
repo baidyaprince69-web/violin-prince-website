@@ -32,6 +32,27 @@
       "pose_adapter": "embedded_clips_only_v1",
       "required_bones": [],
       "pose_bone_map": {}
+    },
+    "mint-evonx-violin-bow-v1": {
+      "pose_adapter": "violin_bow_v1",
+      "required_bones": [
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "Chest"
+      ],
+      "pose_bone_map": {
+        "bow_upper_arm": "RightUpperArm",
+        "bow_lower_arm": "RightLowerArm",
+        "bow_hand": "RightHand",
+        "support_upper_arm": "LeftUpperArm",
+        "support_lower_arm": "LeftLowerArm",
+        "support_hand": "LeftHand",
+        "chest": "Chest"
+      }
     }
   },
   "preview_fixture_ids": [
@@ -189,7 +210,7 @@
       "previewable": true,
       "production_selectable": false,
       "file": "assets/mint-musician.glb",
-      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "rig_profile_id": "mint-evonx-violin-bow-v1",
       "tags": [
         "musician",
         "violinist",

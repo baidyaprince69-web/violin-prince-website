@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate presenter-safe layouts for the technical fixture or a review candidate."""
+"""Generate presenter-safe layouts for the fixture or one/two review candidates."""
 from __future__ import annotations
 
 import argparse
 import json
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ENGINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ENGINE))
@@ -18,67 +18,78 @@ LIBRARY_PATH = SPIKE_ROOT / "character-library.json"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--candidate-id",
-        help="Render one registered review candidate twice, using its listening and explaining clip mappings.",
-    )
+    parser.add_argument("--candidate-id", help="Render one registered review candidate twice.")
+    parser.add_argument("--left-candidate-id", help="Review candidate for left safe zone.")
+    parser.add_argument("--right-candidate-id", help="Review candidate for right safe zone.")
+    parser.add_argument("--presenter-image", help="Optional local presenter still under assets/.")
     args = parser.parse_args()
 
+    if args.candidate_id and (args.left_candidate_id or args.right_candidate_id):
+        raise SystemExit("Use --candidate-id or the left/right pair, not both.")
+    if bool(args.left_candidate_id) != bool(args.right_candidate_id):
+        raise SystemExit("Both left and right candidate ids are required together.")
+
     library = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
-    fixture_ids = library.get("preview_fixture_ids")
-    if not isinstance(fixture_ids, list) or len(fixture_ids) != 1:
-        raise SystemExit("The 3D fixture layout expects exactly one registered technical model.")
-    fixture_id = fixture_ids[0]
-    character_ids = {
-        entry.get("id")
-        for entry in library.get("characters", [])
-        if isinstance(entry, dict)
-    }
-    if fixture_id not in character_ids:
+    fixtures = library.get("preview_fixture_ids")
+    if not isinstance(fixtures, list) or len(fixtures) != 1:
+        raise SystemExit("The 3D fixture layout expects exactly one technical model.")
+    fixture_id = fixtures[0]
+    characters = {entry.get("id"): entry for entry in library.get("characters", []) if isinstance(entry, dict)}
+    if fixture_id not in characters:
         raise SystemExit("The preview fixture id is missing from the Character Library manifest.")
+    review_ids = library.get("review_candidate_ids")
+    if not isinstance(review_ids, list):
+        raise SystemExit("The Character Library has no review-candidate inventory.")
 
     if args.candidate_id:
-        review_candidate_ids = library.get("review_candidate_ids")
-        if not isinstance(review_candidate_ids, list) or args.candidate_id not in review_candidate_ids:
-            raise SystemExit("The requested character is not registered as a review-only candidate.")
-        character_id = args.candidate_id
+        requested_ids = [args.candidate_id, args.candidate_id]
+        review_mode = True
+    elif args.left_candidate_id and args.right_candidate_id:
+        requested_ids = [args.left_candidate_id, args.right_candidate_id]
         review_mode = True
     else:
-        character_id = fixture_id
+        requested_ids = [fixture_id, fixture_id]
         review_mode = False
 
-    result = smart_place_visual_assets(
+    for character_id in requested_ids:
+        if character_id not in characters:
+            raise SystemExit("A requested character id is not registered in the Character Library.")
+        if review_mode and character_id not in review_ids:
+            raise SystemExit("A requested character is not registered as a review-only candidate.")
+
+    presenter_background = None
+    if args.presenter_image:
+        image_path = PurePosixPath(args.presenter_image)
+        if image_path.is_absolute() or ".." in image_path.parts or not args.presenter_image.startswith("assets/"):
+            raise SystemExit("The presenter reference must be a safe relative path under assets/.")
+        if not (SPIKE_ROOT / Path(*image_path.parts)).is_file():
+            raise SystemExit("The requested presenter reference image does not exist.")
+        presenter_background = image_path.as_posix()
+
+    placed = smart_place_visual_assets(
         [
-            {
-                "asset_id": "character3d.listener",
-                "render_type": "character3d",
-                "width_fraction": 0.20,
-                "height_fraction": 0.38,
-            },
-            {
-                "asset_id": "character3d.explainer",
-                "render_type": "character3d",
-                "width_fraction": 0.20,
-                "height_fraction": 0.38,
-            },
+            {"asset_id": "character3d.listener", "render_type": "character3d",
+             "width_fraction": 0.20, "height_fraction": 0.38},
+            {"asset_id": "character3d.explainer", "render_type": "character3d",
+             "width_fraction": 0.20, "height_fraction": 0.38},
         ],
         presenter_visible=True,
         canvas_width=720,
         canvas_height=1280,
     )
-    if result["unplaced"] or len(result["placements"]) != 2:
-        raise SystemExit(
-            "The presenter-safe smart placer must fit both 3D character placements: "
-            + json.dumps(result, sort_keys=True)
-        )
+    if placed["unplaced"] or len(placed["placements"]) != 2:
+        raise SystemExit("The presenter-safe smart placer must fit both 3D actor placements: " + json.dumps(placed, sort_keys=True))
 
-    gesture_by_id = {
-        "character3d.listener": ("listening", 0.0),
-        "character3d.explainer": ("explaining", 1.05),
-    }
     actors = []
-    for placement in result["placements"]:
-        gesture, phase = gesture_by_id[placement["asset_id"]]
+    for index, placement in enumerate(placed["placements"]):
+        character_id = requested_ids[index]
+        character = characters[character_id]
+        if args.candidate_id:
+            gesture = "listening" if index == 0 else "explaining"
+        elif character.get("role") == "musician":
+            gesture = "bowing"
+        else:
+            gesture = "listening" if index == 0 else "explaining"
         actors.append({
             "id": placement["asset_id"],
             "character_id": character_id,
@@ -88,22 +99,23 @@ def main() -> None:
             "height_fraction": placement["height_fraction"],
             "depth_plane": placement["depth_plane"],
             "gesture": gesture,
-            "phase": phase,
+            "phase": round(index * 0.17, 4),
         })
 
     payload = {
         "schema_version": 1,
         "canvas": {"width": 720, "height": 1280},
-        "presenter_reserved": result["diagnostics"]["presenter_reserved"],
-        "placer_version": result["placer_version"],
+        "presenter_reserved": placed["diagnostics"]["presenter_reserved"],
+        "placer_version": placed["placer_version"],
         "review_candidate": review_mode,
+        "presenter_background": presenter_background,
         "actors": actors,
-        "diagnostics": result["diagnostics"],
+        "diagnostics": placed["diagnostics"],
     }
-    destination = SPIKE_ROOT / "layout.json"
-    destination.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    label = "review-candidate" if review_mode else "technical-fixture"
-    print(f"Generated {len(actors)} presenter-safe {label} placements: {destination}")
+    out = SPIKE_ROOT / "layout.json"
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    mode = "review-candidate" if review_mode else "technical-fixture"
+    print(f"Generated {len(actors)} presenter-safe {mode} placements: {out}")
 
 
 if __name__ == "__main__":

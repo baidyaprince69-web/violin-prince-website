@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { sampleSupportingPose } from "../rig-pose.mjs";
+import { sampleViolinBowingPose } from "./violin-bow-pose.mjs";
 import { validateCharacterLibraryManifest } from "./character-library.mjs";
 import { createDeterministicAnimationPlayer } from "./animation-clip-player.mjs";
 
@@ -95,7 +96,9 @@ function validatePlacement(placement) {
 }
 
 function applyPoseToBones(bones, rest, rigProfile, timeSeconds, phase, gesture) {
-  const sampled = sampleSupportingPose(timeSeconds, phase, gesture);
+  const sampled = rigProfile.pose_adapter === "violin_bow_v1"
+    ? sampleViolinBowingPose(timeSeconds, phase)
+    : sampleSupportingPose(timeSeconds, phase, gesture);
   for (const [poseKey, angles] of Object.entries(sampled)) {
     const bone = bones.get(poseKey);
     const base = rest.get(poseKey);
@@ -120,7 +123,12 @@ function makeActor(gltf, placement, rigProfile, character) {
   const bones = new Map();
   const rest = new Map();
   const usesProceduralPose = rigProfile.pose_adapter === "supporting_pose_v1";
-  if (usesProceduralPose) {
+  const usesViolinBowing = rigProfile.pose_adapter === "violin_bow_v1" && gesture === "bowing";
+  const usesBonePose = usesProceduralPose || usesViolinBowing;
+  if (usesViolinBowing && character.role !== "musician") {
+    throw new Error("The violin-bow pose is reserved for registered musician characters.");
+  }
+  if (usesBonePose) {
     for (const [poseKey, boneName] of Object.entries(rigProfile.pose_bone_map)) {
       const bone = model.getObjectByName(boneName);
       if (!bone || bone.isBone !== true) {
@@ -132,12 +140,12 @@ function makeActor(gltf, placement, rigProfile, character) {
   }
 
   // Embedded-clip-only profiles deliberately do not invent semantic bone names.
-  // The character must provide both supported gesture mappings in its manifest.
+  // The violin-bow profile activates only for an explicit bowing scene gesture.
   const clipConfiguration = character.animation_clips?.[gesture];
-  if (!usesProceduralPose && !clipConfiguration) {
+  if (!usesBonePose && !clipConfiguration) {
     throw new Error("An embedded-clip-only character must map the selected gesture: " + gesture);
   }
-  const animationPlayer = clipConfiguration
+  const animationPlayer = !usesBonePose && clipConfiguration
     ? createDeterministicAnimationPlayer(model, gltf.animations || [], clipConfiguration)
     : null;
   if (animationPlayer) {
@@ -239,6 +247,19 @@ async function initialize() {
     throw new Error("The smart placer layout is missing: " + layoutResponse.status);
   }
   const layout = await layoutResponse.json();
+  const libraryBaseUrl = new URL("../", import.meta.url);
+  if (layout.presenter_background !== undefined && layout.presenter_background !== null) {
+    if (typeof layout.presenter_background !== "string" ||
+        !layout.presenter_background.startsWith("assets/") ||
+        layout.presenter_background.includes("..")) {
+      throw new Error("The presenter reference must be a safe local asset path.");
+    }
+    const presenterReference = document.getElementById("presenter-reference");
+    if (!presenterReference) throw new Error("The optional presenter reference layer is missing.");
+    presenterReference.src = new URL(layout.presenter_background, libraryBaseUrl).href;
+    presenterReference.hidden = false;
+    await presenterReference.decode();
+  }
   if (
     layout.schema_version !== 1 ||
     layout.canvas?.width !== width ||
@@ -250,7 +271,6 @@ async function initialize() {
     throw new Error("The generated 3D layout is not a valid two-character presenter-safe placement.");
   }
 
-  const libraryBaseUrl = new URL("../", import.meta.url);
   for (const placement of layout.actors) {
     validatePlacement(placement);
     const character = characterLibrary.charactersById.get(placement.character_id);

@@ -21,7 +21,19 @@
         overflow: hidden;
         background: transparent;
       }
+      #presenter-reference {
+        position: absolute;
+        inset: 0;
+        width: 720px;
+        height: 1280px;
+        object-fit: fill;
+        z-index: 0;
+      }
+      #presenter-reference[hidden] { display: none; }
       #character-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
         display: block;
         width: 720px;
         height: 1280px;
@@ -39,6 +51,7 @@
       data-height="1280"
       data-no-timeline
     >
+      <img id="presenter-reference" alt="" aria-hidden="true" hidden />
       <canvas
         id="character-canvas"
         class="clip"
