@@ -1509,7 +1509,7 @@ jobs:
           from pathlib import Path
           project = json.loads(Path("../../../work/full-body-rig/master-director/project.json").read_text(encoding="utf-8"))
           report = json.loads(Path("../../../work/full-body-rig/master-director/composition/motion-report.json").read_text(encoding="utf-8"))
-          expected = {"shot-01", "shot-02", "shot-08"}
+          expected = {"director-shot-01", "director-shot-02", "director-shot-08"}
           scenes = {scene["id"]: scene for scene in project["scenes"]}
           actual = {scene_id for scene_id, scene in scenes.items() if "three_d_characters" in scene}
           assert actual == expected, actual
