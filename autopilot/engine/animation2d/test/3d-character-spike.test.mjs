@@ -125,7 +125,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
 
   const invalidAnimation = structuredClone(manifest);
   invalidAnimation.characters[0].animation_clips = { dancing: "dance" };
-  assert.throws(() => validateCharacterLibraryManifest(invalidAnimation), /may map listening listening, explaining or bowing only/);
+  assert.throws(() => validateCharacterLibraryManifest(invalidAnimation), /may map listening, explaining or bowing only/);
 
   const invalidClipName = structuredClone(manifest);
   invalidClipName.characters[0].animation_clips = { listening: { name: "", loop: true } };
