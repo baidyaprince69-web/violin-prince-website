@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feat/quaternius-3d-character-spike
       - feature/character-articulated-rig-validation
       - feat/four-slot-production-foundation-20261121
     paths:

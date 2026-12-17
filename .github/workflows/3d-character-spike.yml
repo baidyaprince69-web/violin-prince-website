@@ -2,6 +2,18 @@ name: 3D Character Adapter Spike
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/quaternius-3d-character-spike
+    paths:
+      - "autopilot/engine/animation2d/test/3d-character-spike.test.mjs"
+      - "autopilot/engine/animation2d/test/midi-to-violin-events.test.mjs"
+      - "autopilot/engine/animation2d/test/violin-performance-preview.test.mjs"
+      - "autopilot/engine/animation2d/src/violin-fingering.mjs"
+      - "autopilot/engine/animation2d/src/midi-to-violin-events.mjs"
+      - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+      - "autopilot/engine/animation2d/3d-character-spike/**"
+      - ".github/workflows/3d-character-spike.yml"
   pull_request:
     paths:
       - "autopilot/engine/animation2d/package.json"
