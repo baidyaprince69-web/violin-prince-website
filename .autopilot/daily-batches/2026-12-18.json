@@ -6,13 +6,13 @@
     {
       "production_date": "2026-12-18",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
+      "slot_status": "ready",
       "story_type": "violin_physics",
-      "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
-      "title": "The Violin's Hidden Soundpost",
-      "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
-      "hook": "Why does a violin hide a wooden soundpost?",
-      "description": "An original Violin Prince educational music explainer based on Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+      "topic": "How bowing supplies continuous energy to violin strings and maintains their high harmonics",
+      "title": "Why Bowed Violin Notes Keep Singing",
+      "core_claim": "Bowing supplies energy continuously to a vibrating string, maintaining power in high harmonics; a plucked string loses its high harmonics quickly.",
+      "hook": "Why can a bowed violin note keep sounding?",
+      "description": "An original Violin Prince educational music explainer based on Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics. https://www.phys.unsw.edu.au/jw/violintro.html",
       "hashtags": [
         "#Violin",
         "#Melody",
@@ -20,45 +20,45 @@
         "#ViolinPrince"
       ],
       "narrative_style": "documentary",
-      "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+      "cover_payoff": "Use an illustrated Violin Prince performance insert with subtle harmonic ribbons, clearly presented as explanatory artwork rather than creator-recorded footage.",
       "narration_sentences": [
-        "Why does a violin hide a wooden soundpost?",
-        "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
-        "Friction keeps the soundpost in place.",
-        "That allows small adjustments to its position and tightness."
+        "Why can a bowed violin note keep sounding?",
+        "The bow continuously supplies energy to the vibrating string.",
+        "That energy maintains power in the upper harmonics.",
+        "A plucked string quickly loses its high harmonics over time."
       ],
-      "narration_script": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, carefully fitted between plates. Friction keeps the soundpost in place. That allows small adjustments to its position and tightness.",
+      "narration_script": "Why can a bowed violin note keep sounding? The bow continuously supplies energy to the vibrating string. That energy maintains power in the upper harmonics. A plucked string quickly loses its high harmonics over time.",
       "narration_evidence": [
         {
           "sentence_number": 2,
-          "source_id": "SRC_ED8344ED75586208",
-          "quote": "A typical soundpost is a cylinder of spruce",
-          "publisher_domain": "euphonics.org"
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "Bowing inputs energy continuously to the string",
+          "publisher_domain": "phys.unsw.edu.au"
         },
         {
           "sentence_number": 3,
-          "source_id": "SRC_ED8344ED75586208",
-          "quote": "but held in place by friction",
-          "publisher_domain": "euphonics.org"
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "maintains the power in the high harmonics",
+          "publisher_domain": "phys.unsw.edu.au"
         },
         {
           "sentence_number": 4,
-          "source_id": "SRC_ED8344ED75586208",
-          "quote": "This allows for small adjustments in position and tightness",
-          "publisher_domain": "euphonics.org"
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "quote": "A plucked string very quickly loses its high harmonics",
+          "publisher_domain": "phys.unsw.edu.au"
         }
       ],
       "sources": [
         {
-          "title": "7.6 Tonal adjustment in the violin: the soundpost",
-          "url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
-          "source_id": "SRC_ED8344ED75586208",
-          "publisher_domain": "euphonics.org",
+          "title": "Violin acoustics: an introduction",
+          "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "source_id": "SRC_2E44711CCA79C0D1",
+          "publisher_domain": "phys.unsw.edu.au",
           "source_feed": "curated evergreen reference",
           "link_type": "publisher_article",
-          "source_url_original": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
-          "publisher_url": "https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
-          "evidence_text": "After that lengthy discussion of the physics behind bridge adjustment on a violin, we now turn to the other major resource of a “tone adjuster”: the soundpost. This section will draw on work done by Myles Nadarajah as part of his PhD project [1]. It has also benefited greatly from discussions with Joseph Curtin, Luca Jost, Evan Davis and Robin Langley. First, we need to be clear about what the soundpost is, and where it can be found. A typical soundpost is a cylinder of spruce, similar to the wood used to make the top plate of the body. It is about 6 mm in diameter, small enough to be inserted through one f-hole using a special tool. The violin maker cuts the length and the angles on the ends of the post very carefully, so that it sits snugly against the two plates at the desired position. Figures 1 and 2 give an impression of the normal position, roughly in line with the middle of the treble bridge foot but a few millimetres towards the tailpiece. The post is not fixed into position, but held in place by friction. This allows for small adjustments in position and tightness, and makers set great store by such adjustments when tweaking the sound and playing properties of the instrument. We have already said a little about the role of the soundpost, back in Chapter 5. Figure 3 is a repeat of Fig. 3 from section 5.1, and it shows the main acoustical effect of the soundpost in schematic form. The oscillatory force from a vibrating string acts on the body at the string notch in the bridge. The main component of this oscillatory force is in the plane of bowing, so (at least for the two middle strings) it is a lateral force, as indicated in the figure. If the violin body was as symmetrical as it looks from the outside, this lateral force would produce antisymmetric motion of the violin top, indicated schematically by the red line in the left-hand plot. This antisymmetric motion would not create any change in volume of the body, and so it would not generate any monopole sound radiation. The result is that, at low frequency when the wavelength of sound is long compared to the violin body, the sound radiation would not be very strong. But the violin is not symmetrical when we look at the inside: as the right-hand plot reminds us, both the bassbar and the soundpost disturb the symmetry. At low frequency, we might guess that the soundpost creates a “hard point” on the top plate, so that the vibration pattern might look more like the new red curve. The motion is no longer antisymmetric, so it now involves a change in net volume through the cycle of vibration, and the low-frequency sound radiation will be stronger. In summary, we would expect the addition of a soundpost to improve the bass response of the violin. We can verify this prediction with some measured data. However, it would be risky to try measuring a fully-strung violin without its soundpost — as the right-hand diagram in Fig. 3 reminds us, the soundpost also plays a role as a supporting pillar, helping to carry the static load from the string tension. Instead, we can do a similar measurement to the ones shown in the previous section: with the bridge and strings removed, we can tap the body at the two bridge-foot positions, and measure the resulting radiated sound. To reduce the bias that would come from using any single microphone position, we will show results that are an RMS average of the sound measured at a ring of 12 microphones, equally spaced around the “equator” of the violin in the plane of the bridge. Tapping at a single bridge-foot position does not, of course, give a good representation of the antisymmetric pattern of force we have just described, resulting from rocking of the bridge in response to a lateral force at the top. But we can remedy this by a simple trick. For each microphone position we measure the sound made by a tap at the bass foot, and also by a tap at the treble foot. If we subtract one from the other, we simulate an antisymmetric forcing pattern: downwards at one foot but upwards at the other foot. The RMS average of this antisymmetric combination around the circle of microphones should then give a reasonable representation of what we want to know, and we can safely repeat the measurement with and without the soundpost in place. The results are plotted in the red and blue curves of Fig. 4: the red curve is with the soundpost, the blue curve is without it. The third curve, in green, shows the measured sound in response to a lateral tap at the bridge corner — but only for the case with the soundpost in place, so this curve should be compared with the red one. That comparison can be made in quantitative detail, because the plot has been scaled by a suitable factor deduced from the geometry of the bridge, so that the net moment applied to the violin top is the same as the one resulting from the difference of the two bridge-foot measurements. This figure shows several interesting features. First, it very clearly demonstrates the predicted effect of the soundpost on low-frequency sound radiation. Around the lowest strong resonance, the “air resonance” A0 at about 300 Hz, the red curve lies substantially above the blue one. (The resonance frequency is also different with and without the soundpost: the stiffening effect of the post raises the frequency.) There is still a difference in peak heights at the next strong resonance, B1- around 400—450 Hz, but it is smaller. By 500 Hz, the peak heights are similar. Above 500 Hz the red and blue curves have broadly similar levels, except in the range 1500—2000 Hz where the blue curve wins by several dB. At the very highest frequencies, the two curves are more or less identical: it seems that the soundpost has very little effect above 2.5 kHz or so. Now look at the comparison with the green curve. In the range up to around 500 Hz, the green curve shows similar peak heights to the red curve, vindicating the approach we have taken in these measurements. The A0 peak occurs at essentially the same frequency in both, but the next two strong resonances are shifted to slightly lower frequencies in the green curve. This shows the combined effect of the bridge and strings on the body vibration. As frequency rises, the green curve tends to be above the red one until 2 kHz or so, then it falls systematically below the red curve above 3 kHz. This high frequency roll-off is a consequence of the “bridge hill”, as discussed in detail in the previous section. We can do another thing with these measurements. If we take the sum rather than the difference of the sounds resulting from tapping at the two foot positions, the result is a symmetrical pattern of force, which is directly comparable to the effect of a vertical tap at the bridge centre. Figure 5 shows a comparison for this case, in a similar format to Fig. 4. Again, the blue curve is for the unstrung body without soundpost, the red curve is the same measurement with the post in place, and the green curve is the recorded sound from a vertical tap at the bridge centre, with the post. At low frequency, the pattern is the opposite of what we saw in Fig. 4. For the first few strong resonances the peaks are far higher without the post: a vertical force can excite the low resonances very effectively, and installing the soundpost is detrimental because it stiffens the top. This is the reason that a guitar would not benefit from a soundpost — a guitarist can pluck the strings in a way that generates a vertical component of force at the bridge. But a violinist doesn’t have this option: they can only bow a given string at a rather small range of angles, predominantly lateral. In the low-frequency range the green curve in Fig. 5 tracks quite close to the red one, apart from the shift in resonance frequencies that we have already commented on. Above about 1 kHz, all three curves are fairly close together. Again, it appears that the soundpost makes rather little difference to the radiated sound above 2.5 kHz or so. These results have shown the drastic effect of installing a soundpost, compared to not having one. Now we can move on to the far more subtle question of soundpost adjustment: what is the physics behind the experience of violin makers, that rather small tweaks to the soundpost can make a significant difference to the sound? Some experienced tone adjusters tell us that they consider three aspects: tightness, position and fit, in that order of priority. Not everyone would put it quite like that, though: some say that a good fit is compulsory, then tightness and position are considered. On the face of it, this priority sequence is quite surprising, and we need to explore what physical influence these three factors might exert on the vibration behaviour of a violin body. This will tell us what factors we need to include in a model, which will be developed later in this section. Of the three factors, position seems the most clear-cut: moving the ends of the soundpost will surely have some influence on the vibration modes of the body, and hence on the sound and playability of the instrument. The role of tightness and fit is far less obvious, and to an extent these two factors are linked in terms of their physical representation in a model. We need to focus on what happens at the ends of the post, where it meets the arched plates of the body shell. Two important aspects of this contact region are shown in schematic form in Fig. 6. On the left is a sketch of a well-fitted post versus a poorly-fitted one. The distinction is obvious: the well-fitted post makes contact with the plate over the whole cross-section, whereas the poorly-fitted one only touches near one edge. But “contact” isn’t quite so simple. On the right is a schematic close-up of a region of the contact area for the well-fitted post. Both the plate and the post end are not in reality perfectly smooth: as a result of wood grain and cell structure, and also tool marks, both surfaces will be slightly rough (shown in the plot with an exaggerated vertical scale). As a result, actual contact between the surfaces is restricted to relatively small regions around the high spots, known as asperities . If the two surfaces are pressed together with more force, the asperities are progressively squashed flat and the regions of real contact grow. In the context of a model to describe the vibration of the body with the soundpost in place, both these effects are relevant to the mechanics of coupling between the post and the plate. The two can interact via a force and via a moment (or torque), as illustrated in Fig. 7. From the point of view of the post, the force applies an axial stress and will excite axial vibration, while the moment will cause bending of the post and excite bending vibration. From the point of view of the plate, the force will interact with the motion in the contact region, while the moment will interact with rotation around that region (associated with bending motion of the plate). Figure 7. Sketch to show the force and moment acting between the end of the soundpost and the plate. The moment is shown in this plane, but it could be oriented about any axis perpendicular to the post. The balance between the force and moment is influenced by the tightness and fit of the post end against the plate. In the extreme case of a poorly-fitted post like the left-hand sketch in Fig. 6, the contact is confined to a very small area near an edge of the post. A force can be transmitted through this small area, but a moment cannot. With a well-fitted post, on the other hand, the contact area is much bigger and now a moment can be transmitted. In the former case it is as if the post were joined to the plate through a hinge, while in the latter case it is as if the post were rigidly glued in place. The effect of surface roughness, illustrated in the right-hand sketch of Fig. 6, brings another phenomenon into play. The effect of the asperities can be represented using springs: an axia",
+          "source_url_original": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "publisher_url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "evidence_text": "A vibrating string can produce a motion that is rich in harmonics (different frequencies of vibration). Bowing the string not only allows a range of expressive techniques, but also supplies energy continuously and so maintains the harmonic richness. However, a string on its own makes little sound (think of an electric guitar that's not plugged into an amplifer). The bridge and body of the violin, and other related instruments, serve to transmit some of the vibrational energy of the string into the air as sound. The way in which they do so is important to the sound of the violin family of instruments. The contents are: A violin in the baroque style made by John McLennan If you put your finger gently on a loudspeaker you will feel it vibrate - if it is playing a low note loudly you can see it moving. (More about loudspeakers .) When it moves forwards, it compresses the air next to it, which raises its pressure. Some of this air flows outwards, compressing the next layer of air. The disturbance in the air spreads out as a travelling sound wave . Ultimately this sound wave causes a very tiny vibration in your eardrum. Thicker, more massive strings vibrate more slowly so the strings are thicker* as (on a violin) you go down from the E to A to D to G strings, even though the length of the string doesn't change, and its tension does not change much. (*Strictly, it's the mass per unit length, not the thickness.) The frequency can also be changed by changing the tension in the string using the tuning pegs: tighter gives higher pitch. This is what the player does when s/he tunes up. The frequency also depends on the length of the string that is free to vibrate. The player changes this by holding the string firmly against the fingerboard with the fingers of the left hand. Shortening the string (stopping it further up the fingerboard) gives higher pitch. Finally there is the mode of vibration. When you play harmonics, you induce the string to produce waves which are a whole fraction of the length of those normally produced by a string of that length. For more about strings and their motion, including harmonics, see Strings, standing waves and haromonics . For their interaction with bows, see the section Bows and strings . The strings themselves make hardly any noise: they are thin and slip easily through the air without making much of disturbance — and a sound wave is a disturbance of the air. An electric violin or an electric guitar played without an amplifier makes little noise. It is the bridge and body of the acoustic violin that transmit some of the energy of vibration of the strings into sound in the air. This diagram showing the anatomy and nomenclature of the violin is provided by Atelier Labussiere . The bridge stands on the belly between the f holes . These holes have two different functions. One is to connect the air inside to the air outside, and we talk about this below. The other is a result of their length: the part of the belly lying between the f holes can move more easily than can most of the wood of the body. Let's see how this works. The position of the soundpost (which at low frequencies is the pivot for the motion of the bridge) is critical to the sound of the instrument. Makers will sometimes move it slightly to change the response of the instrument. Small changes can have a noticeable effect and some violinists ask makers to adjust its position occasionally. Under the belly on the bass foot side of the bridge is the bass bar . It extends beyond the f-holes and thus transmits the motion of the bass foot of the bridge over a large area of the belly. The bridge transfers some of the energy of vibration of the string to the body of the violin. The bridge itself is very effective at transmitting power to the body at frequencies from about one to four kHz, which is where the ear is most sensitive. This is one of the reasons for the bright timbre of the violin.You can reduce the effectiveness of the bridge at transmitting power by attaching a mass to it — the mass is usually called a mute , and it serves to make the instrument both quieter and less bright in timbre. The treble foot of the bridge (the one under the E string) is quite near the soundpost , which is a small post connecting the relatively flexible belly plate of the violin to the much stiffer back plate. This post helps prevent the belly from collapsing under the vertical component of the tension in the strings, and it also couples the vibrations of the plates. This connection to the stiffer back plate restricts the motion of the treble foot considerably. The bass foot of the bridge is much easier to move up and down. (Press gently with your fingers and you can feel this difference.) As a result, when a string is driven from side to side by the action of the bow, the bridge tends to pivot about the treble foot, highlighted in yellow in the sketch at right. The bass foot moves up and down a little, moving part of the belly with it. Cross section at the bridge, seen from the tailpiece end. At low frequencies, the bridge oscillation approximates rotation around a point near the treble foot. The belly or top plate . The belly and back plates are made so that they can vibrate up and down relatively easily. The plates have a number of resonances: i.e. there are certain frequencies at which they vibrate most easily. These are identified by luthiers and scientists using Chladni patterns . To make the graph at right, isolated bellies were driven mechanically at the position of the bass foot of the bridge, and the acceleration was measured. The graph gives the ratio of force to acceleration. If we were vibrating a small, localised mass, the ratio would be that mass, independent of frequency. However, the belly flexes and does not accelerate homogeneously, which is why the resonant behaviour of the plate appears here: the acceleration produced by a given force is a strong function of frequency. On this graph, each major resonance is indicated by an inset photograph of its Chladni pattern. The two curves here are for the bellies of two rather similar violins. When the violin is assembled, the resonances are more complicated. However, the resonances are very important in transmitting the varying force exerted at the foot of the bridge into radiated sound. The body: the front and back plates, the sides and the air inside: all serve to transmit the vibration of the bridge into vibration of the air around the instrument. For this, the violin needs a relatively large surface area so that it can push a reasonable amount of air backwards and forwards. The most important part is the belly. Resonances increase the sound output over some frequency ranges Now consider what happens when the player rocks backwards and forwards the finger that is stopping the string. This produces a pitch vibrato: the pitch of note varies regularly up and down. As it does so, the harmonics of the note also vary up and down in frequency, and so they may move from a strong transmission (due to a resonance) to weak transmission, or vice versa. This means that the spectrum of the output note varies strongly during the vibrato. Perceptually, this makes the sound much more interesting. It is one of the two most important features that help us identify the sound of a violin. (The other is the way in which a bowed note begins.) We illustrate this with sound files here . To get an idea of why vibrato is so important to the violin, ask a violinist to play a long soft note on an open string, or two notes simultaneously on two adjacent open strings. On the open string, it will have no vibrato. Now close your eyes? Can you imagine that it is an organ playing? Each time the bow changes direction you can tell that it is a violin, but during sustained, steady bowing it is much less clear. Now ask the violinist to play the same single note, or a double-stopped fifth, on different strings, and to play normally. How important is the difference? We demonstrate this with soundfiles, waveforms and spectra on the page Articulation and vibrato on the violin . See the paper on timbre vibrato by J. Meyer: \"On the Tonal Effect of String Vibrato\", Acustica, 76 283-291 (1992) and Almeida, A., Schubert, E. and Wolfe, J. (2021) \" Timbre Vibrato Perception and Description \", Music Perception , 38 , 282-292. The bow can be used in a variety of different ways to produce different articulations and sound effects. Some of these are demonstrated with sound files, wave forms and spectra on Articulation and vibrato on the violin . The graph at right shows the acoustic efficiency of two complete violins. This is the ratio of the sound pressure produced (recorded by a microphone near the f hole) to force applied (electromagnetically at the bridge). The two curves are for the violins made from the top plates whose properties are shown above. (The measurements were made by Ra Inta, PhD student in Music Acoustics.) The air inside the body is also important, especially for the low range on the instrument. It can vibrate a little like the air in a bottle when you blow across the top. In fact if you sing a note near D4 close to the violin, and then hold your ear close to the f-holes, you may hear the air in the body resonating. This is called the Helmholtz resonance . You can see the effect of this resonance at around 300 Hz in these two curves. Of both the violin and the guitar, we might say that the lowest resonance (associated with the Helmholtz resonance) falls near the pitch of the second lowest string, and the lowest body mode falls near the pitch of the third lowest. Together these increase the sound radiation at fundamentals of several of the notes in the low range of the instrument. Further body resonances are distributed at higher frequencies. These improve radiation of the fundamentals of higher notes, and of harmonics of lower notes. We have mentioned the importance of resonances in increasing the sound output of the instrument. It is worth making it clear that the body doesn't amplify the sound in the technical sense of the word amplify. An electronic amplifier takes a signal with small power and, using electrical power from the mains, turns it into a more powerful signal. In the violin, all of the sound energy that is produced by the body originally comes from energy put into the string by the bow. The purpose of the body is to make that conversion process more efficient. In an electric guitar, very little of the energy of the plucked string is converted to sound. The body of an acoustic guitar or violin is more efficient at converting some of that energy into sound. An interesting characteristic feature of the sound of members of the violin family is timbre vibrato , which is largely due to the acoustic response of the body. We see at right that the ratio of the sound pressure to the force that the string exerts on the bridge is a very strong function of frequency, because of the many resonances in the body. (This may seem strange to someone with a background in hifi, where the aim is to produce apparatus with negligible dependence on frequency!). When one plays a note with a particular frequency, some but not all of the hamonics coincide with resonances and so are strongly transmitted in the output sound, while others are weaker. The use of the bow is also very important to the violin sound. First, it allows the production of a sustained note, whose loudness can be held nearly constant or, at the performer's choice, varied over time (musicans say 'shaping the note'). There is another important difference between plucking and bowing. A plucked string very quickly loses its high harmonics and, after a few seconds, nearly all of the remaining energy in the string is in its fundamental. Bowing inputs energy continuously to the string and thereby maintains the power in the high harmonics. See Bows and strings . Strings and standing waves (a simple introduction to vibrating strings",
           "article_page_verified": true,
           "article_page_kind": "article_title_matched",
           "publisher_resolution_status": "direct_publisher_url"
@@ -71,9 +71,9 @@
       "timeline": [],
       "scenes": [
         {
-          "id": "soundpost-hook",
-          "caption": "THE VIOLIN'S HIDDEN SUPPORT",
-          "image_prompt": "Vertical 9:16 premium editorial illustration of a violin body in a precise cutaway view. Highlight the small soundpost between the front and back plates with a restrained copper glow. Show accurate instrument geometry without dimensions, fabricated measurements, labels, text panels or a real product photograph. Warm walnut shadows, copper light and ivory details.",
+          "id": "bowing-hook",
+          "caption": "A NOTE THAT KEEPS SINGING",
+          "image_prompt": "Vertical 9:16 premium editorial illustration of a violin bow drawing steadily across a string. Show a continuous restrained energy pulse entering the string, with physically plausible bow-string contact. No labels, notation, measurements, interface or watermark. Deep walnut shadows, copper glow and warm ivory details.",
           "visual_mode": "macro_illustration",
           "narration_sentence_indexes": [
             0,
@@ -81,36 +81,36 @@
           ],
           "_original_scene_index": 0,
           "graphic_label": "THE HOOK",
-          "graphic_detail": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, "
+          "graphic_detail": "Why can a bowed violin note keep sounding? The bow continuously supplies energy to the v"
         },
         {
-          "id": "soundpost-coupling",
-          "caption": "FRICTION HOLDS THE POST",
-          "image_prompt": "Vertical 9:16 premium technical editorial illustration showing a spruce soundpost fitted snugly between a violin's top and back plates. Visually communicate friction-held contact and the possibility of small positional adjustments. Keep the violin geometry plausible; no glue, tools, unsupported vibration paths, measurements or labels. Deep walnut, copper light and ivory details.",
+          "id": "bowing-harmonics",
+          "caption": "ENERGY SUSTAINS THE HARMONICS",
+          "image_prompt": "Vertical 9:16 technical editorial illustration comparing a bowed string with a plucked string. Show layered abstract harmonic traces continuing under bowing and gradually fading after a pluck, without numeric axes or fabricated measurements. Premium 2D linework in copper and ivory against dark walnut.",
           "visual_mode": "mechanism_illustration",
           "narration_sentence_indexes": [
             2
           ],
           "_original_scene_index": 1,
           "graphic_label": "THE DETAIL 1",
-          "graphic_detail": "Friction keeps the soundpost in place."
+          "graphic_detail": "That energy maintains power in the upper harmonics."
         },
         {
-          "id": "soundpost-payoff",
-          "caption": "HEAR THE BODY RESPOND",
-          "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow, with a subtle warm pulse across the instrument body. This is original illustration, not footage of a recorded creator performance. No text box, lyrics, notation, logo or watermark.",
+          "id": "bowing-performance-payoff",
+          "caption": "THE BOW SHAPES THE SOUND",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff. Show the approved full-body violinist using a complete violin and bow, with subtle flowing harmonic ribbons following the instrument. This is explanatory artwork, not footage of an actual recording. No text boxes, lyrics, notation, logo or watermark.",
           "visual_mode": "cover_performance",
           "narration_sentence_indexes": [
             3
           ],
           "_original_scene_index": 2,
           "graphic_label": "THE PAYOFF",
-          "graphic_detail": "That allows small adjustments to its position and tightness."
+          "graphic_detail": "A plucked string quickly loses its high harmonics over time."
         }
       ],
       "publish_metadata": {
-        "title": "The Violin's Hidden Soundpost",
-        "description": "Euphonics, 7.6 Tonal adjustment in the violin: the soundpost. https://euphonics.org/7-6-tonal-adjustment-in-the-violin-the-soundpost/",
+        "title": "Why Bowed Violin Notes Keep Singing",
+        "description": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics. https://www.phys.unsw.edu.au/jw/violintro.html",
         "tags": [
           "melodic contour",
           "melody",
@@ -125,46 +125,38 @@
       },
       "story_coherence": {
         "status": "passed",
-        "core_claim": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
+        "core_claim": "Bowing supplies energy continuously to a vibrating string, maintaining power in high harmonics; a plucked string loses its high harmonics quickly.",
         "topic_terms": [
-          "adjustment",
-          "allow",
-          "back",
-          "between",
-          "cylinder",
-          "fitted",
-          "friction",
-          "hold",
-          "place",
-          "plate",
-          "position",
-          "small",
-          "soundpost",
-          "spruce",
-          "tightnes",
-          "top",
-          "violin"
+          "bowing",
+          "continuously",
+          "energy",
+          "harmonic",
+          "high",
+          "lose",
+          "maintaining",
+          "plucked",
+          "power",
+          "quickly",
+          "string",
+          "supplie",
+          "vibrating"
         ],
         "cited_sources": [
           {
-            "source_id": "SRC_ED8344ED75586208",
+            "source_id": "SRC_2E44711CCA79C0D1",
             "matching_topic_terms": [
-              "adjustment",
-              "allow",
-              "back",
-              "between",
-              "cylinder",
-              "fitted",
-              "friction",
-              "place",
-              "plate",
-              "position",
-              "small",
-              "soundpost",
-              "spruce",
-              "tightnes",
-              "top",
-              "violin"
+              "bowing",
+              "continuously",
+              "energy",
+              "harmonic",
+              "high",
+              "lose",
+              "plucked",
+              "power",
+              "quickly",
+              "string",
+              "supplie",
+              "vibrating"
             ],
             "minimum_overlap": 2
           }
@@ -172,17 +164,17 @@
         "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
       },
       "source_group": {
-        "group_id": "CURATED_27A56A36F5B4",
-        "topic_hint": "How friction holds the violin soundpost between the plates and allows small adjustments",
+        "group_id": "CURATED_35874EF4DDA3",
+        "topic_hint": "How bowing supplies continuous energy to violin strings and maintains their high harmonics",
         "publisher_families": [
-          "euphonics.org"
+          "unsw.edu.au"
         ],
         "independent_publisher_count": 1,
         "source_ids": [
-          "SRC_ED8344ED75586208"
+          "SRC_2E44711CCA79C0D1"
         ],
         "verified_source_ids": [
-          "SRC_ED8344ED75586208"
+          "SRC_2E44711CCA79C0D1"
         ]
       },
       "quality_control": {
@@ -193,36 +185,36 @@
         "narration_evidence": [
           {
             "sentence_number": 2,
-            "source_id": "SRC_ED8344ED75586208",
-            "quote": "A typical soundpost is a cylinder of spruce",
-            "publisher_domain": "euphonics.org"
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "Bowing inputs energy continuously to the string",
+            "publisher_domain": "phys.unsw.edu.au"
           },
           {
             "sentence_number": 3,
-            "source_id": "SRC_ED8344ED75586208",
-            "quote": "but held in place by friction",
-            "publisher_domain": "euphonics.org"
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "maintains the power in the high harmonics",
+            "publisher_domain": "phys.unsw.edu.au"
           },
           {
             "sentence_number": 4,
-            "source_id": "SRC_ED8344ED75586208",
-            "quote": "This allows for small adjustments in position and tightness",
-            "publisher_domain": "euphonics.org"
+            "source_id": "SRC_2E44711CCA79C0D1",
+            "quote": "A plucked string very quickly loses its high harmonics",
+            "publisher_domain": "phys.unsw.edu.au"
           }
         ],
-        "checked_at": "2026-12-16T23:37:37.884315+00:00",
+        "checked_at": "2026-12-17T23:21:42.246383+00:00",
         "minimum_independent_publishers": 1,
         "verified_source_count": 1,
         "publisher_domains": [
-          "euphonics.org"
+          "phys.unsw.edu.au"
         ],
         "publisher_families": [
-          "euphonics.org"
+          "unsw.edu.au"
         ],
         "independent_publisher_count": 1,
         "freshness": {
           "status": "not_required_for_evergreen_reference",
-          "as_of_utc": "2026-12-16T23:37:37.884262Z",
+          "as_of_utc": "2026-12-17T23:21:42.246306Z",
           "preferred_hours": null,
           "maximum_age_hours": null,
           "preferred_source_count": 0,
@@ -230,8 +222,8 @@
           "oldest_verified_source_age_hours": 0.0,
           "verified_sources": [
             {
-              "source_id": "SRC_ED8344ED75586208",
-              "publisher_domain": "euphonics.org",
+              "source_id": "SRC_2E44711CCA79C0D1",
+              "publisher_domain": "phys.unsw.edu.au",
               "published_at_utc": "",
               "publication_precision": "unknown",
               "age_hours": null,
@@ -246,7 +238,7 @@
         "direct_publisher_article_links": true,
         "date_check": {
           "status": "passed",
-          "checked_on": "2026-12-16",
+          "checked_on": "2026-12-17",
           "dates_found_in_story": [],
           "issues": []
         },
@@ -255,7 +247,7 @@
       },
       "date_check": {
         "status": "passed",
-        "checked_on": "2026-12-16",
+        "checked_on": "2026-12-17",
         "dates_found_in_story": [],
         "issues": []
       },
@@ -269,7 +261,7 @@
           "mechanism_illustration",
           "cover_performance"
         ],
-        "cover_payoff": "Use an illustrated Violin Prince violin-performance insert with a subtle pulse across the violin body, clearly presented as artwork rather than a claim of an actual recorded take.",
+        "cover_payoff": "Use an illustrated Violin Prince performance insert with subtle harmonic ribbons, clearly presented as explanatory artwork rather than creator-recorded footage.",
         "biography_flags": [],
         "issues": []
       },
@@ -279,8 +271,8 @@
         "schema_version": 2,
         "render_mode": "procedural_2d",
         "story_understanding": {
-          "central_truth": "The soundpost is a spruce cylinder fitted between the violin's top and back plates; friction holds it in place and allows small adjustments to its position and tightness.",
-          "viewer_question": "Why does a violin hide a wooden soundpost?",
+          "central_truth": "Bowing supplies energy continuously to a vibrating string, maintaining power in high harmonics; a plucked string loses its high harmonics quickly.",
+          "viewer_question": "Why can a bowed violin note keep sounding?",
           "emotional_arc": [
             "curiosity",
             "recognition",
@@ -288,13 +280,13 @@
             "musical payoff"
           ],
           "key_revelations": [
-            "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
-            "Friction keeps the soundpost in place.",
-            "That allows small adjustments to its position and tightness."
+            "The bow continuously supplies energy to the vibrating string.",
+            "That energy maintains power in the upper harmonics.",
+            "A plucked string quickly loses its high harmonics over time."
           ]
         },
         "visual_concept": {
-          "concept_name": "The Violin's Hidden Soundpost",
+          "concept_name": "Why Bowed Violin Notes Keep Singing",
           "visual_metaphor": "Three approved story beats become a single moving signal path, then resolve in an original illustrated Violin Prince performance.",
           "creative_rationale": "The editorial plan supplies the verified facts and scene concepts; this deterministic direction adds only camera, depth and motion language for the approved beats.",
           "art_direction": "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, warm ivory highlights and an unchanged approved Violin Prince performance rig.",
@@ -319,7 +311,7 @@
               "purpose": "hook",
               "visual_subject": "The opening question in one moving musical line",
               "setting": "A dark concert stage with deep negative space and one warm focal light.",
-              "visual_description": "A single copper line enters a dark stage and begins a measured, clearly visible movement. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+              "visual_description": "A single copper line enters a dark stage and begins a measured, clearly visible movement. Approved beat: A NOTE THAT KEEPS SINGING.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "wide",
@@ -384,7 +376,7 @@
                 }
               },
               "transition_to_next": "match_cut",
-              "narration_cue": "Why does a violin hide a wooden soundpost?",
+              "narration_cue": "Why can a bowed violin note keep sounding?",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -393,15 +385,15 @@
               "start_seconds": 4.0,
               "end_seconds": 8.0,
               "purpose": "context",
-              "visual_subject": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading",
+              "visual_subject": "A NOTE THAT KEEPS SINGING — a close visual reading",
               "setting": "An abstract close-up environment built around a single amber motion path.",
-              "visual_description": "A close macro composition isolates the first approved story beat as a small moving signal. Approved beat: THE VIOLIN'S HIDDEN SUPPORT.",
+              "visual_description": "A close macro composition isolates the first approved story beat as a small moving signal. Approved beat: A NOTE THAT KEEPS SINGING.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "macro",
                 "angle": "precise close technical view",
                 "movement": "truck_left",
-                "focus": "THE VIOLIN'S HIDDEN SUPPORT — a close visual reading"
+                "focus": "A NOTE THAT KEEPS SINGING — a close visual reading"
               },
               "animation": {
                 "subject_action": "The story's focal signal travels and responds in a measured sequence.",
@@ -449,7 +441,7 @@
                 }
               },
               "transition_to_next": "whip_pan",
-              "narration_cue": "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
+              "narration_cue": "The bow continuously supplies energy to the vibrating string.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -458,15 +450,15 @@
               "start_seconds": 8.0,
               "end_seconds": 12.0,
               "purpose": "reveal",
-              "visual_subject": "FRICTION HOLDS THE POST — the central mechanism",
+              "visual_subject": "ENERGY SUSTAINS THE HARMONICS — the central mechanism",
               "setting": "A precise laboratory-like space used only as a conceptual visual metaphor.",
-              "visual_description": "A central signal travels through a layered abstract environment to reveal the second approved story beat. Approved beat: FRICTION HOLDS THE POST.",
+              "visual_description": "A central signal travels through a layered abstract environment to reveal the second approved story beat. Approved beat: ENERGY SUSTAINS THE HARMONICS.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "medium",
                 "angle": "precise close technical view",
                 "movement": "orbit",
-                "focus": "FRICTION HOLDS THE POST — the central mechanism"
+                "focus": "ENERGY SUSTAINS THE HARMONICS — the central mechanism"
               },
               "animation": {
                 "subject_action": "The story's focal signal travels and responds in a measured sequence.",
@@ -514,7 +506,7 @@
                 }
               },
               "transition_to_next": "dissolve",
-              "narration_cue": "A typical soundpost is a cylinder of spruce, carefully fitted between plates.",
+              "narration_cue": "The bow continuously supplies energy to the vibrating string.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -523,15 +515,15 @@
               "start_seconds": 12.0,
               "end_seconds": 16.0,
               "purpose": "explanation",
-              "visual_subject": "FRICTION HOLDS THE POST — the wider relationship",
+              "visual_subject": "ENERGY SUSTAINS THE HARMONICS — the wider relationship",
               "setting": "A layered night-city environment with separated foreground and background movement.",
-              "visual_description": "A wider overhead view connects the moving elements without adding measurements or unsupported labels. Approved beat: FRICTION HOLDS THE POST.",
+              "visual_description": "A wider overhead view connects the moving elements without adding measurements or unsupported labels. Approved beat: ENERGY SUSTAINS THE HARMONICS.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "overhead",
                 "angle": "overhead editorial view",
                 "movement": "pan",
-                "focus": "FRICTION HOLDS THE POST — the wider relationship"
+                "focus": "ENERGY SUSTAINS THE HARMONICS — the wider relationship"
               },
               "animation": {
                 "subject_action": "The story's focal signal travels and responds in a measured sequence.",
@@ -579,7 +571,7 @@
                 }
               },
               "transition_to_next": "light_transition",
-              "narration_cue": "Friction keeps the soundpost in place.",
+              "narration_cue": "That energy maintains power in the upper harmonics.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -588,15 +580,15 @@
               "start_seconds": 16.0,
               "end_seconds": 20.0,
               "purpose": "payoff",
-              "visual_subject": "HEAR THE BODY RESPOND — an illustrated violin payoff",
+              "visual_subject": "THE BOW SHAPES THE SOUND — an illustrated violin payoff",
               "setting": "A warm concert-stage environment reserved for the illustrated violin payoff.",
-              "visual_description": "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage. Approved beat: HEAR THE BODY RESPOND.",
+              "visual_description": "The complete Violin Prince performer appears in an original illustrative violin-performance insert; it is not presented as recorded live footage. Approved beat: THE BOW SHAPES THE SOUND.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "medium",
                 "angle": "audience-level three-quarter view",
                 "movement": "tracking",
-                "focus": "HEAR THE BODY RESPOND — an illustrated violin payoff"
+                "focus": "THE BOW SHAPES THE SOUND — an illustrated violin payoff"
               },
               "animation": {
                 "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
@@ -644,7 +636,7 @@
                 }
               },
               "transition_to_next": "cut",
-              "narration_cue": "That allows small adjustments to its position and tightness.",
+              "narration_cue": "A plucked string quickly loses its high harmonics over time.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             },
@@ -655,7 +647,7 @@
               "purpose": "ending",
               "visual_subject": "The complete idea resolves into one final musical image",
               "setting": "An abstract final stage where the approved story beats resolve into one composition.",
-              "visual_description": "The final wide composition brings the three approved story beats together and lets the movement settle. Approved beat: HEAR THE BODY RESPOND.",
+              "visual_description": "The final wide composition brings the three approved story beats together and lets the movement settle. Approved beat: THE BOW SHAPES THE SOUND.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "wide",
@@ -720,7 +712,7 @@
                 }
               },
               "transition_to_next": "none",
-              "narration_cue": "That allows small adjustments to its position and tightness.",
+              "narration_cue": "A plucked string quickly loses its high harmonics over time.",
               "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
               "sound_effects": []
             }
@@ -750,7 +742,7 @@
         "_director_provider": {
           "provider": "deterministic_procedural_fallback",
           "model_selection": "local_storyboard_template_v1",
-          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; upstage/solar-mini-4-5-free: Director response was not strict JSON: Expecting ',' delimiter at character 7628.; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; nvidia/nemotron-3.5-super-vl:free: HTTP 429 1 key is paused by provider free limits and comes back in under a minute. Add keys from more providers in Keys.; stealth/glyph-cluster: FreeLLMAPI request time budget expired.; z-ai/glm-5.3:free: FreeL",
+          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; upstage/solar-mini-4-5-free: Director response was not strict JSON: Expecting ',' delimiter at character 10136.; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; nvidia/nemotron-3.5-super-vl:free: FreeLLMAPI request time budget expired.; overall Director time budget expired; overall Director time budget expired; overall Director time budget expired",
           "contract_version": "violin-prince-master-director-v3",
           "tool_access": "none",
           "cost_policy": "no_inference_request"
@@ -758,12 +750,11 @@
         "production_binding": {
           "production_date": "2026-12-18",
           "slot_id": "music-secrets",
-          "title": "The Violin's Hidden Soundpost",
-          "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
-          "narration_script": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, carefully fitted between plates. Friction keeps the soundpost in place. That allows small adjustments to its position and tightness."
+          "title": "Why Bowed Violin Notes Keep Singing",
+          "topic": "How bowing supplies continuous energy to violin strings and maintains their high harmonics",
+          "narration_script": "Why can a bowed violin note keep sounding? The bow continuously supplies energy to the vibrating string. That energy maintains power in the upper harmonics. A plucked string quickly loses its high harmonics over time."
         }
-      },
-      "blocked_reason": "Previously ready plan repeats a topic researched in an earlier production batch: How friction holds the violin soundpost between the plates and allows small adjustments. Regenerate this slot with a distinct topic before production."
+      }
     },
     {
       "production_date": "2026-12-18",
