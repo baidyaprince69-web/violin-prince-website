@@ -153,18 +153,52 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertFalse(project["publishing"]["enabled"])
         self.assertFalse(project["publishing"]["schedule_enabled"])
 
-    def test_3d_violin_performance_rejects_sampled_preview_notes_as_creator_audio(self):
+    def test_3d_violin_performance_uses_shot_local_builtin_midi_without_a_recording(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder); base=make_base_project(); plan=make_plan()
+            for shot_index in (0, 1):
+                plan["storyboard"]["shots"][shot_index]["supporting_character_scene"]={
+                    "left_role":"educator","right_role":"musician",
+                    "musician_action":"violin_performance",
+                    "reason":"Use the system's registered built-in violin MIDI phrase."
+                }
+            bp=root/"base.json"; pp=root/"plan.json"; out=root/"project.json"
+            bp.write_text(json.dumps(base),encoding="utf-8")
+            pp.write_text(json.dumps(plan),encoding="utf-8")
+            create_master_director_video_project(bp,pp,out)
+            project=json.loads(out.read_text(encoding="utf-8"))
+        first=project["scenes"][0]["three_d_characters"]["performance_timeline"]
+        second=project["scenes"][1]["three_d_characters"]["performance_timeline"]
+        self.assertEqual(first["event_map_source"],"builtin_midi_arrangement")
+        self.assertEqual(first["source"],"midi:builtin-sampled-violin-arrangement.mid")
+        self.assertEqual(first["duration_seconds"],3.0)
+        self.assertEqual(first["bpm"],80.0)
+        self.assertEqual(first["confidence"],1.0)
+        self.assertEqual(len(first["beat_times"]),4)
+        self.assertEqual(len(first["note_events"]),3)
+        self.assertEqual([item["time"] for item in first["note_events"]],[0,1.5,2.25])
+        self.assertEqual(second["event_map_source"],"builtin_midi_arrangement")
+        self.assertEqual(second["duration_seconds"],3.0)
+        self.assertEqual([item["time"] for item in second["note_events"]],[0,1.5,2.25])
+        self.assertNotEqual(first["source"],"creator_uploaded_pcm_autocorrelation")
+        self.assertFalse(project["publishing"]["enabled"])
+        self.assertFalse(project["publishing"]["schedule_enabled"])
+
+    def test_3d_violin_performance_rejects_unrelated_audio_maps_without_source_fallback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); base=make_base_project(); plan=make_plan()
+            sync=base["scenes"][0]["character_actions"]["violin-prince"]["music_sync"]
+            sync["source"]="uploaded_audio_pitch_analysis"
+            sync["event_map_source"]="other_pitch_analysis"
             plan["storyboard"]["shots"][0]["supporting_character_scene"]={
                 "left_role":"educator","right_role":"musician",
                 "musician_action":"violin_performance",
-                "reason":"A test request requiring source-derived fingering."
+                "reason":"A test request with an unrelated audio event map."
             }
             bp=root/"base.json"; pp=root/"plan.json"
             bp.write_text(json.dumps(base),encoding="utf-8")
             pp.write_text(json.dumps(plan),encoding="utf-8")
-            with self.assertRaisesRegex(DirectorVideoProjectError,"no creator-recording pitch event map"):
+            with self.assertRaisesRegex(DirectorVideoProjectError,"creator-recording pitch analysis or the exact built-in"):
                 create_master_director_video_project(bp,pp,root/"out.json")
 
     def test_full_length_music_video_compiles_over_sixty_seconds_with_frozen_rig(self):
