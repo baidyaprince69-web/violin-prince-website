@@ -1,5 +1,7 @@
-import { readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, mkdirSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
+import { resolve, dirname, sep } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { build as bundle } from "esbuild";
 import { compileMotionTracks } from "./src/motion-build.mjs";
 import { gestureKeyframes } from "./src/contract.mjs";
@@ -10,7 +12,9 @@ import { renderStagecraftMarkup, renderStagecraftForegroundMarkup, stagecraftMot
 function parseArgs(argv) {
   const result = {};
   for (let index = 0; index < argv.length; index += 1) {
-    if (argv[index] === "--project" || argv[index] === "--out-dir") {
+    if (argv[index] === "--allow-review-candidates") {
+      result[argv[index]] = true;
+    } else if (argv[index] === "--project" || argv[index] === "--out-dir") {
       result[argv[index]] = argv[index + 1];
       index += 1;
     }
@@ -30,6 +34,211 @@ function gestureKeyframeCount(name) {
       Math.max(count, Array.isArray(values) ? values.length : 0), 0);
     return Math.max(maximum, longest);
   }, 0);
+}
+
+function safe3DSceneId(value) {
+  const result = String(value || "").toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!result || result.length > 48) {
+    throw new TypeError("3D Character Library scene ids must contain 1–48 safe characters.");
+  }
+  return result;
+}
+
+function copy3DAsset(spikeRoot, sceneDirectory, relativePath) {
+  const relative = String(relativePath || "");
+  const parts = relative.split("/");
+  if (
+    parts.length < 2 || parts[0] !== "assets" ||
+    relative.startsWith("/") || relative.includes("\\") ||
+    parts.some(part => !part || part === "." || part === "..")
+  ) {
+    throw new TypeError("The selected 3D Character Library asset must use a safe local assets/ path.");
+  }
+  const source = resolve(spikeRoot, relative);
+  if (!source.startsWith(spikeRoot + sep) || !existsSync(source)) {
+    throw new Error("The selected 3D Character Library asset is missing: " + relative);
+  }
+  const destination = resolve(sceneDirectory, relative);
+  mkdirSync(dirname(destination), { recursive: true });
+  copyFileSync(source, destination);
+}
+
+async function build3DCharacterScene(scene, { outputDirectory, args, projectWidth, projectHeight }) {
+  const request = scene.three_d_characters;
+  if (request === undefined || request === null) return null;
+  if (!request || typeof request !== "object" || Array.isArray(request)) {
+    throw new TypeError("Scene " + scene.id + " three_d_characters must be an object.");
+  }
+  const purpose = String(request.purpose || "production").trim().toLowerCase();
+  if (!["review", "production"].includes(purpose)) {
+    throw new TypeError("Scene " + scene.id + " 3D character purpose must be review or production.");
+  }
+  if (purpose === "review" && args["--allow-review-candidates"] !== true) {
+    throw new Error(
+      "Scene " + scene.id + " uses review-only 3D Character Library candidates. " +
+      "Build a non-publishable preview with --allow-review-candidates; scheduled production builds do not enable this flag."
+    );
+  }
+  const performanceDemo = request.performance_demo === true;
+  if (performanceDemo && purpose !== "review") {
+    throw new Error(
+      "The current violin/bow performance props are review-only. " +
+      "A production 3D performance must use production-approved props."
+    );
+  }
+  if (request.performance_demo !== undefined && typeof request.performance_demo !== "boolean") {
+    throw new TypeError("three_d_characters.performance_demo must be boolean.");
+  }
+  const leftRole = String(request.left_role || "educator").trim();
+  const rightRole = String(request.right_role || "musician").trim();
+  if (!leftRole || !rightRole) {
+    throw new TypeError("A 3D supporting-character scene needs left_role and right_role.");
+  }
+  if (Number(projectWidth) !== 720 || Number(projectHeight) !== 1280) {
+    throw new TypeError("The current 3D Character Library adapter supports a 720×1280 composition.");
+  }
+  const sceneStart = Number(scene.start) || 0;
+  const sceneDuration = Number(scene.duration);
+  if (!Number.isFinite(sceneDuration) || sceneDuration <= 0) {
+    throw new TypeError("3D Character Library scenes need a positive scene duration.");
+  }
+
+  const animationDirectory = dirname(fileURLToPath(import.meta.url));
+  const spikeRoot = resolve(animationDirectory, "3d-character-spike");
+  const outputId = safe3DSceneId(scene.id);
+  const sceneDirectory = resolve(outputDirectory, "3d-scenes", outputId);
+  mkdirSync(resolve(sceneDirectory, "dist"), { recursive: true });
+  const layoutPath = resolve(sceneDirectory, "layout.json");
+  const prepareScript = resolve(spikeRoot, "prepare_layout.py");
+  const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+  const prepareArgs = [
+    prepareScript,
+    "--left-role", leftRole,
+    "--right-role", rightRole,
+    "--purpose", purpose,
+    "--output-layout", layoutPath
+  ];
+  const performanceEvents = String(
+    request.performance_events ||
+    "assets/performance-events/builtin-sampled-violin-arrangement.json"
+  );
+  if (performanceDemo) {
+    prepareArgs.push("--performance-demo", "--performance-events", performanceEvents);
+  } else if (request.performance_events !== undefined) {
+    throw new TypeError("three_d_characters.performance_events requires performance_demo:true.");
+  }
+  const prepared = spawnSync(python, prepareArgs, {
+    cwd: spikeRoot,
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024
+  });
+  if (prepared.error || prepared.status !== 0) {
+    const detail = prepared.error?.message || prepared.stderr || prepared.stdout || "unknown layout error";
+    throw new Error("3D Character Library selection/layout failed for scene " + scene.id + ": " + detail.trim());
+  }
+
+  const layout = JSON.parse(readFileSync(layoutPath, "utf8"));
+  const libraryPath = resolve(spikeRoot, "character-library.json");
+  const library = JSON.parse(readFileSync(libraryPath, "utf8"));
+  if (
+    layout.schema_version !== 1 ||
+    layout.canvas?.width !== 720 ||
+    layout.canvas?.height !== 1280 ||
+    layout.presenter_reserved !== true ||
+    !Array.isArray(layout.actors) ||
+    layout.actors.length !== 2 ||
+    Boolean(layout.review_candidate) !== (purpose === "review")
+  ) {
+    throw new Error("Scene " + scene.id + " did not produce a valid two-actor presenter-safe 3D layout.");
+  }
+  const characterById = new Map(
+    (library.characters || []).map(character => [character.id, character])
+  );
+  for (const actor of layout.actors) {
+    const character = characterById.get(actor.character_id);
+    if (!character || character.previewable !== true) {
+      throw new Error("3D layout selected an unknown or non-previewable Character Library entry.");
+    }
+    if (purpose === "review" &&
+        (character.status !== "candidate" || character.production_selectable !== false)) {
+      throw new Error("3D review layout may select only explicitly inventoried review candidates.");
+    }
+    if (purpose === "production" &&
+        (character.status !== "reviewed" || character.production_selectable !== true ||
+         character.visual_review?.approved !== true ||
+         !String(character.visual_review?.reference || "").trim())) {
+      throw new Error("3D production layout may select only reviewed, explicitly production-selectable characters.");
+    }
+    copy3DAsset(spikeRoot, sceneDirectory, character.file);
+  }
+
+  const hasBowingActor = layout.actors.some(actor => actor.gesture === "bowing");
+  if (hasBowingActor) {
+    const propsManifestPath = resolve(spikeRoot, "PERFORMANCE-PROPS.json");
+    const propsManifest = JSON.parse(readFileSync(propsManifestPath, "utf8"));
+    if (purpose !== "review" || propsManifest.review_only !== true) {
+      throw new Error("Review-only violin/bow props cannot be used by a production 3D character scene.");
+    }
+    copyFileSync(propsManifestPath, resolve(sceneDirectory, "PERFORMANCE-PROPS.json"));
+    for (const prop of propsManifest.props || []) copy3DAsset(spikeRoot, sceneDirectory, prop.file);
+  }
+  copyFileSync(libraryPath, resolve(sceneDirectory, "character-library.json"));
+
+  await bundle({
+    entryPoints: [resolve(spikeRoot, "src/render.js")],
+    bundle: true,
+    format: "iife",
+    platform: "browser",
+    target: ["chrome120"],
+    define: {
+      __VP_3D_ROOT_SELECTOR__: JSON.stringify('[data-vp-3d-root="' + outputId + '"]')
+    },
+    outfile: resolve(sceneDirectory, "dist/render.js"),
+    legalComments: "none"
+  });
+
+  const performanceDuration = Math.max(
+    sceneDuration,
+    ...layout.actors.map(actor => Number(actor.performance_timeline?.duration_seconds) || 0)
+  );
+  const compositionId = "vp-3d-" + outputId;
+  const compositionDirectory = resolve(outputDirectory, "compositions");
+  mkdirSync(compositionDirectory, { recursive: true });
+  const compositionHtml = '<template>' +
+    '<style>' +
+    '*' + '{box-sizing:border-box}' +
+    '#' + compositionId + '{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:transparent}' +
+    '#' + compositionId + ' canvas{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;background:transparent}' +
+    '</style>' +
+    '<div id="' + escapeHtml(compositionId) + '" data-composition-id="' + escapeHtml(compositionId) +
+    '" data-start="0" data-duration="' + performanceDuration +
+    '" data-width="720" data-height="1280" data-vp-3d-root="' + escapeHtml(outputId) +
+    '" data-vp3d-instance="' + escapeHtml(outputId) +
+    '" data-library-base="./3d-scenes/' + escapeHtml(outputId) + '/">' +
+    '<canvas id="' + escapeHtml(outputId) + '-3d-canvas" data-vp-3d-canvas class="clip" data-start="0" data-duration="' +
+    performanceDuration + '" data-track-index="1"></canvas></div>' +
+    '<script src="./3d-scenes/' + escapeHtml(outputId) + '/dist/render.js"></script>' +
+    '</template>';
+  writeFileSync(resolve(compositionDirectory, outputId + ".html"), compositionHtml, "utf8");
+
+  const compositionMarkup = '<div id="' + escapeHtml(compositionId) +
+    '" class="clip scene-3d-character-layer" data-composition-id="' + escapeHtml(compositionId) + '" data-composition-src="./compositions/' +
+    escapeHtml(outputId) + '.html" data-start="' + sceneStart +
+    '" data-duration="' + sceneDuration + '" data-width="720" data-height="1280"' +
+    ' data-track-index="' + (34 + Number(scene.editorial_index || 0)) + '"></div>';
+  return {
+    markup: compositionMarkup,
+    sceneId: scene.id,
+    purpose,
+    reviewOnly: purpose === "review",
+    actorCount: layout.actors.length,
+    selectedCharacterIds: layout.actors.map(actor => actor.character_id),
+    performanceNoteCount: layout.actors.reduce(
+      (sum, actor) => sum + (actor.performance_timeline?.note_events?.length || 0), 0
+    ),
+    directory: "3d-scenes/" + outputId
+  };
 }
 
 function renderSourceMeshLayer(layer, partId, styleText) {
@@ -472,6 +681,14 @@ if (!Number.isFinite(duration) || duration <= 0) {
   throw new Error("duration_seconds must be positive.");
 }
 project.motion_tracks = compileMotionTracks(project, { fps });
+
+const threeDCharacterLayers = new Map();
+for (const scene of project.scenes) {
+  const built = await build3DCharacterScene(scene, {
+    outputDirectory: outputDir, args, projectWidth: width, projectHeight: height
+  });
+  if (built) threeDCharacterLayers.set(scene.id, built);
+}
 
 const motionSceneReports = (project.scenes || []).map((scene) => {
   const prefix = scene.id + "-graphic";
@@ -1115,6 +1332,12 @@ const motionReport = {
   presenter_body_balance_track_count: motionSceneReports.reduce((sum, scene) => sum + scene.presenter_body_balance_track_count, 0),
   presenter_weight_shift_track_count: motionSceneReports.reduce((sum, scene) => sum + scene.presenter_weight_shift_track_count, 0),
   presenter_sync_timing_sources: [...new Set(motionSceneReports.flatMap(scene => scene.presenter_sync_timing_sources))],
+  three_d_character_scene_count: threeDCharacterLayers.size,
+  three_d_character_review_only_scene_count: [...threeDCharacterLayers.values()].filter(scene => scene.reviewOnly).length,
+  three_d_character_actor_count: [...threeDCharacterLayers.values()].reduce((sum, scene) => sum + scene.actorCount, 0),
+  three_d_character_performance_note_count: [...threeDCharacterLayers.values()].reduce((sum, scene) => sum + scene.performanceNoteCount, 0),
+  three_d_character_scenes: [...threeDCharacterLayers.values()],
+  requires_non_publishable_review_export: [...threeDCharacterLayers.values()].some(scene => scene.reviewOnly),
   scenes: motionSceneReports
 };
 
@@ -1199,12 +1422,13 @@ const markup = project.scenes.map((scene, index) => {
   const graphic = renderMotionGraphic(scene);
   const atmosphere = renderAmbientMotif(scene);
   const stagecraftMarkup = renderStagecraftMarkup(scene, width, height, index);
+  const threeDCharacterMarkup = threeDCharacterLayers.get(scene.id)?.markup || "";
   const characters = (project.characters || []).map((character, characterIndex) =>
     renderCharacter(character, scene, index, characterIndex, width, height)
   ).join("");
   const foregroundStagecraft = renderStagecraftForegroundMarkup(scene, width, height, index);
   const cameraWorld = '<div class="scene-camera-world" id="' + escapeHtml(scene.id + "-camera-world") + '">' +
-    background + grade + atmosphere + stagecraftMarkup + characters + foregroundStagecraft + '</div>';
+    background + grade + atmosphere + stagecraftMarkup + threeDCharacterMarkup + characters + foregroundStagecraft + '</div>';
   return cameraWorld + brand + title + caption + graphic;
 }).join("");
 
@@ -1236,6 +1460,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '.character-rig{position:absolute;width:100%;height:100%;opacity:0;transform-origin:top left;z-index:38}' +
   '.character-motion{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 70%;will-change:transform}' +
   '.scene-stagecraft{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:screen}' +
+  '.scene-3d-character-layer{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:34;overflow:hidden;background:transparent;pointer-events:none}' +
   '.scene-stagecraft svg{display:block;width:100%;height:100%;overflow:visible}' +
   '.scene-stagecraft-images{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;mix-blend-mode:normal}' +
   '.scene-stagecraft-images--background{z-index:1}' +
@@ -1292,7 +1517,8 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   ' data-duration="' + duration + '" data-fps="' + fps + '"' +
   ' data-width="' + width + '" data-height="' + height + '" style="' + themeStyle + '">' + markup +
   '</div><script>window.VP_PROJECT=' + JSON.stringify(project).replace(/</g, "\\u003c") +
-  ';</script><script src="./dist/player.js"></script></body></html>';
+  ';</script><script src="./dist/player.js"></script>' +
+  '</body></html>';
 
 writeFileSync(resolve(outputDir, "index.html"), html, "utf8");
 await bundle({

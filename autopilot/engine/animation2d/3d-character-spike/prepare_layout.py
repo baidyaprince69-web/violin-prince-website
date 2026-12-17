@@ -29,6 +29,9 @@ def main() -> None:
     parser.add_argument("--performance-demo", action="store_true", help="Explicitly place one musician in the review-only violin playing pose.")
     parser.add_argument("--performance-events", help="Optional JSON beat/pitch event map under assets/performance-events/.")
     parser.add_argument("--presenter-image", help="Optional local presenter still under assets/.")
+    parser.add_argument("--purpose", choices=("review", "production"), default="review",
+                        help="Select review candidates or already-reviewed production characters.")
+    parser.add_argument("--output-layout", help="Optional explicit path for the generated layout JSON.")
     args = parser.parse_args()
 
     id_mode = bool(args.candidate_id or args.left_candidate_id or args.right_candidate_id)
@@ -63,31 +66,37 @@ def main() -> None:
         raise SystemExit("The Character Library has no review-candidate inventory.")
 
     if args.candidate_id:
+        if args.purpose != "review":
+            raise SystemExit("--candidate-id is available only for explicit review candidates.")
         requested_ids = [args.candidate_id, args.candidate_id]
         review_mode = True
     elif args.left_candidate_id and args.right_candidate_id:
+        if args.purpose != "review":
+            raise SystemExit("Candidate IDs are available only for review layouts; use role selection for production.")
         requested_ids = [args.left_candidate_id, args.right_candidate_id]
         review_mode = True
     elif args.candidate_role:
         try:
-            picked = select_character(library, role=args.candidate_role, purpose="review", required_tags=args.required_tag)
+            picked = select_character(library, role=args.candidate_role, purpose=args.purpose, required_tags=args.required_tag)
         except CharacterPickerError as exc:
             raise SystemExit(str(exc)) from exc
         if picked["character"] is None:
-            raise SystemExit(f"No review-only character matches role {args.candidate_role!r}.")
+            qualifier = "production-approved" if args.purpose == "production" else "review-only"
+            raise SystemExit(f"No {qualifier} character matches role {args.candidate_role!r}.")
         requested_ids = [picked["character"]["id"], picked["character"]["id"]]
-        review_mode = True
+        review_mode = args.purpose == "review"
     elif args.left_role and args.right_role:
         requested_ids = []
         for role in (args.left_role, args.right_role):
             try:
-                picked = select_character(library, role=role, purpose="review", required_tags=args.required_tag)
+                picked = select_character(library, role=role, purpose=args.purpose, required_tags=args.required_tag)
             except CharacterPickerError as exc:
                 raise SystemExit(str(exc)) from exc
             if picked["character"] is None:
-                raise SystemExit(f"No review-only character matches role {role!r}.")
+                qualifier = "production-approved" if args.purpose == "production" else "review-only"
+                raise SystemExit(f"No {qualifier} character matches role {role!r}.")
             requested_ids.append(picked["character"]["id"])
-        review_mode = True
+        review_mode = args.purpose == "review"
     else:
         if args.required_tag:
             raise SystemExit("--required-tag can only be used with role-based review selection.")
@@ -245,7 +254,8 @@ def main() -> None:
         "actors": actors,
         "diagnostics": placed["diagnostics"],
     }
-    out = SPIKE_ROOT / "layout.json"
+    out = Path(args.output_layout).expanduser().resolve() if args.output_layout else SPIKE_ROOT / "layout.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     mode = "review-candidate" if review_mode else "technical-fixture"
     demo_note = " with an explicit violin playing demo" if args.performance_demo else ""

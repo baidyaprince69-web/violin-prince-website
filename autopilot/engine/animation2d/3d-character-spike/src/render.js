@@ -8,10 +8,27 @@ import { createDeterministicAnimationPlayer } from "./animation-clip-player.mjs"
 import { applyViolinistPlayingPose, attachViolinPerformanceProps } from "./violin-performance-preview.mjs";
 import { normalizeViolinPerformanceTimeline } from "../../src/violin-fingering.mjs";
 
-const READY_KEY = "vp-3d-character-spike";
-const root = document.getElementById("root");
-const canvas = document.getElementById("character-canvas");
-if (!root || !canvas) throw new Error("3D character spike root/canvas is missing.");
+const ROOT_SELECTOR = typeof __VP_3D_ROOT_SELECTOR__ === "string"
+  ? __VP_3D_ROOT_SELECTOR__
+  : '[data-vp-3d-root="standalone-review"]';
+const root = document.querySelector(ROOT_SELECTOR);
+const canvas = root?.querySelector("canvas[data-vp-3d-canvas]");
+if (!root || !canvas) throw new Error("3D character root/canvas is missing.");
+const compositionId = String(root.dataset.compositionId || "");
+const READY_KEY = "vp-3d-character-" + String(root.dataset.vp3dInstance || compositionId || "standalone-review");
+const libraryBasePath = String(root.dataset.libraryBase || "");
+const libraryBaseSegments = libraryBasePath.split("/");
+if (
+  libraryBasePath !== "./" &&
+  (!libraryBasePath.startsWith("./3d-scenes/") ||
+   !libraryBasePath.endsWith("/") ||
+   libraryBaseSegments.includes("..") ||
+   libraryBasePath.includes("\\") ||
+   libraryBasePath.includes("://"))
+) {
+  throw new Error("3D Character Library assets need a safe, local libraryBase path.");
+}
+const libraryBaseUrl = new URL(libraryBasePath, document.baseURI);
 
 // HyperFrames 0.9.58's deterministic Three.js adapter discovers this loading
 // manager and dispatches "hf-seek" with the absolute composition time.
@@ -259,20 +276,19 @@ function renderAt(timeSeconds) {
 }
 
 async function initialize() {
-  const manifestUrl = new URL("../character-library.json", import.meta.url);
+  const manifestUrl = new URL("character-library.json", libraryBaseUrl);
   const manifestResponse = await fetch(manifestUrl.href, { cache: "no-store" });
   if (!manifestResponse.ok) {
     throw new Error("The 3D Character Library manifest is missing: " + manifestResponse.status);
   }
   const characterLibrary = validateCharacterLibraryManifest(await manifestResponse.json());
 
-  const layoutUrl = new URL("../layout.json", import.meta.url);
+  const layoutUrl = new URL("layout.json", libraryBaseUrl);
   const layoutResponse = await fetch(layoutUrl.href, { cache: "no-store" });
   if (!layoutResponse.ok) {
     throw new Error("The smart placer layout is missing: " + layoutResponse.status);
   }
   const layout = await layoutResponse.json();
-  const libraryBaseUrl = new URL("../", import.meta.url);
   if (layout.presenter_background !== undefined && layout.presenter_background !== null) {
     if (typeof layout.presenter_background !== "string" ||
         !layout.presenter_background.startsWith("assets/") ||
@@ -350,10 +366,28 @@ async function initialize() {
   renderAt(0);
 }
 
+const ready = initialize();
 window.__hf = window.__hf || {};
 window.__hf.buildReady = window.__hf.buildReady || {};
-const ready = initialize();
 window.__hf.buildReady[READY_KEY] = ready;
+
+// HyperFrames mounts each GLB actor scene as a native sub-composition.
+if (!root.hasAttribute("data-no-timeline") && compositionId) {
+  window.__timelines = window.__timelines || {};
+  const duration = Number(root.dataset.duration) || 0;
+  window.__timelines[compositionId] = {
+    play() {},
+    pause() {},
+    seek() {},
+    time() { return 0; },
+    duration() { return duration; },
+    totalDuration() { return duration; },
+    add() {},
+    paused() { return true; },
+    set() {},
+    getChildren() { return []; }
+  };
+}
 
 let seekQueue = ready;
 window.addEventListener("hf-seek", (event) => {

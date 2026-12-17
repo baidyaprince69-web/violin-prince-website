@@ -14,6 +14,8 @@ on:
       - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
       - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
       - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
+      - "autopilot/engine/animation2d/build.mjs"
+      - "autopilot/engine/animation2d/test/3d-character-production-bridge.test.mjs"
       - "autopilot/engine/animation2d/3d-character-spike/**"
       - ".github/workflows/3d-character-spike.yml"
   pull_request:
@@ -27,6 +29,8 @@ on:
       - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
       - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
       - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
+      - "autopilot/engine/animation2d/build.mjs"
+      - "autopilot/engine/animation2d/test/3d-character-production-bridge.test.mjs"
       - "autopilot/engine/animation2d/3d-character-spike/**"
       - ".github/workflows/3d-character-spike.yml"
 
@@ -196,6 +200,52 @@ jobs:
           while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
           python3 prepare_layout.py
 
+      - name: Build and capture the native Motion 3D Character Library composition
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/vp-3d-native-character-project.json"
+          output="$RUNNER_TEMP/vp-3d-native-character-output"
+          python3 - "$fixture" <<'PYFIXTURE'
+          import json, sys
+          project = {
+            "title": "Native 3D Character Library CI review",
+            "width": 720, "height": 1280, "fps": 25, "duration_seconds": 24,
+            "scenes": [{
+              "id": "midi-character-scene", "start": 0, "duration": 24,
+              "visual_mode": "full_body_performance", "background_color": "#080d15",
+              "three_d_characters": {
+                "purpose": "review", "left_role": "educator", "right_role": "musician",
+                "performance_demo": True,
+                "performance_events": "assets/performance-events/builtin-sampled-violin-arrangement.json"
+              }
+            }],
+            "characters": []
+          }
+          with open(sys.argv[1], "w", encoding="utf-8") as target:
+            json.dump(project, target, indent=2)
+          PYFIXTURE
+          node autopilot/engine/animation2d/build.mjs --project "$fixture" --out-dir "$output" --allow-review-candidates
+          cd "$output"
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" lint
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" snapshot --at 0.2,0.8,1.6,3,6,9,12,15,18,21,23.5 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name 'frame-*.png' | wc -l)" -eq 11
+          destination="$GITHUB_WORKSPACE/autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/native-production-bridge"
+          mkdir -p "$destination"
+          cp "$snapshots_dir"/frame-*.png "$destination/"
+          cp motion-report.json "$destination/"
+          python3 - <<'PYREPORT'
+          import json
+          report=json.load(open("motion-report.json", encoding="utf-8"))
+          assert report["three_d_character_scene_count"] == 1
+          assert report["three_d_character_review_only_scene_count"] == 1
+          assert report["three_d_character_actor_count"] == 2
+          assert report["three_d_character_performance_note_count"] == 24
+          assert report["requires_non_publishable_review_export"] is True
+          print("Native 3D bridge: 2 actors, 24 system MIDI note events, review-only export guard verified.")
+          PYREPORT
+
       - name: Render isolated two-actor technical fixture
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
@@ -209,6 +259,7 @@ jobs:
             autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/native-production-bridge/motion-report.json
             autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
             autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.json
             autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.md
