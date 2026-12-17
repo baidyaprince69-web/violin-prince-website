@@ -27,6 +27,11 @@
         "upperarm_r": "upperarm_r",
         "lowerarm_r": "lowerarm_r"
       }
+    },
+    "mint-evonx-humanoid-24-v1": {
+      "pose_adapter": "embedded_clips_only_v1",
+      "required_bones": [],
+      "pose_bone_map": {}
     }
   },
   "preview_fixture_ids": [
@@ -69,6 +74,170 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "evidence_file": "assets/QUATERNIUS-LICENSE.txt"
       }
+    },
+    {
+      "id": "mint.scientist.lab-coat",
+      "label": "Mint Scientist in Lab Coat — Rigged Review Candidate",
+      "role": "scientist",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-scientist.glb",
+      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "tags": [
+        "scientist",
+        "lab-coat",
+        "laboratory",
+        "flask",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Wave",
+          "loop": false
+        }
+      },
+      "metrics": {
+        "bytes": 2116620,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 19470
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "Scientist in Lab Coat",
+        "file": "Scientist in Lab Coat",
+        "url": "https://mint.gg/free-3d-models/scientist-in-lab-coat",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "46e8423b6c904917c2d1649bdae865ff7c78dbf8",
+        "sha256": "b7d044664794ebade9b2fc0a825c20f4219b3a64a88685778b0e6255df7d1d33"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      }
+    },
+    {
+      "id": "mint.educator.school-teacher",
+      "label": "Mint School Teacher — Rigged Review Candidate",
+      "role": "educator",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-educator.glb",
+      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "tags": [
+        "educator",
+        "teacher",
+        "school",
+        "book",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Wave",
+          "loop": false
+        }
+      },
+      "metrics": {
+        "bytes": 2008912,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 19684
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "School Teacher Character",
+        "file": "School Teacher Character",
+        "url": "https://mint.gg/free-3d-models/school-teacher-character",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "58a5ae07c1ff157d727e631d3fac668b14318d44",
+        "sha256": "40a37512d45592a369055cc3d217a49d766197e4ef9d2aab91cab28efc968cd8"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      }
+    },
+    {
+      "id": "mint.musician.violinist",
+      "label": "Mint Violinist — Rigged Review Candidate",
+      "role": "musician",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-musician.glb",
+      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "tags": [
+        "musician",
+        "violinist",
+        "violin",
+        "bow",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Idle",
+          "loop": true
+        }
+      },
+      "metrics": {
+        "bytes": 1725740,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 18950
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "Violinist Character",
+        "file": "Violinist Character",
+        "url": "https://mint.gg/free-3d-models/violinist-character",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "e6486851aaa23e2963e24e5a5c4a361c2770d393",
+        "sha256": "e7a5808ea6bc82decb7ddaddf22acac9ca8d85f4a2db98179ef58b1182e6e677"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      }
     }
+  ],
+  "review_candidate_ids": [
+    "mint.scientist.lab-coat",
+    "mint.educator.school-teacher",
+    "mint.musician.violinist"
   ]
 }

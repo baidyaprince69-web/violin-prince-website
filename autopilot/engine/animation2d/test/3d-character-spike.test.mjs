@@ -39,8 +39,8 @@ function countTriangles(gltf) {
 test("3D Character Library manifest is explicit, locally pinned and fail-closed", () => {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const library = validateCharacterLibraryManifest(manifest);
-  assert.equal(library.charactersById.size, 1);
-  assert.equal(library.rigProfilesById.size, 1);
+  assert.equal(library.charactersById.size, manifest.characters.length);
+  assert.equal(library.rigProfilesById.size, 2);
 
   const fixtureId = manifest.preview_fixture_ids[0];
   const fixture = library.charactersById.get(fixtureId);
@@ -75,6 +75,9 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
     sha256: "0".repeat(64)
   };
   embeddedOnly.characters.push(syntheticCandidate);
+  const syntheticCandidateIndex = embeddedOnly.characters.findIndex(
+    character => character.id === syntheticCandidate.id
+  );
   assert.equal(
     validateCharacterLibraryManifest(embeddedOnly).charactersById.get(syntheticCandidate.id)
       .rig_profile_id,
@@ -82,7 +85,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   );
 
   const missingGestureClip = structuredClone(embeddedOnly);
-  delete missingGestureClip.characters[1].animation_clips.explaining;
+  delete missingGestureClip.characters[syntheticCandidateIndex].animation_clips.explaining;
   assert.throws(
     () => validateCharacterLibraryManifest(missingGestureClip),
     /must map both listening and explaining/
@@ -101,7 +104,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
     listening: { name: "idle", loop: true },
     explaining: { name: "wave", loop: false }
   };
-  assert.equal(validateCharacterLibraryManifest(animatedCandidate).charactersById.size, 1);
+  assert.equal(validateCharacterLibraryManifest(animatedCandidate).charactersById.size, manifest.characters.length);
 
   const invalidAnimation = structuredClone(manifest);
   invalidAnimation.characters[0].animation_clips = { dancing: "dance" };
@@ -189,6 +192,107 @@ test("Quaternius rig fixture meets the manifest's GLB, rig and performance budge
   assert.match(license, /CC0 1\.0 Universal/);
   assert.match(source, /b3fd79533fdb9fcedd077744f7e120920eb6cc97/);
   assert.match(source, /production Character Library/i);
+});
+
+
+test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review-only candidates", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const library = validateCharacterLibraryManifest(manifest);
+  const expected = [
+    {
+      id: "mint.scientist.lab-coat",
+      file: "assets/mint-scientist.glb",
+      bytes: 2116620,
+      triangles: 19470,
+      sha1: "46e8423b6c904917c2d1649bdae865ff7c78dbf8",
+      sha256: "b7d044664794ebade9b2fc0a825c20f4219b3a64a88685778b0e6255df7d1d33",
+      sourceUrl: "https://mint.gg/free-3d-models/scientist-in-lab-coat"
+    },
+    {
+      id: "mint.educator.school-teacher",
+      file: "assets/mint-educator.glb",
+      bytes: 2008912,
+      triangles: 19684,
+      sha1: "58a5ae07c1ff157d727e631d3fac668b14318d44",
+      sha256: "40a37512d45592a369055cc3d217a49d766197e4ef9d2aab91cab28efc968cd8",
+      sourceUrl: "https://mint.gg/free-3d-models/school-teacher-character"
+    },
+    {
+      id: "mint.musician.violinist",
+      file: "assets/mint-musician.glb",
+      bytes: 1725740,
+      triangles: 18950,
+      sha1: "e6486851aaa23e2963e24e5a5c4a361c2770d393",
+      sha256: "e7a5808ea6bc82decb7ddaddf22acac9ca8d85f4a2db98179ef58b1182e6e677",
+      sourceUrl: "https://mint.gg/free-3d-models/violinist-character"
+    }
+  ];
+  assert.deepEqual(manifest.review_candidate_ids, expected.map(item => item.id));
+  assert.equal(library.charactersById.size, 4);
+  assert.equal(library.rigProfilesById.get("mint-evonx-humanoid-24-v1").pose_adapter,
+    "embedded_clips_only_v1");
+
+  for (const item of expected) {
+    const character = library.charactersById.get(item.id);
+    assert.ok(character, "candidate must resolve by its stable library id");
+    assert.equal(character.status, "candidate");
+    assert.equal(character.previewable, true);
+    assert.equal(character.production_selectable, false);
+    assert.equal(character.source.url, item.sourceUrl);
+    assert.equal(character.source.git_blob_sha1, item.sha1);
+    assert.equal(character.source.sha256, item.sha256);
+    assert.equal(character.license.evidence_file, "assets/MINT-EVONX-LICENSE.txt");
+
+    const bytes = readFileSync(fileURLToPath(new URL(item.file, root)));
+    assert.equal(bytes.length, item.bytes);
+    const gitBlobSha = createHash("sha1")
+      .update(Buffer.from("blob " + bytes.length + "\\0"))
+      .update(bytes)
+      .digest("hex");
+    assert.equal(gitBlobSha, item.sha1);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256);
+
+    const gltf = parseGlb(bytes);
+    assert.equal(gltf.asset?.version, "2.0");
+    assert.equal(gltf.meshes?.length, 1);
+    assert.equal(gltf.materials?.length, 1);
+    assert.equal(gltf.skins?.length, 1);
+    assert.equal(gltf.skins[0].joints.length, 24);
+    assert.equal(new Set(gltf.skins[0].joints).size, 24);
+    assert.equal(gltf.images?.length, 3);
+    assert.ok(!gltf.buffers?.some(buffer => buffer.uri), "candidate GLB must not need external buffers");
+    assert.ok(!gltf.images?.some(image => image.uri), "candidate GLB must not need external textures");
+
+    const primitive = gltf.meshes[0].primitives[0];
+    const positionCount = gltf.accessors[primitive.attributes.POSITION].count;
+    assert.equal(gltf.accessors[primitive.attributes.JOINTS_0].count, positionCount);
+    assert.equal(gltf.accessors[primitive.attributes.WEIGHTS_0].count, positionCount);
+    assert.equal(countTriangles(gltf), item.triangles);
+    assert.deepEqual(primitive.targets || [], [], "candidate has no facial morph targets");
+    assert.deepEqual(
+      (gltf.animations || []).map(clip => clip.name),
+      ["Idle", "Walk", "Wave", "Dance", "Victory"]
+    );
+    assert.equal(character.metrics.bytes, item.bytes);
+    assert.equal(character.metrics.triangles, item.triangles);
+    assert.equal(character.metrics.meshes, 1);
+    assert.equal(character.metrics.skins, 1);
+    assert.equal(character.metrics.joints, 24);
+    for (const gesture of ["listening", "explaining"]) {
+      assert.ok(
+        (gltf.animations || []).some(clip => clip.name === character.animation_clips[gesture].name),
+        item.id + " must map " + gesture + " to an embedded clip"
+      );
+    }
+  }
+
+  const license = readFileSync(
+    fileURLToPath(new URL("assets/MINT-EVONX-LICENSE.txt", root)),
+    "utf8"
+  );
+  assert.match(license, /CC0 1\\.0 Universal/);
+  assert.match(license, /EvonX/);
+  assert.match(license, /not a violin-playing animation/i);
 });
 
 test("3D preview consumes manifest-backed full-body placements from the presenter-safe smart placer", () => {

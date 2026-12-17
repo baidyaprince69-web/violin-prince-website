@@ -230,5 +230,26 @@ export function validateCharacterLibraryManifest(manifest) {
     }
   }
 
+
+  if (!Array.isArray(manifest.review_candidate_ids) || manifest.review_candidate_ids.length < 1) {
+    fail("review_candidate_ids must list at least one isolated review candidate.");
+  }
+  const reviewCandidateIds = new Set();
+  for (const id of manifest.review_candidate_ids) {
+    const entry = charactersById.get(id);
+    if (!entry || entry.status !== "candidate" || entry.production_selectable !== false) {
+      fail("review_candidate_ids may contain only registered non-production candidates.");
+    }
+    if (reviewCandidateIds.has(id)) {
+      fail("review_candidate_ids must not contain duplicate character ids.");
+    }
+    reviewCandidateIds.add(id);
+  }
+  for (const entry of charactersById.values()) {
+    if (entry.status === "candidate" && !reviewCandidateIds.has(entry.id)) {
+      fail("every candidate character must be explicitly listed in review_candidate_ids.");
+    }
+  }
+
   return { charactersById, rigProfilesById, performanceBudget: budget };
 }
