@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "status": "requested",
+  "production_date": "2026-12-18",
+  "slot_id": "music-secrets",
+  "publish_to_youtube": false,
+  "request_purpose": "Render and QA the exact prepared daily batch slot; do not upload to YouTube."
+}
