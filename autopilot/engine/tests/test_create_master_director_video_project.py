@@ -109,6 +109,49 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertTrue(project["diagnostics"]["test_only_audio"])
         self.assertFalse(project["publishing"]["enabled"])
 
+    def test_eight_shot_fixture_routes_supporting_cast_through_shot_local_builtin_midi(self):
+        fixture_path=Path(__file__).parent/"fixtures"/"master-director-fullbody-integration-demo.json"
+        plan=json.loads(fixture_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(plan["storyboard"]["shots"]),8)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); base=make_base_project()
+            bp=root/"base.json"; pp=root/"plan.json"; out=root/"project.json"
+            bp.write_text(json.dumps(base),encoding="utf-8")
+            pp.write_text(json.dumps(plan),encoding="utf-8")
+            result=create_master_director_video_project(bp,pp,out)
+            project=json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(result["shot_count"],8)
+        self.assertFalse(result["rendered"])
+        self.assertFalse(result["published"])
+        self.assertFalse(result["production_approved"])
+        scenes={scene["id"]:scene for scene in project["scenes"]}
+        expected={
+            "director-shot-01":[0,1.5,2.25],
+            "director-shot-02":[0,1.5,2.25],
+            "director-shot-08":[0,0.75,2.25],
+        }
+        actual={shot_id for shot_id,scene in scenes.items() if "three_d_characters" in scene}
+        self.assertEqual(actual,set(expected))
+        for shot_id,note_times in expected.items():
+            request=scenes[shot_id]["three_d_characters"]
+            self.assertEqual(request["purpose"],"review")
+            self.assertEqual(request["left_role"],"educator")
+            self.assertEqual(request["right_role"],"musician")
+            self.assertTrue(request["performance_demo"])
+            timeline=request["performance_timeline"]
+            self.assertEqual(timeline["event_map_source"],"builtin_midi_arrangement")
+            self.assertEqual(timeline["source"],"midi:builtin-sampled-violin-arrangement.mid")
+            self.assertEqual(timeline["duration_seconds"],3.0)
+            self.assertEqual(timeline["bpm"],80.0)
+            self.assertEqual(len(timeline["beat_times"]),4)
+            self.assertEqual([event["time"] for event in timeline["note_events"]],note_times)
+        diagnostics=project["diagnostics"]
+        self.assertEqual(diagnostics["three_d_character_review_scene_count"],3)
+        self.assertEqual(diagnostics["three_d_character_performance_scene_count"],3)
+        self.assertTrue(project["publishing"]["preview_only"])
+        self.assertFalse(project["publishing"]["enabled"])
+        self.assertFalse(project["publishing"]["schedule_enabled"])
+
     def test_optional_3d_supporting_scene_receives_creator_recording_pitch_events(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder); base=make_base_project(); plan=make_plan()

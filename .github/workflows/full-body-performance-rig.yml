@@ -1502,7 +1502,29 @@ jobs:
         run: |
           node build.mjs \
             --project ../../../work/full-body-rig/master-director/project.json \
-            --out-dir ../../../work/full-body-rig/master-director/composition
+            --out-dir ../../../work/full-body-rig/master-director/composition \
+            --allow-review-candidates
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          project = json.loads(Path("../../../work/full-body-rig/master-director/project.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("../../../work/full-body-rig/master-director/composition/motion-report.json").read_text(encoding="utf-8"))
+          expected = {"shot-01", "shot-02", "shot-08"}
+          scenes = {scene["id"]: scene for scene in project["scenes"]}
+          actual = {scene_id for scene_id, scene in scenes.items() if "three_d_characters" in scene}
+          assert actual == expected, actual
+          assert project["diagnostics"].get("three_d_character_review_scene_count") == 3, project["diagnostics"]
+          assert project["diagnostics"].get("three_d_character_performance_scene_count") == 3, project["diagnostics"]
+          assert report.get("three_d_character_scene_count") == 3, report
+          assert report.get("three_d_character_review_only_scene_count") == 3, report
+          assert report.get("three_d_character_actor_count") == 6, report
+          assert report.get("three_d_character_performance_note_count") == 9, report
+          assert report.get("requires_non_publishable_review_export") is True, report
+          assert project["render_mode"] == "preview_only", project
+          assert project["publishing"].get("enabled") is False, project["publishing"]
+          assert project["publishing"].get("schedule_enabled") is False, project["publishing"]
+          print("Verified three shot-local built-in-MIDI 3D supporting-character scenes; preview-only and publishing remain disabled.")
+          PY
           mkdir -p ../../../work/full-body-rig/master-director/composition/assets/characters
           cp -R ../../../work/full-body-rig/master-director-base/assets/characters/violin-prince \
             ../../../work/full-body-rig/master-director/composition/assets/characters/
