@@ -82,8 +82,8 @@
   "limitations": [
     "The musician remains a non-production Character Library candidate.",
     "The included first-position sequence is a review-authored test fixture, not a real recording or user performance.",
-    "The preview reads a validated beat/pitch-event JSON sidecar. It does not yet parse raw MIDI files or infer note events from audio.",
-    "Finger-chain articulation selects the mapped digit and relative string lane; exact physical fingertip-to-string contact has not been calibrated against a real violinist recording."
+    "Finger-chain articulation selects the mapped digit and relative string lane; exact physical fingertip-to-string contact has not been calibrated against a real violinist recording.",
+    "No MIDI-to-audio extraction is included; the importer requires a Standard MIDI File. Testing against the user\u2019s real recording remains pending."
   ],
   "event_input": {
     "schema_version": 1,
@@ -91,10 +91,18 @@
     "example_source": "review-authored-test-fixture-not-a-recording",
     "pitch_mapping_module": "../../src/violin-fingering.mjs",
     "timing": "measured beat_times when confidence >= 0.28; deterministic fallback otherwise",
-    "raw_midi_parser_included": false,
+    "raw_midi_parser_included": true,
     "test_visual_evidence": [
       "assets/ARA-MIDI-PERFORMANCE-ADAPTER-RENDER.jpg",
       "assets/ARA-MIDI-FINGER-STATE-REVIEW.jpg"
-    ]
+    ],
+    "midi_formats_supported": [
+      0,
+      1
+    ],
+    "midi_importer": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
+    "cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs",
+    "midi_parser": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
+    "midi_cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
   }
 }

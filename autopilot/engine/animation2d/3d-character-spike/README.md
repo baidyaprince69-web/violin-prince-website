@@ -133,7 +133,25 @@ node build.mjs
 ../node_modules/.bin/hyperframes snapshot --at 0.22,0.72,1.22,1.72,2.22,2.72 --no-end
 ```
 
-For real material, the input must be an event sidecar with `schema_version: 1`, `bpm`, `confidence`, `duration_seconds`, `beat_times`, optional `downbeats`, and `note_events` entries containing `time`, integer MIDI `note`, `velocity`, and `duration_seconds`. Raw `.mid` files are not parsed by this preview yet; an upstream MIDI/audio event extractor must produce that sidecar. The flag is opt-in, confined to the isolated Character Library adapter and never affects regular listening/explaining scenes.
+For real material, supply a validated event sidecar directly or create one with the Raw MIDI importer below. The performance flag remains opt-in and never affects regular listening/explaining scenes.
+
+### Raw MIDI importer
+
+Standard MIDI Files can be converted directly into the existing event-sidecar format with the dependency-free importer.
+
+From the autopilot/engine/animation2d directory, run:
+
+    node tools/import-violin-midi.mjs /path/to/my-violin-recording.mid --track-name "Violin" --channel 1 --output 3d-character-spike/assets/performance-events/my-violin-recording.events.json
+
+Then, from the 3d-character-spike directory, run:
+
+    python3 prepare_layout.py --left-role educator --right-role musician --performance-demo --performance-events assets/performance-events/my-violin-recording.events.json
+    node build.mjs
+    ../node_modules/.bin/hyperframes snapshot --at 0.2,0.7,1.2 --no-end
+
+Select the melody explicitly using --track-index (zero-based) or --track-name when multiple note-bearing tracks exist, and --channel (one-based 1..16) when the selected track has multiple note channels. Formats 0 and 1 with PPQ timing, tempo changes, time signatures, note-on/note-off, velocity-zero note-off and running status are supported. SMPTE division and format 2 are rejected. Chords are rejected by default; --polyphony highest-velocity is an explicit lossy option. Unsupported first-position pitches are retained and flagged rather than guessed.
+
+The importer does not convert raw audio to MIDI. A real Standard MIDI File is required to validate timing and fingering against the actual violin performance; the supplied six-note event fixture remains synthetic test data.
 
 ### Reproducible review-asset import
 

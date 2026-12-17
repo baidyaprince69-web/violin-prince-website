@@ -447,7 +447,8 @@ test("Ara violinist keeps the violin and bow as separate review-only props", () 
   assert.equal(violin.attachment.bone, "Spine2");
   assert.equal(bow.file, "assets/review-props/bow.glb");
   assert.equal(bow.attachment.bone, "RightHand");
-  assert.equal(props.event_input.raw_midi_parser_included, false);
+  assert.equal(props.event_input.raw_midi_parser_included, true);
+  assert.deepEqual(props.event_input.midi_formats_supported, [0, 1]);
 
   const violinGlb = parseGlb(readFileSync(fileURLToPath(new URL("../3d-character-spike/assets/review-props/violin.glb", import.meta.url))));
   const bowGlb = parseGlb(readFileSync(fileURLToPath(new URL("../3d-character-spike/assets/review-props/bow.glb", import.meta.url))));
