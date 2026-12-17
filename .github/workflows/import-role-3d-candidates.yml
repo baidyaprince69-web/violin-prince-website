@@ -1,0 +1,74 @@
+name: One-time role-specific 3D candidate import
+
+on:
+  push:
+    branches:
+      - feat/quaternius-3d-character-spike
+    paths:
+      - ".github/role-3d-candidate-import.json"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Verify and import the three candidate GLBs
+        shell: bash
+        run: |
+          set -euo pipefail
+          config=".github/role-3d-candidate-import.json"
+          archive_url="$(jq -r '.archive_url' "$config")"
+          archive_sha="$(jq -r '.archive_sha256' "$config")"
+          curl --fail --location --retry 3 --retry-delay 2 "$archive_url" -o /tmp/vp-role-assets.zip
+          printf '%s  %s\n' "$archive_sha" /tmp/vp-role-assets.zip | sha256sum --check
+          mkdir -p /tmp/vp-role-assets
+          unzip -q /tmp/vp-role-assets.zip -d /tmp/vp-role-assets
+          asset_dir="autopilot/engine/animation2d/3d-character-spike/assets"
+          mkdir -p "$asset_dir"
+          while IFS=$'\t' read -r source target expected; do
+            source_path="/tmp/vp-role-assets/$source"
+            test -s "$source_path"
+            printf '%s  %s\n' "$expected" "$source_path" | sha256sum --check
+            cp "$source_path" "$asset_dir/$target"
+          done < <(jq -r '.files[] | [.source, .target, .sha256] | @tsv' "$config")
+          cat > "$asset_dir/MINT-EVONX-LICENSE.txt" <<'EOF'
+          Role-specific character candidate provenance and licence evidence
+          Retrieved and prepared: 2026-12-17
+
+          Original model sources (Mint):
+          - Scientist in Lab Coat: https://mint.gg/free-3d-models/scientist-in-lab-coat
+          - School Teacher Character: https://mint.gg/free-3d-models/school-teacher-character
+          - Violinist Character: https://mint.gg/free-3d-models/violinist-character
+
+          Mint identifies each source model as CC0 1.0 Universal. The original
+          models were static meshes. The GLBs in this directory are the
+          corresponding candidate exports after humanoid auto-rigging.
+
+          Rigging and embedded animation source:
+          - EvonX Free Auto Rigger: https://evonx.ai/tools/auto-rigger
+          EvonX's published FAQ states that its built-in animations are CC0
+          and that users may use their rigged model commercially. The current
+          exports contain the embedded clips Idle, Walk, Wave, Dance and Victory.
+          The GLB files and their SHA-256 values are pinned in
+          character-library.json and verified by the repository tests.
+
+          Scope:
+          These files are review candidates only. They are not production
+          selectable. They contain no facial morph targets or integrated
+          lip-sync. The generic Wave clip is not a violin-playing animation.
+          See CHARACTER-LIBRARY-SOURCES.md for the visual and rig review notes.
+          EOF
+          git rm "$config" ".github/workflows/import-role-3d-candidates.yml"
+          git add "$asset_dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import role-specific 3D character review candidates"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
