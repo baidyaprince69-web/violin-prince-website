@@ -123,7 +123,13 @@
         "music_cue": "Opening low pulse; first light reveal is an editorial target.",
         "sound_effects": [
           "soft air swell"
-        ]
+        ],
+        "supporting_character_scene": {
+          "left_role": "educator",
+          "right_role": "musician",
+          "musician_action": "violin_performance",
+          "reason": "Introduce the educator and violinist together as the bow starts the opening phrase."
+        }
       },
       {
         "id": "shot-02",
@@ -197,7 +203,13 @@
         "music_cue": "A second harmonic layer enters as the spark crosses frame.",
         "sound_effects": [
           "short airy tick"
-        ]
+        ],
+        "supporting_character_scene": {
+          "left_role": "educator",
+          "right_role": "musician",
+          "musician_action": "violin_performance",
+          "reason": "Show the supporting violinist bowing the same built-in phrase while the educator explains sustained energy."
+        }
       },
       {
         "id": "shot-03",
@@ -675,7 +687,13 @@
         "music_cue": "Original score resolves on a warm sustained chord.",
         "sound_effects": [
           "gentle final chime"
-        ]
+        ],
+        "supporting_character_scene": {
+          "left_role": "educator",
+          "right_role": "musician",
+          "musician_action": "violin_performance",
+          "reason": "Bring the educator and violinist back for the final full-instrument payoff."
+        }
       }
     ]
   },
