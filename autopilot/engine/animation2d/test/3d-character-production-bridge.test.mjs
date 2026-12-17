@@ -10,7 +10,23 @@ const animationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), ".."
 const buildScript = resolve(animationDirectory, "build.mjs");
 const spikeDirectory = resolve(animationDirectory, "3d-character-spike");
 
-function fixtureProject(purpose = "review") {
+function fixtureProject(purpose = "review", performanceSource = "builtin") {
+  const creatorTimeline = {
+    schema_version: 1,
+    source: "creator_uploaded_pcm_autocorrelation",
+    event_map_source: "creator_recording_pitch_analysis",
+    confidence: 0.94,
+    bpm: 80,
+    duration_seconds: 24,
+    beat_times: Array.from({ length: 32 }, (_, index) => index * 0.75),
+    downbeats: Array.from({ length: 8 }, (_, index) => index * 3),
+    note_events: Array.from({ length: 24 }, (_, index) => ({
+      time: index * 0.75 + 0.1,
+      note: 60 + index % 12,
+      velocity: 84,
+      duration_seconds: 0.42
+    }))
+  };
   return {
     title: "3D Character Library native composition bridge test",
     width: 720,
@@ -29,7 +45,9 @@ function fixtureProject(purpose = "review") {
         right_role: "musician",
         ...(purpose === "review" ? {
           performance_demo: true,
-          performance_events: "assets/performance-events/builtin-sampled-violin-arrangement.json"
+          ...(performanceSource === "creator"
+            ? { performance_timeline: creatorTimeline }
+            : { performance_events: "assets/performance-events/builtin-sampled-violin-arrangement.json" })
         } : {})
       }
     }],
@@ -95,6 +113,47 @@ test("production Motion builder mounts two 3D GLB roles as a native scene with a
     ]) {
       assert.equal(statSync(resolve(built.outputDirectory, file)).size, expectedBytes, file);
     }
+  } finally {
+    rmSync(built.temporary, { recursive: true, force: true });
+  }
+});
+
+test("creator-recording event timeline is staged into the same 3D violin performance adapter", { timeout: 120_000 }, () => {
+  const built = runBuild(fixtureProject("review", "creator"), { allowReviewCandidates: true });
+  try {
+    assert.equal(built.result.status, 0, built.result.stderr || built.result.stdout);
+    const eventPath = resolve(
+      built.outputDirectory,
+      "3d-scenes/midi-character-scene/assets/performance-events/creator-recording.events.json"
+    );
+    const source = JSON.parse(readFileSync(eventPath, "utf8"));
+    const layout = JSON.parse(readFileSync(
+      resolve(built.outputDirectory, "3d-scenes/midi-character-scene/layout.json"), "utf8"
+    ));
+    const performance = layout.actors[1].performance_timeline;
+    assert.equal(source.event_map_source, "creator_recording_pitch_analysis");
+    assert.equal(source.source, "creator_uploaded_pcm_autocorrelation");
+    assert.equal(source.note_events.length, 24);
+    assert.equal(performance.event_map_source, "creator_recording_pitch_analysis");
+    assert.equal(performance.source, "creator_uploaded_pcm_autocorrelation");
+    assert.equal(performance.note_events.length, 24);
+    assert.equal(performance.bpm, 80);
+    assert.equal(performance.timing_status, "beat_synchronized");
+  } finally {
+    rmSync(built.temporary, { recursive: true, force: true });
+  }
+});
+
+test("creator-recording event data with low confidence is rejected before GLB rendering", { timeout: 120_000 }, () => {
+  const project = fixtureProject("review", "creator");
+  project.scenes[0].three_d_characters.performance_timeline.confidence = 0.12;
+  const built = runBuild(project, { allowReviewCandidates: true });
+  try {
+    assert.notEqual(built.result.status, 0);
+    assert.match(
+      built.result.stderr + built.result.stdout,
+      /reliable beat and note timing|confidence/
+    );
   } finally {
     rmSync(built.temporary, { recursive: true, force: true });
   }

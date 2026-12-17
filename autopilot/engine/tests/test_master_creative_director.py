@@ -139,6 +139,41 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertEqual(validate_director_plan(plan), [])
         self.assertIs(require_valid_director_plan(plan), plan)
 
+    def test_optional_supporting_character_scene_accepts_the_current_review_roles(self):
+        plan = valid_director_plan()
+        plan["storyboard"]["shots"][0]["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "listening",
+            "reason": "A quiet supporting pair gives the hook a second point of attention.",
+        }
+        self.assertEqual(validate_director_plan(plan), [])
+
+        plan["storyboard"]["shots"][1]["supporting_character_scene"] = {
+            "left_role": "teacher",
+            "right_role": "musician",
+            "musician_action": "violin_performance",
+            "reason": "A teacher synonym must not bypass the current exact review-role contract.",
+        }
+        self.assertTrue(any(
+            "left_role must be educator" in issue
+            for issue in validate_director_plan(plan)
+        ))
+
+    def test_supporting_character_scene_is_optional_and_invalid_actions_are_rejected(self):
+        plan = valid_director_plan()
+        self.assertEqual(validate_director_plan(plan), [])
+        plan["storyboard"]["shots"][0]["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "dance",
+            "reason": "Invalid musician action.",
+        }
+        self.assertTrue(any(
+            "musician_action is unsupported" in issue
+            for issue in validate_director_plan(plan)
+        ))
+
     def test_minor_visual_metadata_errors_are_repaired_not_story_blockers(self):
         fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
         plan = json.loads(fixture.read_text(encoding="utf-8"))

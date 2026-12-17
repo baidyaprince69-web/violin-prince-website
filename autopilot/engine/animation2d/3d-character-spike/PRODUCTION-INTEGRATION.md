@@ -47,3 +47,27 @@ Once a Character Library entry and its required props are marked production-sele
 ## Compatibility
 
 The first 3D adapter supports 720×1280 scenes. Projects without `three_d_characters` continue through the existing 2D character and Stagecraft Object Library pipeline without generating a 3D sub-composition.
+
+
+## Master Director supporting-character preview
+
+The Master Director plan may optionally include `supporting_character_scene` on an individual shot when a pair of supporting roles genuinely improves the scene:
+
+```json
+{
+  "supporting_character_scene": {
+    "left_role": "educator",
+    "right_role": "musician",
+    "musician_action": "violin_performance",
+    "reason": "Show a second musician demonstrating the measured phrase."
+  }
+}
+```
+
+The current review catalog supplies the educator and musician roles. These are supporting characters alongside the existing Violin Prince presenter; they do not replace or alter the creator's original character rig.
+
+When `musician_action` is `violin_performance`, the project compiler takes the shot-local beat grid and pitch events from the decoded creator recording. The 3D builder stages those events as a local, scene-scoped JSON file and passes them to the existing beat-synchronized bow and first-position fingering renderer. The event map must identify `creator_recording_pitch_analysis`, have confidence of at least 0.28, cover the scene duration, and contain at least four measured notes. Sampled/demo MIDI cannot satisfy this creator-recording requirement.
+
+The educator can be shown with a listening/explaining musician scene without a violin performance. Performance bowing is never assumed from the musician role alone.
+
+These 3D supporting-character scenes are for the Master Director's unpublished review export only. The dedicated Master Director preview route explicitly enables review candidates; the daily publisher does not. The daily-pipeline scene guard still rejects any review-only 3D character report. No public or scheduled output is enabled by this integration.

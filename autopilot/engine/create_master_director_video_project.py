@@ -189,6 +189,38 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
           "music_cue":str(shot.get("music_cue") or ""),
           "transition_to_next":str(shot.get("transition_to_next") or "none"),
         }
+        supporting_scene = shot.get("supporting_character_scene")
+        if supporting_scene is not None:
+            musician_action = str(supporting_scene.get("musician_action") or "").casefold()
+            three_d_request = {
+                "purpose": "review",
+                "left_role": str(supporting_scene.get("left_role") or "educator"),
+                "right_role": str(supporting_scene.get("right_role") or "musician"),
+                "performance_demo": musician_action == "violin_performance",
+            }
+            if musician_action == "violin_performance":
+                performance_sync = action.get("music_sync") or {}
+                if performance_sync.get("event_map_source") != "creator_recording_pitch_analysis":
+                    raise DirectorVideoProjectError(
+                        f"{shot_id} requests a 3D violin performance but has no creator-recording pitch event map."
+                    )
+                measured_notes = performance_sync.get("note_events")
+                if not isinstance(measured_notes, list) or len(measured_notes) < 4:
+                    raise DirectorVideoProjectError(
+                        f"{shot_id} needs at least four creator-recording note events for its 3D musician."
+                    )
+                three_d_request["performance_timeline"] = {
+                    "schema_version": 1,
+                    "source": str(performance_sync.get("source") or ""),
+                    "event_map_source": performance_sync["event_map_source"],
+                    "bpm": performance_sync["bpm"],
+                    "confidence": performance_sync["confidence"],
+                    "duration_seconds": performance_sync["duration_seconds"],
+                    "beat_times": performance_sync["beat_times"],
+                    "downbeats": performance_sync["downbeats"],
+                    "note_events": measured_notes,
+                }
+            scene["three_d_characters"] = three_d_request
         if shot.get("graphic_data") is not None:
             scene["graphic_data"]=copy.deepcopy(shot["graphic_data"])
             if action["visible"] is True:
@@ -232,6 +264,13 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
         for item in story_objects
       ),
       "camera_linked_environment_depth":True,
+      "three_d_character_review_scene_count": sum(
+        1 for scene in scenes if isinstance(scene.get("three_d_characters"), dict)
+      ),
+      "three_d_character_performance_scene_count": sum(
+        1 for scene in scenes
+        if (scene.get("three_d_characters") or {}).get("performance_demo") is True
+      ),
       "character_rig_manifest_preserved":character_rig_preserved,
     })
     project["diagnostics"]=diagnostics

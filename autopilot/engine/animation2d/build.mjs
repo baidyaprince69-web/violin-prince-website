@@ -119,14 +119,56 @@ async function build3DCharacterScene(scene, { outputDirectory, args, projectWidt
     "--purpose", purpose,
     "--output-layout", layoutPath
   ];
-  const performanceEvents = String(
-    request.performance_events ||
-    "assets/performance-events/builtin-sampled-violin-arrangement.json"
-  );
-  if (performanceDemo) {
+  const performanceTimeline = request.performance_timeline;
+  if (performanceDemo && performanceTimeline !== undefined) {
+    if (!performanceTimeline || typeof performanceTimeline !== "object" ||
+        Array.isArray(performanceTimeline) ||
+        performanceTimeline.schema_version !== 1 ||
+        performanceTimeline.event_map_source !== "creator_recording_pitch_analysis" ||
+        !String(performanceTimeline.source || "").trim()) {
+      throw new TypeError("A 3D violin performance needs a schema-version-1 creator-recording event timeline.");
+    }
+    const bpm = Number(performanceTimeline.bpm);
+    const confidence = Number(performanceTimeline.confidence);
+    const eventDuration = Number(performanceTimeline.duration_seconds);
+    const beatTimes = performanceTimeline.beat_times;
+    const downbeats = performanceTimeline.downbeats;
+    const noteEvents = performanceTimeline.note_events;
+    if (!Number.isFinite(bpm) || bpm < 40 || bpm > 240 ||
+        !Number.isFinite(confidence) || confidence < 0.28 || confidence > 1 ||
+        !Number.isFinite(eventDuration) ||
+        Math.abs(eventDuration - sceneDuration) > 0.08 ||
+        !Array.isArray(beatTimes) || beatTimes.length < 2 ||
+        !Array.isArray(downbeats) ||
+        !Array.isArray(noteEvents) || noteEvents.length < 4 || noteEvents.length > 1000) {
+      throw new Error("Creator-recording 3D performance events do not cover this scene with reliable beat and note timing.");
+    }
+    const eventDirectory = resolve(sceneDirectory, "assets/performance-events");
+    mkdirSync(eventDirectory, { recursive: true });
+    const eventFile = resolve(eventDirectory, "creator-recording.events.json");
+    writeFileSync(eventFile, JSON.stringify({
+      schema_version: 1,
+      source: String(performanceTimeline.source),
+      event_map_source: performanceTimeline.event_map_source,
+      bpm,
+      confidence,
+      duration_seconds: eventDuration,
+      beat_times: beatTimes,
+      downbeats,
+      note_events: noteEvents
+    }, null, 2) + "\\n", "utf8");
+    prepareArgs.push("--performance-demo", "--performance-events-file", eventFile);
+  } else if (performanceDemo) {
+    const performanceEvents = String(
+      request.performance_events ||
+      "assets/performance-events/builtin-sampled-violin-arrangement.json"
+    );
     prepareArgs.push("--performance-demo", "--performance-events", performanceEvents);
-  } else if (request.performance_events !== undefined) {
-    throw new TypeError("three_d_characters.performance_events requires performance_demo:true.");
+  } else if (
+    request.performance_events !== undefined ||
+    request.performance_timeline !== undefined
+  ) {
+    throw new TypeError("3D performance event data requires performance_demo:true.");
   }
   const prepared = spawnSync(python, prepareArgs, {
     cwd: spikeRoot,

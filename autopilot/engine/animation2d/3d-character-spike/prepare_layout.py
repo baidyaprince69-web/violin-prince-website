@@ -28,6 +28,7 @@ def main() -> None:
     parser.add_argument("--required-tag", action="append", default=[], help="Require this exact semantic tag (repeatable).")
     parser.add_argument("--performance-demo", action="store_true", help="Explicitly place one musician in the review-only violin playing pose.")
     parser.add_argument("--performance-events", help="Optional JSON beat/pitch event map under assets/performance-events/.")
+    parser.add_argument("--performance-events-file", help="Optional external JSON beat/pitch map staged inside the output scene directory.")
     parser.add_argument("--presenter-image", help="Optional local presenter still under assets/.")
     parser.add_argument("--purpose", choices=("review", "production"), default="review",
                         help="Select review candidates or already-reviewed production characters.")
@@ -42,8 +43,10 @@ def main() -> None:
         raise SystemExit("--required-tag can only be used with role-based review selection.")
     if args.performance_demo and not (id_mode or role_mode):
         raise SystemExit("--performance-demo is only available for explicitly selected review candidates.")
-    if args.performance_events and not args.performance_demo:
-        raise SystemExit("--performance-events requires the explicit --performance-demo flag.")
+    if (args.performance_events or args.performance_events_file) and not args.performance_demo:
+        raise SystemExit("Performance event files require the explicit --performance-demo flag.")
+    if args.performance_events and args.performance_events_file:
+        raise SystemExit("Use --performance-events or --performance-events-file, not both.")
     if args.candidate_id and (args.left_candidate_id or args.right_candidate_id):
         raise SystemExit("Use --candidate-id or the left/right ID pair, not both.")
     if bool(args.left_candidate_id) != bool(args.right_candidate_id):
@@ -133,14 +136,26 @@ def main() -> None:
         raise SystemExit("The presenter-safe smart placer must fit both 3D actor placements: " + json.dumps(placed, sort_keys=True))
 
     performance_timeline = None
-    if args.performance_events:
-        event_path = PurePosixPath(args.performance_events)
-        if event_path.is_absolute() or ".." in event_path.parts or not args.performance_events.startswith("assets/performance-events/"):
-            raise SystemExit("Performance events must use a safe local path under assets/performance-events/.")
-        event_root = (SPIKE_ROOT / "assets" / "performance-events").resolve()
-        source_path = (SPIKE_ROOT / Path(*event_path.parts)).resolve()
-        if not source_path.is_relative_to(event_root):
-            raise SystemExit("Performance events cannot resolve outside assets/performance-events/.")
+    if args.performance_events or args.performance_events_file:
+        if args.performance_events_file:
+            source_path = Path(args.performance_events_file).expanduser().resolve(strict=True)
+            output_path = Path(args.output_layout).expanduser().resolve() if args.output_layout else SPIKE_ROOT / "layout.json"
+            if not source_path.is_relative_to(output_path.parent.resolve()):
+                raise SystemExit("External performance events must be staged inside the output scene directory.")
+            if source_path.stat().st_size > 4 * 1024 * 1024:
+                raise SystemExit("External performance event JSON exceeds the 4 MiB review limit.")
+            event_source_label = source_path.name
+        else:
+            event_path = PurePosixPath(args.performance_events)
+            if event_path.is_absolute() or ".." in event_path.parts or not args.performance_events.startswith("assets/performance-events/"):
+                raise SystemExit("Performance events must use a safe local path under assets/performance-events/.")
+            event_root = (SPIKE_ROOT / "assets" / "performance-events").resolve()
+            source_path = (SPIKE_ROOT / Path(*event_path.parts)).resolve()
+            if not source_path.is_relative_to(event_root):
+                raise SystemExit("Performance events cannot resolve outside assets/performance-events/.")
+            if not source_path.is_file():
+                raise SystemExit("The requested performance event map does not exist.")
+            event_source_label = event_path.as_posix()
         if not source_path.is_file():
             raise SystemExit("The requested performance event map does not exist.")
         try:
@@ -157,8 +172,8 @@ def main() -> None:
             raise SystemExit("The performance event timing fields must be numeric.") from exc
         if not 0.08 <= event_duration <= 600:
             raise SystemExit("The performance event duration must be between 0.08 and 600 seconds.")
-        if not 0 <= confidence <= 1:
-            raise SystemExit("Performance event confidence must be between 0 and 1.")
+        if not 0.28 <= confidence <= 1:
+            raise SystemExit("Violin performance event confidence must be between 0.28 and 1.")
         if not 40 <= bpm <= 240:
             raise SystemExit("Performance event BPM must be between 40 and 240.")
         def clean_event_times(values, label):
@@ -193,7 +208,7 @@ def main() -> None:
             except (TypeError, ValueError) as exc:
                 raise SystemExit(f"Performance note event {index} has invalid numeric fields.") from exc
             if (not note_value.is_integer() or not velocity_value.is_integer() or
-                    not 0 <= note_time <= event_duration or not 0 <= note_value <= 127 or
+                    not 0 <= note_time < event_duration or not 0 <= note_value <= 127 or
                     not 1 <= velocity_value <= 127 or not 0 < note_duration <= 8):
                 raise SystemExit(f"Performance note event {index} is outside supported time, integer MIDI/velocity or duration bounds.")
             note_events.append({
@@ -203,9 +218,15 @@ def main() -> None:
                 "duration_seconds": min(8, note_duration),
             })
         note_events.sort(key=lambda item: item["time"])
+        if len(note_events) < 4:
+            raise SystemExit("A violin performance review needs at least four measured note events.")
+        event_map_source = str(source_events.get("event_map_source") or "")
+        if event_map_source != "creator_recording_pitch_analysis" and not event_source_label.endswith("builtin-sampled-violin-arrangement.json"):
+            raise SystemExit("Performance notes must come from creator-recording pitch analysis or the registered built-in review fixture.")
         performance_timeline = {
             "schema_version": 1,
-            "source": str(source_events.get("source") or event_path.as_posix()),
+            "source": str(source_events.get("source") or event_source_label),
+            "event_map_source": event_map_source,
             "confidence": confidence,
             "bpm": bpm,
             "duration_seconds": event_duration,

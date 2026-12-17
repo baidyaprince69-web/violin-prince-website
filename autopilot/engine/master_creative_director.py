@@ -130,6 +130,15 @@ PROCEDURAL ENGINE LIMITS:
 - Supported visible performer action: violin_performance. Supported face
   expressions: focused, neutral, happy, surprised. Do not request unsupported
   walking, dancing, speaking or generic presenter gestures for this route.
+- Optional 3D supporting-character scenes use the shared Character Library
+  and its semantic role picker. Only request this when two supporting actors
+  materially improve the shot; omit it for all other shots. The current review
+  roles are exactly left_role="educator" and right_role="musician". The educator
+  listens/explains; musician_action is listening, explaining or
+  violin_performance. These characters and violin/bow props are review-only
+  candidates: they are for non-publishable scene review, never public output.
+  A violin_performance request must use the measured event map from the
+  creator's attached recording, not an invented or sampled note sequence.
 - Optional graphic_data is one of process_flow, signal_path, comparison,
   arch_heights or waveform. Use 2–4 factual items where required. Render every
   graphic as typography, lines, markers, bars or a waveform directly over the
@@ -270,6 +279,12 @@ Use this contract:
         "loop": true,
         "cycle_duration_seconds": 1.8,
         "root_motion": {"type": "sway", "intensity": 0.25}
+      },
+      "supporting_character_scene": {
+        "left_role": "educator",
+        "right_role": "musician",
+        "musician_action": "listening|explaining|violin_performance",
+        "reason": "Why two supporting characters improve this shot"
       },
       "graphic_data": {
         "type": "process_flow",
@@ -1146,6 +1161,22 @@ def validate_director_plan(plan: dict[str, Any]) -> list[str]:
                     if not _is_number(intensity) or not 0 <= float(intensity) <= 1:
                         errors.append(f"{prefix}.character_action.root_motion.intensity must be between 0 and 1.")
 
+            supporting_scene = shot.get("supporting_character_scene")
+            if supporting_scene is not None:
+                support_prefix = f"{prefix}.supporting_character_scene"
+                if not isinstance(supporting_scene, dict):
+                    errors.append(f"{support_prefix} must be an object when present.")
+                else:
+                    if str(supporting_scene.get("left_role") or "").casefold() != "educator":
+                        errors.append(f"{support_prefix}.left_role must be educator for the current review Character Library.")
+                    if str(supporting_scene.get("right_role") or "").casefold() != "musician":
+                        errors.append(f"{support_prefix}.right_role must be musician for the current review Character Library.")
+                    if str(supporting_scene.get("musician_action") or "").casefold() not in {
+                        "listening", "explaining", "violin_performance"
+                    }:
+                        errors.append(f"{support_prefix}.musician_action is unsupported.")
+                    if not _is_nonempty(supporting_scene.get("reason")):
+                        errors.append(f"{support_prefix}.reason must explain why supporting characters improve the shot.")
             graphic = shot.get("graphic_data")
             if graphic is not None:
                 if not isinstance(graphic, dict):

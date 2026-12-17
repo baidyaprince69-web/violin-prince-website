@@ -36,6 +36,26 @@ class HyperFramesProjectPathTests(unittest.TestCase):
             "requires_non_publishable_review_export": False,
         }, context="Scheduled publisher")
 
+    def test_review_candidate_override_is_opt_in_and_not_used_by_daily_builder(self):
+        calls = []
+
+        def capture(command, *, cwd, timeout=900):
+            calls.append((list(command), Path(cwd), timeout))
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+        project = Path("review-project.json")
+        output = Path("review-output")
+        with patch.object(pipeline, "_run", side_effect=capture):
+            pipeline._build_motion_project("node", project, output)
+            pipeline._build_motion_project(
+                "node", project, output, allow_review_candidates=True
+            )
+
+        self.assertNotIn("--allow-review-candidates", calls[0][0])
+        self.assertIn("--allow-review-candidates", calls[1][0])
+        self.assertEqual(calls[0][1], pipeline.ANIMATION2D_DIR)
+        self.assertEqual(calls[1][1], pipeline.ANIMATION2D_DIR)
+
     def test_production_renderer_assigns_project_dir_before_use(self):
         source = inspect.getsource(pipeline.render_daily_plan)
         function = next(
