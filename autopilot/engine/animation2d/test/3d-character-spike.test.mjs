@@ -75,6 +75,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
     sha256: "0".repeat(64)
   };
   embeddedOnly.characters.push(syntheticCandidate);
+  embeddedOnly.review_candidate_ids.push(syntheticCandidate.id);
   const syntheticCandidateIndex = embeddedOnly.characters.findIndex(
     character => character.id === syntheticCandidate.id
   );
@@ -97,6 +98,21 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   assert.throws(
     () => validateCharacterLibraryManifest(fakeBoneMap),
     /must not claim procedural bone mappings/
+  );
+
+
+  const unlistedCandidate = structuredClone(manifest);
+  unlistedCandidate.review_candidate_ids.pop();
+  assert.throws(
+    () => validateCharacterLibraryManifest(unlistedCandidate),
+    /every candidate character must be explicitly listed/
+  );
+
+  const duplicateCandidateList = structuredClone(manifest);
+  duplicateCandidateList.review_candidate_ids.push(duplicateCandidateList.review_candidate_ids[0]);
+  assert.throws(
+    () => validateCharacterLibraryManifest(duplicateCandidateList),
+    /review_candidate_ids must not contain duplicate/
   );
 
   const animatedCandidate = structuredClone(manifest);
@@ -246,7 +262,7 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
     const bytes = readFileSync(fileURLToPath(new URL(item.file, root)));
     assert.equal(bytes.length, item.bytes);
     const gitBlobSha = createHash("sha1")
-      .update(Buffer.from("blob " + bytes.length + "\\0"))
+      .update(Buffer.from("blob " + bytes.length + "\0"))
       .update(bytes)
       .digest("hex");
     assert.equal(gitBlobSha, item.sha1);
@@ -290,7 +306,7 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
     fileURLToPath(new URL("assets/MINT-EVONX-LICENSE.txt", root)),
     "utf8"
   );
-  assert.match(license, /CC0 1\\.0 Universal/);
+  assert.match(license, /CC0 1\.0 Universal/);
   assert.match(license, /EvonX/);
   assert.match(license, /not a violin-playing animation/i);
 });

@@ -17,13 +17,13 @@ This route proves the first 3D integration boundary without changing the product
 
 ## Character Library contract
 
-The manifest is `character-library.json`. Each entry must have a stable ID, a local GLB path, semantic role/tags, a named rig profile, measured file/mesh/skin/joint metrics, an upstream source pin and a verified licence record.
+The manifest is `character-library.json`. Each entry must have a stable ID, a local GLB path, semantic role/tags, a named rig profile, measured file/mesh/skin/joint metrics, an upstream source pin and a verified licence record. Technical fixtures are listed separately from `review_candidate_ids`; every candidate must be explicitly inventoried and must remain non-production.
 
 The validator rejects duplicate IDs, external or traversal paths, missing provenance, unknown rig profiles, the presenter role, and assets outside the declared performance budget. A candidate character can be previewed in this isolated route but cannot be production-selected. Production selection is only permitted after the entry has status `reviewed`, an approved visual-review reference and an explicit production flag.
 
 The current manifest contains one Quaternius **technical fixture** plus three Mint/EvonX **review candidates**: scientist, educator and violinist. All three candidates have `status: candidate`, are previewable only through this isolated adapter, and have `production_selectable: false`. The existing Violin Prince presenter rig remains in its separate approved runtime and is not listed as a replaceable 3D supporting character.
 
-## Build and run
+## Visual review reference\n\nThe contact sheet below shows the three actual imported candidate GLBs in a common neutral presentation. It is a role-identity review image, not a final 720×1280 presenter composition or production approval.\n\n![Mint/EvonX scientist, educator and violinist review candidates](assets/MINT-ROLE-CANDIDATES-REVIEW.jpg)\n\n## Build and run
 
 From this directory:
 
