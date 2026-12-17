@@ -288,10 +288,13 @@ def render_master_director_video(
     hyperframes_cli = ANIMATION2D_DIR / "node_modules" / ".bin" / "hyperframes"
     if not hyperframes_cli.is_file():
         _run([npm, "install", "--no-audit", "--no-fund"], cwd=ANIMATION2D_DIR, timeout=600)
-    _build_motion_project(
-        node, root / "project.json", root,
-        allow_review_candidates=allow_review_candidates,
-    )
+    if allow_review_candidates:
+        _build_motion_project(
+            node, root / "project.json", root,
+            allow_review_candidates=True,
+        )
+    else:
+        _build_motion_project(node, root / "project.json", root)
 
     motion_report_path = root / "motion-report.json"
     if not motion_report_path.is_file():

@@ -221,8 +221,20 @@ def main() -> None:
         if len(note_events) < 4:
             raise SystemExit("A violin performance review needs at least four measured note events.")
         event_map_source = str(source_events.get("event_map_source") or "")
-        if event_map_source != "creator_recording_pitch_analysis" and not event_source_label.endswith("builtin-sampled-violin-arrangement.json"):
-            raise SystemExit("Performance notes must come from creator-recording pitch analysis or the registered built-in review fixture.")
+        registered_review_fixtures = {
+            "assets/performance-events/builtin-sampled-violin-arrangement.json":
+                "builtin_review_midi_fixture",
+            "assets/performance-events/first-position-demo.json":
+                "authored_fingering_review_fixture",
+        }
+        if event_map_source != "creator_recording_pitch_analysis":
+            fixture_source = registered_review_fixtures.get(event_source_label)
+            if fixture_source is None:
+                raise SystemExit(
+                    "Performance notes must come from creator-recording pitch analysis "
+                    "or an exact registered review-only fixture."
+                )
+            event_map_source = fixture_source
         performance_timeline = {
             "schema_version": 1,
             "source": str(source_events.get("source") or event_source_label),
