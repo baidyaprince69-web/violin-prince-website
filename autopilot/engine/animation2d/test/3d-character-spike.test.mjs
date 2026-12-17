@@ -7,6 +7,7 @@ import test from "node:test";
 import * as THREE from "three";
 import { createDeterministicAnimationPlayer } from "../3d-character-spike/src/animation-clip-player.mjs";
 import { sampleSupportingPose } from "../3d-character-spike/rig-pose.mjs";
+import { sampleViolinBowingPose } from "../3d-character-spike/violin-bow-pose.mjs";
 import { validateCharacterLibraryManifest } from "../3d-character-spike/src/character-library.mjs";
 
 const root = new URL("../3d-character-spike/", import.meta.url);
@@ -40,7 +41,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const library = validateCharacterLibraryManifest(manifest);
   assert.equal(library.charactersById.size, manifest.characters.length);
-  assert.equal(library.rigProfilesById.size, 2);
+  assert.equal(library.rigProfilesById.size, 3);
 
   const fixtureId = manifest.preview_fixture_ids[0];
   const fixture = library.charactersById.get(fixtureId);
@@ -124,7 +125,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
 
   const invalidAnimation = structuredClone(manifest);
   invalidAnimation.characters[0].animation_clips = { dancing: "dance" };
-  assert.throws(() => validateCharacterLibraryManifest(invalidAnimation), /may map listening and\/or explaining/);
+  assert.throws(() => validateCharacterLibraryManifest(invalidAnimation), /may map listening listening, explaining or bowing only/);
 
   const invalidClipName = structuredClone(manifest);
   invalidClipName.characters[0].animation_clips = { listening: { name: "", loop: true } };
@@ -247,6 +248,8 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
   assert.equal(library.charactersById.size, 4);
   assert.equal(library.rigProfilesById.get("mint-evonx-humanoid-24-v1").pose_adapter,
     "embedded_clips_only_v1");
+  assert.equal(library.rigProfilesById.get("mint-evonx-violin-bow-v1").pose_adapter,
+    "violin_bow_v1");
 
   for (const item of expected) {
     const character = library.charactersById.get(item.id);
@@ -275,6 +278,13 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
     assert.equal(gltf.skins?.length, 1);
     assert.equal(gltf.skins[0].joints.length, 24);
     assert.equal(new Set(gltf.skins[0].joints).size, 24);
+    if (item.id === "mint.musician.violinist") {
+      const jointNames = new Set(gltf.skins[0].joints.map(index => gltf.nodes[index]?.name));
+      const expectedJoints = ["RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand", "Chest"];
+      for (const name of expectedJoints) assert.ok(jointNames.has(name), "missing bow joint: " + name);
+      const profile = library.rigProfilesById.get(character.rig_profile_id);
+      assert.deepEqual(Object.values(profile.pose_bone_map).sort(), expectedJoints.sort());
+    }
     assert.equal(gltf.images?.length, 3);
     assert.ok(!gltf.buffers?.some(buffer => buffer.uri), "candidate GLB must not need external buffers");
     assert.ok(!gltf.images?.some(image => image.uri), "candidate GLB must not need external textures");
@@ -356,7 +366,20 @@ test("each role candidate can be staged in the 720x1280 presenter-safe review la
     assert.equal(overlaps, false, "listening and explaining copies must not overlap");
   }
 
-  // Leave the standard technical-fixture preview ready for the workflow's existing render.
+  execFileSync(process.env.PYTHON || "python", [
+    layoutScript,
+    "--left-candidate-id", "mint.scientist.lab-coat",
+    "--right-candidate-id", "mint.musician.violinist"
+  ], { cwd: animationRoot, stdio: "pipe" });
+  const composite = JSON.parse(readFileSync(layoutPath, "utf8"));
+  assert.equal(composite.review_candidate, true);
+  assert.deepEqual(composite.actors.map(actor => actor.character_id), [
+    "mint.scientist.lab-coat", "mint.musician.violinist"
+  ]);
+  assert.deepEqual(composite.actors.map(actor => actor.gesture), ["listening", "bowing"]);
+  assert.equal(composite.presenter_background, null);
+
+  // Leave the standard technical-fixture preview ready for the workflow render.
   execFileSync(process.env.PYTHON || "python", [layoutScript], {
     cwd: animationRoot,
     stdio: "pipe"
