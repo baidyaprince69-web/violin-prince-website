@@ -1,3 +1,5 @@
+import { mapViolinFirstPositionPitch } from "./violin-fingering.mjs";
+export { mapViolinFirstPositionPitch } from "./violin-fingering.mjs";
 import { spring } from "motion";
 import { gestureKeyframes } from "./contract.mjs";
 import { fitCharacterToCanvas } from "./character-layout.mjs";
@@ -33,42 +35,6 @@ export function sampleMotionSpring(from, to, fps = 25, maxMs = 1400) {
   };
 }
 
-export function mapViolinFirstPositionPitch(note) {
-  const midi = Number(note);
-  if (!Number.isInteger(midi) || midi < 0 || midi > 127) {
-    return { status: "invalid_note", note: midi, string: null, finger: null, finger_number: null };
-  }
-  const strings = [
-    { name: "G", open_note: 55 },
-    { name: "D", open_note: 62 },
-    { name: "A", open_note: 69 },
-    { name: "E", open_note: 76 }
-  ];
-  const open = strings.find(item => item.open_note === midi);
-  if (open) {
-    return {
-      status: "open_string", note: midi, string: open.name,
-      open_string_note: open.open_note, semitones_above_open: 0,
-      finger: null, finger_number: 0, position: 1
-    };
-  }
-  const selected = strings.find(item => midi > item.open_note && midi - item.open_note <= 7);
-  if (!selected) {
-    return {
-      status: "outside_first_position", note: midi, string: null,
-      open_string_note: null, semitones_above_open: null,
-      finger: null, finger_number: null, position: null
-    };
-  }
-  const offset = midi - selected.open_note;
-  const fingerNumber = offset <= 2 ? 1 : offset <= 4 ? 2 : offset <= 6 ? 3 : 4;
-  const finger = ["finger_index", "finger_middle", "finger_ring", "finger_little"][fingerNumber - 1];
-  return {
-    status: "first_position", note: midi, string: selected.name,
-    open_string_note: selected.open_note, semitones_above_open: offset,
-    finger, finger_number: fingerNumber, position: 1
-  };
-}
 
 export function buildMusicSynchronizedPerformanceTracks({
   targetPrefix,

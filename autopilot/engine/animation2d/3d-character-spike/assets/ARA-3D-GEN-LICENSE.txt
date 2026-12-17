@@ -1,0 +1,17 @@
+ARA 3D GEN — CHARACTER ASSET PROVENANCE
+
+Generator: Ara 3D Gen, CLI 0.30.0
+Repository: https://github.com/olatunde85/3d-gen
+Documentation: https://ara3dgen.com/docs/
+
+Ara 3D Gen's repository license page identifies its code as MIT and its MakeHuman-derived character data (base meshes, morph targets, skeleton, weights, skins, hair and clothing) as CC0 1.0. The repository states that characters exported by Ara 3D Gen may be used in commercial and non-commercial projects without attribution. These GLBs are generated character exports, not copies of Ara's source code.
+
+The exported role candidates include Ara's built-in Idle and Talk with gestures clips; the educator also includes Point at the board. Ara's asset-license notes describe the built-in motion library as including CMU Graphics Lab Motion Capture Database material. CMU's stated terms permit use in commercially sold products but prohibit direct resale of the motion data, including converted forms. The CMU acknowledgement required by Ara's notice is retained here: the motion data was obtained from mocap.cs.cmu.edu, whose database was created with funding from NSF EIA-0196217. The GLBs are distributed only as part of this review project, not as a standalone motion-data pack.
+
+The two original recipe files are stored under assets/recipes/. The checked-in GLBs are optimized derivatives of those exports. The optimizer preserved the skeleton joint names, embedded clip names and channel counts, morph-target counts, and normalized skin-weight rows. It does not add any source code from Ara to the production renderer.
+
+Upstream references:
+- https://github.com/olatunde85/3d-gen
+- https://github.com/olatunde85/3d-gen/blob/main/scripts/ASSETS_LICENSE.txt
+- https://creativecommons.org/publicdomain/zero/1.0/
+- https://mocap.cs.cmu.edu/

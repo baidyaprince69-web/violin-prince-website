@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "source": "midi:builtin-sampled-violin-arrangement.mid",
+  "confidence": 1,
+  "bpm": 80,
+  "duration_seconds": 24,
+  "beat_times": [
+    0,
+    0.75,
+    1.5,
+    2.25,
+    3,
+    3.75,
+    4.5,
+    5.25,
+    6,
+    6.75,
+    7.5,
+    8.25,
+    9,
+    9.75,
+    10.5,
+    11.25,
+    12,
+    12.75,
+    13.5,
+    14.25,
+    15,
+    15.75,
+    16.5,
+    17.25,
+    18,
+    18.75,
+    19.5,
+    20.25,
+    21,
+    21.75,
+    22.5,
+    23.25,
+    24
+  ],
+  "downbeats": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24
+  ],
+  "note_events": [
+    {
+      "time": 0,
+      "note": 64,
+      "velocity": 60,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 1.5,
+      "note": 67,
+      "velocity": 58,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 2.25,
+      "note": 69,
+      "velocity": 64,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 3,
+      "note": 71,
+      "velocity": 72,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 4.5,
+      "note": 74,
+      "velocity": 78,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 5.25,
+      "note": 72,
+      "velocity": 66,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 6,
+      "note": 71,
+      "velocity": 64,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 7.5,
+      "note": 69,
+      "velocity": 58,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 8.25,
+      "note": 67,
+      "velocity": 54,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 9,
+      "note": 64,
+      "velocity": 52,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 10.5,
+      "note": 67,
+      "velocity": 62,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 11.25,
+      "note": 69,
+      "velocity": 66,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 12,
+      "note": 74,
+      "velocity": 78,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 12.75,
+      "note": 76,
+      "velocity": 82,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 14.25,
+      "note": 79,
+      "velocity": 88,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 15,
+      "note": 76,
+      "velocity": 78,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 15.75,
+      "note": 74,
+      "velocity": 76,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 17.25,
+      "note": 71,
+      "velocity": 70,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 18,
+      "note": 69,
+      "velocity": 66,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 18.75,
+      "note": 67,
+      "velocity": 64,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 20.25,
+      "note": 64,
+      "velocity": 60,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 21,
+      "note": 64,
+      "velocity": 58,
+      "duration_seconds": 0.75
+    },
+    {
+      "time": 21.75,
+      "note": 67,
+      "velocity": 64,
+      "duration_seconds": 1.5
+    },
+    {
+      "time": 23.25,
+      "note": 71,
+      "velocity": 72,
+      "duration_seconds": 0.75
+    }
+  ],
+  "midi_metadata": {
+    "format": 0,
+    "ppq": 480,
+    "track_index": 0,
+    "track_name": "Violin",
+    "track_label": "Violin",
+    "channel": 1,
+    "initial_time_signature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "tempo_change_count": 0,
+    "polyphony_policy": "reject",
+    "discarded_simultaneous_notes": 0,
+    "note_count_before_polyphony_reduction": 24,
+    "note_count_after_polyphony_reduction": 24,
+    "mapped_first_position_notes": 18,
+    "open_string_notes": 6,
+    "unsupported_first_position_notes": 0
+  }
+}

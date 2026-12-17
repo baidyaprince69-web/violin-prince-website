@@ -47,6 +47,64 @@ class VisualAssetPlacerTests(unittest.TestCase):
         self.assertEqual(len(result["placements"]), 1)
         self.assertTrue(result["diagnostics"]["graphics_reserved"])
 
+    def test_two_full_body_3d_characters_use_portrait_bounds_outside_presenter(self):
+        result = smart_place_visual_assets([
+            {
+                "asset_id": "character3d.listener",
+                "render_type": "character3d",
+                "width_fraction": 0.20,
+                "height_fraction": 0.38,
+            },
+            {
+                "asset_id": "character3d.explainer",
+                "render_type": "character3d",
+                "width_fraction": 0.20,
+                "height_fraction": 0.38,
+            },
+        ], presenter_visible=True)
+
+        self.assertEqual(result["unplaced"], [])
+        self.assertEqual(result["diagnostics"]["placed_count"], 2)
+        self.assertTrue(result["diagnostics"]["presenter_reserved"])
+        self.assertTrue(result["diagnostics"]["collision_free"])
+
+        placements = result["placements"]
+        self.assertEqual([item["render_type"] for item in placements], ["character3d", "character3d"])
+        boxes = []
+        for item in placements:
+            left = item["x"] - item["width_fraction"] / 2
+            right = item["x"] + item["width_fraction"] / 2
+            top = item["y"] - item["height_fraction"] / 2
+            bottom = item["y"] + item["height_fraction"] / 2
+            self.assertGreaterEqual(left, 0.015)
+            self.assertLessEqual(right, 0.985)
+            self.assertGreaterEqual(top, 0.02)
+            self.assertLessEqual(bottom, 0.98)
+
+            # Same presenter reserve as smart_place_visual_assets:
+            # x=.235..765 and y=.07..93 for a standard portrait shot.
+            self.assertTrue(
+                right <= 0.235 or left >= 0.765,
+                "3D supporting character must remain outside the presenter silhouette",
+            )
+            boxes.append((left, top, right, bottom))
+
+        first, second = boxes
+        horizontal_overlap = first[0] < second[2] and second[0] < first[2]
+        vertical_overlap = first[1] < second[3] and second[1] < first[3]
+        self.assertFalse(horizontal_overlap and vertical_overlap)
+
+    def test_3d_character_invalid_portrait_bounds_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, "3D character bounds"):
+            smart_place_visual_assets([
+                {
+                    "asset_id": "character3d.too-wide",
+                    "render_type": "character3d",
+                    "width_fraction": 0.6,
+                    "height_fraction": 0.4,
+                }
+            ], presenter_visible=True)
+
 
 if __name__ == "__main__":
     unittest.main()

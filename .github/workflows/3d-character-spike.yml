@@ -1,0 +1,270 @@
+name: 3D Character Adapter Spike
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/quaternius-3d-character-spike
+    paths:
+      - "autopilot/engine/animation2d/test/3d-character-spike.test.mjs"
+      - "autopilot/engine/animation2d/test/midi-to-violin-events.test.mjs"
+      - "autopilot/engine/animation2d/test/violin-performance-preview.test.mjs"
+      - "autopilot/engine/animation2d/src/violin-fingering.mjs"
+      - "autopilot/engine/animation2d/src/midi-to-violin-events.mjs"
+      - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+      - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
+      - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
+      - "autopilot/engine/animation2d/build.mjs"
+      - "autopilot/engine/animation2d/test/3d-character-production-bridge.test.mjs"
+      - "autopilot/engine/animation2d/3d-character-spike/**"
+      - ".github/workflows/3d-character-spike.yml"
+  pull_request:
+    paths:
+      - "autopilot/engine/animation2d/package.json"
+      - "autopilot/engine/animation2d/test/3d-character-spike.test.mjs"
+      - "autopilot/engine/animation2d/test/midi-to-violin-events.test.mjs"
+      - "autopilot/engine/animation2d/test/violin-performance-preview.test.mjs"
+      - "autopilot/engine/animation2d/src/violin-fingering.mjs"
+      - "autopilot/engine/animation2d/src/midi-to-violin-events.mjs"
+      - "autopilot/engine/animation2d/tools/import-violin-midi.mjs"
+      - "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py"
+      - "autopilot/engine/tests/test_builtin_violin_midi_export.py"
+      - "autopilot/engine/animation2d/build.mjs"
+      - "autopilot/engine/animation2d/test/3d-character-production-bridge.test.mjs"
+      - "autopilot/engine/animation2d/3d-character-spike/**"
+      - ".github/workflows/3d-character-spike.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-isolated-three-character:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLISH_ENABLED: "false"
+      AUTOPILOT_ENABLED: "false"
+      CI: "true"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned animation and HyperFrames dependencies
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Install isolated GLB preparation tool dependencies
+        run: npm --prefix autopilot/engine/animation2d/3d-character-spike/asset-tools install --no-audit --no-fund
+
+      - name: Validate isolated GLB preparation tool
+        run: |
+          TOOLS="autopilot/engine/animation2d/3d-character-spike/asset-tools"
+          node --check "$TOOLS/optimize-glb.mjs"
+          node --check "$TOOLS/optimize-humanoid-glb.mjs"
+          npm --prefix "$TOOLS" ls --depth=0
+          if node "$TOOLS/optimize-humanoid-glb.mjs" /tmp/not-a-model.glb /tmp/not-created.glb 1.5 2>"$RUNNER_TEMP/humanoid-invalid-ratio.log"; then
+            echo "Humanoid optimizer unexpectedly accepted an invalid simplify ratio." >&2
+            exit 1
+          fi
+          grep -F "Simplify ratio must be a number from 0.5 to 1.0" "$RUNNER_TEMP/humanoid-invalid-ratio.log"
+          if node "$TOOLS/optimize-humanoid-glb.mjs" "$TOOLS/../assets/quaternius-superhero-male.glb" /tmp/not-created.glb 1 2>"$RUNNER_TEMP/humanoid-no-fingers.log"; then
+            echo "Humanoid optimizer unexpectedly accepted a model without finger chains." >&2
+            exit 1
+          fi
+          grep -F "found 0/40 named finger joints" "$RUNNER_TEMP/humanoid-no-fingers.log"
+          test ! -f /tmp/not-created.glb
+
+      - name: Audit violin bow and violin prop readiness
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: python3 inspect_prop_rig.py
+
+      - name: Test GLB provenance, rig structure and deterministic pose sampling
+        working-directory: autopilot/engine/animation2d
+        run: npm test
+
+      - name: Build the isolated Three.js renderer
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: node build.mjs
+
+      - name: Lint the transparent 3D composition
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../node_modules/.bin/hyperframes lint
+
+      - name: Install bundled FFmpeg and FFprobe for HyperFrames media encoding
+        run: |
+          TOOLS_DIR="$RUNNER_TEMP/media-tools"
+          mkdir -p "$TOOLS_DIR"
+          npm install --prefix "$TOOLS_DIR" --no-save --no-package-lock ffmpeg-static ffprobe-static
+          FFMPEG_EXE="$(node -p "require('$TOOLS_DIR/node_modules/ffmpeg-static')")"
+          FFPROBE_EXE="$(node -p "require('$TOOLS_DIR/node_modules/ffprobe-static').path")"
+          ln -sf "$FFMPEG_EXE" "$TOOLS_DIR/ffmpeg"
+          ln -sf "$FFPROBE_EXE" "$TOOLS_DIR/ffprobe"
+          echo "$TOOLS_DIR" >> "$GITHUB_PATH"
+          "$TOOLS_DIR/ffmpeg" -version | head -n 1
+          "$TOOLS_DIR/ffprobe" -version | head -n 1
+
+      - name: Capture backward, forward and repeated seeks
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
+
+      - name: Capture role-specific candidate poses in presenter-safe 720x1280 layouts
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in ara.adult-educator ara.studio-violinist; do
+            echo "Reviewing ${candidate}"
+            python3 prepare_layout.py --candidate-id "${candidate}"
+            rm -rf .hyperframes/artifacts/snapshots
+            ../node_modules/.bin/hyperframes snapshot --at 0.2,1.2 --no-end
+            slug="${candidate//./-}"
+            destination=".hyperframes/artifacts/role-candidate-previews/${slug}"
+            mkdir -p "$destination"
+            while IFS= read -r preview; do
+              cp "$preview" "$destination/"
+            done < <(find .hyperframes/artifacts/snapshots -type f -name '*.png' | sort)
+            test -n "$(find "$destination" -type f -name '*.png' -print -quit)"
+          done
+          python3 prepare_layout.py
+          test "$(python3 -c "import json; print(json.load(open('layout.json'))['review_candidate'])")" = "False"
+
+      - name: Install CPU-only dependencies for the saved presenter review
+        run: |
+          python -m pip install --upgrade pip
+          pip install "Pillow>=10.4,<12" "numpy>=1.24,<3"
+
+      - name: Build full-body Violin Prince presenter plate
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: python3 prepare_presenter_background.py
+
+      - name: Capture real presenter with educator and violinist
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-candidate-id ara.adult-educator \
+            --right-candidate-id ara.studio-violinist \
+            --presenter-image assets/presenter-review-reference.png
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.2,0.495,0.79,1.085,1.38,1.675 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          python3 validate_character_composite.py --snapshots-dir "$snapshots_dir" --layout layout.json --presenter-image assets/presenter-review-reference.png --expected-character ara.adult-educator --expected-character ara.studio-violinist
+          destination=".hyperframes/artifacts/role-candidate-previews/presenter-composite-educator-violinist"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do
+            cp "$preview" "$destination/"
+          done < <(find .hyperframes/artifacts/snapshots -type f -name '*.png' | sort)
+          test "$(find "$destination" -type f -name '*.png' | wc -l)" -ge 6
+          python3 prepare_layout.py
+
+      - name: Capture the explicit MIDI-driven violinist performance demo
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-role educator \
+            --right-role musician \
+            --performance-demo \
+            --performance-events assets/performance-events/first-position-demo.json
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.22,0.72,1.22,1.72,2.22,2.72 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name '*.png' | wc -l)" -ge 6
+          destination=".hyperframes/artifacts/role-candidate-previews/midi-driven-violinist"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
+          python3 prepare_layout.py
+
+
+      - name: Capture the complete built-in 24-second violin MIDI phrase
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-role educator \
+            --right-role musician \
+            --performance-demo \
+            --performance-events assets/performance-events/builtin-sampled-violin-arrangement.json
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.2,0.8,1.6,3,6,9,12,15,18,21,23.5 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name '*.png' | wc -l)" -eq 11
+          destination=".hyperframes/artifacts/role-candidate-previews/builtin-midi-arrangement"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
+          python3 prepare_layout.py
+
+      - name: Build and capture the native Motion 3D Character Library composition
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/vp-3d-native-character-project.json"
+          output="$RUNNER_TEMP/vp-3d-native-character-output"
+          python3 - "$fixture" <<'PYFIXTURE'
+          import json, sys
+          project = {
+            "title": "Native 3D Character Library CI review",
+            "width": 720, "height": 1280, "fps": 25, "duration_seconds": 24,
+            "scenes": [{
+              "id": "midi-character-scene", "start": 0, "duration": 24,
+              "visual_mode": "full_body_performance", "background_color": "#080d15",
+              "three_d_characters": {
+                "purpose": "review", "left_role": "educator", "right_role": "musician",
+                "performance_demo": True,
+                "performance_events": "assets/performance-events/builtin-sampled-violin-arrangement.json"
+              }
+            }],
+            "characters": []
+          }
+          with open(sys.argv[1], "w", encoding="utf-8") as target:
+            json.dump(project, target, indent=2)
+          PYFIXTURE
+          node autopilot/engine/animation2d/build.mjs --project "$fixture" --out-dir "$output" --allow-review-candidates
+          cd "$output"
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" lint
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" snapshot --at 0.2,0.8,1.6,3,6,9,12,15,18,21,23.5 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name 'frame-*.png' | wc -l)" -eq 11
+          destination="$GITHUB_WORKSPACE/autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/native-production-bridge"
+          mkdir -p "$destination"
+          cp "$snapshots_dir"/frame-*.png "$destination/"
+          cp motion-report.json "$destination/"
+          python3 - <<'PYREPORT'
+          import json
+          report=json.load(open("motion-report.json", encoding="utf-8"))
+          assert report["three_d_character_scene_count"] == 1
+          assert report["three_d_character_review_only_scene_count"] == 1
+          assert report["three_d_character_actor_count"] == 2
+          assert report["three_d_character_performance_note_count"] == 24
+          assert report["requires_non_publishable_review_export"] is True
+          print("Native 3D bridge: 2 actors, 24 system MIDI note events, review-only export guard verified.")
+          PYREPORT
+
+      - name: Render isolated two-actor technical fixture
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: ../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
+
+      - name: Upload isolated 3D render and snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-character-adapter-spike
+          path: |
+            autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/native-production-bridge/motion-report.json
+            autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+            autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.json
+            autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.md
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/video-state.json
+            autopilot/engine/animation2d/3d-character-spike/*.png
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

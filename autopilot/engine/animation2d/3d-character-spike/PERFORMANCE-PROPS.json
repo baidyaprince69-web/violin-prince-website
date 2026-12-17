@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "review_only": true,
+  "role_character_id": "ara.studio-violinist",
+  "status": "candidate",
+  "coordinate_system": "Ara character-local scene units; not calibrated physical metres",
+  "props": [
+    {
+      "id": "review.violin",
+      "label": "Violin",
+      "file": "assets/review-props/violin.glb",
+      "license": "CC0-1.0",
+      "license_evidence": "assets/VIOLIN-PROP-LICENSE.txt",
+      "attachment": {
+        "bone": "Spine2",
+        "position": [
+          0.25,
+          1.415,
+          0.23
+        ],
+        "rotation_euler_radians": [
+          0,
+          0,
+          -1.5707963268
+        ],
+        "uniform_scale": 0.335,
+        "purpose": "Upper-torso and shoulder/chin placement; left hand reaches the fingerboard"
+      },
+      "animation": "Static prop; follows the upper torso bone"
+    },
+    {
+      "id": "review.violin-bow",
+      "label": "Violin bow",
+      "file": "assets/review-props/bow.glb",
+      "license": "CC0-1.0",
+      "license_evidence": "assets/BOW-PROP-LICENSE.txt",
+      "attachment": {
+        "bone": "RightHand",
+        "origin": "Frog/grip centre",
+        "long_axis": "+X",
+        "world_rotation_z_radians": 0.05,
+        "purpose": "Independent prop held at the right-hand bow grip"
+      },
+      "animation": {
+        "mode": "Deterministic arm-target bow stroke",
+        "frequency_hz": 0.75,
+        "horizontal_stroke_amplitude": 0.12,
+        "phase_seekable": true
+      },
+      "metrics": {
+        "bytes": 14452,
+        "triangles": 140,
+        "meshes": 5,
+        "skins": 0,
+        "animations": 0,
+        "sha256": "771d5d108477945187920ebbcf26cb5cdc87d47772163016cbfe9b240a95b606"
+      }
+    }
+  ],
+  "hand_contact": {
+    "left_hand_bone": "LeftHand",
+    "left_hand_world_position_at_preview_time_zero": [
+      0.324,
+      1.406,
+      0.287
+    ],
+    "contact_region": "Fingerboard, closer to the body than the pegbox; note-specific fingers press from this hand position",
+    "right_hand_bone": "RightHand",
+    "right_hand_world_position_at_preview_time_zero": [
+      -0.239,
+      1.391,
+      0.321
+    ],
+    "visual_evidence": [
+      "assets/ARA-VIOLIN-PLAYING-POSE.jpg",
+      "assets/ARA-VIOLIN-PLAYING-MOTION.jpg",
+      "assets/ARA-MIDI-PERFORMANCE-ADAPTER-RENDER.jpg",
+      "assets/ARA-MIDI-FINGER-STATE-REVIEW.jpg"
+    ],
+    "right_hand_contact_region": "Bow frog/grip"
+  },
+  "limitations": [
+    "The musician remains a non-production Character Library candidate.",
+    "The full-phrase preview is driven by the system-generated 24-second sampled-violin MIDI arrangement.",
+    "Finger-chain articulation selects the mapped digit and relative string lane; exact physical fingertip-to-string contact has not been calibrated."
+  ],
+  "event_input": {
+    "schema_version": 1,
+    "example": "assets/performance-events/builtin-sampled-violin-arrangement.json",
+    "example_source": "existing_violin_sampler_builtin_24_second_note_sequence",
+    "pitch_mapping_module": "../../src/violin-fingering.mjs",
+    "timing": "measured beat_times when confidence >= 0.28; deterministic fallback otherwise",
+    "raw_midi_parser_included": true,
+    "test_visual_evidence": [
+      "assets/ARA-MIDI-PERFORMANCE-ADAPTER-RENDER.jpg",
+      "assets/ARA-MIDI-FINGER-STATE-REVIEW.jpg"
+    ],
+    "midi_formats_supported": [
+      0,
+      1
+    ],
+    "midi_importer": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
+    "cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs",
+    "midi_parser": "autopilot/engine/animation2d/src/midi-to-violin-events.mjs",
+    "midi_cli": "autopilot/engine/animation2d/tools/import-violin-midi.mjs",
+    "builtin_midi": "assets/performance-events/builtin-sampled-violin-arrangement.mid",
+    "builtin_midi_exporter": "autopilot/engine/animation2d/tools/export_builtin_violin_midi.py",
+    "builtin_phrase": {
+      "duration_seconds": 24,
+      "bpm": 80,
+      "beats": 32,
+      "note_events": 24,
+      "mapped_first_position_notes": 18,
+      "open_string_notes": 6,
+      "unsupported_first_position_notes": 0
+    }
+  }
+}

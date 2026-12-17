@@ -1,0 +1,55 @@
+{
+  "built_in_midi_arrangement": {
+    "bpm": 80,
+    "bytes": 267,
+    "duration_seconds": 24,
+    "format": 0,
+    "mapped_first_position_notes": 18,
+    "midi_file": "assets/performance-events/builtin-sampled-violin-arrangement.mid",
+    "note_event_count": 24,
+    "open_string_notes": 6,
+    "ppq": 480,
+    "sidecar": "assets/performance-events/builtin-sampled-violin-arrangement.json",
+    "tracks": 1
+  },
+  "character_id": "ara.studio-violinist",
+  "character_sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
+  "joint_count": 69,
+  "limitations": [
+    "This check verifies files, named bone references and review attachment metadata.",
+    "It does not certify physical fingertip-to-string contact or synchronisation against a real recording."
+  ],
+  "midi_event_fixture": {
+    "file": "assets/performance-events/first-position-demo.json",
+    "note_event_count": 6,
+    "source": "review-authored-test-fixture-not-a-recording"
+  },
+  "production_selectable": false,
+  "props": {
+    "review.violin": {
+      "animation_count": 0,
+      "attachment_bone": "Spine2",
+      "bytes": 1938668,
+      "file": "assets/review-props/violin.glb",
+      "mesh_count": 1,
+      "sha256": "46231ad1acbd8257f6fbf38e56219dfd836ebb267895d9f5f0f9179d1525267c",
+      "skin_count": 0
+    },
+    "review.violin-bow": {
+      "animation_count": 0,
+      "attachment_bone": "RightHand",
+      "bytes": 14452,
+      "file": "assets/review-props/bow.glb",
+      "mesh_count": 5,
+      "sha256": "771d5d108477945187920ebbcf26cb5cdc87d47772163016cbfe9b240a95b606",
+      "skin_count": 0
+    }
+  },
+  "required_attachment_bones": [
+    "LeftHand",
+    "RightHand",
+    "Spine2"
+  ],
+  "schema_version": 2,
+  "status": "review_props_and_attachment_manifest_valid"
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=1280, initial-scale=1" />
+    <title>Violin Prince — Isolated 3D Character Adapter Spike</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        width: 720px;
+        height: 1280px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      #root {
+        position: relative;
+        width: 720px;
+        height: 1280px;
+        overflow: hidden;
+        background: transparent;
+      }
+      #presenter-reference {
+        position: absolute;
+        inset: 0;
+        width: 720px;
+        height: 1280px;
+        object-fit: fill;
+        z-index: 0;
+      }
+      #presenter-reference[hidden] { display: none; }
+      #character-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: block;
+        width: 720px;
+        height: 1280px;
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="vp-3d-character-spike"
+      data-vp-3d-root="standalone-review"
+      data-vp3d-instance="standalone-review"
+      data-library-base="./"
+      data-start="0"
+      data-duration="4"
+      data-width="720"
+      data-height="1280"
+      data-no-timeline
+      data-instance-id="standalone-review"
+    >
+      <img id="presenter-reference" alt="" aria-hidden="true" hidden />
+      <canvas
+        id="character-canvas"
+        data-vp-3d-canvas
+        class="clip"
+        data-start="0"
+        data-duration="4"
+        data-track-index="1"
+      ></canvas>
+    </div>
+    <script type="module" src="./dist/render.js"></script>
+  </body>
+</html>

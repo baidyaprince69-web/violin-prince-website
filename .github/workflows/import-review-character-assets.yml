@@ -1,0 +1,92 @@
+name: Import verified character review assets
+
+on:
+  push:
+    branches:
+      - feat/quaternius-3d-character-spike
+    paths:
+      - ".github/workflows/import-review-character-assets.yml"
+      - "autopilot/engine/animation2d/3d-character-spike/assets/REMOTE-ASSET-IMPORT.json"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: review-character-asset-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-dispatch-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the review branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download and verify the pinned review assets
+        run: |
+          python3 autopilot/engine/animation2d/3d-character-spike/import_review_assets.py
+          python3 autopilot/engine/animation2d/3d-character-spike/import_review_assets.py --list
+
+      - name: Commit only verified assets to the same review branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(python3 autopilot/engine/animation2d/3d-character-spike/import_review_assets.py --list)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${files[@]}"
+          if git diff --cached --quiet; then
+            echo "All pinned review assets already match."
+            exit 0
+          fi
+          git commit -m "Add hash-verified Ara characters and performance props"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Dispatch full PR validation after the asset commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_REF_NAME: ${{ github.ref_name }}
+          GH_API_URL: ${{ github.api_url }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          repository = os.environ["GH_REPOSITORY"]
+          branch = os.environ["GH_REF_NAME"]
+          api = os.environ["GH_API_URL"].rstrip("/")
+          token = os.environ["GH_TOKEN"]
+          workflows = [
+              "autopilot-checks.yml",
+              "3d-character-spike.yml",
+              "presenter-rig-review.yml",
+          ]
+          for workflow in workflows:
+              url = f"{api}/repos/{repository}/actions/workflows/{workflow}/dispatches"
+              request = urllib.request.Request(
+                  url,
+                  data=json.dumps({"ref": branch}).encode("utf-8"),
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "Content-Type": "application/json",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      if response.status != 204:
+                          raise RuntimeError(f"{workflow}: unexpected dispatch HTTP {response.status}")
+                      print(f"Dispatched {workflow}")
+              except urllib.error.HTTPError as error:
+                  raise RuntimeError(f"{workflow}: dispatch failed with HTTP {error.code}") from error
+          PY

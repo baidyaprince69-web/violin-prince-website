@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "library_id": "violin-prince-supporting-characters-3d",
+  "performance_budget": {
+    "max_glb_bytes": 4194304,
+    "max_triangles_per_character": 55000,
+    "max_meshes_per_character": 12,
+    "max_joints_per_character": 96,
+    "max_skins_per_character": 12
+  },
+  "rig_profiles": {
+    "quaternius-supporting-v1": {
+      "pose_adapter": "supporting_pose_v1",
+      "required_bones": [
+        "spine_02",
+        "Head",
+        "upperarm_l",
+        "lowerarm_l",
+        "upperarm_r",
+        "lowerarm_r"
+      ],
+      "pose_bone_map": {
+        "spine_02": "spine_02",
+        "Head": "Head",
+        "upperarm_l": "upperarm_l",
+        "lowerarm_l": "lowerarm_l",
+        "upperarm_r": "upperarm_r",
+        "lowerarm_r": "lowerarm_r"
+      }
+    },
+    "mint-evonx-humanoid-24-v1": {
+      "pose_adapter": "embedded_clips_only_v1",
+      "required_bones": [],
+      "pose_bone_map": {}
+    },
+    "mint-evonx-violin-bow-v1": {
+      "pose_adapter": "violin_bow_v1",
+      "required_bones": [
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "Chest"
+      ],
+      "pose_bone_map": {
+        "bow_upper_arm": "RightUpperArm",
+        "bow_lower_arm": "RightLowerArm",
+        "bow_hand": "RightHand",
+        "support_upper_arm": "LeftUpperArm",
+        "support_lower_arm": "LeftLowerArm",
+        "support_hand": "LeftHand",
+        "chest": "Chest"
+      }
+    },
+    "ara-mixamo-embedded-v1": {
+      "pose_adapter": "embedded_clips_only_v1",
+      "required_bones": [],
+      "pose_bone_map": {}
+    }
+  },
+  "preview_fixture_ids": [
+    "quaternius.superhero-male.fixture"
+  ],
+  "characters": [
+    {
+      "id": "quaternius.superhero-male.fixture",
+      "label": "Quaternius Standard Male — Technical Fixture",
+      "role": "fixture",
+      "status": "technical_fixture",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/quaternius-superhero-male.glb",
+      "rig_profile_id": "quaternius-supporting-v1",
+      "tags": [
+        "humanoid",
+        "skinned-mesh",
+        "technical-fixture"
+      ],
+      "metrics": {
+        "bytes": 741320,
+        "meshes": 3,
+        "materials": 1,
+        "skins": 1,
+        "joints": 65,
+        "triangles": 14318
+      },
+      "source": {
+        "creator": "Quaternius",
+        "pack": "Universal Base Characters — Standard",
+        "url": "https://quaternius.itch.io/universal-base-characters",
+        "file": "Superhero_Male_FullBody",
+        "git_blob_sha1": "b3fd79533fdb9fcedd077744f7e120920eb6cc97",
+        "sha256": "d6f3b64cab629f6ddca9ba063811aeffd3663a8a4e49ade47cd9505dc2bbd70f"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/QUATERNIUS-LICENSE.txt"
+      }
+    },
+    {
+      "id": "mint.scientist.lab-coat",
+      "label": "Mint Scientist in Lab Coat — Rigged Review Candidate",
+      "role": "scientist",
+      "status": "retired",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-scientist.glb",
+      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "tags": [
+        "scientist",
+        "lab-coat",
+        "laboratory",
+        "flask",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Wave",
+          "loop": false
+        }
+      },
+      "metrics": {
+        "bytes": 2116620,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 19470
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "Scientist in Lab Coat",
+        "file": "Scientist in Lab Coat",
+        "url": "https://mint.gg/free-3d-models/scientist-in-lab-coat",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "46e8423b6c904917c2d1649bdae865ff7c78dbf8",
+        "sha256": "b7d044664794ebade9b2fc0a825c20f4219b3a64a88685778b0e6255df7d1d33"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
+      }
+    },
+    {
+      "id": "mint.educator.school-teacher",
+      "label": "Mint School Teacher — Rigged Review Candidate",
+      "role": "educator",
+      "status": "retired",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-educator.glb",
+      "rig_profile_id": "mint-evonx-humanoid-24-v1",
+      "tags": [
+        "educator",
+        "teacher",
+        "school",
+        "book",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Wave",
+          "loop": false
+        }
+      },
+      "metrics": {
+        "bytes": 2008912,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 19684
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "School Teacher Character",
+        "file": "School Teacher Character",
+        "url": "https://mint.gg/free-3d-models/school-teacher-character",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "58a5ae07c1ff157d727e631d3fac668b14318d44",
+        "sha256": "40a37512d45592a369055cc3d217a49d766197e4ef9d2aab91cab28efc968cd8"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
+      }
+    },
+    {
+      "id": "mint.musician.violinist",
+      "label": "Mint Violinist — Rigged Review Candidate",
+      "role": "musician",
+      "status": "retired",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/mint-musician.glb",
+      "rig_profile_id": "mint-evonx-violin-bow-v1",
+      "tags": [
+        "musician",
+        "violinist",
+        "violin",
+        "bow",
+        "humanoid",
+        "skinned-mesh",
+        "mint"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Idle",
+          "loop": true
+        }
+      },
+      "metrics": {
+        "bytes": 1725740,
+        "meshes": 1,
+        "materials": 1,
+        "skins": 1,
+        "joints": 24,
+        "triangles": 18950
+      },
+      "source": {
+        "creator": "Mint (original model), rigged with EvonX",
+        "pack": "Violinist Character",
+        "file": "Violinist Character",
+        "url": "https://mint.gg/free-3d-models/violinist-character",
+        "rigging_tool": "EvonX Free Auto Rigger",
+        "rigging_tool_url": "https://evonx.ai/tools/auto-rigger",
+        "git_blob_sha1": "e6486851aaa23e2963e24e5a5c4a361c2770d393",
+        "sha256": "e7a5808ea6bc82decb7ddaddf22acac9ca8d85f4a2db98179ef58b1182e6e677"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "prop_rig_review": {
+        "status": "not_verified",
+        "report": "PROP-RIG-ASSESSMENT.md",
+        "reason_code": "FUSED_MESH_NO_SEPARATE_PROP_ATTACHMENTS"
+      },
+      "hand_review": {
+        "status": "rejected",
+        "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
+      }
+    },
+    {
+      "id": "ara.adult-educator",
+      "label": "Ara Adult Educator — Role Review Candidate",
+      "role": "educator",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/ara-adult-educator.glb",
+      "rig_profile_id": "ara-mixamo-embedded-v1",
+      "tags": [
+        "educator",
+        "teacher",
+        "adult",
+        "classroom",
+        "explaining",
+        "humanoid",
+        "skinned-mesh",
+        "ara"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Talk with gestures",
+          "loop": true
+        }
+      },
+      "available_clips": [
+        "Idle",
+        "Talk with gestures",
+        "Point at the board"
+      ],
+      "metrics": {
+        "bytes": 2919012,
+        "meshes": 1,
+        "materials": 18,
+        "skins": 1,
+        "joints": 69,
+        "triangles": 52350
+      },
+      "source": {
+        "creator": "Ara 3D Gen (CLI 0.30.0)",
+        "pack": "Original role-specific Ara character export",
+        "file": "adult-educator.ara-character.json",
+        "recipe": "assets/recipes/adult-educator.ara-character.json",
+        "url": "https://github.com/olatunde85/3d-gen",
+        "git_blob_sha1": "b23a766cb4ce1ffc9ce55a1a2c6b1c242379ee36",
+        "sha256": "996945a9d1b68437911fe660ecdb2b92ff17fced062b7ee324dbf3c2188e1d10",
+        "rig": "65-bone Mixamo-compatible game rig with finger chains and facial bones"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/ARA-3D-GEN-LICENSE.txt"
+      },
+      "review_evidence": "assets/ARA-ROLE-HAND-REVIEW.jpg"
+    },
+    {
+      "id": "ara.studio-violinist",
+      "label": "Ara Studio Violinist — Role Review Candidate",
+      "role": "musician",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/ara-studio-violinist.glb",
+      "rig_profile_id": "ara-mixamo-embedded-v1",
+      "tags": [
+        "musician",
+        "violinist",
+        "violin",
+        "studio",
+        "explaining",
+        "humanoid",
+        "skinned-mesh",
+        "ara"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Talk with gestures",
+          "loop": true
+        }
+      },
+      "available_clips": [
+        "Idle",
+        "Talk with gestures"
+      ],
+      "metrics": {
+        "bytes": 1978868,
+        "meshes": 1,
+        "materials": 17,
+        "skins": 1,
+        "joints": 69,
+        "triangles": 34082
+      },
+      "source": {
+        "creator": "Ara 3D Gen (CLI 0.30.0)",
+        "pack": "Original role-specific Ara character export",
+        "file": "studio-violinist.ara-character.json",
+        "recipe": "assets/recipes/studio-violinist.ara-character.json",
+        "url": "https://github.com/olatunde85/3d-gen",
+        "git_blob_sha1": "5461da789280af6cebdbdf61ca6f818f1cf7c699",
+        "sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
+        "rig": "65-bone Mixamo-compatible game rig with finger chains and facial bones"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/ARA-3D-GEN-LICENSE.txt"
+      },
+      "review_evidence": "assets/ARA-ROLE-HAND-REVIEW.jpg",
+      "performance_profile": "violin_performance_preview_v1",
+      "performance_props_manifest": "PERFORMANCE-PROPS.json"
+    }
+  ],
+  "review_candidate_ids": [
+    "ara.adult-educator",
+    "ara.studio-violinist"
+  ]
+}

@@ -1,0 +1,8 @@
+/dist/
+.hyperframes/
+*.mp4
+*.png
+/snapshots/
+/layout.json
+/asset-tools/node_modules/
+/asset-tools/*.glb

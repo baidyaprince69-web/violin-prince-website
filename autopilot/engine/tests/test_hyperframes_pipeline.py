@@ -18,6 +18,24 @@ import hyperframes_pipeline as pipeline  # noqa: E402
 
 
 class HyperFramesProjectPathTests(unittest.TestCase):
+    def test_public_renderer_rejects_review_only_3d_character_candidates(self):
+        report = {
+            "status": "passed",
+            "three_d_character_scene_count": 1,
+            "three_d_character_review_only_scene_count": 1,
+            "requires_non_publishable_review_export": True,
+        }
+        with self.assertRaisesRegex(pipeline.HyperFramesRenderError, "review-only 3D Character Library"):
+            pipeline._reject_review_only_3d_report(report, context="Scheduled publisher")
+
+    def test_public_renderer_allows_only_reports_without_review_only_3d_candidates(self):
+        pipeline._reject_review_only_3d_report({
+            "status": "passed",
+            "three_d_character_scene_count": 1,
+            "three_d_character_review_only_scene_count": 0,
+            "requires_non_publishable_review_export": False,
+        }, context="Scheduled publisher")
+
     def test_production_renderer_assigns_project_dir_before_use(self):
         source = inspect.getsource(pipeline.render_daily_plan)
         function = next(

@@ -15,6 +15,16 @@ class HyperFramesRenderError(RuntimeError):
     """Raised when Motion/HyperFrames rendering or verification fails."""
 
 
+def _reject_review_only_3d_report(report: dict[str, Any], *, context: str) -> None:
+    """Never let review-only 3D Character Library assets reach a publisher render."""
+    review_count = int(report.get("three_d_character_review_only_scene_count") or 0)
+    if report.get("requires_non_publishable_review_export") is True or review_count > 0:
+        raise HyperFramesRenderError(
+            f"{context} contains review-only 3D Character Library candidates; "
+            "non-publishable previews cannot enter scheduled or public rendering."
+        )
+
+
 def _validate_scene_motion_report(scene: dict[str, Any], report: dict[str, Any]) -> None:
     """Reject static substitutes when the scene plan explicitly requests motion graphics."""
     if not isinstance(report, dict) or report.get("status") != "passed":
@@ -279,6 +289,7 @@ def render_master_director_video(
         raise HyperFramesRenderError("Master Director Motion report is unreadable.") from exc
     if motion_report.get("status") != "passed":
         raise HyperFramesRenderError("Master Director Motion build did not pass its animation checks.")
+    _reject_review_only_3d_report(motion_report, context="Master Director export")
 
     _run([str(hyperframes_cli), "lint"], cwd=root, timeout=180)
     visual_only = root / "director-visual-only.mp4"
@@ -682,6 +693,9 @@ def render_daily_plan(
             raise HyperFramesRenderError(
                 f"Motion builder emitted an unreadable scene report for {scene_id}."
             ) from exc
+        _reject_review_only_3d_report(
+            scene_motion_report, context=f"Scene {scene_id} export"
+        )
         _validate_scene_motion_report(scene, scene_motion_report)
         cached_motion_report.write_text(
             json.dumps(scene_motion_report, ensure_ascii=False, indent=2) + "\n",

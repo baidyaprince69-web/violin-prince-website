@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "hyperframes": "0.9.58",
-    "motion": "14.14.0"
+    "motion": "14.14.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
