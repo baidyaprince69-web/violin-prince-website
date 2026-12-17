@@ -37,6 +37,26 @@ The source model exports are all one mesh and one skin; the scientist and jazz s
 
 Each exported sample had a named `LeftHand` and `RightHand`, with four bones for each of the five digits on each hand: thumb, index, middle, ring and pinky. This gives 40 digit joints per character. All 30 deforming segments (three per digit, ten digits) had direct skin-weight coverage; the remaining terminal joint per digit acts as a tip joint and was not directly vertex-weighted. The inspected animation set contained channels targeting all 40 digit joints. This is structural evidence only; it does not certify every clip independently.
 
+### Skin-preserving optimization experiment
+
+The new isolated `asset-tools/optimize-humanoid-glb.mjs` utility was run on all three low-detail exports. It compressed the embedded images to WebP, quantized positions/normals/UVs/skin weights and, for the educator and musician proxies, applied constrained Meshopt simplification. It preserved every embedded animation clip and the full 69–70-joint skeleton. None of these generated files has been copied into this repository.
+
+| Sample | Source size / triangles | Optimized size / triangles | Joints | Result against 4 MiB / 40k |
+|---|---:|---:|---:|---|
+| Scientist | 6,857,072 B / 39,408 | 3,930,436 B / 39,408 | 69 | Within both budgets; no triangle reduction needed |
+| Educator proxy | 6,413,268 B / 43,156 | 2,590,988 B / 38,726 | 70 | Within both budgets after 10% target simplification |
+| Musician proxy | 6,414,676 B / 54,746 | 2,565,920 B / 39,308 | 69 | Within both budgets after 28% target simplification |
+
+Post-optimization GLB checks confirmed 40 named finger joints per character and all 40 targeted by every retained embedded clip. The weights in all decoded vertex rows remained normalized (minimum and maximum sum both 1.0; zero rows outside tolerance). All six scientist clips, all six educator-proxy clips and all four musician-proxy clips remained present with their original names and channel counts.
+
+SHA-256 pins for these temporary test outputs:
+
+- Scientist: `e44580fec024cf3a4261865d0339c2913100c579ed7bbdbdd46673561e0b707b`
+- Educator proxy: `cffd1871574f21a2ca5459abeef8fd754d6b97867c112fda00e881ccbcbfaad3`
+- Musician proxy: `36b6a0758bf9666e457c92f8252d5f5acaef9086007b3199390fbb03cc1be88a`
+
+Actual post-optimization hand renders are collected in [`assets/ARA-OPTIMIZED-HAND-REVIEW.jpg`](assets/ARA-OPTIMIZED-HAND-REVIEW.jpg). This experiment demonstrates that the file/triangle limits are reachable without discarding finger tracks, but it does not replace visual review: the scientist's sampled poses remain promising; the educator proxy's writing/gripping pose is visibly blocky and intersects the marker/board; the jazz singer's open gestures retain separate digits but it is not a violinist and no instrument grip was evaluated. The educator proxy must be rebuilt or use a safer non-prop gesture; none of the three is promoted.
+
 ### Direct visual inspection
 
 Actual Three.js renders of the exported GLBs were inspected at 1200×1000, with close-up crops of both hands. The six inspected crops are collected in [`assets/ARA-HAND-REVIEW.jpg`](assets/ARA-HAND-REVIEW.jpg):
@@ -47,7 +67,7 @@ Actual Three.js renders of the exported GLBs were inspected at 1200×1000, with 
 - **Musician proxy (Jazz Singer):** both hands in `Talk with gestures` at 1.8 seconds. Open-hand gestures have separated fingers and plausible hand silhouettes. This is not a violinist and no violin/bow grip was tested.
 - **Educator proxy (Corporate High-Flier):** left and right hands in `Write on the board` at 1.8 seconds. The left hand forms a marker-like grip; the right hand makes a curled pointing gesture. Finger separation remains visible. The model is a corporate-suit professional, not a final school educator design.
 
-The close-up result is materially better than the Mint/EvonX candidates, but the samples still require creator review in the actual portrait composition and final selected poses.
+The close-up result is materially better than the Mint/EvonX candidates. The reusable optimizer proves the size/triangle budgets are achievable while keeping finger tracks, but the educator prop pose failed visual review after simplification. All samples still require creator review in the actual portrait composition and final selected poses.
 
 ## New mandatory production admission rule
 
@@ -69,6 +89,10 @@ Allowed hand-review statuses are `pending`, `approved` and `rejected`. The produ
 3. `hand_review.status` is `approved` with a non-empty evidence reference.
 
 A rig with finger joints, a high vertex-weight count, or a passing CI run is not a substitute for direct visual inspection. Review must include palms, all five digits, thumb separation, wrist connection and deformations across at least two useful poses per hand. Instrument roles need an additional prop-grip/contact review.
+
+## Source and animation-rights caution
+
+The repository identifies its MakeHuman-derived character data as CC0 1.0 and its source code as MIT. Its animation documentation separately identifies some motion-capture clips as derived from the CMU Graphics Lab database; the source licence says those data may be used commercially but may not be resold directly, even in converted form. Do not assume every embedded clip has the same licence as the character mesh. Before redistributing a final GLB or building a commercial asset pack, record clip-by-clip provenance for the exact exported actions.
 
 ## Next technical work before candidate admission
 

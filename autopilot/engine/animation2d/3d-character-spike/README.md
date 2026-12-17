@@ -53,7 +53,7 @@ python3 prepare_layout.py  # restore the technical-fixture layout
 
 The CI artifact preserves these historical comparison portrait snapshots under `.hyperframes/artifacts/role-candidate-previews/`.
 
-The first Ara source hand close-ups are documented separately in [`HAND-QUALITY-REVIEW.md`](HAND-QUALITY-REVIEW.md) and `assets/ARA-HAND-REVIEW.jpg`; they are preliminary source assessment renders, not accepted role assets.
+The first Ara source hand close-ups are documented separately in [`HAND-QUALITY-REVIEW.md`](HAND-QUALITY-REVIEW.md) and `assets/ARA-HAND-REVIEW.jpg`; the post-optimization poses are shown in `assets/ARA-OPTIMIZED-HAND-REVIEW.jpg`. They are preliminary source assessments, not accepted role assets.
 
 ## Build and run
 
@@ -98,3 +98,6 @@ For models with embedded clips, the adapter uses one Three.js `AnimationMixer` p
 ## Not yet complete
 
 This does **not** complete external Character Library integration. The three Mint/EvonX assets are historical hand-rejected comparison samples, not production-approved characters. Ara 3D Gen is being evaluated as a stronger replacement source; its first samples still need role-specific designs and performance optimization. Role-based candidate selection drives only the isolated review layout; the production picker and production scene renderer remain unchanged. Generic 3D speaking/facial-expression clips are not yet available on these assets; the Violin Prince presenter’s existing speaking system remains separate. The object library, presenter rig and publishing systems are unchanged. No dedicated violin-performance animation is required for general character-library completion. See `CHARACTER-LIBRARY-SOURCES.md` for source evaluation and admission criteria, and `HAND-QUALITY-REVIEW.md` for the direct hand review and mandatory hand-anatomy promotion gate.
+
+
+The separate `asset-tools/optimize-humanoid-glb.mjs` path is designed for Ara-style hand-rigged characters: unlike the facial optimizer above, it preserves every embedded clip and requires all 40 named finger joints to remain animated. It checks normalized skin weights, morph-target counts, joint names and the full 4 MiB / 40k / mesh / skin / joint budget. See `asset-tools/README.md` for its command and safeguards.

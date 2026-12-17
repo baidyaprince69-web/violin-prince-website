@@ -75,4 +75,9 @@ Ara 3D Gen is the next source to investigate because its model topology, finger 
 - Actual Three.js hand close-ups were inspected on both sides for scientist talk gestures, both jazz-singer talk gestures, and educator-proxy write/point gestures. The tested poses showed visible palms, individually separated fingers and distinct thumbs without obvious fused digits. This is a preliminary pose review, not full hand QA or creator approval.
 - Role mismatch remains: the jazz-singer model is not a violinist, and the corporate high-flier is not a teacher. Instrument grip/contact has not been tested.
 - Low-detail GLBs remained above the file budget (6.4–6.9 MB). Low-detail triangle counts were 39,408 (scientist), 54,746 (jazz singer) and 43,156 (corporate high-flier). No generated file has been copied to this repository.
-- See `HAND-QUALITY-REVIEW.md` for all measured export sizes, rig coverage, visual review and admission requirements.
+- See `HAND-QUALITY-REVIEW.md` for all measured raw and optimized sizes, rig coverage, post-optimization hand renders, animation-rights caution and admission requirements.
+
+
+## Skin-preserving optimization experiment
+
+The reusable optimizer measured 3.93 MB / 39,408 triangles for the scientist, 2.59 MB / 38,726 triangles for the educator proxy and 2.57 MB / 39,308 triangles for the musician proxy. All retained their embedded clips, 40 named finger joints with animation tracks, and normalized skin weights. The geometry reductions were model-specific (0%, 10% and 28% target reduction respectively). The educator-proxy writing/grip pose became visibly blocky and intersects the writing prop after simplification, so a file-budget pass does not count as hand approval. These optimized GLBs are not committed or registered. See `HAND-QUALITY-REVIEW.md` and `assets/ARA-OPTIMIZED-HAND-REVIEW.jpg`.

@@ -22,3 +22,12 @@ Requires Node.js 22 or newer. The direct dependencies are pinned in `package.jso
 - Fails closed above 4 MiB, 40,000 triangles, 12 mesh parts, 12 skin bindings or 96 unique joint nodes.
 
 The checked sample reduced from 17,486,000 bytes to 2,248,552 bytes, 62,609 to 32,457 triangles, with 11 skinned mesh parts, 11 skin bindings sharing 53 unique joints, 67 morph target names per mesh and the two approved neutral clips. The sample was a generic person, not a reviewed role character; it is deliberately not part of the Character Library manifest.
+
+
+## General finger-rigged humanoid optimizer
+
+Use `npm run optimize-humanoid -- input.glb output.glb [simplify-ratio]` for a single-skin humanoid GLB with named five-finger chains and embedded finger-animation tracks. The optional ratio is from 0.5 to 1.0; use `1` for texture compression/quantization only, and lower values only after comparing the rendered hand poses.
+
+This path preserves every embedded animation clip, all named skeleton joints and all morph-target counts. It verifies both hands' 40 named finger joints, that at least 30 finger joints deform the mesh, every retained clip targets all 40 finger joints, and all decoded vertex skin-weight rows remain normalized. It then enforces the Character Library's 4 MiB, 40,000-triangle, 12-mesh, 12-skin and 96-joint limits. It fails closed instead of dropping clips or silently accepting degraded rig data.
+
+The optimizer is a development-time preparation tool, not part of the production renderer. Its output still needs actual front/side, portrait-composite and animated hand review; a numerical budget pass is not visual approval.

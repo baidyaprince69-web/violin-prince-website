@@ -2,8 +2,13 @@
   "name": "violin-prince-character-asset-optimizer",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "scripts": { "optimize": "node optimize-glb.mjs" },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "optimize": "node optimize-glb.mjs",
+    "optimize-humanoid": "node optimize-humanoid-glb.mjs"
+  },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",

@@ -38,8 +38,21 @@ jobs:
 
       - name: Validate isolated GLB preparation tool
         run: |
-          node --check autopilot/engine/animation2d/3d-character-spike/asset-tools/optimize-glb.mjs
-          npm --prefix autopilot/engine/animation2d/3d-character-spike/asset-tools ls --depth=0
+          TOOLS="autopilot/engine/animation2d/3d-character-spike/asset-tools"
+          node --check "$TOOLS/optimize-glb.mjs"
+          node --check "$TOOLS/optimize-humanoid-glb.mjs"
+          npm --prefix "$TOOLS" ls --depth=0
+          if node "$TOOLS/optimize-humanoid-glb.mjs" /tmp/not-a-model.glb /tmp/not-created.glb 1.5 2>"$RUNNER_TEMP/humanoid-invalid-ratio.log"; then
+            echo "Humanoid optimizer unexpectedly accepted an invalid simplify ratio." >&2
+            exit 1
+          fi
+          grep -F "Simplify ratio must be a number from 0.5 to 1.0" "$RUNNER_TEMP/humanoid-invalid-ratio.log"
+          if node "$TOOLS/optimize-humanoid-glb.mjs" "$TOOLS/../assets/quaternius-superhero-male.glb" /tmp/not-created.glb 1 2>"$RUNNER_TEMP/humanoid-no-fingers.log"; then
+            echo "Humanoid optimizer unexpectedly accepted a model without finger chains." >&2
+            exit 1
+          fi
+          grep -F "found 0/40 named finger joints" "$RUNNER_TEMP/humanoid-no-fingers.log"
+          test ! -f /tmp/not-created.glb
 
       - name: Audit violin bow and violin prop readiness
         working-directory: autopilot/engine/animation2d/3d-character-spike
