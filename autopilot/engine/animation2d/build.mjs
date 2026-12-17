@@ -3,7 +3,7 @@ import { resolve, dirname, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { build as bundle } from "esbuild";
-import { compileMotionTracks } from "./src/motion-build.mjs";
+import { compileMotionTracks, maxMeasuredBowGripAttachmentErrorPx } from "./src/motion-build.mjs";
 import { gestureKeyframes } from "./src/contract.mjs";
 import { fitCharacterToCanvas } from "./src/character-layout.mjs";
 import { fingeringRolesForPerformanceCharacter } from "./src/full-body-performance-contract.mjs";
@@ -1368,8 +1368,7 @@ const motionReport = {
   presenter_bow_attached_transform_track_count: motionSceneReports.reduce(
     (sum, scene) => sum + scene.presenter_bow_attached_transform_track_count, 0),
   bow_attached_tip_travel_range_px: Math.max(0, ...motionSceneReports.map(scene => scene.bow_attached_tip_travel_range_px)),
-  bow_grip_attachment_error_max_px: Math.max(0, ...motionSceneReports.map(scene =>
-    Number(scene.bow_grip_attachment_error_max_px ?? 999))),
+  bow_grip_attachment_error_max_px: maxMeasuredBowGripAttachmentErrorPx(motionSceneReports),
   presenter_bow_translation_track_count: motionSceneReports.reduce(
     (sum, scene) => sum + scene.presenter_bow_translation_track_count, 0),
   presenter_fingering_map_status: motionSceneReports.some(scene => scene.presenter_fingering_summary?.status === "manual_review_required")
