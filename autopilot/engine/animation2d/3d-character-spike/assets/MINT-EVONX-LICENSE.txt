@@ -1,0 +1,25 @@
+Role-specific character candidate provenance and licence evidence
+Retrieved and prepared: 2026-12-17
+
+Original model sources (Mint):
+- Scientist in Lab Coat: https://mint.gg/free-3d-models/scientist-in-lab-coat
+- School Teacher Character: https://mint.gg/free-3d-models/school-teacher-character
+- Violinist Character: https://mint.gg/free-3d-models/violinist-character
+
+Mint identifies each source model as CC0 1.0 Universal. The original
+models were static meshes. The GLBs in this directory are the
+corresponding candidate exports after humanoid auto-rigging.
+
+Rigging and embedded animation source:
+- EvonX Free Auto Rigger: https://evonx.ai/tools/auto-rigger
+EvonX's published FAQ states that its built-in animations are CC0
+and that users may use their rigged model commercially. The current
+exports contain the embedded clips Idle, Walk, Wave, Dance and Victory.
+The GLB files and their SHA-256 values are pinned in
+character-library.json and verified by the repository tests.
+
+Scope:
+These files are review candidates only. They are not production
+selectable. They contain no facial morph targets or integrated
+lip-sync. The generic Wave clip is not a violin-playing animation.
+See CHARACTER-LIBRARY-SOURCES.md for the visual and rig review notes.
