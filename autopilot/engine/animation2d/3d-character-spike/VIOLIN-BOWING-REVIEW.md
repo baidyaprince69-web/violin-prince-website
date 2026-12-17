@@ -58,3 +58,13 @@ not_verified. Promotion to reviewed/production status is blocked until
 separate prop geometry or audited prop vertex groups, reliable hand
 attachment, and rendered contact across the bow cycle are verified. See
 PROP-RIG-ASSESSMENT.md and PROP-RIG-ASSESSMENT.json for measurements.
+
+
+## Alternative route under evaluation
+
+The separate-prop Polyfork Seated String Player and the Mocai Playing Violin
+capture are documented in MOTION-SOURCE-RESEARCH.md. The Polyfork character's
+Mixamo-named rig and hand-parented prop groups could provide a better attachment
+base; the Mocai Mixamo export could provide the playing motion. Neither is
+integrated yet. The Mixamo animation file must be inspected and retargeted, and
+bow-to-string contact must be verified in the actual render before promotion.
