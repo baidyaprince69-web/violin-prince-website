@@ -6,7 +6,7 @@
     {
       "production_date": "2026-12-18",
       "slot_id": "music-secrets",
-      "slot_status": "ready",
+      "slot_status": "blocked",
       "story_type": "violin_physics",
       "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
       "title": "The Violin's Hidden Soundpost",
@@ -762,12 +762,13 @@
           "topic": "How friction holds the violin soundpost between the plates and allows small adjustments",
           "narration_script": "Why does a violin hide a wooden soundpost? A typical soundpost is a cylinder of spruce, carefully fitted between plates. Friction keeps the soundpost in place. That allows small adjustments to its position and tightness."
         }
-      }
+      },
+      "blocked_reason": "Previously ready plan repeats a topic researched in an earlier production batch: How friction holds the violin soundpost between the plates and allows small adjustments. Regenerate this slot with a distinct topic before production."
     },
     {
       "production_date": "2026-12-18",
       "slot_id": "production-tech",
-      "slot_status": "ready",
+      "slot_status": "blocked",
       "story_type": "music_technology",
       "topic": "How digital audio sampling sets the highest frequency a recording can represent",
       "title": "How Digital Audio Captures Sound",
@@ -1514,12 +1515,13 @@
           "topic": "How digital audio sampling sets the highest frequency a recording can represent",
           "narration_script": "How does sampling rate limit recorded frequencies? Sampling turns a continuous waveform into digital samples. The sampling rate must be at least twice the highest frequency. This important rule is called the Nyquist sampling theorem."
         }
-      }
+      },
+      "blocked_reason": "Previously ready plan repeats a topic researched in an earlier production batch: How digital audio sampling sets the highest frequency a recording can represent. Regenerate this slot with a distinct topic before production."
     },
     {
       "production_date": "2026-12-18",
       "slot_id": "melody-stories",
-      "slot_status": "ready",
+      "slot_status": "blocked",
       "story_type": "melody_and_composition",
       "topic": "How melodic motion moves between repeated, stepwise, and skipped pitches",
       "title": "The Three Ways a Melody Moves",
@@ -2269,7 +2271,8 @@
           "topic": "How melodic motion moves between repeated, stepwise, and skipped pitches",
           "narration_script": "How does a melody move between pitches? A pitch may repeat the one before it. Stepwise motion may move in either ascending or descending directions. Skipping larger intervals is called disjunct motion in music theory."
         }
-      }
+      },
+      "blocked_reason": "Previously ready plan repeats a topic researched in an earlier production batch: How melodic motion moves between repeated, stepwise, and skipped pitches. Regenerate this slot with a distinct topic before production."
     },
     {
       "production_date": "2026-12-18",
