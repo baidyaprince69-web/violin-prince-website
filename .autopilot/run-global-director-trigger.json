@@ -2,10 +2,10 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-15-after-pr247",
-  "production_date": "2026-12-15",
+  "request_id": "daily-batch-2026-12-18-fix-topic-recency-pr273",
+  "production_date": "2026-12-18",
   "requested_by": "creator",
-  "source": "Creator NEXT recovery after merged PR #247",
-  "attempt": 2,
-  "retry_reason": "Retry only blocked December 15 slots after PR #247 corrected the two exact evidence quotations that failed the 28-character source-evidence minimum. For MIDI use the exact University of Oregon excerpt '127 possible key velocities (0 velocity is a special case)'; for cadences use the exact University of Puget Sound excerpt 'the music continues. We will'. Keep per-quote minimum 28 characters, total evidence quotations <=25 words, narration exactly 35 words in four sentences with 5-12 words per body sentence, and preserve direct publisher checks, exact source substrings, unique-topic filtering, all character/animation approvals and production gates. Revalidate retained Music Secrets plan instead of replacing it unless invalid. Keep Real Performance creator-recording-only and blocked in the absence of the private creator PCM recording. Preparation only: no rendering, upload or publication."
+  "source": "Creator requested scheduling and production continuation after PR #273 repeat-topic recency fix",
+  "attempt": 3,
+  "retry_reason": "Regenerate only slots invalidated because their ready topics repeat an earlier production batch. Use the latest dated batch history and all researched/published topic history; keep strict no-repeat checks. Preserve compatible plans. Require verified source evidence, exact quote substrings, 35-word four-sentence own-voice narration, unique topic selection, and a valid Master Director plan. Keep Real Performance creator-recording-only and blocked without the private creator PCM WAV. Batch preparation only: no rendering, upload or publication."
 }
