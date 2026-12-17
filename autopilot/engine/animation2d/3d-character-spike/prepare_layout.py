@@ -121,12 +121,10 @@ def main() -> None:
     for index, placement in enumerate(placed["placements"]):
         character_id = requested_ids[index]
         character = characters[character_id]
-        if args.candidate_id:
-            gesture = "listening" if index == 0 else "explaining"
-        elif character.get("role") == "musician":
-            gesture = "bowing"
-        else:
-            gesture = "listening" if index == 0 else "explaining"
+        # General-purpose supporting characters use the same neutral/listening
+        # and explanatory behaviors. A musician is not forced into a performance
+        # animation; bowing is reserved for an explicitly authored performance shot.
+        gesture = "listening" if index == 0 else "explaining"
         actors.append({
             "id": placement["asset_id"],
             "character_id": character_id,

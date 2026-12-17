@@ -75,6 +75,9 @@ class CharacterLibraryPickerTests(unittest.TestCase):
         layout = json.loads((SPIKE / "layout.json").read_text(encoding="utf-8"))
         self.assertEqual([actor["character_id"] for actor in layout["actors"]], ["mint.scientist.lab-coat", "mint.educator.school-teacher"])
         self.assertTrue(layout["review_candidate"])
+        subprocess.run([sys.executable, str(SPIKE / "prepare_layout.py"), "--candidate-role", "musician"], cwd=SPIKE, check=True, capture_output=True, text=True)
+        musician_layout = json.loads((SPIKE / "layout.json").read_text(encoding="utf-8"))
+        self.assertEqual([actor["gesture"] for actor in musician_layout["actors"]], ["listening", "explaining"])
         subprocess.run([sys.executable, str(SPIKE / "prepare_layout.py")], cwd=SPIKE, check=True, capture_output=True, text=True)
 
 
