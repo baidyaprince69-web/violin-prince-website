@@ -839,6 +839,7 @@ def _director_for_plan(
         "target_duration_seconds": verified_plan.get("target_duration_seconds"),
         "slot_id": slot_id,
         "content_category": SLOT_CATALOG[slot_id],
+        "rendering_intent": "scheduled_public_production",
     }
     try:
         director = generate_director_plan(source_context)

@@ -214,6 +214,7 @@ def render_preview(
         output_video=output_dir / "master-director-preview.mp4",
         layer_assets=None,
         rig_bundle_dir=rig_bundle_dir,
+        allow_review_candidates=True,
     )
     motion = report.get("motion_report") or {}
     expected_shots = len(plan["storyboard"]["shots"])

@@ -139,6 +139,41 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertEqual(validate_director_plan(plan), [])
         self.assertIs(require_valid_director_plan(plan), plan)
 
+    def test_optional_supporting_character_scene_accepts_the_current_review_roles(self):
+        plan = valid_director_plan()
+        plan["storyboard"]["shots"][0]["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "listening",
+            "reason": "A quiet supporting pair gives the hook a second point of attention.",
+        }
+        self.assertEqual(validate_director_plan(plan), [])
+
+        plan["storyboard"]["shots"][1]["supporting_character_scene"] = {
+            "left_role": "teacher",
+            "right_role": "musician",
+            "musician_action": "violin_performance",
+            "reason": "A teacher synonym must not bypass the current exact review-role contract.",
+        }
+        self.assertTrue(any(
+            "left_role must be educator" in issue
+            for issue in validate_director_plan(plan)
+        ))
+
+    def test_supporting_character_scene_is_optional_and_invalid_actions_are_rejected(self):
+        plan = valid_director_plan()
+        self.assertEqual(validate_director_plan(plan), [])
+        plan["storyboard"]["shots"][0]["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "dance",
+            "reason": "Invalid musician action.",
+        }
+        self.assertTrue(any(
+            "musician_action is unsupported" in issue
+            for issue in validate_director_plan(plan)
+        ))
+
     def test_minor_visual_metadata_errors_are_repaired_not_story_blockers(self):
         fixture = ENGINE / "tests" / "fixtures" / "master-director-procedural-demo.json"
         plan = json.loads(fixture.read_text(encoding="utf-8"))
@@ -309,6 +344,23 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn('shot must use the literal string "none".', request["system"])
         self.assertIn('"creator_preferences":{}', request["user"])
 
+
+    def test_scheduled_director_request_marks_public_rendering_scope(self):
+        request = build_director_request({
+            "topic": "How a violin bridge transfers vibration",
+            "title": "How Sound Travels Through a Violin",
+            "narration_script": "A verified narration about the instrument.",
+            "verified_sources": [{"url": "https://example.com/a"}, {"url": "https://example.org/b"}],
+            "rendering_intent": "scheduled_public_production",
+        })
+        payload_text = request["user"].split("\n\n", 1)[-1]
+        payload = json.loads(payload_text)
+        self.assertEqual(
+            payload["story_context"]["rendering_intent"],
+            "scheduled_public_production",
+        )
+        self.assertIn("omit supporting_character_scene entirely", request["user"])
+        self.assertIn("Only include that optional field for an explicitly requested unpublished preview", request["user"])
 
     def test_evergreen_director_accepts_one_verified_authoritative_source(self):
         request = build_director_request({

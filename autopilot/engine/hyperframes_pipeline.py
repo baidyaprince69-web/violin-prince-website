@@ -121,18 +121,22 @@ def _absolute_scene_project_directory(work_dir: Path) -> Path:
     return (work_dir / "animation2d").resolve()
 
 
-def _build_motion_project(node: str, scene_project: Path, output_dir: Path) -> None:
-    """Build a scene using absolute paths because Node runs from ANIMATION2D_DIR.
-
-    The Python pipeline uses repository-relative work paths, but build.mjs
-    resolves --project and --out-dir from its own working directory. Passing
-    the relative paths directly makes Node look under animation2d/work/.
-    """
-    _run([
+def _build_motion_project(
+    node: str,
+    scene_project: Path,
+    output_dir: Path,
+    *,
+    allow_review_candidates: bool = False,
+) -> None:
+    """Build a Motion project; review candidates are allowed only on explicit preview routes."""
+    command = [
         node, str(ANIMATION2D_DIR / "build.mjs"),
         "--project", str(scene_project.resolve()),
         "--out-dir", str(output_dir.resolve()),
-    ], cwd=ANIMATION2D_DIR, timeout=180)
+    ]
+    if allow_review_candidates:
+        command.append("--allow-review-candidates")
+    _run(command, cwd=ANIMATION2D_DIR, timeout=180)
 
 
 
@@ -203,6 +207,7 @@ def render_master_director_video(
     layer_assets: dict[str, dict[str, Path]] | None = None,
     rig_bundle_dir: Path | None = None,
     production_mode: bool = False,
+    allow_review_candidates: bool = False,
 ) -> dict[str, Any]:
     """Render a Master Director composition and mix its audio.
 
@@ -210,9 +215,13 @@ def render_master_director_video(
     vector/Motion elements and use the articulated presenter rig. Legacy v2
     layered-image plans continue through the image-layer renderer.
     """
+    if allow_review_candidates and production_mode:
+        raise HyperFramesRenderError(
+            "Review-only 3D Character Library candidates cannot be rendered in production mode."
+        )
+
     from director_shot_renderer import build_director_hyperframes_project
     from procedural_director_renderer import build_procedural_director_project
-
     root = Path(project_dir).resolve()
     output = Path(output_video).resolve()
     audio = Path(audio_path).resolve(strict=True)
@@ -234,6 +243,7 @@ def render_master_director_video(
             fps=int(engine.FPS),
             rig_bundle_dir=rig_bundle_dir,
             narration_info=narration_info,
+            allow_review_candidates=allow_review_candidates,
         )
     elif render_mode == "layered_images":
         project = build_director_hyperframes_project(
@@ -278,7 +288,13 @@ def render_master_director_video(
     hyperframes_cli = ANIMATION2D_DIR / "node_modules" / ".bin" / "hyperframes"
     if not hyperframes_cli.is_file():
         _run([npm, "install", "--no-audit", "--no-fund"], cwd=ANIMATION2D_DIR, timeout=600)
-    _build_motion_project(node, root / "project.json", root)
+    if allow_review_candidates:
+        _build_motion_project(
+            node, root / "project.json", root,
+            allow_review_candidates=True,
+        )
+    else:
+        _build_motion_project(node, root / "project.json", root)
 
     motion_report_path = root / "motion-report.json"
     if not motion_report_path.is_file():
@@ -289,7 +305,10 @@ def render_master_director_video(
         raise HyperFramesRenderError("Master Director Motion report is unreadable.") from exc
     if motion_report.get("status") != "passed":
         raise HyperFramesRenderError("Master Director Motion build did not pass its animation checks.")
-    _reject_review_only_3d_report(motion_report, context="Master Director export")
+    if not allow_review_candidates:
+        _reject_review_only_3d_report(
+            motion_report, context="Master Director export"
+        )
 
     _run([str(hyperframes_cli), "lint"], cwd=root, timeout=180)
     visual_only = root / "director-visual-only.mp4"

@@ -109,6 +109,64 @@ class MasterDirectorVideoProjectTests(unittest.TestCase):
         self.assertTrue(project["diagnostics"]["test_only_audio"])
         self.assertFalse(project["publishing"]["enabled"])
 
+    def test_optional_3d_supporting_scene_receives_creator_recording_pitch_events(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); base=make_base_project(); plan=make_plan()
+            sync=base["scenes"][0]["character_actions"]["violin-prince"]["music_sync"]
+            sync["source"]="creator_uploaded_pcm_autocorrelation"
+            sync["event_map_source"]="creator_recording_pitch_analysis"
+            sync["note_analysis_status"]="passed"
+            sync["note_analysis_source"]="creator_uploaded_pcm_autocorrelation"
+            plan["storyboard"]["shots"][0]["supporting_character_scene"]={
+                "left_role":"educator","right_role":"musician",
+                "musician_action":"violin_performance",
+                "reason":"Show a supporting violinist during the demonstrated fingering phrase."
+            }
+            plan["storyboard"]["shots"][2]["supporting_character_scene"]={
+                "left_role":"educator","right_role":"musician",
+                "musician_action":"explaining",
+                "reason":"Use an educator and listening musician to compare the two string lengths."
+            }
+            bp=root/"base.json"; pp=root/"plan.json"; out=root/"project.json"
+            bp.write_text(json.dumps(base),encoding="utf-8")
+            pp.write_text(json.dumps(plan),encoding="utf-8")
+            result=create_master_director_video_project(bp,pp,out)
+            project=json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(result["shot_count"],8)
+        self.assertEqual(project["diagnostics"]["three_d_character_review_scene_count"],2)
+        self.assertEqual(project["diagnostics"]["three_d_character_performance_scene_count"],1)
+        performance_scene=project["scenes"][0]
+        request=performance_scene["three_d_characters"]
+        self.assertEqual(request["purpose"],"review")
+        self.assertEqual(request["left_role"],"educator")
+        self.assertEqual(request["right_role"],"musician")
+        self.assertTrue(request["performance_demo"])
+        timeline=request["performance_timeline"]
+        self.assertEqual(timeline["event_map_source"],"creator_recording_pitch_analysis")
+        self.assertEqual(timeline["source"],"creator_uploaded_pcm_autocorrelation")
+        self.assertEqual(timeline["duration_seconds"],3.0)
+        self.assertEqual(len(timeline["note_events"]),4)
+        self.assertGreaterEqual(len(timeline["beat_times"]),2)
+        explanation=project["scenes"][2]["three_d_characters"]
+        self.assertFalse(explanation["performance_demo"])
+        self.assertNotIn("performance_timeline",explanation)
+        self.assertFalse(project["publishing"]["enabled"])
+        self.assertFalse(project["publishing"]["schedule_enabled"])
+
+    def test_3d_violin_performance_rejects_sampled_preview_notes_as_creator_audio(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); base=make_base_project(); plan=make_plan()
+            plan["storyboard"]["shots"][0]["supporting_character_scene"]={
+                "left_role":"educator","right_role":"musician",
+                "musician_action":"violin_performance",
+                "reason":"A test request requiring source-derived fingering."
+            }
+            bp=root/"base.json"; pp=root/"plan.json"
+            bp.write_text(json.dumps(base),encoding="utf-8")
+            pp.write_text(json.dumps(plan),encoding="utf-8")
+            with self.assertRaisesRegex(DirectorVideoProjectError,"no creator-recording pitch event map"):
+                create_master_director_video_project(bp,pp,root/"out.json")
+
     def test_full_length_music_video_compiles_over_sixty_seconds_with_frozen_rig(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder); base=make_base_project(90); plan=make_plan(90)

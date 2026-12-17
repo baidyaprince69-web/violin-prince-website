@@ -47,3 +47,29 @@ Once a Character Library entry and its required props are marked production-sele
 ## Compatibility
 
 The first 3D adapter supports 720×1280 scenes. Projects without `three_d_characters` continue through the existing 2D character and Stagecraft Object Library pipeline without generating a 3D sub-composition.
+
+
+## Master Director supporting-character preview
+
+The Master Director plan may optionally include `supporting_character_scene` on an individual shot when a pair of supporting roles genuinely improves the scene:
+
+```json
+{
+  "supporting_character_scene": {
+    "left_role": "educator",
+    "right_role": "musician",
+    "musician_action": "violin_performance",
+    "reason": "Show a second musician demonstrating the measured phrase."
+  }
+}
+```
+
+The current review catalog supplies the educator and musician roles. These are supporting characters alongside the existing Violin Prince presenter; they do not replace or alter the creator's original character rig.
+
+When `musician_action` is `violin_performance`, the project compiler takes the shot-local beat grid and pitch events from the decoded creator recording. The 3D builder stages those events as a local, scene-scoped JSON file and passes them to the existing beat-synchronized bow and first-position fingering renderer. The event map must identify `creator_recording_pitch_analysis`, have confidence of at least 0.28, cover the scene duration, and contain at least four measured notes. Sampled/demo MIDI cannot satisfy this creator-recording requirement.
+
+The educator can be shown with a listening/explaining musician scene without a violin performance. Performance bowing is never assumed from the musician role alone.
+
+These 3D supporting-character scenes are for the Master Director's unpublished review export only. The manual render_procedural_director_preview.py route is the only route that passes allow_review_candidates=true. The shared HyperFrames renderer defaults to false and rejects the override when production_mode is true. The daily publisher has a separate plan-level guard and still rejects any review-only supporting-character request before rendering. The scheduled Director prompt is also given rendering_intent=scheduled_public_production and is instructed to omit this field. No public or scheduled output is enabled by this integration.
+
+For a violin-performance shot, the compiler slices the creator-recording beat grid and note events to the shot's own start and duration, then normalizes them to the local 3D scene clock. The staged event map keeps the original recording source label, source-analysis provenance and confidence. A shot must contain at least two measured beats and four valid notes; the map must pass the confidence threshold. Events from sampled/demo MIDI are refused for creator-recording performances.

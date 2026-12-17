@@ -389,6 +389,54 @@ class ProceduralDailyRendererTests(unittest.TestCase):
                 "content_origin": "curated_deterministic_evergreen_explainer",
             })
 
+    def test_daily_renderer_rejects_review_only_3d_supporting_characters(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            audio, narration = root / "bed.wav", root / "narration.wav"
+            audio.write_bytes(b"audio")
+            narration.write_bytes(b"narration")
+            director = _valid_director_plan()
+            director["storyboard"]["shots"][0]["supporting_character_scene"] = {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "A review-only supporting pair demonstrates the manual preview route.",
+            }
+            plan = {
+                "production_date": "2026-12-18",
+                "slot_id": "real-performance",
+                "title": "Creator violin example",
+                "topic": "A recording-based violin example",
+                "narration_script": "A verified four-sentence narration script.",
+            }
+            director["production_binding"] = {
+                field: plan[field]
+                for field in ("production_date", "slot_id", "title", "topic", "narration_script")
+            }
+            plan["master_director_plan"] = director
+            render_calls = []
+            engine = SimpleNamespace(
+                W=720, H=1280, FPS=25,
+                PACKAGE=root / "package", OUT=root / "output", WORK=root / "work",
+            )
+            with self.assertRaisesRegex(
+                ProceduralDailyRenderError,
+                "does not enable review-only 3D supporting characters",
+            ):
+                render_procedural_daily_video(
+                    engine,
+                    plan,
+                    [
+                        {"source_id": "S1", "publisher_domain": "one.example"},
+                        {"source_id": "S2", "publisher_domain": "two.example"},
+                    ],
+                    audio,
+                    narration,
+                    {"subtitle_cues": [], "word_cues": []},
+                    render_function=lambda *args, **kwargs: render_calls.append((args, kwargs)),
+                )
+            self.assertEqual(render_calls, [])
+
     def test_daily_renderer_uses_verified_story_sources_and_motion_report(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -727,6 +775,14 @@ class ProceduralDailyRendererTests(unittest.TestCase):
             self.assertTrue(all(action["instrument_performance"] is True for action in actions))
             self.assertTrue(all(action["gesture"] == "violin_performance" for action in actions))
             self.assertTrue(all(len(action["music_sync"]["note_events"]) >= 4 for action in actions))
+            self.assertTrue(all(
+                action["music_sync"]["event_map_source"] == "creator_recording_pitch_analysis"
+                for action in actions
+            ))
+            self.assertTrue(all(
+                action["music_sync"]["duration_seconds"] == 32.0
+                for action in actions
+            ))
             self.assertGreaterEqual(result["music_sync_report"]["finger_note_event_count"], 4)
             self.assertEqual(result["music_sync_report"]["finger_note_sync_status"], "passed")
             presenter_sync = result["music_sync_report"]["presenter_motion_track_report"]
