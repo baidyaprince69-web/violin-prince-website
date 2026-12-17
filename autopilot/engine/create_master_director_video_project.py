@@ -21,6 +21,9 @@ REQUIRED_ROLES={
  "finger_little","finger_little_middle","finger_little_tip",
 }
 ENVIRONMENTS={"city_night","forest_dusk","space","concert_stage","laboratory","abstract"}
+BUILTIN_MIDI_SIDECAR = ENGINE_DIR / "animation2d" / "3d-character-spike" / "assets" / "performance-events" / "builtin-sampled-violin-arrangement.json"
+BUILTIN_MIDI_SOURCE = "midi:builtin-sampled-violin-arrangement.mid"
+BUILTIN_MIDI_EVENT_MAP_SOURCE = "builtin_midi_arrangement"
 
 def read_json(path: str|Path,label: str)->dict[str,Any]:
     try: value=json.loads(Path(path).read_text(encoding="utf-8"))
@@ -129,6 +132,71 @@ def slice_sync(sync:dict[str,Any],start:float,end:float)->dict[str,Any]:
       "analysis_status":sync.get("analysis_status"),"analysis_source":sync.get("analysis_source"),
     }
 
+def load_builtin_midi_timeline()->dict[str,Any]:
+    """Load the exact 24-second MIDI sidecar exported from violin_sampler._events."""
+    timeline=read_json(BUILTIN_MIDI_SIDECAR,"Built-in violin MIDI sidecar")
+    metadata=timeline.get("midi_metadata") or {}
+    events=timeline.get("note_events")
+    if (timeline.get("schema_version")!=1 or timeline.get("source")!=BUILTIN_MIDI_SOURCE or
+        float(timeline.get("bpm") or 0)!=80.0 or float(timeline.get("duration_seconds") or 0)!=24.0 or
+        float(timeline.get("confidence") or 0)<.28 or not isinstance(events,list) or len(events)!=24 or
+        metadata.get("format")!=0 or metadata.get("ppq")!=480 or metadata.get("track_name")!="Violin" or
+        metadata.get("channel")!=1 or metadata.get("polyphony_policy")!="reject" or
+        metadata.get("note_count_after_polyphony_reduction")!=24 or
+        metadata.get("unsupported_first_position_notes")!=0):
+        raise DirectorVideoProjectError("The built-in violin MIDI sidecar does not match the registered 24-note, 80 BPM arrangement.")
+    beats=valid_times(timeline,"beat_times",24.0)
+    downbeats=valid_times(timeline,"downbeats",24.0)
+    notes=[]
+    for index,event in enumerate(events):
+        if not isinstance(event,dict):
+            raise DirectorVideoProjectError(f"Built-in MIDI note {index+1} is not an object.")
+        try:
+            time=float(event["time"]); note=int(event["note"]); velocity=int(event["velocity"])
+            note_duration=float(event["duration_seconds"])
+        except (KeyError,TypeError,ValueError) as exc:
+            raise DirectorVideoProjectError(f"Built-in MIDI note {index+1} has invalid fields.") from exc
+        if (not math.isfinite(time) or not 0<=time<24 or not 0<=note<=127 or
+            not 1<=velocity<=127 or not math.isfinite(note_duration) or not 0<note_duration<=8):
+            raise DirectorVideoProjectError(f"Built-in MIDI note {index+1} is outside supported bounds.")
+        notes.append({"time":round(time,5),"note":note,"velocity":velocity,
+                      "duration_seconds":round(note_duration,5)})
+    if len(beats)<2 or len(notes)!=24:
+        raise DirectorVideoProjectError("The built-in violin MIDI sidecar has an incomplete beat or note sequence.")
+    return {"schema_version":1,"source":BUILTIN_MIDI_SOURCE,
+            "event_map_source":BUILTIN_MIDI_EVENT_MAP_SOURCE,"confidence":1.0,
+            "bpm":80.0,"duration_seconds":24.0,"beat_times":beats,
+            "downbeats":downbeats,"note_events":notes}
+
+def slice_performance_timeline(timeline:dict[str,Any],start:float,end:float)->dict[str,Any]:
+    """Slice a MIDI or measured-audio note map to a shot-local clock, clipping held notes."""
+    duration=end-start
+    def local_times(field:str)->list[float]:
+        return [round(value-start,5) for value in timeline.get(field,[])
+                if start-1e-5<=value<end-1e-5]
+    notes=[]
+    for event in timeline.get("note_events",[]):
+        note_start=float(event["time"]); note_end=note_start+float(event["duration_seconds"])
+        if note_start>=end or note_end<=start:
+            continue
+        clipped_start=max(start,note_start); clipped_end=min(end,note_end)
+        if clipped_end<=clipped_start:
+            continue
+        notes.append({"time":round(clipped_start-start,5),"note":int(event["note"]),
+                      "velocity":int(event["velocity"]),
+                      "duration_seconds":round(clipped_end-clipped_start,5)})
+    beats=local_times("beat_times")
+    downbeats=local_times("downbeats")
+    if len(beats)<2 or len(notes)<2:
+        raise DirectorVideoProjectError(
+            f"Built-in MIDI phrase does not contain enough beats and notes for the {duration:.2f}s shot; choose a longer performance shot."
+        )
+    return {"schema_version":1,"source":str(timeline["source"]),
+            "event_map_source":str(timeline["event_map_source"]),
+            "confidence":float(timeline["confidence"]),"bpm":float(timeline["bpm"]),
+            "duration_seconds":round(duration,5),"beat_times":beats,
+            "downbeats":downbeats,"note_events":notes}
+
 def create_master_director_video_project(base_project_path:str|Path,director_plan_path:str|Path,output_path:str|Path)->dict[str,Any]:
     base=read_json(base_project_path,"Full-body base project"); plan=read_json(director_plan_path,"Master Director plan")
     try: require_valid_director_plan(plan)
@@ -200,26 +268,33 @@ def create_master_director_video_project(base_project_path:str|Path,director_pla
             }
             if musician_action == "violin_performance":
                 performance_sync = action.get("music_sync") or {}
-                if performance_sync.get("event_map_source") != "creator_recording_pitch_analysis":
-                    raise DirectorVideoProjectError(
-                        f"{shot_id} requests a 3D violin performance but has no creator-recording pitch event map."
+                if performance_sync.get("event_map_source") == "creator_recording_pitch_analysis":
+                    measured_notes = performance_sync.get("note_events")
+                    if not isinstance(measured_notes, list) or len(measured_notes) < 4:
+                        raise DirectorVideoProjectError(
+                            f"{shot_id} needs at least four creator-recording note events for its 3D musician."
+                        )
+                    three_d_request["performance_timeline"] = {
+                        "schema_version": 1,
+                        "source": str(performance_sync.get("source") or ""),
+                        "event_map_source": performance_sync["event_map_source"],
+                        "bpm": performance_sync["bpm"],
+                        "confidence": performance_sync["confidence"],
+                        "duration_seconds": performance_sync["duration_seconds"],
+                        "beat_times": performance_sync["beat_times"],
+                        "downbeats": performance_sync["downbeats"],
+                        "note_events": measured_notes,
+                    }
+                elif (performance_sync.get("source") == "sampled_violin_cc0" and
+                      performance_sync.get("event_map_source") == "sampled_violin_arrangement_note_events"):
+                    builtin_timeline = load_builtin_midi_timeline()
+                    three_d_request["performance_timeline"] = slice_performance_timeline(
+                        builtin_timeline,start,end
                     )
-                measured_notes = performance_sync.get("note_events")
-                if not isinstance(measured_notes, list) or len(measured_notes) < 4:
+                else:
                     raise DirectorVideoProjectError(
-                        f"{shot_id} needs at least four creator-recording note events for its 3D musician."
+                        f"{shot_id} needs creator-recording pitch analysis or the exact built-in sampled_violin_cc0 MIDI arrangement for its 3D violin performance."
                     )
-                three_d_request["performance_timeline"] = {
-                    "schema_version": 1,
-                    "source": str(performance_sync.get("source") or ""),
-                    "event_map_source": performance_sync["event_map_source"],
-                    "bpm": performance_sync["bpm"],
-                    "confidence": performance_sync["confidence"],
-                    "duration_seconds": performance_sync["duration_seconds"],
-                    "beat_times": performance_sync["beat_times"],
-                    "downbeats": performance_sync["downbeats"],
-                    "note_events": measured_notes,
-                }
             scene["three_d_characters"] = three_d_request
         if shot.get("graphic_data") is not None:
             scene["graphic_data"]=copy.deepcopy(shot["graphic_data"])

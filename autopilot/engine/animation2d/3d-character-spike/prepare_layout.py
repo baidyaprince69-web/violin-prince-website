@@ -218,8 +218,6 @@ def main() -> None:
                 "duration_seconds": min(8, note_duration),
             })
         note_events.sort(key=lambda item: item["time"])
-        if len(note_events) < 4:
-            raise SystemExit("A violin performance review needs at least four measured note events.")
         event_map_source = str(source_events.get("event_map_source") or "")
         registered_review_fixtures = {
             "assets/performance-events/builtin-sampled-violin-arrangement.json":
@@ -227,14 +225,26 @@ def main() -> None:
             "assets/performance-events/first-position-demo.json":
                 "authored_fingering_review_fixture",
         }
-        if event_map_source != "creator_recording_pitch_analysis":
+        if event_map_source == "creator_recording_pitch_analysis":
+            if event_source_label != "creator-recording.events.json":
+                raise SystemExit("Creator-recording event data must use its staged creator-recording filename.")
+        elif event_map_source == "builtin_midi_arrangement":
+            if (event_source_label != "builtin-midi-arrangement.events.json" or
+                    source_events.get("source") != "midi:builtin-sampled-violin-arrangement.mid"):
+                raise SystemExit("Built-in MIDI performance events must come from the registered Violin Prince MIDI arrangement.")
+        else:
             fixture_source = registered_review_fixtures.get(event_source_label)
             if fixture_source is None:
                 raise SystemExit(
-                    "Performance notes must come from creator-recording pitch analysis "
-                    "or an exact registered review-only fixture."
+                    "Performance notes must come from creator-recording pitch analysis, "
+                    "the registered built-in MIDI arrangement, or an exact review-only fixture."
                 )
             event_map_source = fixture_source
+        minimum_note_events = 2 if event_map_source == "builtin_midi_arrangement" else 4
+        if len(note_events) < minimum_note_events:
+            raise SystemExit(
+                "A violin performance review needs at least " + str(minimum_note_events) + " valid note events for this source."
+            )
         performance_timeline = {
             "schema_version": 1,
             "source": str(source_events.get("source") or event_source_label),

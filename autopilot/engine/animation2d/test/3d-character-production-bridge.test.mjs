@@ -27,16 +27,31 @@ function fixtureProject(purpose = "review", performanceSource = "builtin") {
       duration_seconds: 0.42
     }))
   };
+  const builtinMidiTimeline = {
+    schema_version: 1,
+    source: "midi:builtin-sampled-violin-arrangement.mid",
+    event_map_source: "builtin_midi_arrangement",
+    confidence: 1,
+    bpm: 80,
+    duration_seconds: 3,
+    beat_times: [0, 0.75, 1.5, 2.25],
+    downbeats: [0],
+    note_events: [
+      { time: 0, note: 64, velocity: 60, duration_seconds: 1.5 },
+      { time: 1.5, note: 67, velocity: 58, duration_seconds: 0.75 },
+      { time: 2.25, note: 69, velocity: 64, duration_seconds: 0.75 }
+    ]
+  };
   return {
     title: "3D Character Library native composition bridge test",
     width: 720,
     height: 1280,
     fps: 25,
-    duration_seconds: 24,
+    duration_seconds: performanceSource === "builtin-timeline" ? 3 : 24,
     scenes: [{
       id: "midi-character-scene",
       start: 0,
-      duration: 24,
+      duration: performanceSource === "builtin-timeline" ? 3 : 24,
       visual_mode: "full_body_performance",
       background_color: "#080d15",
       three_d_characters: {
@@ -47,7 +62,9 @@ function fixtureProject(purpose = "review", performanceSource = "builtin") {
           performance_demo: true,
           ...(performanceSource === "creator"
             ? { performance_timeline: creatorTimeline }
-            : { performance_events: "assets/performance-events/builtin-sampled-violin-arrangement.json" })
+            : performanceSource === "builtin-timeline"
+              ? { performance_timeline: builtinMidiTimeline }
+              : { performance_events: "assets/performance-events/builtin-sampled-violin-arrangement.json" })
         } : {})
       }
     }],
@@ -140,6 +157,44 @@ test("creator-recording event timeline is staged into the same 3D violin perform
     assert.equal(performance.bpm, 80);
     assert.equal(performance.beat_times.length, 32);
     assert.equal(performance.downbeats.length, 8);
+  } finally {
+    rmSync(built.temporary, { recursive: true, force: true });
+  }
+});
+
+test("shot-local built-in MIDI timeline is staged through the same 3D violin performance adapter", { timeout: 120_000 }, () => {
+  const built = runBuild(fixtureProject("review", "builtin-timeline"), { allowReviewCandidates: true });
+  try {
+    assert.equal(built.result.status, 0, built.result.stderr || built.result.stdout);
+    const eventPath = resolve(
+      built.outputDirectory,
+      "3d-scenes/midi-character-scene/assets/performance-events/builtin-midi-arrangement.events.json"
+    );
+    const source = JSON.parse(readFileSync(eventPath, "utf8"));
+    const layout = JSON.parse(readFileSync(
+      resolve(built.outputDirectory, "3d-scenes/midi-character-scene/layout.json"), "utf8"
+    ));
+    const performance = layout.actors[1].performance_timeline;
+    assert.equal(source.event_map_source, "builtin_midi_arrangement");
+    assert.equal(source.source, "midi:builtin-sampled-violin-arrangement.mid");
+    assert.equal(source.note_events.length, 3);
+    assert.equal(performance.event_map_source, "builtin_midi_arrangement");
+    assert.equal(performance.duration_seconds, 3);
+    assert.equal(performance.note_events.length, 3);
+    assert.equal(performance.beat_times.length, 4);
+    assert.equal(performance.bpm, 80);
+  } finally {
+    rmSync(built.temporary, { recursive: true, force: true });
+  }
+});
+
+test("built-in MIDI timeline rejects an unregistered source label", { timeout: 120_000 }, () => {
+  const project = fixtureProject("review", "builtin-timeline");
+  project.scenes[0].three_d_characters.performance_timeline.source = "midi:unregistered.mid";
+  const built = runBuild(project, { allowReviewCandidates: true });
+  try {
+    assert.notEqual(built.result.status, 0);
+    assert.match(built.result.stderr + built.result.stdout, /registered Violin Prince arrangement/);
   } finally {
     rmSync(built.temporary, { recursive: true, force: true });
   }

@@ -121,12 +121,19 @@ async function build3DCharacterScene(scene, { outputDirectory, args, projectWidt
   ];
   const performanceTimeline = request.performance_timeline;
   if (performanceDemo && performanceTimeline !== undefined) {
-    if (!performanceTimeline || typeof performanceTimeline !== "object" ||
-        Array.isArray(performanceTimeline) ||
+    if (!performanceTimeline || typeof performanceTimeline !== "object" || Array.isArray(performanceTimeline) ||
         performanceTimeline.schema_version !== 1 ||
-        performanceTimeline.event_map_source !== "creator_recording_pitch_analysis" ||
         !String(performanceTimeline.source || "").trim()) {
-      throw new TypeError("A 3D violin performance needs a schema-version-1 creator-recording event timeline.");
+      throw new TypeError("A 3D violin performance needs a schema-version-1 event timeline with source provenance.");
+    }
+    const eventMapSource = String(performanceTimeline.event_map_source || "");
+    const creatorRecording = eventMapSource === "creator_recording_pitch_analysis";
+    const builtinMidi = eventMapSource === "builtin_midi_arrangement";
+    if (!creatorRecording && !builtinMidi) {
+      throw new TypeError("3D violin performance timelines must identify creator_recording_pitch_analysis or builtin_midi_arrangement.");
+    }
+    if (builtinMidi && performanceTimeline.source !== "midi:builtin-sampled-violin-arrangement.mid") {
+      throw new TypeError("The built-in MIDI event map must identify the registered Violin Prince arrangement.");
     }
     const bpm = Number(performanceTimeline.bpm);
     const confidence = Number(performanceTimeline.confidence);
@@ -134,22 +141,23 @@ async function build3DCharacterScene(scene, { outputDirectory, args, projectWidt
     const beatTimes = performanceTimeline.beat_times;
     const downbeats = performanceTimeline.downbeats;
     const noteEvents = performanceTimeline.note_events;
+    const minimumNotes = builtinMidi ? 2 : 4;
     if (!Number.isFinite(bpm) || bpm < 40 || bpm > 240 ||
         !Number.isFinite(confidence) || confidence < 0.28 || confidence > 1 ||
-        !Number.isFinite(eventDuration) ||
-        Math.abs(eventDuration - sceneDuration) > 0.08 ||
+        !Number.isFinite(eventDuration) || Math.abs(eventDuration - sceneDuration) > 0.08 ||
         !Array.isArray(beatTimes) || beatTimes.length < 2 ||
-        !Array.isArray(downbeats) ||
-        !Array.isArray(noteEvents) || noteEvents.length < 4 || noteEvents.length > 1000) {
-      throw new Error("Creator-recording 3D performance events do not cover this scene with reliable beat and note timing.");
+        !Array.isArray(downbeats) || !Array.isArray(noteEvents) ||
+        noteEvents.length < minimumNotes || noteEvents.length > 1000) {
+      throw new Error("3D violin performance events do not cover this scene with reliable beat and note timing.");
     }
     const eventDirectory = resolve(sceneDirectory, "assets/performance-events");
     mkdirSync(eventDirectory, { recursive: true });
-    const eventFile = resolve(eventDirectory, "creator-recording.events.json");
+    const eventFileName = creatorRecording ? "creator-recording.events.json" : "builtin-midi-arrangement.events.json";
+    const eventFile = resolve(eventDirectory, eventFileName);
     writeFileSync(eventFile, JSON.stringify({
       schema_version: 1,
       source: String(performanceTimeline.source),
-      event_map_source: performanceTimeline.event_map_source,
+      event_map_source: eventMapSource,
       bpm,
       confidence,
       duration_seconds: eventDuration,
