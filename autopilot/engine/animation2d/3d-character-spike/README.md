@@ -11,6 +11,7 @@ This route proves the first 3D integration boundary without changing the product
 - Rig-specific pose bone mapping, so a later approved source can declare its own supported bone names instead of editing the renderer's model-specific constants.
 - Deterministic authored motions (calm breathing, listening/head movement and a small explanatory arm gesture). The source GLB has no embedded clips, so no third-party animation pack is needed.
 - Optional manifest-mapped embedded GLB animation clips for future characters. Each character can map `listening` and `explaining` to exact source clip names; a missing declared clip fails closed. The existing fixture remains on procedural motion.
+- Two rig adapters are supported: supporting_pose_v1 for a validated semantic bone map and procedural acting, and embedded_clips_only_v1 for GLBs whose bone names are opaque or not safely retargetable. The latter requires explicit embedded clips for both supported gestures and never fabricates a procedural bone map.
 - A transparent 720×1280 WebGL canvas layered in an ordinary HyperFrames composition.
 - A seek handler that registers its promise with HyperFrames' `hf-seek` event. HyperFrames 0.9.58's Three.js adapter emits that event during exact-time frame seeks and includes the loading-manager readiness gate.
 

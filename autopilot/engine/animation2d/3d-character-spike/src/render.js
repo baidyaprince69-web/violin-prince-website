@@ -119,18 +119,24 @@ function makeActor(gltf, placement, rigProfile, character) {
 
   const bones = new Map();
   const rest = new Map();
-  for (const [poseKey, boneName] of Object.entries(rigProfile.pose_bone_map)) {
-    const bone = model.getObjectByName(boneName);
-    if (!bone || bone.isBone !== true) {
-      throw new Error("The imported character is missing rig bone " + boneName + " for pose " + poseKey);
+  const usesProceduralPose = rigProfile.pose_adapter === "supporting_pose_v1";
+  if (usesProceduralPose) {
+    for (const [poseKey, boneName] of Object.entries(rigProfile.pose_bone_map)) {
+      const bone = model.getObjectByName(boneName);
+      if (!bone || bone.isBone !== true) {
+        throw new Error("The imported character is missing rig bone " + boneName + " for pose " + poseKey);
+      }
+      bones.set(poseKey, bone);
+      rest.set(poseKey, bone.quaternion.clone());
     }
-    bones.set(poseKey, bone);
-    rest.set(poseKey, bone.quaternion.clone());
   }
 
-  // Prefer the declared animation clip when the source GLB supplies one.
-  // The technical fixture has no clips, so it continues through the procedural pose adapter.
+  // Embedded-clip-only profiles deliberately do not invent semantic bone names.
+  // The character must provide both supported gesture mappings in its manifest.
   const clipConfiguration = character.animation_clips?.[gesture];
+  if (!usesProceduralPose && !clipConfiguration) {
+    throw new Error("An embedded-clip-only character must map the selected gesture: " + gesture);
+  }
   const animationPlayer = clipConfiguration
     ? createDeterministicAnimationPlayer(model, gltf.animations || [], clipConfiguration)
     : null;

@@ -50,6 +50,52 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   assert.equal(fixture.license.id, "CC0-1.0");
   assert.equal(fixture.source.git_blob_sha1, "b3fd79533fdb9fcedd077744f7e120920eb6cc97");
 
+  const embeddedOnly = structuredClone(manifest);
+  embeddedOnly.rig_profiles["opaque-embedded-clips-v1"] = {
+    pose_adapter: "embedded_clips_only_v1",
+    required_bones: [],
+    pose_bone_map: {}
+  };
+  const syntheticCandidate = structuredClone(fixture);
+  syntheticCandidate.id = "test.opaque-rig-candidate";
+  syntheticCandidate.label = "Synthetic opaque-rig candidate (validator test only)";
+  syntheticCandidate.role = "generic_supporting";
+  syntheticCandidate.status = "candidate";
+  syntheticCandidate.file = "assets/test-opaque-rig-candidate.glb";
+  syntheticCandidate.rig_profile_id = "opaque-embedded-clips-v1";
+  syntheticCandidate.tags = ["synthetic-test", "embedded-clips-only"];
+  syntheticCandidate.animation_clips = {
+    listening: { name: "Idle", loop: true },
+    explaining: { name: "Walk", loop: true }
+  };
+  syntheticCandidate.source = {
+    creator: "Synthetic validator fixture",
+    url: "https://example.invalid/test-only",
+    git_blob_sha1: "0".repeat(40),
+    sha256: "0".repeat(64)
+  };
+  embeddedOnly.characters.push(syntheticCandidate);
+  assert.equal(
+    validateCharacterLibraryManifest(embeddedOnly).charactersById.get(syntheticCandidate.id)
+      .rig_profile_id,
+    "opaque-embedded-clips-v1"
+  );
+
+  const missingGestureClip = structuredClone(embeddedOnly);
+  delete missingGestureClip.characters[1].animation_clips.explaining;
+  assert.throws(
+    () => validateCharacterLibraryManifest(missingGestureClip),
+    /must map both listening and explaining/
+  );
+
+  const fakeBoneMap = structuredClone(embeddedOnly);
+  fakeBoneMap.rig_profiles["opaque-embedded-clips-v1"].pose_bone_map = { Head: "mystery-1" };
+  fakeBoneMap.rig_profiles["opaque-embedded-clips-v1"].required_bones = ["mystery-1"];
+  assert.throws(
+    () => validateCharacterLibraryManifest(fakeBoneMap),
+    /must not claim procedural bone mappings/
+  );
+
   const animatedCandidate = structuredClone(manifest);
   animatedCandidate.characters[0].animation_clips = {
     listening: { name: "idle", loop: true },
@@ -244,4 +290,15 @@ test("embedded GLB clips are evaluated at exact absolute times, including backwa
   assert.throws(() => player.seek(-0.1), /finite non-negative time and phase/);
   assert.throws(() => player.seek(Number.NaN), /finite non-negative time and phase/);
   assert.throws(() => createDeterministicAnimationPlayer(root, [clip], "walk"), /missing GLB animation clip/);
+});
+
+test("embedded clip-only profiles do not require fabricated procedural bone names", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  manifest.rig_profiles["opaque-embedded-clips-v1"] = {
+    pose_adapter: "embedded_clips_only_v1",
+    required_bones: [],
+    pose_bone_map: {}
+  };
+  const accepted = validateCharacterLibraryManifest(manifest);
+  assert.equal(accepted.rigProfilesById.get("opaque-embedded-clips-v1").required_bones.length, 0);
 });

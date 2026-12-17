@@ -13,6 +13,38 @@ const REQUIRED_POSE_KEYS = [
   "lowerarm_r"
 ];
 
+const POSE_ADAPTERS = new Set(["supporting_pose_v1", "embedded_clips_only_v1"]);
+const SUPPORTED_GESTURES = new Set(["listening", "explaining"]);
+
+function validateAnimationClips(animationClips, characterId) {
+  if (!isRecord(animationClips)) {
+    fail("character " + characterId + " animation_clips must be an object.");
+  }
+  const gestures = Object.keys(animationClips);
+  if (
+    gestures.length < 1 ||
+    gestures.some(gesture => !SUPPORTED_GESTURES.has(gesture))
+  ) {
+    fail("character " + characterId + " animation_clips may map listening and/or explaining only.");
+  }
+  for (const [gesture, configuration] of Object.entries(animationClips)) {
+    const clipName = typeof configuration === "string"
+      ? configuration
+      : isRecord(configuration) ? configuration.name : null;
+    const loop = typeof configuration === "string"
+      ? true
+      : isRecord(configuration) ? configuration.loop : undefined;
+    if (
+      typeof clipName !== "string" ||
+      !/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,119}$/.test(clipName.trim()) ||
+      (loop !== undefined && typeof loop !== "boolean")
+    ) {
+      fail("character " + characterId + " has an invalid embedded animation for " + gesture + ".");
+    }
+  }
+  return animationClips;
+}
+
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -48,11 +80,11 @@ export function validateCharacterLibraryManifest(manifest) {
     if (!CHARACTER_ID.test(profileId) || !isRecord(profile)) {
       fail("rig profile identifiers and values must be valid.");
     }
-    if (profile.pose_adapter !== "supporting_pose_v1") {
+    if (!POSE_ADAPTERS.has(profile.pose_adapter)) {
       fail("unsupported pose adapter for rig profile " + profileId + ".");
     }
-    if (!Array.isArray(profile.required_bones) || profile.required_bones.length < 6) {
-      fail("rig profile " + profileId + " must define its required bones.");
+    if (!Array.isArray(profile.required_bones)) {
+      fail("rig profile " + profileId + " must declare required_bones.");
     }
     if (
       profile.required_bones.some(name => typeof name !== "string" || !name.trim()) ||
@@ -61,17 +93,27 @@ export function validateCharacterLibraryManifest(manifest) {
       fail("rig profile " + profileId + " has invalid or duplicate required bones.");
     }
     if (!isRecord(profile.pose_bone_map)) {
-      fail("rig profile " + profileId + " must map pose bones.");
+      fail("rig profile " + profileId + " must declare pose_bone_map.");
     }
-    for (const poseKey of REQUIRED_POSE_KEYS) {
-      const boneName = profile.pose_bone_map[poseKey];
-      if (
-        typeof boneName !== "string" ||
-        !boneName.trim() ||
-        !profile.required_bones.includes(boneName)
-      ) {
-        fail("rig profile " + profileId + " does not map pose bone " + poseKey + ".");
+    if (profile.pose_adapter === "supporting_pose_v1") {
+      if (profile.required_bones.length < 6) {
+        fail("procedural rig profile " + profileId + " must define at least six required bones.");
       }
+      for (const poseKey of REQUIRED_POSE_KEYS) {
+        const boneName = profile.pose_bone_map[poseKey];
+        if (
+          typeof boneName !== "string" ||
+          !boneName.trim() ||
+          !profile.required_bones.includes(boneName)
+        ) {
+          fail("rig profile " + profileId + " does not map pose bone " + poseKey + ".");
+        }
+      }
+    } else if (
+      profile.required_bones.length !== 0 ||
+      Object.keys(profile.pose_bone_map).length !== 0
+    ) {
+      fail("embedded-clip-only rig profile " + profileId + " must not claim procedural bone mappings.");
     }
     rigProfilesById.set(profileId, profile);
   }
@@ -107,31 +149,14 @@ export function validateCharacterLibraryManifest(manifest) {
       fail("character " + id + " must declare semantic tags.");
     }
 
+    const rigProfile = rigProfilesById.get(character.rig_profile_id);
     if (character.animation_clips !== undefined) {
-      if (!isRecord(character.animation_clips)) {
-        fail("character " + id + " animation_clips must be an object.");
-      }
-      const gestures = Object.keys(character.animation_clips);
-      if (
-        gestures.length < 1 ||
-        gestures.some(gesture => !["listening", "explaining"].includes(gesture))
-      ) {
-        fail("character " + id + " animation_clips may map listening and/or explaining only.");
-      }
-      for (const [gesture, configuration] of Object.entries(character.animation_clips)) {
-        const clipName = typeof configuration === "string"
-          ? configuration
-          : isRecord(configuration) ? configuration.name : null;
-        const loop = typeof configuration === "string"
-          ? true
-          : isRecord(configuration) ? configuration.loop : undefined;
-        if (
-          typeof clipName !== "string" ||
-          !/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,119}$/.test(clipName.trim()) ||
-          (loop !== undefined && typeof loop !== "boolean")
-        ) {
-          fail("character " + id + " has an invalid embedded animation for " + gesture + ".");
-        }
+      validateAnimationClips(character.animation_clips, id);
+    }
+    if (rigProfile.pose_adapter === "embedded_clips_only_v1") {
+      const clips = validateAnimationClips(character.animation_clips, id);
+      if (!clips.listening || !clips.explaining) {
+        fail("embedded-clip-only character " + id + " must map both listening and explaining.");
       }
     }
     if (!isRecord(character.metrics)) fail("character " + id + " must declare metrics.");
