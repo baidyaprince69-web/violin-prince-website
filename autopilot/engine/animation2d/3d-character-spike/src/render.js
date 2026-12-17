@@ -5,6 +5,8 @@ import { sampleSupportingPose } from "../rig-pose.mjs";
 import { sampleViolinBowingPose } from "../violin-bow-pose.mjs";
 import { validateCharacterLibraryManifest } from "./character-library.mjs";
 import { createDeterministicAnimationPlayer } from "./animation-clip-player.mjs";
+import { applyViolinistPlayingPose, attachViolinPerformanceProps } from "./violin-performance-preview.mjs";
+import { normalizeViolinPerformanceTimeline } from "../../src/violin-fingering.mjs";
 
 const READY_KEY = "vp-3d-character-spike";
 const root = document.getElementById("root");
@@ -112,7 +114,7 @@ function applyPoseToBones(bones, rest, rigProfile, timeSeconds, phase, gesture) 
   }
 }
 
-function makeActor(gltf, placement, rigProfile, character) {
+function makeActor(gltf, placement, rigProfile, character, performanceProps = null) {
   const safePlacement = validatePlacement(placement);
   const phase = Number(placement.phase || 0);
   const gesture = String(placement.gesture || "listening");
@@ -140,8 +142,21 @@ function makeActor(gltf, placement, rigProfile, character) {
   }
 
   // Embedded-clip-only profiles deliberately do not invent semantic bone names.
-  // The violin-bow profile activates only for an explicit bowing scene gesture.
-  const clipConfiguration = character.animation_clips?.[gesture];
+  // An explicit Ara performance demo samples its neutral embedded Idle clip,
+  // then layers the reusable hand/prop playing pose over that base animation.
+  const usesViolinPerformance = gesture === "bowing" &&
+    character.performance_profile === "violin_performance_preview_v1";
+  const performanceTimeline = usesViolinPerformance
+    ? normalizeViolinPerformanceTimeline(placement.performance_timeline || {}, {
+      duration: Number(root.dataset.duration) || 4
+    })
+    : null;
+  if (usesViolinPerformance && (character.role !== "musician" || !performanceProps?.violin || !performanceProps?.bow)) {
+    throw new Error("The explicit violin performance demo requires a musician and its separate violin/bow props.");
+  }
+  const clipConfiguration = usesViolinPerformance
+    ? character.animation_clips?.listening
+    : character.animation_clips?.[gesture];
   if (!usesBonePose && !clipConfiguration) {
     throw new Error("An embedded-clip-only character must map the selected gesture: " + gesture);
   }
@@ -150,6 +165,7 @@ function makeActor(gltf, placement, rigProfile, character) {
     : null;
   if (animationPlayer) {
     animationPlayer.seek(0, phase);
+    if (usesViolinPerformance) applyViolinistPlayingPose(THREE, model, 0, phase, performanceTimeline);
   } else {
     // Fit from the requested neutral gesture, not the source T-pose. This gives
     // the smart placer a truthful full-body footprint after the arms are lowered.
@@ -173,6 +189,9 @@ function makeActor(gltf, placement, rigProfile, character) {
   const scale = targetHeight / size.y;
   model.scale.setScalar(scale);
   model.position.y -= bounds.min.y * scale;
+  const attachedProps = usesViolinPerformance
+    ? attachViolinPerformanceProps(THREE, model, performanceProps.violin.scene, { bowScene: performanceProps.bow.scene })
+    : null;
 
   // smart_place_visual_assets returns normalized centre coordinates and a
   // full-body portrait rectangle. Convert its exact output into camera space.
@@ -189,6 +208,9 @@ function makeActor(gltf, placement, rigProfile, character) {
     rest,
     rigProfile,
     animationPlayer,
+    usesViolinPerformance,
+    performanceTimeline,
+    attachedProps,
     phase,
     gesture,
     placement: safePlacement,
@@ -199,6 +221,9 @@ function makeActor(gltf, placement, rigProfile, character) {
 function applyActorPose(actor, timeSeconds) {
   if (actor.animationPlayer) {
     actor.animationPlayer.seek(timeSeconds, actor.phase);
+    if (actor.usesViolinPerformance) {
+      applyViolinistPlayingPose(THREE, actor.model, timeSeconds, actor.phase, actor.performanceTimeline);
+    }
     return;
   }
   applyPoseToBones(
@@ -271,6 +296,7 @@ async function initialize() {
     throw new Error("The generated 3D layout is not a valid two-character presenter-safe placement.");
   }
 
+  const performancePropCache = new Map();
   for (const placement of layout.actors) {
     validatePlacement(placement);
     const character = characterLibrary.charactersById.get(placement.character_id);
@@ -288,7 +314,36 @@ async function initialize() {
       gltf = await loader.loadAsync(assetUrl.href);
       modelCache.set(character.id, gltf);
     }
-    actors.push(makeActor(gltf, placement, rigProfile, character));
+    let performanceProps = null;
+    if (placement.gesture === "bowing" && character.performance_profile === "violin_performance_preview_v1") {
+      const manifestPath = character.performance_props_manifest;
+      if (manifestPath !== "PERFORMANCE-PROPS.json") {
+        throw new Error("The violin performance props manifest path is not an approved local file.");
+      }
+      if (!performancePropCache.has("violin-performance-preview-v1")) {
+        const propsResponse = await fetch(new URL(manifestPath, libraryBaseUrl).href, { cache: "no-store" });
+        if (!propsResponse.ok) throw new Error("The violin performance props manifest is missing: " + propsResponse.status);
+        const propsManifest = await propsResponse.json();
+        const violinConfig = propsManifest.props?.find(prop => prop.id === "review.violin");
+        const bowConfig = propsManifest.props?.find(prop => prop.id === "review.violin-bow");
+        if (!propsManifest.review_only || propsManifest.role_character_id !== character.id ||
+            violinConfig?.attachment?.bone !== "Spine2" || bowConfig?.attachment?.bone !== "RightHand") {
+          throw new Error("The violin performance prop manifest does not match the selected Ara review musician.");
+        }
+        for (const prop of [violinConfig, bowConfig]) {
+          if (typeof prop.file !== "string" || !prop.file.startsWith("assets/") || prop.file.includes("..")) {
+            throw new Error("The violin performance prop must use a safe local asset path.");
+          }
+        }
+        const [violin, bow] = await Promise.all([
+          loader.loadAsync(new URL(violinConfig.file, libraryBaseUrl).href),
+          loader.loadAsync(new URL(bowConfig.file, libraryBaseUrl).href)
+        ]);
+        performancePropCache.set("violin-performance-preview-v1", { violin, bow });
+      }
+      performanceProps = performancePropCache.get("violin-performance-preview-v1");
+    }
+    actors.push(makeActor(gltf, placement, rigProfile, character, performanceProps));
   }
 
   await renderer.compileAsync(scene, camera);

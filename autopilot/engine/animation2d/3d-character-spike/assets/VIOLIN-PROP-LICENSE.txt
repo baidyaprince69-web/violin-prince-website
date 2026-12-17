@@ -1,0 +1,11 @@
+VIOLIN REVIEW PROP — LICENCE AND LIMITATIONS
+
+Source: Mint Violin 3D model
+URL: https://mint.gg/free-3d-models/violin
+Licence: CC0 1.0 Universal
+Original file: 1,938,668 bytes; 19,018 triangles; one static mesh; one material; three embedded textures.
+
+The source page identifies the downloadable GLB and its embedded textures as CC0 1.0. This file is kept in assets/review-props/ only as a separate static instrument reference for layout and attachment experiments. It has no skeleton or animation clips, and no left-hand grip, right-hand prop interaction, or playing animation is claimed as validated.
+
+
+Attachment status: the violin is used as a separate static prop and attached to the musician's `Spine2` upper-torso bone by the review-only `src/violin-performance-preview.mjs` module. It is not merged into the character mesh. The hand and bow placement are documented in `PERFORMANCE-PROPS.json`. The prop file itself remains unrigged and has no embedded playing animation.

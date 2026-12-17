@@ -1,0 +1,126 @@
+prune: Removed types... Skin (1), Accessor (66)
+prune: Removed types... Accessor (5)
+{
+  "input": "Adult_Educator.glb",
+  "inputSha256": "e4ef1f7501f72dffcb0e562fa5db3794527928df41b03cfe3b6bc3127dcec093",
+  "output": "Adult_Educator.optimized.glb",
+  "outputSha256": "996945a9d1b68437911fe660ecdb2b92ff17fced062b7ee324dbf3c2188e1d10",
+  "simplificationRatio": 0.5,
+  "source": {
+    "bytes": 8100612,
+    "triangles": 68640,
+    "meshes": 1,
+    "skins": 1,
+    "joints": 69,
+    "fingerJoints": 40,
+    "weightedFingerJoints": 30,
+    "weightRows": 1216800,
+    "weightSum": {
+      "min": 0.9999999552965164,
+      "max": 1.0000000447034836,
+      "invalidRows": 0
+    },
+    "morphTargetsPerPrimitive": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "animations": [
+      {
+        "name": "Idle",
+        "channels": 70,
+        "fingerTargets": 40
+      },
+      {
+        "name": "Talk with gestures",
+        "channels": 70,
+        "fingerTargets": 40
+      },
+      {
+        "name": "Point at the board",
+        "channels": 70,
+        "fingerTargets": 40
+      }
+    ]
+  },
+  "optimized": {
+    "bytes": 2919012,
+    "triangles": 52350,
+    "meshes": 1,
+    "skins": 1,
+    "joints": 69,
+    "fingerJoints": 40,
+    "weightedFingerJoints": 30,
+    "weightRows": 58874,
+    "weightSum": {
+      "min": 0.9999999999999998,
+      "max": 1.0000000000000002,
+      "invalidRows": 0
+    },
+    "morphTargetsPerPrimitive": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "animations": [
+      {
+        "name": "Idle",
+        "channels": 70,
+        "fingerTargets": 40
+      },
+      {
+        "name": "Talk with gestures",
+        "channels": 70,
+        "fingerTargets": 40
+      },
+      {
+        "name": "Point at the board",
+        "channels": 70,
+        "fingerTargets": 40
+      }
+    ]
+  },
+  "budget": {
+    "maxBytes": 4194304,
+    "maxTriangles": 55000,
+    "maxMeshes": 12,
+    "maxSkins": 12,
+    "maxJoints": 96,
+    "minFingerJoints": 40,
+    "minWeightedFingerJoints": 30
+  },
+  "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_texture_webp"
+  ]
+}

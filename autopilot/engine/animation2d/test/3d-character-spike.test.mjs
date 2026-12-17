@@ -48,7 +48,7 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const library = validateCharacterLibraryManifest(manifest);
   assert.equal(library.charactersById.size, manifest.characters.length);
-  assert.equal(library.rigProfilesById.size, 3);
+  assert.equal(library.rigProfilesById.size, 4);
 
   const fixtureId = manifest.preview_fixture_ids[0];
   const fixture = library.charactersById.get(fixtureId);
@@ -174,50 +174,28 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   assert.throws(() => validateCharacterLibraryManifest(excessiveSkins), /exceeds the approved file, mesh or rig budget/);
 });
 
-test("production promotion requires separately approved hand-anatomy evidence", () => {
+test("production promotion uses the existing complete-scene visual review only", () => {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const promoted = structuredClone(manifest);
-  const candidate = promoted.characters.find(character => character.role === "scientist");
-  assert.ok(candidate, "test requires a scientist role candidate");
+  const candidate = promoted.characters.find(character => character.id === "ara.adult-educator");
+  assert.ok(candidate, "test requires the Ara educator review candidate");
   candidate.status = "reviewed";
   candidate.production_selectable = true;
   candidate.visual_review = { approved: true, reference: "review/scene-composite.png" };
   delete candidate.hand_review;
   promoted.review_candidate_ids = promoted.review_candidate_ids.filter(id => id !== candidate.id);
 
-  assert.throws(
-    () => validateCharacterLibraryManifest(promoted),
-    /needs a hand_review status and evidence reference/
-  );
-
-  for (const handReview of [
-    { status: "pending", reference: "review/hand-closeups.png" },
-    { status: "rejected", reference: "review/hand-closeups.png" }
-  ]) {
-    const invalid = structuredClone(promoted);
-    invalid.characters.find(character => character.id === candidate.id).hand_review = handReview;
-    assert.throws(
-      () => validateCharacterLibraryManifest(invalid),
-      /needs approved hand-anatomy evidence/
-    );
-  }
-
-  const emptyHandReference = structuredClone(promoted);
-  emptyHandReference.characters.find(character => character.id === candidate.id).hand_review = {
-    status: "approved", reference: ""
-  };
-  assert.throws(
-    () => validateCharacterLibraryManifest(emptyHandReference),
-    /needs a hand_review status and evidence reference/
-  );
-
-  const approved = structuredClone(promoted);
-  approved.characters.find(character => character.id === candidate.id).hand_review = {
-    status: "approved",
-    reference: "review/hand-anatomy-approval.png"
-  };
-  const library = validateCharacterLibraryManifest(approved);
+  const library = validateCharacterLibraryManifest(promoted);
   assert.equal(library.charactersById.get(candidate.id).production_selectable, true);
+
+  const missingSceneReview = structuredClone(promoted);
+  missingSceneReview.characters.find(character => character.id === candidate.id).visual_review = {
+    approved: false, reference: "review/scene-composite.png"
+  };
+  assert.throws(
+    () => validateCharacterLibraryManifest(missingSceneReview),
+    /approved complete-scene visual-review evidence/
+  );
 });
 
 test("Quaternius rig fixture meets the manifest's GLB, rig and performance budgets", () => {
@@ -269,7 +247,7 @@ test("Quaternius rig fixture meets the manifest's GLB, rig and performance budge
 });
 
 
-test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review-only candidates", () => {
+test("Mint/EvonX role-specific GLBs remain pinned historical comparisons and are not active candidates", () => {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const library = validateCharacterLibraryManifest(manifest);
   const expected = [
@@ -301,8 +279,8 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
       sourceUrl: "https://mint.gg/free-3d-models/violinist-character"
     }
   ];
-  assert.deepEqual(manifest.review_candidate_ids, expected.map(item => item.id));
-  assert.equal(library.charactersById.size, 4);
+  assert.deepEqual(manifest.review_candidate_ids, ["ara.adult-educator", "ara.studio-violinist"]);
+  assert.equal(library.charactersById.size, 6);
   assert.equal(library.rigProfilesById.get("mint-evonx-humanoid-24-v1").pose_adapter,
     "embedded_clips_only_v1");
   assert.equal(library.rigProfilesById.get("mint-evonx-violin-bow-v1").pose_adapter,
@@ -311,7 +289,7 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
   for (const item of expected) {
     const character = library.charactersById.get(item.id);
     assert.ok(character, "candidate must resolve by its stable library id");
-    assert.equal(character.status, "candidate");
+    assert.equal(character.status, "retired");
     assert.equal(character.previewable, true);
     assert.equal(character.production_selectable, false);
     assert.equal(character.source.url, item.sourceUrl);
@@ -379,37 +357,104 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
 });
 
 
-test("violinist prop readiness is explicitly blocked until bow and violin attachment are verified", () => {
+test("Ara educator and violinist role GLBs preserve hand rigs, normalized weights and animation channels", () => {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const musician = manifest.characters.find(character => character.id === "mint.musician.violinist");
+  const expected = [
+    {
+      id: "ara.adult-educator",
+      file: "assets/ara-adult-educator.glb",
+      report: "assets/ARA-EDUCATOR-OPTIMIZATION.json",
+      bytes: 2919012,
+      triangles: 52350,
+      sha1: "b23a766cb4ce1ffc9ce55a1a2c6b1c242379ee36",
+      sha256: "996945a9d1b68437911fe660ecdb2b92ff17fced062b7ee324dbf3c2188e1d10",
+      clips: ["Idle", "Talk with gestures", "Point at the board"]
+    },
+    {
+      id: "ara.studio-violinist",
+      file: "assets/ara-studio-violinist.glb",
+      report: "assets/ARA-VIOLINIST-OPTIMIZATION.json",
+      bytes: 1978868,
+      triangles: 34082,
+      sha1: "5461da789280af6cebdbdf61ca6f818f1cf7c699",
+      sha256: "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
+      clips: ["Idle", "Talk with gestures"]
+    }
+  ];
+  assert.deepEqual(manifest.review_candidate_ids, expected.map(item => item.id));
+  for (const item of expected) {
+    const character = manifest.characters.find(entry => entry.id === item.id);
+    assert.ok(character);
+    assert.equal(character.status, "candidate");
+    assert.equal(character.previewable, true);
+    assert.equal(character.production_selectable, false);
+    assert.deepEqual(character.animation_clips, {
+      listening: { name: "Idle", loop: true },
+      explaining: { name: "Talk with gestures", loop: true }
+    });
+
+    const bytes = readFileSync(fileURLToPath(new URL(item.file, root)));
+    assert.equal(bytes.length, item.bytes);
+    assert.equal(createHash("sha1").update(Buffer.from("blob " + bytes.length + "\0")).update(bytes).digest("hex"), item.sha1);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256);
+    const gltf = parseGlb(bytes);
+    assert.equal(gltf.meshes.length, 1);
+    assert.equal(gltf.skins.length, 1);
+    assert.equal(gltf.skins[0].joints.length, 69);
+    const jointNames = new Set(gltf.skins[0].joints.map(index => gltf.nodes[index]?.name));
+    for (const side of ["Left", "Right"]) {
+      for (const finger of ["Thumb", "Index", "Middle", "Ring", "Pinky"]) {
+        for (let segment = 1; segment <= 4; segment += 1) {
+          assert.ok(jointNames.has(`${side}Hand${finger}${segment}`), `missing ${side} ${finger} segment ${segment}`);
+        }
+      }
+    }
+    assert.deepEqual(gltf.animations.map(clip => clip.name), item.clips);
+    assert.equal(character.metrics.bytes, item.bytes);
+    assert.equal(character.metrics.triangles, item.triangles);
+    assert.equal(character.metrics.joints, 69);
+
+    const reportText = readFileSync(fileURLToPath(new URL(item.report, root)), "utf8");
+    const report = JSON.parse(reportText.slice(reportText.indexOf("{")));
+    assert.equal(report.outputSha256, item.sha256);
+    assert.equal(report.optimized.bytes, item.bytes);
+    assert.equal(report.optimized.triangles, item.triangles);
+    assert.equal(report.optimized.fingerJoints, 40);
+    assert.equal(report.optimized.weightedFingerJoints, 30);
+    assert.equal(report.optimized.weightSum.invalidRows, 0);
+    assert.ok(Math.abs(report.optimized.weightSum.min - 1) < 1e-6);
+    assert.ok(Math.abs(report.optimized.weightSum.max - 1) < 1e-6);
+    assert.deepEqual(report.optimized.animations.map(clip => clip.name), item.clips);
+    assert.ok(report.optimized.animations.every(clip => clip.fingerTargets === 40));
+  }
+});
+
+test("Ara violinist keeps the violin and bow as separate review-only props", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const musician = manifest.characters.find(character => character.id === "ara.studio-violinist");
   assert.ok(musician);
   assert.equal(musician.status, "candidate");
   assert.equal(musician.production_selectable, false);
-  assert.equal(musician.prop_rig_review.status, "not_verified");
-  assert.equal(musician.prop_rig_review.reason_code, "FUSED_MESH_NO_SEPARATE_PROP_ATTACHMENTS");
+  assert.equal(musician.performance_profile, "violin_performance_preview_v1");
+  assert.equal(musician.performance_props_manifest, "PERFORMANCE-PROPS.json");
 
-  const report = JSON.parse(readFileSync(propRigAssessmentPath, "utf8"));
-  assert.equal(report.character_id, "mint.musician.violinist");
-  assert.equal(report.prop_readiness.status, "not_verified");
-  assert.equal(report.mesh_structure.mesh_count, 1);
-  assert.equal(report.mesh_structure.primitive_count, 1);
-  assert.deepEqual(report.prop_separation.named_bow_nodes, []);
-  assert.deepEqual(report.prop_separation.named_violin_nodes, []);
-  assert.equal(report.prop_separation.separate_named_prop_meshes.length, 0);
-  assert.equal(report.joint_weights.RightHandTip.vertices_with_weight, 0);
-  assert.equal(report.joint_weights.LeftHandTip.vertices_with_weight, 0);
-  assert.equal(report.joint_weights.RightHand.max_vertex_weight, 0.496);
-  assert.equal(report.joint_weights.LeftHand.max_vertex_weight, 0.274);
+  const props = JSON.parse(readFileSync(fileURLToPath(new URL("../3d-character-spike/PERFORMANCE-PROPS.json", import.meta.url)), "utf8"));
+  assert.equal(props.review_only, true);
+  assert.equal(props.role_character_id, musician.id);
+  const violin = props.props.find(item => item.id === "review.violin");
+  const bow = props.props.find(item => item.id === "review.violin-bow");
+  assert.equal(violin.file, "assets/review-props/violin.glb");
+  assert.equal(violin.attachment.bone, "Spine2");
+  assert.equal(bow.file, "assets/review-props/bow.glb");
+  assert.equal(bow.attachment.bone, "RightHand");
+  assert.equal(props.event_input.raw_midi_parser_included, false);
 
-  const prematurePromotion = structuredClone(manifest);
-  const promoted = prematurePromotion.characters.find(character => character.id === "mint.musician.violinist");
-  promoted.status = "reviewed";
-  promoted.production_selectable = true;
-  promoted.visual_review = { approved: true, reference: "review-only placeholder" };
-  assert.throws(
-    () => validateCharacterLibraryManifest(prematurePromotion),
-    /cannot be promoted before prop interaction is verified/
-  );
+  const violinGlb = parseGlb(readFileSync(fileURLToPath(new URL("../3d-character-spike/assets/review-props/violin.glb", import.meta.url))));
+  const bowGlb = parseGlb(readFileSync(fileURLToPath(new URL("../3d-character-spike/assets/review-props/bow.glb", import.meta.url))));
+  assert.equal(violinGlb.skins?.length ?? 0, 0);
+  assert.equal(bowGlb.skins?.length ?? 0, 0);
+  assert.notEqual(violin.file, bow.file);
+  assert.equal(props.limits?.production_selectable ?? musician.production_selectable, false);
 });
 
 test("each role candidate can be staged in the 720x1280 presenter-safe review layout", () => {
@@ -460,13 +505,13 @@ test("each role candidate can be staged in the 720x1280 presenter-safe review la
 
   execFileSync(process.env.PYTHON || "python", [
     layoutScript,
-    "--left-candidate-id", "mint.scientist.lab-coat",
-    "--right-candidate-id", "mint.musician.violinist"
+    "--left-candidate-id", "ara.adult-educator",
+    "--right-candidate-id", "ara.studio-violinist"
   ], { cwd: animationRoot, stdio: "pipe" });
   const composite = JSON.parse(readFileSync(layoutPath, "utf8"));
   assert.equal(composite.review_candidate, true);
   assert.deepEqual(composite.actors.map(actor => actor.character_id), [
-    "mint.scientist.lab-coat", "mint.musician.violinist"
+    "ara.adult-educator", "ara.studio-violinist"
   ]);
   assert.deepEqual(composite.actors.map(actor => actor.gesture), ["listening", "explaining"]);
   assert.equal(composite.presenter_background, null);

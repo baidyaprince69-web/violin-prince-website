@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Gentleman",
+  "params": {
+    "name": "Adult Educator",
+    "gender": 1,
+    "ageYears": 42,
+    "skin": "auto",
+    "hair": "short02",
+    "hairTint": "#342B24",
+    "facialHair": "short_beard",
+    "beardColor": "#342B24",
+    "outfit": "none",
+    "top": "uniform_shirt_long",
+    "bottom": "trousers",
+    "shoes": "loafers",
+    "accessories": [
+      "watch"
+    ],
+    "garmentStyles": {
+      "uniform_shirt_long": {
+        "pattern": "solid",
+        "color": "#E8E2D7"
+      },
+      "trousers": {
+        "pattern": "solid",
+        "color": "#33444D"
+      }
+    },
+    "detail": "medium",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "A",
+    "animations": true,
+    "expression": "neutral",
+    "faceShapes": false,
+    "speechShapes": false,
+    "teeth": "teeth_base",
+    "tongue": true
+  }
+}

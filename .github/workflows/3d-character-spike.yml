@@ -92,7 +92,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for candidate in mint.scientist.lab-coat mint.educator.school-teacher mint.musician.violinist; do
+          for candidate in ara.adult-educator ara.studio-violinist; do
             echo "Reviewing ${candidate}"
             python3 prepare_layout.py --candidate-id "${candidate}"
             rm -rf .hyperframes/artifacts/snapshots
@@ -117,25 +117,43 @@ jobs:
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: python3 prepare_presenter_background.py
 
-      - name: Capture real presenter with scientist and violinist
+      - name: Capture real presenter with educator and violinist
         working-directory: autopilot/engine/animation2d/3d-character-spike
         shell: bash
         run: |
           set -euo pipefail
           python3 prepare_layout.py \
-            --left-candidate-id mint.scientist.lab-coat \
-            --right-candidate-id mint.musician.violinist \
+            --left-candidate-id ara.adult-educator \
+            --right-candidate-id ara.studio-violinist \
             --presenter-image assets/presenter-review-reference.png
           rm -rf .hyperframes/artifacts/snapshots
           ../node_modules/.bin/hyperframes snapshot --at 0.2,0.495,0.79,1.085,1.38,1.675 --no-end
           snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-          python3 validate_character_composite.py --snapshots-dir "$snapshots_dir" --layout layout.json --presenter-image assets/presenter-review-reference.png --expected-character mint.scientist.lab-coat --expected-character mint.musician.violinist
-          destination=".hyperframes/artifacts/role-candidate-previews/presenter-composite-scientist-violinist"
+          python3 validate_character_composite.py --snapshots-dir "$snapshots_dir" --layout layout.json --presenter-image assets/presenter-review-reference.png --expected-character ara.adult-educator --expected-character ara.studio-violinist
+          destination=".hyperframes/artifacts/role-candidate-previews/presenter-composite-educator-violinist"
           mkdir -p "$destination"
           while IFS= read -r preview; do
             cp "$preview" "$destination/"
           done < <(find .hyperframes/artifacts/snapshots -type f -name '*.png' | sort)
           test "$(find "$destination" -type f -name '*.png' | wc -l)" -ge 6
+          python3 prepare_layout.py
+
+      - name: Capture the explicit MIDI-driven violinist performance demo
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-role educator \
+            --right-role musician \
+            --performance-demo \
+            --performance-events assets/performance-events/first-position-demo.json
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.22,0.72,1.22,1.72,2.22,2.72 --no-end
+          snapshots_dir="$(find .hyperframes/artifacts/snapshots -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test "$(find "$snapshots_dir" -type f -name '*.png' | wc -l)" -ge 6
+          destination=".hyperframes/artifacts/role-candidate-previews/midi-driven-violinist"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do cp "$preview" "$destination/"; done < <(find "$snapshots_dir" -type f -name '*.png' | sort)
           python3 prepare_layout.py
 
       - name: Render isolated two-actor technical fixture

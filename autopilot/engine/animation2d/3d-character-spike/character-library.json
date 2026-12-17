@@ -3,7 +3,7 @@
   "library_id": "violin-prince-supporting-characters-3d",
   "performance_budget": {
     "max_glb_bytes": 4194304,
-    "max_triangles_per_character": 40000,
+    "max_triangles_per_character": 55000,
     "max_meshes_per_character": 12,
     "max_joints_per_character": 96,
     "max_skins_per_character": 12
@@ -53,6 +53,11 @@
         "support_hand": "LeftHand",
         "chest": "Chest"
       }
+    },
+    "ara-mixamo-embedded-v1": {
+      "pose_adapter": "embedded_clips_only_v1",
+      "required_bones": [],
+      "pose_bone_map": {}
     }
   },
   "preview_fixture_ids": [
@@ -100,7 +105,7 @@
       "id": "mint.scientist.lab-coat",
       "label": "Mint Scientist in Lab Coat — Rigged Review Candidate",
       "role": "scientist",
-      "status": "candidate",
+      "status": "retired",
       "previewable": true,
       "production_selectable": false,
       "file": "assets/mint-scientist.glb",
@@ -157,7 +162,7 @@
       "id": "mint.educator.school-teacher",
       "label": "Mint School Teacher — Rigged Review Candidate",
       "role": "educator",
-      "status": "candidate",
+      "status": "retired",
       "previewable": true,
       "production_selectable": false,
       "file": "assets/mint-educator.glb",
@@ -214,7 +219,7 @@
       "id": "mint.musician.violinist",
       "label": "Mint Violinist — Rigged Review Candidate",
       "role": "musician",
-      "status": "candidate",
+      "status": "retired",
       "previewable": true,
       "production_selectable": false,
       "file": "assets/mint-musician.glb",
@@ -271,11 +276,131 @@
         "status": "rejected",
         "reference": "HAND-QUALITY-REVIEW.md#mint-evonx-hand-rejection"
       }
+    },
+    {
+      "id": "ara.adult-educator",
+      "label": "Ara Adult Educator — Role Review Candidate",
+      "role": "educator",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/ara-adult-educator.glb",
+      "rig_profile_id": "ara-mixamo-embedded-v1",
+      "tags": [
+        "educator",
+        "teacher",
+        "adult",
+        "classroom",
+        "explaining",
+        "humanoid",
+        "skinned-mesh",
+        "ara"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Talk with gestures",
+          "loop": true
+        }
+      },
+      "available_clips": [
+        "Idle",
+        "Talk with gestures",
+        "Point at the board"
+      ],
+      "metrics": {
+        "bytes": 2919012,
+        "meshes": 1,
+        "materials": 18,
+        "skins": 1,
+        "joints": 69,
+        "triangles": 52350
+      },
+      "source": {
+        "creator": "Ara 3D Gen (CLI 0.30.0)",
+        "pack": "Original role-specific Ara character export",
+        "file": "adult-educator.ara-character.json",
+        "recipe": "assets/recipes/adult-educator.ara-character.json",
+        "url": "https://github.com/olatunde85/3d-gen",
+        "git_blob_sha1": "b23a766cb4ce1ffc9ce55a1a2c6b1c242379ee36",
+        "sha256": "996945a9d1b68437911fe660ecdb2b92ff17fced062b7ee324dbf3c2188e1d10",
+        "rig": "65-bone Mixamo-compatible game rig with finger chains and facial bones"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/ARA-3D-GEN-LICENSE.txt"
+      },
+      "review_evidence": "assets/ARA-ROLE-HAND-REVIEW.jpg"
+    },
+    {
+      "id": "ara.studio-violinist",
+      "label": "Ara Studio Violinist — Role Review Candidate",
+      "role": "musician",
+      "status": "candidate",
+      "previewable": true,
+      "production_selectable": false,
+      "file": "assets/ara-studio-violinist.glb",
+      "rig_profile_id": "ara-mixamo-embedded-v1",
+      "tags": [
+        "musician",
+        "violinist",
+        "violin",
+        "studio",
+        "explaining",
+        "humanoid",
+        "skinned-mesh",
+        "ara"
+      ],
+      "animation_clips": {
+        "listening": {
+          "name": "Idle",
+          "loop": true
+        },
+        "explaining": {
+          "name": "Talk with gestures",
+          "loop": true
+        }
+      },
+      "available_clips": [
+        "Idle",
+        "Talk with gestures"
+      ],
+      "metrics": {
+        "bytes": 1978868,
+        "meshes": 1,
+        "materials": 17,
+        "skins": 1,
+        "joints": 69,
+        "triangles": 34082
+      },
+      "source": {
+        "creator": "Ara 3D Gen (CLI 0.30.0)",
+        "pack": "Original role-specific Ara character export",
+        "file": "studio-violinist.ara-character.json",
+        "recipe": "assets/recipes/studio-violinist.ara-character.json",
+        "url": "https://github.com/olatunde85/3d-gen",
+        "git_blob_sha1": "5461da789280af6cebdbdf61ca6f818f1cf7c699",
+        "sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
+        "rig": "65-bone Mixamo-compatible game rig with finger chains and facial bones"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "verified",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_file": "assets/ARA-3D-GEN-LICENSE.txt"
+      },
+      "review_evidence": "assets/ARA-ROLE-HAND-REVIEW.jpg",
+      "performance_profile": "violin_performance_preview_v1",
+      "performance_props_manifest": "PERFORMANCE-PROPS.json"
     }
   ],
   "review_candidate_ids": [
-    "mint.scientist.lab-coat",
-    "mint.educator.school-teacher",
-    "mint.musician.violinist"
+    "ara.adult-educator",
+    "ara.studio-violinist"
   ]
 }

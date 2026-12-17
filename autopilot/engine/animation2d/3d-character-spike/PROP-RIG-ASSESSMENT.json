@@ -1,79 +1,42 @@
 {
-  "character_id": "mint.musician.violinist",
-  "glb_file": "assets/mint-musician.glb",
-  "glb_sha256": "e7a5808ea6bc82decb7ddaddf22acac9ca8d85f4a2db98179ef58b1182e6e677",
-  "interpretation": "This structural audit cannot prove that bow or violin geometry is absent from the fused mesh. It confirms that the current GLB does not expose separate named prop objects or strong hand-tip attachment controls, so rendered pixel movement alone is insufficient to verify playing contact.",
-  "joint_weights": {
-    "LeftHand": {
-      "max_vertex_weight": 0.274,
-      "total_weight": 176.679,
-      "vertices_dominant_at_ge_0_5": 0,
-      "vertices_ge_0_1": 807,
-      "vertices_ge_0_25": 289,
-      "vertices_ge_0_5": 0,
-      "vertices_with_weight": 807
+  "character_id": "ara.studio-violinist",
+  "character_sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6",
+  "joint_count": 69,
+  "limitations": [
+    "This check verifies files, named bone references and review attachment metadata.",
+    "It does not certify physical fingertip-to-string contact or synchronisation against a real recording."
+  ],
+  "midi_event_fixture": {
+    "file": "assets/performance-events/first-position-demo.json",
+    "note_event_count": 6,
+    "source": "review-authored-test-fixture-not-a-recording"
+  },
+  "production_selectable": false,
+  "props": {
+    "review.violin": {
+      "animation_count": 0,
+      "attachment_bone": "Spine2",
+      "bytes": 1938668,
+      "file": "assets/review-props/violin.glb",
+      "mesh_count": 1,
+      "sha256": "46231ad1acbd8257f6fbf38e56219dfd836ebb267895d9f5f0f9179d1525267c",
+      "skin_count": 0
     },
-    "LeftHandTip": {
-      "max_vertex_weight": 0.0,
-      "total_weight": 0.0,
-      "vertices_dominant_at_ge_0_5": 0,
-      "vertices_ge_0_1": 0,
-      "vertices_ge_0_25": 0,
-      "vertices_ge_0_5": 0,
-      "vertices_with_weight": 0
-    },
-    "RightHand": {
-      "max_vertex_weight": 0.496,
-      "total_weight": 185.594,
-      "vertices_dominant_at_ge_0_5": 0,
-      "vertices_ge_0_1": 687,
-      "vertices_ge_0_25": 239,
-      "vertices_ge_0_5": 0,
-      "vertices_with_weight": 996
-    },
-    "RightHandTip": {
-      "max_vertex_weight": 0.0,
-      "total_weight": 0.0,
-      "vertices_dominant_at_ge_0_5": 0,
-      "vertices_ge_0_1": 0,
-      "vertices_ge_0_25": 0,
-      "vertices_ge_0_5": 0,
-      "vertices_with_weight": 0
+    "review.violin-bow": {
+      "animation_count": 0,
+      "attachment_bone": "RightHand",
+      "bytes": 14452,
+      "file": "assets/review-props/bow.glb",
+      "mesh_count": 5,
+      "sha256": "771d5d108477945187920ebbcf26cb5cdc87d47772163016cbfe9b240a95b606",
+      "skin_count": 0
     }
   },
-  "mesh_structure": {
-    "joint_count": 24,
-    "mesh_count": 1,
-    "mesh_names": [],
-    "node_count": 26,
-    "primitive_count": 1,
-    "skin_count": 1
-  },
-  "promotion_requirements": [
-    "Expose bow and violin as independent named objects or provide audited prop vertex groups.",
-    "Provide reliable hand attachment controls with meaningful hand/finger weights.",
-    "Verify bow-to-string contact and the supporting-hand grip across the rendered stroke cycle."
+  "required_attachment_bones": [
+    "LeftHand",
+    "RightHand",
+    "Spine2"
   ],
-  "prop_readiness": {
-    "pixel_motion_gate_is_prop_contact_proof": false,
-    "production_selectable": false,
-    "reason_codes": [
-      "SINGLE_FUSED_MESH_PRIMITIVE",
-      "NO_NAMED_BOW_NODE",
-      "NO_NAMED_VIOLIN_OR_INSTRUMENT_NODE",
-      "NO_SEPARATE_NAMED_PROP_MESH",
-      "RIGHTHANDTIP_UNWEIGHTED",
-      "LEFTHANDTIP_UNWEIGHTED",
-      "RIGHTHAND_NO_VERTICES_AT_50_PERCENT_WEIGHT",
-      "LEFTHAND_NO_VERTICES_AT_50_PERCENT_WEIGHT"
-    ],
-    "status": "not_verified"
-  },
-  "prop_separation": {
-    "named_bow_nodes": [],
-    "named_violin_nodes": [],
-    "separate_named_prop_meshes": [],
-    "status": "not_exposed_as_separate_named_objects"
-  },
-  "schema_version": 1
+  "schema_version": 2,
+  "status": "review_props_and_attachment_manifest_valid"
 }

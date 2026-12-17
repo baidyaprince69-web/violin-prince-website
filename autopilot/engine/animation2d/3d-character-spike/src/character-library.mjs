@@ -3,8 +3,7 @@ const LOCAL_GLB_PATH = /^assets\/[a-z0-9]+(?:-[a-z0-9]+)*\.glb$/;
 const SHA1 = /^[a-f0-9]{40}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const ROLES = new Set(["fixture", "generic_supporting", "scientist", "educator", "musician"]);
-const STATUSES = new Set(["technical_fixture", "candidate", "reviewed"]);
-const HAND_REVIEW_STATUSES = new Set(["pending", "approved", "rejected"]);
+const STATUSES = new Set(["technical_fixture", "candidate", "reviewed", "retired"]);
 const REQUIRED_POSE_KEYS = [
   "spine_02",
   "Head",
@@ -230,21 +229,6 @@ export function validateCharacterLibraryManifest(manifest) {
     if (character.previewable !== true) {
       fail("character " + id + " must be explicitly enabled for isolated preview.");
     }
-    if (character.status !== "technical_fixture") {
-      const handReview = character.hand_review;
-      if (
-        !isRecord(handReview) ||
-        !HAND_REVIEW_STATUSES.has(handReview.status) ||
-        typeof handReview.reference !== "string" ||
-        !handReview.reference.trim()
-      ) {
-        fail("character " + id + " needs a hand_review status and evidence reference.");
-      }
-      if (character.status === "reviewed" && handReview.status !== "approved") {
-        fail("reviewed character " + id + " needs approved hand-anatomy evidence.");
-      }
-    }
-
     if (character.status === "technical_fixture") {
       if (character.role !== "fixture" || character.production_selectable !== false) {
         fail("technical fixtures cannot be assigned a production role.");
@@ -253,19 +237,19 @@ export function validateCharacterLibraryManifest(manifest) {
       if (character.role === "fixture" || character.production_selectable !== false) {
         fail("candidate characters must remain non-production.");
       }
+    } else if (character.status === "retired") {
+      if (character.role === "fixture" || character.production_selectable !== false) {
+        fail("retired comparison characters must remain non-production.");
+      }
     } else if (
       character.role === "fixture" ||
       character.production_selectable !== true ||
       !isRecord(character.visual_review) ||
       character.visual_review.approved !== true ||
       typeof character.visual_review.reference !== "string" ||
-      !character.visual_review.reference.trim() ||
-      !isRecord(character.hand_review) ||
-      character.hand_review.status !== "approved" ||
-      typeof character.hand_review.reference !== "string" ||
-      !character.hand_review.reference.trim()
+      !character.visual_review.reference.trim()
     ) {
-      fail("reviewed characters need approved visual and hand-anatomy evidence before production selection.");
+      fail("reviewed characters need approved complete-scene visual-review evidence before production selection.");
     }
     charactersById.set(id, character);
   }

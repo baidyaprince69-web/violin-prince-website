@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "purpose": "Import hash-pinned review-only 3D character, violin/bow props and visual evidence into PR 266.",
+  "assets": [
+    {
+      "path": "ara-adult-educator.glb",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/61456996-cf93-4dec-9ca0-84413efee026.glb",
+      "bytes": 2919012,
+      "sha256": "996945a9d1b68437911fe660ecdb2b92ff17fced062b7ee324dbf3c2188e1d10"
+    },
+    {
+      "path": "ara-studio-violinist.glb",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/6a91a6c4-1a28-4ee5-a315-a4c51dc58045.glb",
+      "bytes": 1978868,
+      "sha256": "cf00a50e162ef5dd6100bc904f7b145a90d23f8a8d5e0464ad604eeb6ddd8bf6"
+    },
+    {
+      "path": "review-props/violin.glb",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/a6b7a490-25ed-42d2-a446-8545c0ba41e0.glb",
+      "bytes": 1938668,
+      "sha256": "46231ad1acbd8257f6fbf38e56219dfd836ebb267895d9f5f0f9179d1525267c"
+    },
+    {
+      "path": "review-props/bow.glb",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/9f234104-dd3c-4d22-81f0-85505fe65e18.glb",
+      "bytes": 14452,
+      "sha256": "771d5d108477945187920ebbcf26cb5cdc87d47772163016cbfe9b240a95b606"
+    },
+    {
+      "path": "ARA-ROLE-HAND-REVIEW.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/ca9a6eb2-2220-466a-b788-78f798941d54.jpg",
+      "bytes": 110105,
+      "sha256": "76147dea9bd26c2565af360125ea35962d006883042ca42e2ba535d6758410f3"
+    },
+    {
+      "path": "ARA-EDUCATOR-POINT-POSE.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/7cf0b27f-0ae7-4e4e-9710-22a54491384d.jpg",
+      "bytes": 42451,
+      "sha256": "8b6fb577caedd590a439da250389d52e00891d326f6e6244ae9c4144b8695514"
+    },
+    {
+      "path": "ARA-ROLE-FULLBODY.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/8930a250-8346-44b6-aaea-4b3ae2cf8e27.jpg",
+      "bytes": 19963,
+      "sha256": "c075df532bf0439c67efa6878847d41e8fe797c70dc13d617553632770b91d57"
+    },
+    {
+      "path": "ARA-VIOLIN-PLAYING-POSE.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/b18d2722-ccb0-4e70-952c-ef8e1ed901af.jpg",
+      "bytes": 52876,
+      "sha256": "8d938f4a0dd1b3d15322e296c72b2932b38d47afd4e0ceb845835e9c5e34bc56"
+    },
+    {
+      "path": "ARA-VIOLIN-PLAYING-MOTION.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/c6ed150c-b7fe-4faf-a93e-63b203fe1702.jpg",
+      "bytes": 66749,
+      "sha256": "b31fb5bc59a52e9b9f25579ce763ba547caaca473f48d2dc199491c3b938b3fc"
+    },
+    {
+      "path": "ARA-MIDI-FINGER-STATE-REVIEW.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/dcacea44-6f12-4de0-bc9c-0178c14b73bd.jpg",
+      "bytes": 52848,
+      "sha256": "02f92416ec60f0b9dd0801a4ae66166c609a4eeb960204d122b0268025a6f60a"
+    },
+    {
+      "path": "ARA-MIDI-PERFORMANCE-ADAPTER-RENDER.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/84cef24f-3812-4d25-904f-7a2293abc90f.jpg",
+      "bytes": 22348,
+      "sha256": "8741cb68d02a57378df1ca6256c0ad6cc448baad074443220c2380cdf484427f"
+    },
+    {
+      "path": "ARA-PERFORMANCE-ADAPTER-RENDER.jpg",
+      "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LEC0QyukO0lDvTYAOvWyPODD8v/a6752fd5-c62f-4283-8e59-dfdc46845929.jpg",
+      "bytes": 41226,
+      "sha256": "da732eadd7a8c46287b241b6347ab687298c82a17fbff37d6e1c16008ca215d5"
+    }
+  ]
+}

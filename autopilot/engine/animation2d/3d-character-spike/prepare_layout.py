@@ -26,6 +26,8 @@ def main() -> None:
     parser.add_argument("--left-role", help="Select the left review candidate by role.")
     parser.add_argument("--right-role", help="Select the right review candidate by role.")
     parser.add_argument("--required-tag", action="append", default=[], help="Require this exact semantic tag (repeatable).")
+    parser.add_argument("--performance-demo", action="store_true", help="Explicitly place one musician in the review-only violin playing pose.")
+    parser.add_argument("--performance-events", help="Optional JSON beat/pitch event map under assets/performance-events/.")
     parser.add_argument("--presenter-image", help="Optional local presenter still under assets/.")
     args = parser.parse_args()
 
@@ -35,6 +37,10 @@ def main() -> None:
         raise SystemExit("Use candidate IDs or role-based selection, not both.")
     if args.required_tag and not role_mode:
         raise SystemExit("--required-tag can only be used with role-based review selection.")
+    if args.performance_demo and not (id_mode or role_mode):
+        raise SystemExit("--performance-demo is only available for explicitly selected review candidates.")
+    if args.performance_events and not args.performance_demo:
+        raise SystemExit("--performance-events requires the explicit --performance-demo flag.")
     if args.candidate_id and (args.left_candidate_id or args.right_candidate_id):
         raise SystemExit("Use --candidate-id or the left/right ID pair, not both.")
     if bool(args.left_candidate_id) != bool(args.right_candidate_id):
@@ -117,7 +123,90 @@ def main() -> None:
     if placed["unplaced"] or len(placed["placements"]) != 2:
         raise SystemExit("The presenter-safe smart placer must fit both 3D actor placements: " + json.dumps(placed, sort_keys=True))
 
+    performance_timeline = None
+    if args.performance_events:
+        event_path = PurePosixPath(args.performance_events)
+        if event_path.is_absolute() or ".." in event_path.parts or not args.performance_events.startswith("assets/performance-events/"):
+            raise SystemExit("Performance events must use a safe local path under assets/performance-events/.")
+        event_root = (SPIKE_ROOT / "assets" / "performance-events").resolve()
+        source_path = (SPIKE_ROOT / Path(*event_path.parts)).resolve()
+        if not source_path.is_relative_to(event_root):
+            raise SystemExit("Performance events cannot resolve outside assets/performance-events/.")
+        if not source_path.is_file():
+            raise SystemExit("The requested performance event map does not exist.")
+        try:
+            source_events = json.loads(source_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SystemExit("The performance event map is not valid JSON: " + str(exc)) from exc
+        if not isinstance(source_events, dict) or source_events.get("schema_version") != 1:
+            raise SystemExit("The performance event map must use schema_version 1.")
+        try:
+            event_duration = float(source_events.get("duration_seconds", 4))
+            confidence = float(source_events.get("confidence", 0))
+            bpm = float(source_events.get("bpm", 0))
+        except (TypeError, ValueError) as exc:
+            raise SystemExit("The performance event timing fields must be numeric.") from exc
+        if not 0.08 <= event_duration <= 600:
+            raise SystemExit("The performance event duration must be between 0.08 and 600 seconds.")
+        if not 0 <= confidence <= 1:
+            raise SystemExit("Performance event confidence must be between 0 and 1.")
+        if not 40 <= bpm <= 240:
+            raise SystemExit("Performance event BPM must be between 40 and 240.")
+        def clean_event_times(values, label):
+            if not isinstance(values, list):
+                raise SystemExit("Performance " + label + " must be a list.")
+            cleaned = []
+            for value in values:
+                try:
+                    number = float(value)
+                except (TypeError, ValueError) as exc:
+                    raise SystemExit("Performance " + label + " contain a non-numeric time.") from exc
+                if not 0 <= number <= event_duration:
+                    raise SystemExit("Performance " + label + " contain a time outside the event duration.")
+                cleaned.append(round(number, 4))
+            return sorted(set(cleaned))
+        beats = clean_event_times(source_events.get("beat_times", []), "beat_times")
+        downbeats = clean_event_times(source_events.get("downbeats", []), "downbeats")
+        if len(beats) < 2:
+            raise SystemExit("Performance events need at least two measured beat times.")
+        source_notes = source_events.get("note_events", [])
+        if not isinstance(source_notes, list) or len(source_notes) > 1000:
+            raise SystemExit("Performance note_events must be a list containing at most 1000 events.")
+        note_events = []
+        for index, event in enumerate(source_notes):
+            if not isinstance(event, dict):
+                raise SystemExit(f"Performance note event {index} must be an object.")
+            try:
+                note_time = float(event.get("time"))
+                note_value = float(event.get("note"))
+                velocity_value = float(event.get("velocity", 76))
+                note_duration = float(event.get("duration_seconds", event.get("durationSeconds", 0.2)))
+            except (TypeError, ValueError) as exc:
+                raise SystemExit(f"Performance note event {index} has invalid numeric fields.") from exc
+            if (not note_value.is_integer() or not velocity_value.is_integer() or
+                    not 0 <= note_time <= event_duration or not 0 <= note_value <= 127 or
+                    not 1 <= velocity_value <= 127 or not 0 < note_duration <= 8):
+                raise SystemExit(f"Performance note event {index} is outside supported time, integer MIDI/velocity or duration bounds.")
+            note_events.append({
+                "time": round(note_time, 4),
+                "note": int(note_value),
+                "velocity": int(velocity_value),
+                "duration_seconds": min(8, note_duration),
+            })
+        note_events.sort(key=lambda item: item["time"])
+        performance_timeline = {
+            "schema_version": 1,
+            "source": str(source_events.get("source") or event_path.as_posix()),
+            "confidence": confidence,
+            "bpm": bpm,
+            "duration_seconds": event_duration,
+            "beat_times": beats,
+            "downbeats": downbeats,
+            "note_events": note_events,
+        }
+
     actors = []
+    performance_demo_assigned = False
     for index, placement in enumerate(placed["placements"]):
         character_id = requested_ids[index]
         character = characters[character_id]
@@ -125,7 +214,10 @@ def main() -> None:
         # and explanatory behaviors. A musician is not forced into a performance
         # animation; bowing is reserved for an explicitly authored performance shot.
         gesture = "listening" if index == 0 else "explaining"
-        actors.append({
+        if args.performance_demo and not performance_demo_assigned and character.get("performance_profile") == "violin_performance_preview_v1":
+            gesture = "bowing"
+            performance_demo_assigned = True
+        actor_payload = {
             "id": placement["asset_id"],
             "character_id": character_id,
             "x": placement["x"],
@@ -135,7 +227,13 @@ def main() -> None:
             "depth_plane": placement["depth_plane"],
             "gesture": gesture,
             "phase": round(index * 0.17, 4),
-        })
+        }
+        if gesture == "bowing" and performance_timeline is not None:
+            actor_payload["performance_timeline"] = performance_timeline
+        actors.append(actor_payload)
+
+    if args.performance_demo and not performance_demo_assigned:
+        raise SystemExit("--performance-demo needs the Ara studio violinist review candidate in one of the selected roles.")
 
     payload = {
         "schema_version": 1,
@@ -150,7 +248,10 @@ def main() -> None:
     out = SPIKE_ROOT / "layout.json"
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     mode = "review-candidate" if review_mode else "technical-fixture"
-    print(f"Generated {len(actors)} presenter-safe {mode} placements: {out}")
+    demo_note = " with an explicit violin playing demo" if args.performance_demo else ""
+    if performance_timeline is not None:
+        demo_note += f" ({len(performance_timeline['note_events'])} MIDI pitch events, beat-synchronized)"
+    print(f"Generated {len(actors)} presenter-safe {mode} placements{demo_note}: {out}")
 
 
 if __name__ == "__main__":
