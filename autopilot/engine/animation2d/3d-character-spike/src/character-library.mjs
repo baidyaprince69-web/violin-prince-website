@@ -65,6 +65,7 @@ export function validateCharacterLibraryManifest(manifest) {
     "max_glb_bytes",
     "max_triangles_per_character",
     "max_meshes_per_character",
+    "max_skins_per_character",
     "max_joints_per_character"
   ]) {
     if (!Number.isSafeInteger(budget[key]) || budget[key] <= 0) {
@@ -169,11 +170,12 @@ export function validateCharacterLibraryManifest(manifest) {
     if (
       metrics.bytes > budget.max_glb_bytes ||
       metrics.meshes > budget.max_meshes_per_character ||
+      metrics.skins < 1 ||
+      metrics.skins > budget.max_skins_per_character ||
       metrics.joints < 1 ||
       metrics.joints > budget.max_joints_per_character ||
       metrics.triangles < 1 ||
-      metrics.triangles > budget.max_triangles_per_character ||
-      metrics.skins < 1
+      metrics.triangles > budget.max_triangles_per_character
     ) {
       fail("character " + id + " exceeds the approved file, mesh or rig budget.");
     }

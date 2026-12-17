@@ -4,8 +4,9 @@
   "performance_budget": {
     "max_glb_bytes": 4194304,
     "max_triangles_per_character": 40000,
-    "max_meshes_per_character": 8,
-    "max_joints_per_character": 96
+    "max_meshes_per_character": 12,
+    "max_joints_per_character": 96,
+    "max_skins_per_character": 12
   },
   "rig_profiles": {
     "quaternius-supporting-v1": {

@@ -4,3 +4,5 @@
 *.png
 /snapshots/
 /layout.json
+/asset-tools/node_modules/
+/asset-tools/*.glb

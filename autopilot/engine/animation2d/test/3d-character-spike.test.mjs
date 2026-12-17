@@ -130,6 +130,17 @@ test("3D Character Library manifest is explicit, locally pinned and fail-closed"
   const missingProvenance = structuredClone(manifest);
   missingProvenance.characters[0].source.git_blob_sha1 = "";
   assert.throws(() => validateCharacterLibraryManifest(missingProvenance), /incomplete source provenance/);
+
+  assert.equal(library.performanceBudget.max_meshes_per_character, 12);
+  assert.equal(library.performanceBudget.max_skins_per_character, 12);
+
+  const excessiveMeshes = structuredClone(manifest);
+  excessiveMeshes.characters[0].metrics.meshes = manifest.performance_budget.max_meshes_per_character + 1;
+  assert.throws(() => validateCharacterLibraryManifest(excessiveMeshes), /exceeds the approved file, mesh or rig budget/);
+
+  const excessiveSkins = structuredClone(manifest);
+  excessiveSkins.characters[0].metrics.skins = manifest.performance_budget.max_skins_per_character + 1;
+  assert.throws(() => validateCharacterLibraryManifest(excessiveSkins), /exceeds the approved file, mesh or rig budget/);
 });
 
 test("Quaternius rig fixture meets the manifest's GLB, rig and performance budgets", () => {
