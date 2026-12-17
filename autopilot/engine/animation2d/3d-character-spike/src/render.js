@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { sampleSupportingPose } from "../rig-pose.mjs";
-import { sampleViolinBowingPose } from "./violin-bow-pose.mjs";
+import { sampleViolinBowingPose } from "../violin-bow-pose.mjs";
 import { validateCharacterLibraryManifest } from "./character-library.mjs";
 import { createDeterministicAnimationPlayer } from "./animation-clip-player.mjs";
 
