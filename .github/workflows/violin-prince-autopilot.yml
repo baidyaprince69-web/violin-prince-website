@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - scheduled-production-smoke-20261218
     paths:
       - ".autopilot/prepare-request.json"
       - ".autopilot/daily-production-plan.json"
+      - ".autopilot/run-prepared-slot-trigger.json"
   schedule:
     # Four six-hour slots in India time. Minute 30 avoids GitHub's busy top-of-hour window.
     - cron: "30 5 * * *"
@@ -106,7 +108,7 @@ jobs:
           PY
 
   daily_readiness:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218')
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.readiness.outputs.ready }}
@@ -150,13 +152,52 @@ jobs:
             --production-date "$MANUAL_PRODUCTION_DATE" \
             --slot-id "$MANUAL_SLOT_ID"
 
+      - name: Validate one-time prepared slot render request
+        id: request_context
+        if: github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import date, datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          request_path = Path(".autopilot/run-prepared-slot-trigger.json")
+          if not request_path.is_file():
+              raise SystemExit("The one-time prepared-slot request file is missing.")
+          request = json.loads(request_path.read_text(encoding="utf-8"))
+          if not isinstance(request, dict) or request.get("schema_version") != 1 or request.get("status") != "requested":
+              raise SystemExit("Prepared-slot request must use schema_version=1 and status=requested.")
+          production_date = str(request.get("production_date") or "")
+          slot_id = str(request.get("slot_id") or "")
+          allowed = {"music-secrets", "production-tech", "melody-stories", "real-performance"}
+          try:
+              if date.fromisoformat(production_date).isoformat() != production_date:
+                  raise ValueError("not canonical")
+          except ValueError as exc:
+              raise SystemExit("Prepared-slot production_date must use YYYY-MM-DD.") from exc
+          today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+          if production_date != today:
+              raise SystemExit("Prepared-slot requests must target today's Asia/Kolkata batch.")
+          if slot_id not in allowed:
+              raise SystemExit("Prepared-slot request contains an unknown slot_id.")
+          if request.get("publish_to_youtube") is not False:
+              raise SystemExit("This one-time production smoke run must keep public publishing disabled.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("production_date=" + production_date + "\n")
+              output.write("slot_id=" + slot_id + "\n")
+          print("Validated non-publishing render for " + production_date + "/" + slot_id + ".")
+          PY
+
       - name: Select the pre-authored public-ready plan for this exact scheduled category
         id: batch
         env:
           PYTHONPATH: autopilot/engine
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-          SCHEDULED_PRODUCTION_DATE: ${{ steps.schedule_context.outputs.production_date || steps.manual_context.outputs.production_date }}
-          SCHEDULED_SLOT_ID: ${{ steps.schedule_context.outputs.slot_id || steps.manual_context.outputs.slot_id }}
+          SCHEDULED_PRODUCTION_DATE: ${{ steps.schedule_context.outputs.production_date || steps.manual_context.outputs.production_date || steps.request_context.outputs.production_date }}
+          SCHEDULED_SLOT_ID: ${{ steps.schedule_context.outputs.slot_id || steps.manual_context.outputs.slot_id || steps.request_context.outputs.slot_id }}
         run: python autopilot/engine/select_public_queue.py --root . --production-date "$SCHEDULED_PRODUCTION_DATE" --slot-id "$SCHEDULED_SLOT_ID"
 
       - name: Check production and public-publishing gates for the selected batch
@@ -170,7 +211,7 @@ jobs:
 
   report_blocked_slot:
     needs: [daily_readiness]
-    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.slot_status == 'blocked' }}
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.slot_status == 'blocked' }}
     runs-on: ubuntu-latest
     steps:
       - name: Report safely skipped slot
@@ -188,7 +229,7 @@ jobs:
 
   report_readiness_blocked:
     needs: [daily_readiness]
-    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready != 'true' && needs.daily_readiness.outputs.slot_status != 'blocked' }}
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready != 'true' && needs.daily_readiness.outputs.slot_status != 'blocked' }}
     runs-on: ubuntu-latest
     steps:
       - name: Report failed production preflight
@@ -229,13 +270,13 @@ jobs:
 
   produce:
     needs: [daily_readiness, fast_preflight]
-    if: ${{ always() && needs.fast_preflight.result == 'success' && (((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready == 'true' && needs.daily_readiness.outputs.slot_status == 'ready') || (github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none'))) }}
+    if: ${{ always() && needs.fast_preflight.result == 'success' && (((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218')) && needs.daily_readiness.result == 'success' && needs.daily_readiness.outputs.ready == 'true' && needs.daily_readiness.outputs.slot_status == 'ready') || (github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') && !(github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       RUN_ID: ${{ github.run_id }}
-      RUN_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') && 'manual_slot_recovery' || 'manual' }}
-      SLOT_BATCH_MODE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') }}
+      RUN_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') && 'manual_slot_recovery' || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218') && 'non_publishing_slot_smoke' || 'manual' }}
+      SLOT_BATCH_MODE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.slot_id != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/scheduled-production-smoke-20261218') }}
       PIPELINE_STAGE: ${{ inputs.stage || 'full' }}
       SEO_LEARNING_REPORT_PATH: work/seo-learning-data/seo-learning/latest.enc.json
       VIOLIN_PRINCE_PRESENTER_ENABLED: "true"
@@ -258,7 +299,7 @@ jobs:
 
       - name: Read ChatGPT daily production request
         id: daily_request
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref != 'refs/heads/scheduled-production-smoke-20261218'
         shell: bash
         run: |
           python - <<'PY'
@@ -453,7 +494,7 @@ jobs:
           retention-days: 3
 
       - name: Publish approved daily slot PUBLICLY to YouTube via Upload-Post
-        if: success() && env.SLOT_BATCH_MODE == 'true' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
+        if: success() && github.event_name != 'push' && env.SLOT_BATCH_MODE == 'true' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
         env:
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
           UPLOAD_POST_USER: "default"
