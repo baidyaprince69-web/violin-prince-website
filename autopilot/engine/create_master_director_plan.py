@@ -137,6 +137,7 @@ def create_master_director_plan(
         "evidence_mode": str(verified_plan.get("evidence_mode") or "news"),
         "content_origin": str(verified_plan.get("content_origin") or "source_verified_current_story"),
         "target_duration_seconds": verified_plan.get("target_duration_seconds"),
+        "rendering_intent": "scheduled_public_production",
     }
     selected_provider = str(provider or "copilot").strip().casefold()
     if selected_provider == "copilot":

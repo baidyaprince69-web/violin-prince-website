@@ -207,6 +207,7 @@ def render_master_director_video(
     layer_assets: dict[str, dict[str, Path]] | None = None,
     rig_bundle_dir: Path | None = None,
     production_mode: bool = False,
+    allow_review_candidates: bool = False,
 ) -> dict[str, Any]:
     """Render a Master Director composition and mix its audio.
 
@@ -217,6 +218,10 @@ def render_master_director_video(
     from director_shot_renderer import build_director_hyperframes_project
     from procedural_director_renderer import build_procedural_director_project
 
+    if allow_review_candidates and production_mode:
+        raise HyperFramesRenderError(
+            "Review-only 3D Character Library candidates cannot be rendered in production mode."
+        )
     root = Path(project_dir).resolve()
     output = Path(output_video).resolve()
     audio = Path(audio_path).resolve(strict=True)
@@ -238,6 +243,7 @@ def render_master_director_video(
             fps=int(engine.FPS),
             rig_bundle_dir=rig_bundle_dir,
             narration_info=narration_info,
+            allow_review_candidates=allow_review_candidates,
         )
     elif render_mode == "layered_images":
         project = build_director_hyperframes_project(
@@ -283,7 +289,8 @@ def render_master_director_video(
     if not hyperframes_cli.is_file():
         _run([npm, "install", "--no-audit", "--no-fund"], cwd=ANIMATION2D_DIR, timeout=600)
     _build_motion_project(
-        node, root / "project.json", root, allow_review_candidates=True
+        node, root / "project.json", root,
+        allow_review_candidates=allow_review_candidates,
     )
 
     motion_report_path = root / "motion-report.json"
@@ -295,8 +302,10 @@ def render_master_director_video(
         raise HyperFramesRenderError("Master Director Motion report is unreadable.") from exc
     if motion_report.get("status") != "passed":
         raise HyperFramesRenderError("Master Director Motion build did not pass its animation checks.")
-    # This renderer creates an unpublished Master Director review export. The
-    # publisher's daily-scene route retains a separate fail-closed guard below.
+    if not allow_review_candidates:
+        _reject_review_only_3d_report(
+            motion_report, context="Master Director export"
+        )
 
     _run([str(hyperframes_cli), "lint"], cwd=root, timeout=180)
     visual_only = root / "director-visual-only.mp4"

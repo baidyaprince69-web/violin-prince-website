@@ -133,6 +133,98 @@ def _transition_seconds(name: str, duration: float) -> float:
     return min(TRANSITION_SECONDS, max(0.0, float(duration)) * 0.22)
 
 
+def _creator_recording_3d_timeline(
+    sync: dict[str, Any],
+    *,
+    scene_start: float,
+    scene_duration: float,
+) -> dict[str, Any]:
+    """Slice actual creator-recording beat/pitch events into this 3D shot's local clock."""
+    if not isinstance(sync, dict):
+        raise ProceduralDirectorError("A 3D violin-performance scene needs the creator recording's measured music_sync map.")
+    if sync.get("event_map_source") != "creator_recording_pitch_analysis":
+        raise ProceduralDirectorError(
+            "3D violin performance requires a creator-recording pitch event map; sampled/demo MIDI is not accepted."
+        )
+    source = str(sync.get("source") or "").strip()
+    try:
+        confidence = float(sync.get("confidence", 0))
+        bpm = float(sync.get("bpm", 0))
+        source_duration = float(sync.get("duration_seconds", 0))
+    except (TypeError, ValueError) as exc:
+        raise ProceduralDirectorError("Creator-recording 3D performance timing fields must be numeric.") from exc
+    if not source or not math.isfinite(confidence) or not 0.28 <= confidence <= 1:
+        raise ProceduralDirectorError("Creator-recording pitch confidence is below the 3D review threshold.")
+    if not math.isfinite(bpm) or not 40 <= bpm <= 240:
+        raise ProceduralDirectorError("Creator-recording BPM is outside the supported 40-240 range.")
+    if not math.isfinite(source_duration) or source_duration <= 0:
+        raise ProceduralDirectorError("Creator-recording event map has no valid source duration.")
+    if scene_start < 0 or scene_duration <= 0 or scene_start + scene_duration > source_duration + 0.08:
+        raise ProceduralDirectorError("Creator-recording note map does not cover this 3D shot.")
+
+    def local_times(field: str) -> list[float]:
+        raw = sync.get(field) or []
+        if not isinstance(raw, list):
+            raise ProceduralDirectorError("Creator-recording " + field + " must be a list.")
+        values = []
+        for item in raw:
+            if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(float(item)):
+                raise ProceduralDirectorError("Creator-recording " + field + " contains an invalid time.")
+            value = float(item)
+            if scene_start - 1e-5 <= value < scene_start + scene_duration - 1e-5:
+                values.append(round(value - scene_start, 5))
+        return sorted(set(values))
+
+    beats = local_times("beat_times")
+    downbeats = local_times("downbeats")
+    if len(beats) < 2:
+        raise ProceduralDirectorError("This 3D violin shot needs at least two measured creator-recording beats.")
+    raw_notes = sync.get("note_events")
+    if not isinstance(raw_notes, list):
+        raise ProceduralDirectorError("Creator-recording pitch events must be a list.")
+    notes = []
+    for event in raw_notes:
+        if not isinstance(event, dict):
+            continue
+        try:
+            event_time = float(event.get("time"))
+            note = float(event.get("note"))
+            velocity = float(event.get("velocity", 76))
+            note_duration = float(event.get("duration_seconds", 0.2))
+        except (TypeError, ValueError):
+            continue
+        if not all(math.isfinite(value) for value in (event_time, note, velocity, note_duration)):
+            continue
+        if not note.is_integer() or not velocity.is_integer():
+            continue
+        if not 24 <= note <= 108 or not 1 <= velocity <= 127 or not 0.04 <= note_duration <= 4:
+            continue
+        if scene_start - 1e-5 <= event_time < scene_start + scene_duration - 1e-5:
+            clipped_duration = min(note_duration, scene_start + scene_duration - event_time)
+            if clipped_duration < 0.04:
+                continue
+            notes.append({
+                "time": round(event_time - scene_start, 5),
+                "note": int(note),
+                "velocity": int(velocity),
+                "duration_seconds": round(clipped_duration, 5),
+            })
+    notes.sort(key=lambda item: item["time"])
+    if len(notes) < 4:
+        raise ProceduralDirectorError("This 3D violin shot needs at least four reliable creator-recording note events.")
+    return {
+        "schema_version": 1,
+        "source": source,
+        "event_map_source": "creator_recording_pitch_analysis",
+        "confidence": confidence,
+        "bpm": bpm,
+        "duration_seconds": round(scene_duration, 5),
+        "beat_times": beats,
+        "downbeats": downbeats,
+        "note_events": notes,
+    }
+
+
 def build_procedural_director_project(
     director_plan: dict[str, Any],
     project_dir: str | Path,
@@ -142,6 +234,7 @@ def build_procedural_director_project(
     height: int = 1280,
     fps: int = 25,
     narration_info: dict[str, Any] | None = None,
+    allow_review_candidates: bool = False,
 ) -> dict[str, Any]:
     """Translate a procedural v3 storyboard into a complete Motion project."""
     try:
@@ -287,6 +380,33 @@ def build_procedural_director_project(
             "director_music_cue": str(shot["music_cue"]),
             "director_sound_effects": list(shot.get("sound_effects") or []),
         }
+        supporting_scene = shot.get("supporting_character_scene")
+        if supporting_scene is not None:
+            if not allow_review_candidates:
+                raise ProceduralDirectorError(
+                    "This shot requests review-only 3D supporting characters. "
+                    "Use the explicit unpublished Director preview route; scheduled production cannot use review candidates."
+                )
+            if graphics_only:
+                raise ProceduralDirectorError(
+                    "The presenter-free educational graphics route cannot include 3D supporting characters."
+                )
+            musician_action = str(supporting_scene.get("musician_action") or "").strip().casefold()
+            if musician_action not in {"listening", "explaining", "violin_performance"}:
+                raise ProceduralDirectorError("The requested 3D musician action is unsupported.")
+            three_d_request = {
+                "purpose": "review",
+                "left_role": "educator",
+                "right_role": "musician",
+                "performance_demo": musician_action == "violin_performance",
+            }
+            if musician_action == "violin_performance":
+                three_d_request["performance_timeline"] = _creator_recording_3d_timeline(
+                    action.get("music_sync") or {},
+                    scene_start=render_start,
+                    scene_duration=scene_duration,
+                )
+            scene["three_d_characters"] = three_d_request
         if graphic is not None:
             scene["graphic_data"] = dict(graphic)
             if not graphics_only:
@@ -754,6 +874,14 @@ def build_procedural_director_project(
         "diagnostics": {
             "publishing": "disabled",
             "preview_only": bool(director_plan.get("preview_only", True)),
+            "three_d_character_review_scene_count": sum(
+                1 for item in scenes if isinstance(item.get("three_d_characters"), dict)
+            ),
+            "three_d_character_performance_scene_count": sum(
+                1 for item in scenes
+                if isinstance(item.get("three_d_characters"), dict)
+                and item["three_d_characters"].get("performance_demo") is True
+            ),
             "rig_scope": (
                 "none_motion_graphics_only" if graphics_only else
                 "full_body_violin_performance" if has_full_body_performance else

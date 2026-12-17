@@ -345,6 +345,23 @@ class MasterCreativeDirectorTests(unittest.TestCase):
         self.assertIn('"creator_preferences":{}', request["user"])
 
 
+    def test_scheduled_director_request_marks_public_rendering_scope(self):
+        request = build_director_request({
+            "topic": "How a violin bridge transfers vibration",
+            "title": "How Sound Travels Through a Violin",
+            "narration_script": "A verified narration about the instrument.",
+            "verified_sources": [{"url": "https://example.com/a"}, {"url": "https://example.org/b"}],
+            "rendering_intent": "scheduled_public_production",
+        })
+        payload_text = request["user"].split("\n\n", 1)[-1]
+        payload = json.loads(payload_text)
+        self.assertEqual(
+            payload["story_context"]["rendering_intent"],
+            "scheduled_public_production",
+        )
+        self.assertIn("omit supporting_character_scene entirely", request["user"])
+        self.assertIn("Only include that optional field for an explicitly requested unpublished preview", request["user"])
+
     def test_evergreen_director_accepts_one_verified_authoritative_source(self):
         request = build_director_request({
             "topic": "How the violin soundpost transfers vibration",

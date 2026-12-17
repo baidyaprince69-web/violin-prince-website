@@ -471,6 +471,118 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
             self.assertIn("leg joints", readme)
             self.assertIn("violin/bow props", readme)
 
+    def test_supporting_3d_characters_require_an_explicit_unpublished_preview(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        plan["storyboard"]["shots"][0]["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "listening",
+            "reason": "An educator and musician make the explanation easier to follow.",
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(
+                ProceduralDirectorError,
+                "explicit unpublished Director preview route",
+            ):
+                build_procedural_director_project(
+                    plan, temporary, rig_bundle_dir=RIG_BUNDLE
+                )
+            self.assertFalse((Path(temporary) / "project.json").exists())
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan, temporary, rig_bundle_dir=RIG_BUNDLE,
+                allow_review_candidates=True,
+            )
+        scene = project["scenes"][0]
+        self.assertEqual(scene["three_d_characters"]["purpose"], "review")
+        self.assertEqual(scene["three_d_characters"]["left_role"], "educator")
+        self.assertEqual(scene["three_d_characters"]["right_role"], "musician")
+        self.assertFalse(scene["three_d_characters"]["performance_demo"])
+        self.assertEqual(project["diagnostics"]["three_d_character_review_scene_count"], 1)
+
+    def test_3d_violinist_uses_creator_pitch_events_sliced_to_the_shot(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        shot = plan["storyboard"]["shots"][0]
+        shot["supporting_character_scene"] = {
+            "left_role": "educator",
+            "right_role": "musician",
+            "musician_action": "violin_performance",
+            "reason": "The educator introduces a real phrase played by the supporting violinist.",
+        }
+        shot["character_action"]["music_sync"] = {
+            "source": "creator_uploaded_pcm_autocorrelation",
+            "event_map_source": "creator_recording_pitch_analysis",
+            "duration_seconds": 32.0,
+            "confidence": 0.91,
+            "bpm": 120.0,
+            "beat_times": [i * 0.5 for i in range(64)],
+            "downbeats": [i * 2.0 for i in range(16)],
+            "note_events": [
+                {"time": t, "note": note, "velocity": 90, "duration_seconds": 0.3}
+                for t, note in ((0.2, 69), (0.7, 72), (1.2, 74), (1.7, 76), (2.2, 77), (2.7, 79), (3.2, 81), (3.7, 79))
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan, temporary, rig_bundle_dir=RIG_BUNDLE,
+                allow_review_candidates=True,
+            )
+        scene = project["scenes"][0]
+        request = scene["three_d_characters"]
+        timeline = request["performance_timeline"]
+        self.assertEqual(request["purpose"], "review")
+        self.assertTrue(request["performance_demo"])
+        self.assertEqual(timeline["event_map_source"], "creator_recording_pitch_analysis")
+        self.assertEqual(timeline["source"], "creator_uploaded_pcm_autocorrelation")
+        self.assertEqual(timeline["duration_seconds"], scene["duration"])
+        self.assertEqual([item["time"] for item in timeline["note_events"]], [0.2, 0.7, 1.2, 1.7, 2.2, 2.7, 3.2, 3.7])
+        self.assertEqual(timeline["beat_times"][:4], [0.0, 0.5, 1.0, 1.5])
+        self.assertEqual(project["diagnostics"]["three_d_character_performance_scene_count"], 1)
+
+    def test_3d_violinist_refuses_sampled_midi_or_low_confidence_source_maps(self):
+        import copy
+
+        for override, expected in (
+            ({"event_map_source": "sampled_midi"}, "creator-recording"),
+            ({"confidence": 0.12}, "confidence"),
+        ):
+            plan = copy.deepcopy(self.plan)
+            shot = plan["storyboard"]["shots"][0]
+            shot["supporting_character_scene"] = {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "violin_performance",
+                "reason": "This test verifies the creator-recording event gate.",
+            }
+            sync = {
+                "source": "creator_uploaded_pcm_autocorrelation",
+                "event_map_source": "creator_recording_pitch_analysis",
+                "duration_seconds": 32.0,
+                "confidence": 0.91,
+                "bpm": 120.0,
+                "beat_times": [i * 0.5 for i in range(64)],
+                "downbeats": [i * 2.0 for i in range(16)],
+                "note_events": [
+                    {"time": t, "note": note, "velocity": 90, "duration_seconds": 0.3}
+                    for t, note in ((0.2, 69), (0.7, 72), (1.2, 74), (1.7, 76))
+                ],
+            }
+            sync.update(override)
+            shot["character_action"]["music_sync"] = sync
+            with tempfile.TemporaryDirectory() as temporary:
+                with self.subTest(override=override), self.assertRaisesRegex(
+                    ProceduralDirectorError, expected
+                ):
+                    build_procedural_director_project(
+                        plan, temporary, rig_bundle_dir=RIG_BUNDLE,
+                        allow_review_candidates=True,
+                    )
+
     def test_narration_word_cues_are_attached_to_visible_presenter_actions(self):
         narration_info = {
             "timing_source": "verified_test_word_alignment",

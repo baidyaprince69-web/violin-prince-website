@@ -138,7 +138,8 @@ test("creator-recording event timeline is staged into the same 3D violin perform
     assert.equal(performance.source, "creator_uploaded_pcm_autocorrelation");
     assert.equal(performance.note_events.length, 24);
     assert.equal(performance.bpm, 80);
-    assert.equal(performance.timing_status, "beat_synchronized");
+    assert.equal(performance.beat_times.length, 32);
+    assert.equal(performance.downbeats.length, 8);
   } finally {
     rmSync(built.temporary, { recursive: true, force: true });
   }

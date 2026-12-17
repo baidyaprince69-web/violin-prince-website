@@ -156,7 +156,7 @@ async function build3DCharacterScene(scene, { outputDirectory, args, projectWidt
       beat_times: beatTimes,
       downbeats,
       note_events: noteEvents
-    }, null, 2) + "\\n", "utf8");
+    }, null, 2) + "\n", "utf8");
     prepareArgs.push("--performance-demo", "--performance-events-file", eventFile);
   } else if (performanceDemo) {
     const performanceEvents = String(

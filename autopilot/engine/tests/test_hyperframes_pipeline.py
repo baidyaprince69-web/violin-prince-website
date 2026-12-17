@@ -28,6 +28,24 @@ class HyperFramesProjectPathTests(unittest.TestCase):
         with self.assertRaisesRegex(pipeline.HyperFramesRenderError, "review-only 3D Character Library"):
             pipeline._reject_review_only_3d_report(report, context="Scheduled publisher")
 
+    def test_review_candidate_override_is_rejected_in_production_mode(self):
+        with self.assertRaisesRegex(
+            pipeline.HyperFramesRenderError,
+            "cannot be rendered in production mode",
+        ):
+            pipeline.render_master_director_video(
+                engine=None,
+                director_plan={},
+                shot_images=[],
+                audio_path=Path("unused-audio.wav"),
+                narration_path=Path("unused-narration.wav"),
+                narration_info={},
+                project_dir=Path("unused-project"),
+                output_video=Path("unused-output.mp4"),
+                production_mode=True,
+                allow_review_candidates=True,
+            )
+
     def test_public_renderer_allows_only_reports_without_review_only_3d_candidates(self):
         pipeline._reject_review_only_3d_report({
             "status": "passed",

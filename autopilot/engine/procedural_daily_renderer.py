@@ -733,6 +733,15 @@ def render_procedural_daily_video(
     except (DirectorPlanError, ValueError, RuntimeError) as exc:
         raise ProceduralDailyRenderError("Master Creative Director contract failed: " + str(exc)) from exc
 
+    if any(
+        isinstance(shot, dict) and shot.get("supporting_character_scene") is not None
+        for shot in (director_plan.get("storyboard") or {}).get("shots", [])
+    ):
+        raise ProceduralDailyRenderError(
+            "Scheduled daily production does not enable review-only 3D supporting characters. "
+            "Use the unpublished Director preview route for these candidates."
+        )
+
     if director_plan.get("render_mode") != "procedural_2d":
         raise ProceduralDailyRenderError("Daily production accepts procedural_2d plans only; image/slideshow plans are rejected.")
     if graphics_only:
@@ -826,13 +835,20 @@ def render_procedural_daily_video(
             raise ProceduralDailyRenderError("Real Performance note events failed validation after audio-loop alignment.")
         performance_sync = {
             "bpm": beat_analysis.get("bpm"),
-            "source": str(beat_analysis.get("source") or "decoded_audio"),
+            "source": str(
+                (beat_analysis.get("note_analysis") or {}).get("source")
+                or "creator_uploaded_pcm_autocorrelation"
+            ),
+            "event_map_source": "creator_recording_pitch_analysis",
+            "duration_seconds": storyboard_duration,
             "analysis_status": str(beat_analysis.get("status") or ""),
             "beat_times": repeated_times("beat_times"),
             "downbeats": repeated_times("downbeats"),
             "onsets": repeated_times("onsets"),
             "note_events": repeated_notes,
-            "confidence": beat_analysis.get("confidence", 0.0),
+            "confidence": (beat_analysis.get("note_analysis") or {}).get(
+                "confidence", beat_analysis.get("confidence", 0.0)
+            ),
         }
         if len(performance_sync["beat_times"]) < 2:
             raise ProceduralDailyRenderError("Real Performance requires at least two measured beats from the creator's PCM recording.")
