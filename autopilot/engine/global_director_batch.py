@@ -1183,13 +1183,19 @@ def build_global_director_batch(
                     if previous_status == "interrupted"
                     else "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained."
                 )
-        elif ready_count:
+        elif ready_count and not invalidated_slot_ids:
             return {
                 "status": "existing_batch_preserved",
                 "production_date": production_date,
                 "ready_slots": ready_count,
                 "reason": "The batch contains ready plans but has no matching run ledger; it is preserved rather than partially replaced.",
             }
+        elif invalidated_slot_ids:
+            recovery_reason = (
+                "Duplicate topics were found in earlier production batches; regenerate only those "
+                "invalidated slots while preserving compatible ready plans: "
+                + ", ".join(sorted(invalidated_slot_ids)) + "."
+            )
         else:
             recovery_reason = "The existing batch contains no ready slots and has no run ledger; retrying its blocked slots with fresh research."
 
