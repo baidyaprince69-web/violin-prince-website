@@ -215,13 +215,13 @@ def render_master_director_video(
     vector/Motion elements and use the articulated presenter rig. Legacy v2
     layered-image plans continue through the image-layer renderer.
     """
-    from director_shot_renderer import build_director_hyperframes_project
-    from procedural_director_renderer import build_procedural_director_project
-
     if allow_review_candidates and production_mode:
         raise HyperFramesRenderError(
             "Review-only 3D Character Library candidates cannot be rendered in production mode."
         )
+
+    from director_shot_renderer import build_director_hyperframes_project
+    from procedural_director_renderer import build_procedural_director_project
     root = Path(project_dir).resolve()
     output = Path(output_video).resolve()
     audio = Path(audio_path).resolve(strict=True)
