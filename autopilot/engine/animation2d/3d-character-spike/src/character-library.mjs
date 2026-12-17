@@ -162,8 +162,24 @@ export function validateCharacterLibraryManifest(manifest) {
     }
 
     const rigProfile = rigProfilesById.get(character.rig_profile_id);
-    if (rigProfile.pose_adapter === "violin_bow_v1" && character.role !== "musician") {
-      fail("violin-bow rig profile " + character.rig_profile_id + " may only be assigned to a musician.");
+    if (rigProfile.pose_adapter === "violin_bow_v1") {
+      if (character.role !== "musician") {
+        fail("violin-bow rig profile " + character.rig_profile_id + " may only be assigned to a musician.");
+      }
+      const propReview = character.prop_rig_review;
+      if (
+        !isRecord(propReview) ||
+        !["not_verified", "verified"].includes(propReview.status) ||
+        typeof propReview.report !== "string" ||
+        !/^[A-Z0-9-]+\.md$/.test(propReview.report) ||
+        typeof propReview.reason_code !== "string" ||
+        !propReview.reason_code.trim()
+      ) {
+        fail("violin-bow character " + id + " must declare its prop_rig_review status, report and reason_code.");
+      }
+      if (character.status === "reviewed" && propReview.status !== "verified") {
+        fail("violin-bow character " + id + " cannot be promoted before prop interaction is verified.");
+      }
     }
     if (character.animation_clips !== undefined) {
       validateAnimationClips(character.animation_clips, id);

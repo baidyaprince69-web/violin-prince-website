@@ -15,6 +15,7 @@ const assetPath = fileURLToPath(new URL("assets/quaternius-superhero-male.glb", 
 const licensePath = fileURLToPath(new URL("assets/QUATERNIUS-LICENSE.txt", root));
 const sourcePath = fileURLToPath(new URL("SOURCE.md", root));
 const manifestPath = fileURLToPath(new URL("character-library.json", root));
+const propRigAssessmentPath = fileURLToPath(new URL("PROP-RIG-ASSESSMENT.json", root));
 const layoutPath = fileURLToPath(new URL("layout.json", root));
 
 function parseGlb(bytes) {
@@ -321,6 +322,39 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
   assert.match(license, /not a violin-playing animation/i);
 });
 
+
+test("violinist prop readiness is explicitly blocked until bow and violin attachment are verified", () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const musician = manifest.characters.find(character => character.id === "mint.musician.violinist");
+  assert.ok(musician);
+  assert.equal(musician.status, "candidate");
+  assert.equal(musician.production_selectable, false);
+  assert.equal(musician.prop_rig_review.status, "not_verified");
+  assert.equal(musician.prop_rig_review.reason_code, "FUSED_MESH_NO_SEPARATE_PROP_ATTACHMENTS");
+
+  const report = JSON.parse(readFileSync(propRigAssessmentPath, "utf8"));
+  assert.equal(report.character_id, "mint.musician.violinist");
+  assert.equal(report.prop_readiness.status, "not_verified");
+  assert.equal(report.mesh_structure.mesh_count, 1);
+  assert.equal(report.mesh_structure.primitive_count, 1);
+  assert.deepEqual(report.prop_separation.named_bow_nodes, []);
+  assert.deepEqual(report.prop_separation.named_violin_nodes, []);
+  assert.equal(report.prop_separation.separate_named_prop_meshes.length, 0);
+  assert.equal(report.joint_weights.RightHandTip.vertices_with_weight, 0);
+  assert.equal(report.joint_weights.LeftHandTip.vertices_with_weight, 0);
+  assert.equal(report.joint_weights.RightHand.max_vertex_weight, 0.496);
+  assert.equal(report.joint_weights.LeftHand.max_vertex_weight, 0.274);
+
+  const prematurePromotion = structuredClone(manifest);
+  const promoted = prematurePromotion.characters.find(character => character.id === "mint.musician.violinist");
+  promoted.status = "reviewed";
+  promoted.production_selectable = true;
+  promoted.visual_review = { approved: true, reference: "review-only placeholder" };
+  assert.throws(
+    () => validateCharacterLibraryManifest(prematurePromotion),
+    /cannot be promoted before prop interaction is verified/
+  );
+});
 
 test("each role candidate can be staged in the 720x1280 presenter-safe review layout", () => {
   const layoutScript = fileURLToPath(new URL("../3d-character-spike/prepare_layout.py", import.meta.url));

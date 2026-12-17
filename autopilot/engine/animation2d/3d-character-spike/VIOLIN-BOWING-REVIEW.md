@@ -36,3 +36,25 @@ convincing performance.
 Both supporting characters remain review-only (status candidate,
 production_selectable false). No production picker, upload schedule, voice,
 or publishing workflow is changed.
+
+
+## Prop and hand-attachment readiness
+
+A structural audit of the current violinist GLB finds one mesh and one primitive
+for the complete character. It contains no separately named bow or violin node,
+and no separately named bow or violin mesh. The bow and violin are therefore
+not exposed as independently addressable objects. The hand-tip joints have no
+vertex weights; the strongest per-vertex weights observed for the hand joints
+are 0.496 on RightHand and 0.274 on LeftHand.
+
+These facts do not prove that bow or violin geometry is absent from the fused
+mesh. They do mean the current file does not expose independent prop objects
+or strong hand-tip attachment controls. The pixel-motion acceptance gate
+measures visible changes inside the musician's bounding box; it is not proof
+of bow-to-string contact.
+
+The library record is explicitly marked prop_rig_review.status =
+not_verified. Promotion to reviewed/production status is blocked until
+separate prop geometry or audited prop vertex groups, reliable hand
+attachment, and rendered contact across the bow cycle are verified. See
+PROP-RIG-ASSESSMENT.md and PROP-RIG-ASSESSMENT.json for measurements.

@@ -253,6 +253,11 @@
         "status": "verified",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "evidence_file": "assets/MINT-EVONX-LICENSE.txt"
+      },
+      "prop_rig_review": {
+        "status": "not_verified",
+        "report": "PROP-RIG-ASSESSMENT.md",
+        "reason_code": "FUSED_MESH_NO_SEPARATE_PROP_ATTACHMENTS"
       }
     }
   ],

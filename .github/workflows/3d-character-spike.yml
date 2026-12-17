@@ -41,6 +41,10 @@ jobs:
           node --check autopilot/engine/animation2d/3d-character-spike/asset-tools/optimize-glb.mjs
           npm --prefix autopilot/engine/animation2d/3d-character-spike/asset-tools ls --depth=0
 
+      - name: Audit violin bow and violin prop readiness
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        run: python3 inspect_prop_rig.py
+
       - name: Test GLB provenance, rig structure and deterministic pose sampling
         working-directory: autopilot/engine/animation2d
         run: npm test
@@ -135,6 +139,8 @@ jobs:
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/**/*.png
             autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+            autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.json
+            autopilot/engine/animation2d/3d-character-spike/PROP-RIG-ASSESSMENT.md
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/video-state.json
             autopilot/engine/animation2d/3d-character-spike/*.png
           include-hidden-files: true
