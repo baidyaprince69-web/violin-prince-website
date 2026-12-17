@@ -16,6 +16,10 @@ jobs:
   validate-isolated-three-character:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PUBLISH_ENABLED: "false"
+      AUTOPILOT_ENABLED: "false"
+      CI: "true"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -87,6 +91,59 @@ jobs:
           python3 prepare_layout.py
           test "$(python3 -c "import json; print(json.load(open('layout.json'))['review_candidate'])")" = "False"
 
+      - name: Install CPU-only dependencies for the saved presenter review
+        run: |
+          python -m pip install --upgrade pip
+          pip install "Pillow>=10.4,<12" "numpy>=1.24,<3" "fonttools[woff]>=4.50,<5" "cryptography>=43,<48"
+
+      - name: Render a reference frame from the saved Violin Prince presenter rig
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          set -euo pipefail
+          python autopilot/engine/prepare_presenter_rig_review.py \
+            --bundle-dir autopilot/engine/assets/characters/violin-prince-rig \
+            --output-dir work/presenter-rig-review
+          python autopilot/engine/character_rig_test.py \
+            --bundle work/presenter-rig-review/bundle \
+            --output work/presenter-rig-review/project-build
+          node autopilot/engine/animation2d/build.mjs \
+            --project work/presenter-rig-review/project-build/project.json \
+            --out-dir work/presenter-rig-review/composition
+          mkdir -p work/presenter-rig-review/composition/assets/characters
+          cp -R work/presenter-rig-review/project-build/assets/characters/violin-prince \
+            work/presenter-rig-review/composition/assets/characters/
+          cd work/presenter-rig-review/composition
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" lint
+          "$GITHUB_WORKSPACE/autopilot/engine/animation2d/node_modules/.bin/hyperframes" render \
+            --output ../presenter-rig-preview.mp4 --fps 25 --quality standard
+          cd "$GITHUB_WORKSPACE"
+          test -s work/presenter-rig-review/presenter-rig-preview.mp4
+          ffmpeg -y -hide_banner -loglevel error \
+            -ss 5.85 -i work/presenter-rig-review/presenter-rig-preview.mp4 \
+            -frames:v 1 -vf "scale=720:1280" \
+            autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+          test -s autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+
+      - name: Capture real presenter with scientist and violinist
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 prepare_layout.py \
+            --left-candidate-id mint.scientist.lab-coat \
+            --right-candidate-id mint.musician.violinist \
+            --presenter-image assets/presenter-review-reference.png
+          rm -rf .hyperframes/artifacts/snapshots
+          ../node_modules/.bin/hyperframes snapshot --at 0.2,0.495,0.79,1.085,1.38,1.675 --no-end
+          destination=".hyperframes/artifacts/role-candidate-previews/presenter-composite-scientist-violinist"
+          mkdir -p "$destination"
+          while IFS= read -r preview; do
+            cp "$preview" "$destination/"
+          done < <(find .hyperframes/artifacts/snapshots -type f -name '*.png' | sort)
+          test "$(find "$destination" -type f -name '*.png' | wc -l)" -ge 6
+          python3 prepare_layout.py
+
       - name: Render isolated two-actor technical fixture
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
@@ -100,6 +157,8 @@ jobs:
             autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+            work/presenter-rig-review/presenter-rig-preview.mp4
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/video-state.json
             autopilot/engine/animation2d/3d-character-spike/*.png
           include-hidden-files: true
