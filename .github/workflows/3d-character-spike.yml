@@ -66,6 +66,27 @@ jobs:
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes snapshot --at 0.2,1.6,0.8,0.2 --no-end
 
+      - name: Capture role-specific candidate poses in presenter-safe 720x1280 layouts
+        working-directory: autopilot/engine/animation2d/3d-character-spike
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in mint.scientist.lab-coat mint.educator.school-teacher mint.musician.violinist; do
+            echo "Reviewing ${candidate}"
+            python3 prepare_layout.py --candidate-id "${candidate}"
+            rm -rf .hyperframes/artifacts/snapshots
+            ../node_modules/.bin/hyperframes snapshot --at 0.2,1.2 --no-end
+            slug="${candidate//./-}"
+            destination=".hyperframes/artifacts/role-candidate-previews/${slug}"
+            mkdir -p "$destination"
+            while IFS= read -r preview; do
+              cp "$preview" "$destination/"
+            done < <(find .hyperframes/artifacts/snapshots -type f -name '*.png' | sort)
+            test -n "$(find "$destination" -type f -name '*.png' -print -quit)"
+          done
+          python3 prepare_layout.py
+          test "$(python3 -c "import json; print(json.load(open('layout.json'))['review_candidate'])")" = "False"
+
       - name: Render isolated two-actor technical fixture
         working-directory: autopilot/engine/animation2d/3d-character-spike
         run: ../node_modules/.bin/hyperframes render --output 3d-character-spike.mp4 --fps 25 --quality standard
@@ -78,6 +99,7 @@ jobs:
           path: |
             autopilot/engine/animation2d/3d-character-spike/3d-character-spike.mp4
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/snapshots/**/*.png
+            autopilot/engine/animation2d/3d-character-spike/.hyperframes/artifacts/role-candidate-previews/**/*.png
             autopilot/engine/animation2d/3d-character-spike/.hyperframes/video-state.json
             autopilot/engine/animation2d/3d-character-spike/*.png
           include-hidden-files: true

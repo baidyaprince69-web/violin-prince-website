@@ -311,6 +311,58 @@ test("Mint/EvonX role-specific GLBs are pinned, skinned and registered as review
   assert.match(license, /not a violin-playing animation/i);
 });
 
+
+test("each role candidate can be staged in the 720x1280 presenter-safe review layout", () => {
+  const layoutScript = fileURLToPath(new URL("../3d-character-spike/prepare_layout.py", import.meta.url));
+  const animationRoot = fileURLToPath(new URL("..", import.meta.url));
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const expectedCandidates = manifest.review_candidate_ids;
+
+  for (const candidateId of expectedCandidates) {
+    execFileSync(process.env.PYTHON || "python", [layoutScript, "--candidate-id", candidateId], {
+      cwd: animationRoot,
+      stdio: "pipe"
+    });
+    const layout = JSON.parse(readFileSync(layoutPath, "utf8"));
+    const library = validateCharacterLibraryManifest(manifest);
+    assert.equal(layout.review_candidate, true);
+    assert.deepEqual(layout.canvas, { width: 720, height: 1280 });
+    assert.equal(layout.presenter_reserved, true);
+    assert.equal(layout.diagnostics?.collision_free, true);
+    assert.equal(layout.actors?.length, 2);
+    assert.ok(layout.actors.every(actor => actor.character_id === candidateId));
+    assert.deepEqual(
+      layout.actors.map(actor => actor.gesture).sort(),
+      ["explaining", "listening"]
+    );
+    const candidate = library.charactersById.get(candidateId);
+    assert.equal(candidate.production_selectable, false);
+
+    const boxes = [];
+    for (const actor of layout.actors) {
+      const left = actor.x - actor.width_fraction / 2;
+      const right = actor.x + actor.width_fraction / 2;
+      const top = actor.y - actor.height_fraction / 2;
+      const bottom = actor.y + actor.height_fraction / 2;
+      assert.ok(left >= 0.015 && right <= 0.985);
+      assert.ok(top >= 0.02 && bottom <= 0.98);
+      assert.ok(right <= 0.235 || left >= 0.765,
+        "review candidate must stay outside the reserved presenter silhouette");
+      boxes.push({ left, right, top, bottom });
+    }
+    const [first, second] = boxes;
+    const overlaps = first.left < second.right && second.left < first.right
+      && first.top < second.bottom && second.top < first.bottom;
+    assert.equal(overlaps, false, "listening and explaining copies must not overlap");
+  }
+
+  // Leave the standard technical-fixture preview ready for the workflow's existing render.
+  execFileSync(process.env.PYTHON || "python", [layoutScript], {
+    cwd: animationRoot,
+    stdio: "pipe"
+  });
+});
+
 test("3D preview consumes manifest-backed full-body placements from the presenter-safe smart placer", () => {
   // Generate the fixture from the actual Python placer in every workflow.
   // This keeps the Autopilot and presenter-review test paths self-contained.
