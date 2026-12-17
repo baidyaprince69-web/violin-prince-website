@@ -465,6 +465,29 @@ test("pose sampler rejects invalid or negative seek values", () => {
   assert.throws(() => sampleSupportingPose(1, 0, "unknown"), /gesture must be listening or explaining/);
 });
 
+test("violin bow pose sampling is deterministic, bounded and retains the supporting-arm grip", () => {
+  const reference = sampleViolinBowingPose(0.31, 0.17);
+  sampleViolinBowingPose(1.8, 0.17);
+  sampleViolinBowingPose(0.02, 0.17);
+  assert.deepEqual(sampleViolinBowingPose(0.31, 0.17), reference);
+  assert.notDeepEqual(sampleViolinBowingPose(0.60, 0.17), reference);
+
+  for (const key of ["support_upper_arm", "support_lower_arm", "support_hand"]) {
+    assert.deepEqual(reference[key], [0, 0, 0], "the violin-supporting grip must remain fixed");
+  }
+  for (const angles of Object.values(reference)) {
+    assert.equal(angles.length, 3);
+    for (const angle of angles) {
+      assert.ok(Number.isFinite(angle));
+      assert.ok(Math.abs(angle) <= 0.20, "the bow controller must remain within its conservative angular budget");
+    }
+  }
+
+  assert.throws(() => sampleViolinBowingPose(-0.1), /finite non-negative time/);
+  assert.throws(() => sampleViolinBowingPose(Number.NaN), /finite non-negative time/);
+  assert.throws(() => sampleViolinBowingPose(1, Number.POSITIVE_INFINITY), /finite non-negative time/);
+});
+
 test("embedded GLB clips are evaluated at exact absolute times, including backward seeks", () => {
   const root = new THREE.Object3D();
   const track = new THREE.NumberKeyframeTrack(

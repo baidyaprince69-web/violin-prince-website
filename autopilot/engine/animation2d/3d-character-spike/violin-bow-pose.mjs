@@ -13,12 +13,12 @@ export function sampleViolinBowingPose(timeSeconds, phaseOffset = 0) {
   const stroke = Math.sin(cycle);
   const returnEase = Math.sin(cycle + Math.PI / 2);
   return {
-    bow_upper_arm: [0, 0.075 * stroke, 0.018 * stroke],
-    bow_lower_arm: [0.012 * stroke, 0, -0.065 * stroke],
-    bow_hand: [0, 0, 0.018 * stroke],
+    bow_upper_arm: [0, 0.15 * stroke, 0.035 * stroke],
+    bow_lower_arm: [0.025 * stroke, 0, -0.18 * stroke],
+    bow_hand: [0, 0, 0.045 * stroke],
     support_upper_arm: [0, 0, 0],
     support_lower_arm: [0, 0, 0],
     support_hand: [0, 0, 0],
-    chest: [0.003 * returnEase, 0, 0]
+    chest: [0.006 * returnEase, 0, 0]
   };
 }

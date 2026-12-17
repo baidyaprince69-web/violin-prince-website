@@ -121,8 +121,20 @@ jobs:
           test -s work/presenter-rig-review/presenter-rig-preview.mp4
           ffmpeg -y -hide_banner -loglevel error \
             -ss 5.85 -i work/presenter-rig-review/presenter-rig-preview.mp4 \
-            -frames:v 1 -vf "scale=720:1280" \
-            autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
+            -frames:v 1 /tmp/violin-prince-presenter-wide.png
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source = Image.open("/tmp/violin-prince-presenter-wide.png").convert("RGBA")
+          panel_height = round(source.height * 720 / source.width)
+          panel = source.resize((720, panel_height), Image.Resampling.LANCZOS)
+          portrait = Image.new("RGBA", (720, 1280), (8, 18, 25, 255))
+          portrait.alpha_composite(panel, (0, 150))
+          output = Path("autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          portrait.save(output)
+          print(f"Created aspect-preserving presenter panel {panel.size} inside {portrait.size}.")
+          PY
           test -s autopilot/engine/animation2d/3d-character-spike/assets/presenter-review-reference.png
 
       - name: Capture real presenter with scientist and violinist
