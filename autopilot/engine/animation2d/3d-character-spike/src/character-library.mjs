@@ -13,8 +13,9 @@ const REQUIRED_POSE_KEYS = [
   "lowerarm_r"
 ];
 
-const POSE_ADAPTERS = new Set(["supporting_pose_v1", "embedded_clips_only_v1"]);
-const SUPPORTED_GESTURES = new Set(["listening", "explaining"]);
+const VIOLIN_BOW_POSE_KEYS = ["bow_upper_arm", "bow_lower_arm", "bow_hand", "support_upper_arm", "support_lower_arm", "support_hand", "chest"];
+const POSE_ADAPTERS = new Set(["supporting_pose_v1", "embedded_clips_only_v1", "violin_bow_v1"]);
+const SUPPORTED_GESTURES = new Set(["listening", "explaining", "bowing"]);
 
 function validateAnimationClips(animationClips, characterId) {
   if (!isRecord(animationClips)) {
@@ -25,7 +26,7 @@ function validateAnimationClips(animationClips, characterId) {
     gestures.length < 1 ||
     gestures.some(gesture => !SUPPORTED_GESTURES.has(gesture))
   ) {
-    fail("character " + characterId + " animation_clips may map listening and/or explaining only.");
+    fail("character " + characterId + " animation_clips may map listening, explaining or bowing only.");
   }
   for (const [gesture, configuration] of Object.entries(animationClips)) {
     const clipName = typeof configuration === "string"
@@ -110,6 +111,16 @@ export function validateCharacterLibraryManifest(manifest) {
           fail("rig profile " + profileId + " does not map pose bone " + poseKey + ".");
         }
       }
+    } else if (profile.pose_adapter === "violin_bow_v1") {
+      if (profile.required_bones.length < VIOLIN_BOW_POSE_KEYS.length) {
+        fail("violin-bow rig profile " + profileId + " must define all bow and support bones.");
+      }
+      for (const poseKey of VIOLIN_BOW_POSE_KEYS) {
+        const boneName = profile.pose_bone_map[poseKey];
+        if (typeof boneName !== "string" || !boneName.trim() || !profile.required_bones.includes(boneName)) {
+          fail("violin-bow rig profile " + profileId + " does not map pose bone " + poseKey + ".");
+        }
+      }
     } else if (
       profile.required_bones.length !== 0 ||
       Object.keys(profile.pose_bone_map).length !== 0
@@ -151,6 +162,9 @@ export function validateCharacterLibraryManifest(manifest) {
     }
 
     const rigProfile = rigProfilesById.get(character.rig_profile_id);
+    if (rigProfile.pose_adapter === "violin_bow_v1" && character.role !== "musician") {
+      fail("violin-bow rig profile " + character.rig_profile_id + " may only be assigned to a musician.");
+    }
     if (character.animation_clips !== undefined) {
       validateAnimationClips(character.animation_clips, id);
     }
