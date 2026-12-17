@@ -4,11 +4,29 @@ import { readFileSync } from "node:fs";
 import {
   buildMusicSynchronizedPerformanceTracks,
   compileMotionTracks,
-  mapViolinFirstPositionPitch
+  mapViolinFirstPositionPitch,
+  maxMeasuredBowGripAttachmentErrorPx
 } from "../src/motion-build.mjs";
 import { fitCharacterToCanvas } from "../src/character-layout.mjs";
 
 const rendererSource = readFileSync(new URL("../build.mjs", import.meta.url), "utf8");
+
+test("aggregate bow-grip error ignores scenes without a performer measurement", () => {
+  assert.equal(maxMeasuredBowGripAttachmentErrorPx([
+    { bow_grip_attachment_error_max_px: 0.0002 },
+    { bow_grip_attachment_error_max_px: null },
+    {},
+    { bow_grip_attachment_error_max_px: 0.0001 }
+  ]), 0.0002);
+  assert.equal(maxMeasuredBowGripAttachmentErrorPx([
+    { bow_grip_attachment_error_max_px: null },
+    {}
+  ]), null);
+  assert.throws(
+    () => maxMeasuredBowGripAttachmentErrorPx({}),
+    /must be an array/
+  );
+});
 
 test("violin MIDI pitches resolve to standard-tuning strings and first-position fingers", () => {
   assert.equal(mapViolinFirstPositionPitch(55).status, "open_string");
