@@ -69,9 +69,9 @@ def main() -> None:
     placed = smart_place_visual_assets(
         [
             {"asset_id": "character3d.listener", "render_type": "character3d",
-             "width_fraction": 0.20, "height_fraction": 0.38},
+             "width_fraction": 0.21, "height_fraction": 0.46},
             {"asset_id": "character3d.explainer", "render_type": "character3d",
-             "width_fraction": 0.20, "height_fraction": 0.38},
+             "width_fraction": 0.21, "height_fraction": 0.46},
         ],
         presenter_visible=True,
         canvas_width=720,

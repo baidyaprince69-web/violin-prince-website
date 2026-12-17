@@ -20,15 +20,18 @@ model still has no facial morph targets or lip-sync.
 
 ## Combined visual evidence
 
-The 3D workflow renders the saved Violin Prince presenter-rig review project,
-then places one real presenter frame at its native aspect ratio in the upper
-panel of a 720x1280 portrait review canvas. The transparent 3D layer stages the
-scientist in the left safe zone and the violinist in the right safe zone below
-that panel, and captures six bow-cycle samples.
+The 3D workflow builds a 720x1280 portrait stage from the approved full-body
+Violin Prince reference artwork. Its baked-in checkerboard is removed with a
+border-connected colour mask, and the full figure, violin and bow are centred
+without stretching. The scientist and violinist occupy the left and right safe
+zones at a larger scale, so the composition reads as one cast rather than an
+upper presenter panel over a separated lower row.
 
-The review artifact checks relative scale, overlap, clipping, visible violin
-and bow continuity, and the bow-hand sweep. A creator must still inspect the
-uploaded snapshots; passing CI is not visual approval.
+The six bow-cycle snapshots are checked in pixel space inside the violinist's
+placement box. At least three samples must differ from the baseline by 900 or
+more pixels, in addition to deterministic joint tests. The uploaded images
+still require visual inspection; measurable motion alone is not proof of a
+convincing performance.
 
 Both supporting characters remain review-only (status candidate,
 production_selectable false). No production picker, upload schedule, voice,

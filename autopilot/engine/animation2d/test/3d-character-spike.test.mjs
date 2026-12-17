@@ -354,6 +354,8 @@ test("each role candidate can be staged in the 720x1280 presenter-safe review la
       const right = actor.x + actor.width_fraction / 2;
       const top = actor.y - actor.height_fraction / 2;
       const bottom = actor.y + actor.height_fraction / 2;
+      assert.equal(actor.width_fraction, 0.21);
+      assert.equal(actor.height_fraction, 0.46);
       assert.ok(left >= 0.015 && right <= 0.985);
       assert.ok(top >= 0.02 && bottom <= 0.98);
       assert.ok(right <= 0.235 || left >= 0.765,
@@ -415,6 +417,8 @@ test("3D preview consumes manifest-backed full-body placements from the presente
     const right = actor.x + actor.width_fraction / 2;
     const top = actor.y - actor.height_fraction / 2;
     const bottom = actor.y + actor.height_fraction / 2;
+    assert.equal(actor.width_fraction, 0.21);
+    assert.equal(actor.height_fraction, 0.46);
     assert.ok(left >= 0.015 && right <= 0.985, "actor must fit horizontally");
     assert.ok(top >= 0.02 && bottom <= 0.98, "actor must fit vertically");
     assert.ok(
