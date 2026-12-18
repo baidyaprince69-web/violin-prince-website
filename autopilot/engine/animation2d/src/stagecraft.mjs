@@ -40,7 +40,7 @@ function safeImageAssetPath(value) {
 }
 function createNode(sceneId, id, x, y, content, motion, amplitude, period, depthPlane = "midground") {
   return {
-    id: safeId(sceneId + "-stagecraft-" + id),
+    id: sceneId + "-stagecraft-" + safeId(id),
     x, y, content, motion, amplitude, period, depthPlane
   };
 }
