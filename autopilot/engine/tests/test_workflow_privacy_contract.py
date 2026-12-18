@@ -179,6 +179,7 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         )
         self.assertEqual(schedule.count('timezone: "Asia/Kolkata"'), 4)
         self.assertIn("cancel-in-progress: false", self.workflow_text)
+        self.assertIn("queue: max", self.workflow_text)
 
     def test_daily_readiness_exposes_ready_output_once(self):
         job = self.workflow_text.split("  daily_readiness:\n", 1)[1].split(
