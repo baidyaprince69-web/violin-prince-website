@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "requested",
   "production_date": "2026-12-18",
-  "slot_id": "production-tech",
+  "slot_id": "melody-stories",
   "publish_to_youtube": false,
-  "request_purpose": "Render and independently QA the exact prepared Production Tech daily batch slot against the merged narration, Stagecraft ID and preserved-queue fixes. Do not upload to YouTube or change scheduled publishing."
+  "request_purpose": "Render and independently QA the exact prepared Melody Stories daily batch slot against the merged narration, Stagecraft ID and preserved-queue fixes. Do not upload to YouTube or change scheduled publishing."
 }
