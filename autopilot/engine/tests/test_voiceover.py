@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType
 from unittest.mock import Mock, patch
 
 ENGINE = Path(__file__).resolve().parents[1]
@@ -28,11 +28,24 @@ class KaraokeCaptionTests(unittest.TestCase):
         output = Path("work/output/narration.wav")
         expected = (output, {"engine": "Qwen3-TTS", "word_sync_status": "verified_exact_transcript"})
         worker = Mock(return_value=expected)
-        fake_client = SimpleNamespace(generate_private_voiceover=worker)
+        fake_client = ModuleType("private_voice_client")
+        fake_client.generate_private_voiceover = worker
         with patch.dict(sys.modules, {"private_voice_client": fake_client}):
-            result = synthesize_voiceover("An exact approved narration.", output)
+            narration = "A violin bow carries higher harmonics."
+            result = synthesize_voiceover(narration, output)
         self.assertEqual(result, expected)
-        worker.assert_called_once_with("An exact approved narration.", output)
+        worker.assert_called_once_with(
+            narration, output, asr_hotwords=["violin", "bow", "harmonics"]
+        )
+
+    def test_asr_hotwords_include_only_terms_present_in_the_script(self):
+        from voiceover import _asr_hotwords_for_script
+
+        self.assertEqual(
+            _asr_hotwords_for_script("MIDI counterpoint and pitch, plus nothing else."),
+            ["MIDI", "counterpoint", "pitch"],
+        )
+        self.assertEqual(_asr_hotwords_for_script("A violin bow sounds."), ["violin", "bow"])
 
     def test_all_production_entrypoints_gate_before_research_or_work(self):
         cases = [

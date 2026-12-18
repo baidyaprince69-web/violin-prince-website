@@ -201,8 +201,26 @@ def require_approved_own_voice(approval_file: str | Path | None = None) -> None:
         )
 
 
+ASR_DOMAIN_HINTS = (
+    "violin", "bow", "bowed", "plucked", "harmonics",
+    "MIDI", "velocity", "counterpoint", "melodic", "polyphonic",
+    "melody", "pitch", "note",
+)
+
+
+def _asr_hotwords_for_script(script: str) -> list[str]:
+    """Pass only violin/music terms that actually occur in this approved script."""
+    words = {
+        word.casefold()
+        for word in re.findall(r"[\w’'-]+", str(script or ""), flags=re.UNICODE)
+    }
+    return [term for term in ASR_DOMAIN_HINTS if term.casefold() in words][:10]
+
+
 def synthesize_voiceover(text: str, output_path: str | Path) -> tuple[Path, dict]:
     """Generate narration through the private Qwen3 worker after the global gate opens."""
     require_approved_own_voice()
     from private_voice_client import generate_private_voiceover
-    return generate_private_voiceover(text, output_path)
+    return generate_private_voiceover(
+        text, output_path, asr_hotwords=_asr_hotwords_for_script(text)
+    )

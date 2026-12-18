@@ -503,6 +503,7 @@ def run_daily_plan(
         AnimationProductionGateError,
         require_approved_animation_production,
     )
+    require_approved_own_voice()
     plan_path = Path(plan_path)
     if workspace_root is not None:
         configure_slot_workspace(workspace_root, run_id=os.environ.get("RUN_ID", engine.RUN_ID))
@@ -564,8 +565,6 @@ def run_daily_plan(
             "visual_provider": "local_vector",
             "illustration_approval_sha256": illustration_sha256,
         }
-
-    require_approved_own_voice()
 
     production_identity = build_production_identity(
         plan_bytes,

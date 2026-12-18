@@ -352,7 +352,8 @@ class AnimationProductionGateTests(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(daily.engine.PipelineError, "Genuine-animation production blocked"):
                     daily.run_daily_plan(plan_path)
-                own_voice.assert_not_called()
+                # The private own-voice gate runs first, before plan-path access or animation checks.
+                own_voice.assert_called_once_with()
 
 
     def test_preview_only_sample_cannot_unlock_production(self):
