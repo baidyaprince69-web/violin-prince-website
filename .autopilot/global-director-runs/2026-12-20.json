@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-18T21:24:56.536716+00:00",
+  "progress_updated_at": "2026-12-18T21:24:58.019684+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -23,13 +23,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -597,9 +599,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 32 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "279a341f6afcc73def578d322a451a8adfa79ed103ce143f23a9441867a7ee59"
+  "batch_sha256": "4930f243d68a94e34457a1c9dfc7d2896faceb8e2ebe61ec8a360822e122e11a"
 }
