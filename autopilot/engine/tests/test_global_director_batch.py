@@ -43,6 +43,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def _batch_path(self, date="2026-12-04"):
         return self.root / ".autopilot" / "daily-batches" / f"{date}.json"
 
+    def test_berklee_online_is_authoritative_for_evergreen_references(self):
+        self.assertTrue(engine._is_authoritative_evergreen_reference("online.berklee.edu"))
+
     def test_recent_batch_topics_retain_the_latest_use_of_a_repeated_story(self):
         old_topic = "How friction holds the violin soundpost between the plates and allows small adjustments"
         path = self._batch_path("2026-12-03")
@@ -117,9 +120,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "slot_id": "melody-stories",
                 "topic": "How counterpoint combines independent melodic lines into a unified musical texture",
                 "body": (
-                    "Counterpoint is the mediation of two or more musical lines into a meaningful and pleasing whole. "
-                    "In first species counterpoint, we not only write a smooth melody that has its own integrity of shape, variety, and goal-directed motion. "
-                    "These melodies both maintain their independence and fuse together into consonant simultaneities."
+                    "Counterpoint is two or more independent melodic lines working together to create music. "
+                    "This creates a polyphonic texture. "
+                    "Listen for the two vocal lines working together to create an overall sound while each voice also maintains its melodic independence. "
+                    "The primary texture of this composition is polyphonic."
                 ),
             },
             {
@@ -179,10 +183,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "We can further describe the direction of this motion as ascending or descending. "
                 "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
-            "open-musictheory.github.io": (
-                "Counterpoint is the mediation of two or more musical lines into a meaningful and pleasing whole. "
-                "We write a smooth melody that has its own integrity of shape, variety, and goal-directed motion. "
-                "These melodies both maintain their independence and fuse together into consonant simultaneities."
+            "online.berklee.edu": (
+                "Counterpoint is two or more independent melodic lines working together to create music. "
+                "This creates a polyphonic texture. "
+                "Listen for the two vocal lines working together to create an overall sound while each voice also maintains its melodic independence. "
+                "The primary texture of this composition is polyphonic."
             ),
         }
         source_by_url = {}
