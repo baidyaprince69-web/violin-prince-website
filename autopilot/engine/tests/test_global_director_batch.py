@@ -115,6 +115,15 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             },
             {
                 "slot_id": "melody-stories",
+                "topic": "How counterpoint combines independent melodic lines into a unified musical texture",
+                "body": (
+                    "Counterpoint is the mediation of two or more musical lines into a meaningful and pleasing whole. "
+                    "In first species counterpoint, we not only write a smooth melody that has its own integrity of shape, variety, and goal-directed motion. "
+                    "These melodies both maintain their independence and fuse together into consonant simultaneities."
+                ),
+            },
+            {
+                "slot_id": "melody-stories",
                 "topic": "How musical cadences create a sense of arrival at phrase endings",
                 "body": (
                     "A cadence is a harmonic arrival point, a harmonic moment of stasis. A cadence can "
@@ -169,6 +178,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "When notes move by diatonic steps, we call this CONJUNCT MOTION or STEPWISE MOTION. "
                 "We can further describe the direction of this motion as ascending or descending. "
                 "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
+            ),
+            "open-musictheory.github.io": (
+                "Counterpoint is the mediation of two or more musical lines into a meaningful and pleasing whole. "
+                "We write a smooth melody that has its own integrity of shape, variety, and goal-directed motion. "
+                "These melodies both maintain their independence and fuse together into consonant simultaneities."
             ),
         }
         source_by_url = {}
