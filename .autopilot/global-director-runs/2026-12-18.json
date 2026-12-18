@@ -47,24 +47,27 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 30,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-18T16:47:16.299314+00:00",
+  "progress_updated_at": "2026-12-18T16:51:18.826562+00:00",
   "research_item_count": 52,
-  "eligible_research_item_count": 52,
+  "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 3,
+  "verified_story_group_count": 4,
   "selected_story_group_ids": [
     "CURATED_20486FB8D198",
-    "CURATED_35874EF4DDA3"
+    "CURATED_35874EF4DDA3",
+    "CURATED_E4CB3945F9EE"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -379,6 +382,18 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Counterpoint in Music with Beth Denisch",
+      "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+      "publisher_domain": "online.berklee.edu",
+      "published_at": ""
+    },
+    {
+      "title": "Species Counterpoint",
+      "url": "https://musictheory.pugetsound.edu/mt21c/SpeciesCounterpoint.html",
+      "publisher_domain": "musictheory.pugetsound.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -462,6 +477,25 @@
           "published_at": "Wed, 16 Dec 2026 13:30:10 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_E4CB3945F9EE",
+      "topic_hint": "How counterpoint combines independent melodic lines into a unified musical texture",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_9D28ADE913027C58"
+      ],
+      "publisher_families": [
+        "berklee.edu"
+      ],
+      "sources": [
+        {
+          "title": "Counterpoint in Music with Beth Denisch",
+          "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+          "publisher_domain": "online.berklee.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -480,9 +514,23 @@
       "source_group_id": "CURATED_20486FB8D198",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "How Separate Melodies Fit Together",
+      "source_group_id": "CURATED_E4CB3945F9EE",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "a339289bed12b2c79df2351f62721659dd805d864e8e971c7cfa0cef43b44733"
+  "batch_sha256": "810c45949f5735c094e9de4f69b6a719fd66206df15689e043ebbd5dde05f639"
 }
