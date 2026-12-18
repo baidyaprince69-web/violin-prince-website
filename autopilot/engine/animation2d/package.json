@@ -15,5 +15,8 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12"
+  },
+  "overrides": {
+    "ws": "8.23.3"
   }
 }

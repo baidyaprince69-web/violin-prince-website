@@ -56,6 +56,39 @@ for (const environment of ["city_night", "forest_dusk", "space", "concert_stage"
   });
 }
 
+test("long generated scene and object identifiers shorten deterministically without changing the node namespace", () => {
+  const scene = {
+    id: "melody-stories-counterpoint-performance-payoff-scene-description-that-is-very-long",
+    start: 0,
+    duration: 4,
+    stagecraft: {
+      environment: "abstract",
+      objects: [
+        {
+          id: "independent-melodic-lines-weave-together-in-a-rich-polyphonic-texture-left-voice",
+          kind: "music_note", x: .25, y: .35, motion: "float"
+        },
+        {
+          id: "independent-melodic-lines-weave-together-in-a-rich-polyphonic-texture-right-voice",
+          kind: "music_note", x: .75, y: .65, motion: "sway"
+        }
+      ]
+    }
+  };
+  const ids = stagecraftMotionNodeIds(scene);
+  assert.ok(ids.length > 0);
+  assert.ok(ids.every(id => /^[a-z0-9_-]+$/.test(id)), "generated SVG node IDs must remain safe");
+  assert.ok(ids.every(id => {
+    const suffix = id.split("-stagecraft-").at(-1);
+    return suffix.length <= 48 && /^[a-z0-9_-]+$/.test(suffix);
+  }), "each shortened Stagecraft component must fit its 48-character contract");
+  const objectIds = ids.filter(id => id.includes("-stagecraft-object-"));
+  assert.equal(objectIds.length, 2);
+  assert.equal(new Set(ids).size, ids.length, "shortened IDs must remain unique within the scene");
+  assert.ok(ids.some(id => id.includes("-stagecraft-object-")), "object IDs retain their established namespace");
+  assert.deepEqual(stagecraftMotionNodeIds(scene), ids, "shortened IDs must be stable across builds");
+});
+
 test("story-specific props are separate, moving SVG objects", () => {
   const scene = {
     id: "object-test", start: 0, duration: 4,

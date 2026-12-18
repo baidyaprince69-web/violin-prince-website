@@ -6,8 +6,17 @@ const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g,
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 function safeId(value) {
   const id = String(value || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-  if (!id || id.length > 48) throw new TypeError("Stagecraft IDs must contain 1–48 safe characters.");
-  return id;
+  if (!id) throw new TypeError("Stagecraft IDs must contain at least one safe character.");
+  if (id.length <= 48) return id;
+  // Preserve a readable prefix and append a stable FNV-1a fingerprint so long
+  // generated scene/object names remain deterministic and collision-resistant.
+  let hash = 2166136261;
+  for (let index = 0; index < id.length; index += 1) {
+    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
+  }
+  const suffix = (hash >>> 0).toString(16).padStart(8, "0");
+  const prefix = id.slice(0, 39).replace(/[-_]+$/g, "") || "node";
+  return prefix + "-" + suffix;
 }
 function bounded(value, fallback, low, high) {
   const parsed = Number(value);
