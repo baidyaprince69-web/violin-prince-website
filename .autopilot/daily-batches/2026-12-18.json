@@ -1620,7 +1620,7 @@
       "production_date": "2026-12-18",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Narration rewrite did not pass the flexible format check: it has 42 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+      "blocked_reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 29 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_BD97797219663B0F: host=open-musictheory.github.io, approved=True, direct=True, verified=True, readable=True, authoritative=False | SRC_D9383B5AC4B1ED93: host=human.libretexts.org, approved=False, direct=False, verified=False, readable=False, authoritative=True"
     },
     {
       "production_date": "2026-12-18",
