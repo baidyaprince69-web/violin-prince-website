@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType
 from unittest.mock import Mock, patch
 
 ENGINE = Path(__file__).resolve().parents[1]
@@ -28,7 +28,8 @@ class KaraokeCaptionTests(unittest.TestCase):
         output = Path("work/output/narration.wav")
         expected = (output, {"engine": "Qwen3-TTS", "word_sync_status": "verified_exact_transcript"})
         worker = Mock(return_value=expected)
-        fake_client = SimpleNamespace(generate_private_voiceover=worker)
+        fake_client = ModuleType("private_voice_client")
+        fake_client.generate_private_voiceover = worker
         with patch.dict(sys.modules, {"private_voice_client": fake_client}):
             narration = "A violin bow carries higher harmonics."
         result = synthesize_voiceover(narration, output)
