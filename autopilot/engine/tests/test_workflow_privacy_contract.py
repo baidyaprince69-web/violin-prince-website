@@ -234,8 +234,8 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn("publish_to_youtube=false", self.workflow_text)
 
     def test_private_voice_api_access_is_checked_before_expensive_production(self):
-        preflight = self.workflow_text.split("  fast_preflight:\\n", 1)[1].split(
-            "\\n  daily_readiness:", 1
+        preflight = self.workflow_text.split("  fast_preflight:", 1)[1].split(
+            "  daily_readiness:", 1
         )[0]
         self.assertIn("PRIVATE_VOICE_REPO_TOKEN", preflight)
         self.assertIn("private-qwen3-narration.yml", preflight)
