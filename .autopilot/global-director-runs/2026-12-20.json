@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-18T21:23:54.513307+00:00",
+  "progress_updated_at": "2026-12-18T21:24:56.536716+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -590,9 +592,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: planner citations must include at least two exact source IDs from the one selected eligible story group.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration rewrite did not pass the flexible format check: it has 32 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 32 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "e8ef4d88f37efd3e67cdbaad23000ebc9ec539b5024d8852f09150a72e2e09aa"
+  "batch_sha256": "279a341f6afcc73def578d322a451a8adfa79ed103ce143f23a9441867a7ee59"
 }
