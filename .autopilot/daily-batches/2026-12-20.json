@@ -13,7 +13,7 @@
       "production_date": "2026-12-20",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: planner citations must include at least two exact source IDs from the one selected eligible story group.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration rewrite did not pass the flexible format check: it has 32 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-20",
