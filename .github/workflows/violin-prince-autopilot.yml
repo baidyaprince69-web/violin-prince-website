@@ -49,9 +49,10 @@ permissions:
   actions: read
 
 concurrency:
-  # One active queue consumer prevents two six-hour triggers claiming the same story.
+  # Keep smoke requests queued without allowing overlapping production consumers.
   group: violin-prince-public-youtube-queue
   cancel-in-progress: false
+  queue: max
 
 jobs:
   fast_preflight:
