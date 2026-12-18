@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "requested",
   "production_date": "2026-12-18",
-  "slot_id": "melody-stories",
+  "slot_id": "music-secrets",
   "publish_to_youtube": false,
-  "request_purpose": "Render and independently QA the exact prepared Melody Stories daily batch slot. Do not upload to YouTube or change scheduled publishing."
+  "request_purpose": "Render and independently QA the exact prepared Music Secrets daily batch slot against the latest merged Qwen3 timing, ASR terminology and Stagecraft ID fixes. Do not upload to YouTube or change scheduled publishing."
 }
