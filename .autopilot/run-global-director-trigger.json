@@ -2,10 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-18-fix-topic-recency-pr273",
+  "request_id": "daily-batch-2026-12-18-counterpoint-pr274",
   "production_date": "2026-12-18",
-  "requested_by": "creator",
-  "source": "Creator requested scheduling and production continuation after PR #273 repeat-topic recency fix",
-  "attempt": 3,
-  "retry_reason": "Regenerate only slots invalidated because their ready topics repeat an earlier production batch. Use the latest dated batch history and all researched/published topic history; keep strict no-repeat checks. Preserve compatible plans. Require verified source evidence, exact quote substrings, 35-word four-sentence own-voice narration, unique topic selection, and a valid Master Director plan. Keep Real Performance creator-recording-only and blocked without the private creator PCM WAV. Batch preparation only: no rendering, upload or publication."
+  "attempt": 4,
+  "retry_reason": "Regenerate only the blocked melody-stories slot using the new counterpoint fallback. Preserve the two ready slots. Keep preparation separate from video rendering and public publishing."
 }
