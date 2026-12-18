@@ -3704,30 +3704,30 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             "description": "counterpoint independent melodic lines combine texture music theory",
             "reference_urls": [
                 {
-                    "title": "Composing a first-species counterpoint",
-                    "url": "https://open-musictheory.github.io/vi/docs/voice-leading-and-model-composition/strict-two-voice-composition-species-counterpoint/first-species/",
+                    "title": "Counterpoint in Music with Beth Denisch",
+                    "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
                 },
                 {
-                    "title": "4.6: Counterpoint",
-                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.06%3A_Counterpoint",
+                    "title": "Species Counterpoint",
+                    "url": "https://musictheory.pugetsound.edu/mt21c/SpeciesCounterpoint.html",
                 },
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["open-musictheory.github.io"],
-                "reference_attribution": "Open Music Theory, Composing a first-species counterpoint.",
-                "core_claim": "Counterpoint combines two or more independent melodic lines into a coherent musical texture, with each line retaining its own shape while fitting the whole.",
-                "hook": "Why can several melodies sound independent together?",
+                "allowed_publisher_domains": ["online.berklee.edu"],
+                "reference_attribution": "Berklee Online, Counterpoint in Music with Beth Denisch.",
+                "core_claim": "Counterpoint combines independent melodic lines, with each voice retaining its melodic identity while contributing to a polyphonic texture.",
+                "hook": "Why do separate melodies sound rich together?",
                 "narration_sentences": [
-                    "Why can several melodies sound independent together?",
-                    "Counterpoint combines separate musical lines into one coherent texture.",
-                    "Each line keeps its own shape while fitting the other.",
-                    "That blend of independence and musical unity is counterpoint."
+                    "Why do separate melodies sound rich together?",
+                    "Counterpoint means independent melodic lines combine to create music.",
+                    "Each voice keeps its own melodic identity while contributing independently.",
+                    "Together, separate voices form a polyphonic texture in music."
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "into a meaningful and pleasing whole"},
-                    {"sentence_number": 3, "quote": "integrity of shape, variety, and goal-directed motion"},
-                    {"sentence_number": 4, "quote": "maintain their independence and fuse together"}
+                    {"sentence_number": 2, "quote": "two or more independent melodic lines working together"},
+                    {"sentence_number": 3, "quote": "each voice also maintains its melodic independence"},
+                    {"sentence_number": 4, "quote": "primary texture of this composition is polyphonic"}
                 ],
                 "scenes": [
                     {
