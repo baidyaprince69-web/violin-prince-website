@@ -47,9 +47,10 @@ permissions:
   actions: read
 
 concurrency:
-  # One active queue consumer prevents two six-hour triggers claiming the same story.
+  # Serialize production while retaining pending schedule and smoke requests.
   group: violin-prince-public-youtube-queue
   cancel-in-progress: false
+  queue: max
 
 jobs:
   fast_preflight:
