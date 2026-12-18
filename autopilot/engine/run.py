@@ -3697,6 +3697,64 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with an abstract phrase that arrives, pauses and leads onward, clearly presented as explanatory artwork."
             }
         },
+        {
+            "story_type": "melody_and_composition",
+            "topic": "How counterpoint combines independent melodic lines into a unified musical texture",
+            "title": "How Separate Melodies Fit Together",
+            "description": "counterpoint independent melodic lines combine texture music theory",
+            "reference_urls": [
+                {
+                    "title": "Composing a first-species counterpoint",
+                    "url": "https://open-musictheory.github.io/vi/docs/voice-leading-and-model-composition/strict-two-voice-composition-species-counterpoint/first-species/",
+                },
+                {
+                    "title": "4.6: Counterpoint",
+                    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_%28Schmidt-Jones%29/04%3A_Defintions/4.06%3A_Counterpoint",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["open-musictheory.github.io"],
+                "reference_attribution": "Open Music Theory, Composing a first-species counterpoint.",
+                "core_claim": "Counterpoint combines two or more independent melodic lines into a coherent musical texture, with each line retaining its own shape while fitting the whole.",
+                "hook": "Why can several melodies sound independent together?",
+                "narration_sentences": [
+                    "Why can several melodies sound independent together?",
+                    "Counterpoint combines separate musical lines into one coherent texture.",
+                    "Each line keeps its own shape while fitting the other.",
+                    "That blend of independence and musical unity is counterpoint."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "into a meaningful and pleasing whole"},
+                    {"sentence_number": 3, "quote": "integrity of shape, variety, and goal-directed motion"},
+                    {"sentence_number": 4, "quote": "maintain their independence and fuse together"}
+                ],
+                "scenes": [
+                    {
+                        "id": "counterpoint-hook",
+                        "caption": "MORE THAN ONE MELODY",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of two distinct abstract melodic paths moving independently across the same musical space. Let each path keep its own shape while their spacing suggests a coherent whole. Original abstract graphics only; no notation, lyrics, labels, numbers or copied composition. Deep walnut, copper glow and ivory accents.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "counterpoint-lines",
+                        "caption": "SEPARATE BUT CONNECTED",
+                        "image_prompt": "Vertical 9:16 cinematic music-theory visualization showing two independent melodic lines with distinct contours that align into a balanced combined texture. Use original abstract luminous points and paths, not sheet music, note names, labels or numeric values. Warm copper and ivory on dark walnut.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "counterpoint-payoff",
+                        "caption": "INDEPENDENCE MEETS UNITY",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff. Show the approved full-body violinist playing a complete violin and bow while two original abstract melodic lines flow independently and meet in a coherent visual composition. Clearly explanatory artwork, not recorded performance footage. No text boxes, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with two original independent melodic paths combining into one balanced texture, clearly presented as explanatory artwork rather than a recorded creator take."
+            }
+        },
     ],
 }
 
@@ -4751,8 +4809,10 @@ def compose_narration(
     prompt = (
         "You are the concise narration editor for Violin Prince. Rewrite the supplied short-video narration "
         "as exactly four natural spoken sentences: a curiosity hook, context, one memorable supported detail, "
-        "and a clear factual payoff. Use exactly 35 spoken words. The opening hook must contain 5–8 words; "
-        "each of the other three sentences must contain 5–12 words. Keep sentences easy to say aloud. Use only "
+        "and a clear factual payoff. Use exactly 35 spoken words. Use exact sentence word budgets of 7, 9, 10 and 9 words "
+        "for sentences one through four, respectively. These satisfy the hook's 5–8 word range and the body sentences' 5–12 word range. "
+        "Count each sentence separately before returning, and verify the four counts are 7/9/10/9 and the total is exactly 35; do not print counts. "
+        "Keep sentences easy to say aloud. Use only "
         "facts explicitly supported by the supplied publisher evidence. Do not invent measurements, dates, "
         "quotes, names, outcomes or explanations. "
         "Do not add filler to reach a word count. Preserve the single subject and chronology. "
