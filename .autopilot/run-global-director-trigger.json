@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-18-counterpoint-pr274",
+  "request_id": "daily-batch-2026-12-18-berklee-counterpoint-pr275",
   "production_date": "2026-12-18",
-  "attempt": 4,
-  "retry_reason": "Regenerate only the blocked melody-stories slot using the new counterpoint fallback. Preserve the two ready slots. Keep preparation separate from video rendering and public publishing."
+  "attempt": 5,
+  "retry_reason": "Regenerate only the blocked melody-stories slot using the direct, authoritative Berklee Online counterpoint article and its exact evidence quotations. Preserve the two ready slots. Enforce exactly 35 spoken words with the 7/9/10/9 sentence budget and all current source checks. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
 }
