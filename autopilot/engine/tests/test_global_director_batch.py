@@ -184,9 +184,10 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "When notes move by an interval larger than a second, we call this DISJUNCT MOTION."
             ),
             "online.berklee.edu": (
-                "Counterpoint is the mediation of two or more musical lines into a meaningful and pleasing whole. "
-                "We write a smooth melody that has its own integrity of shape, variety, and goal-directed motion. "
-                "These melodies both maintain their independence and fuse together into consonant simultaneities."
+                "Counterpoint is two or more independent melodic lines working together to create music. "
+                "This creates a polyphonic texture. "
+                "Listen for the two vocal lines working together to create an overall sound while each voice also maintains its melodic independence. "
+                "The primary texture of this composition is polyphonic."
             ),
         }
         source_by_url = {}
