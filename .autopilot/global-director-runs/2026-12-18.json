@@ -47,7 +47,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 30,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-18T16:51:18.826562+00:00",
+  "progress_updated_at": "2026-12-18T16:51:20.417367+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -62,14 +62,17 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech",
     "melody-stories"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "real-performance"
+  ],
   "research_items": [
     {
       "title": "Google Unveils Lyria 4, a Music-Generation AI That Helps With Everything From Song Structure to Arrangement",
@@ -528,6 +531,11 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
