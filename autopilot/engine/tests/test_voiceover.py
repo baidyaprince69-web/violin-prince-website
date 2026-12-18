@@ -32,7 +32,7 @@ class KaraokeCaptionTests(unittest.TestCase):
         fake_client.generate_private_voiceover = worker
         with patch.dict(sys.modules, {"private_voice_client": fake_client}):
             narration = "A violin bow carries higher harmonics."
-        result = synthesize_voiceover(narration, output)
+            result = synthesize_voiceover(narration, output)
         self.assertEqual(result, expected)
         worker.assert_called_once_with(
             narration, output, asr_hotwords=["violin", "bow", "harmonics"]
