@@ -233,6 +233,17 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn("The approved scheduled four-slot route handles public YouTube uploads", self.workflow_text)
         self.assertIn("publish_to_youtube=false", self.workflow_text)
 
+    def test_private_voice_api_access_is_checked_before_expensive_production(self):
+        preflight = self.workflow_text.split("  fast_preflight:", 1)[1].split(
+            "  daily_readiness:", 1
+        )[0]
+        self.assertIn("PRIVATE_VOICE_REPO_TOKEN", preflight)
+        self.assertIn("private-qwen3-narration.yml", preflight)
+        self.assertIn("invalid, expired or revoked", preflight)
+        self.assertIn("Actions: read and write", preflight)
+        self.assertIn("Contents: read", preflight)
+        self.assertIn("needs: [daily_readiness, fast_preflight]", self.workflow_text)
+
     def test_private_voice_bridge_is_separate_from_video_delivery(self):
         self.assertIn("PRIVATE_VOICE_REPO_TOKEN", self.workflow_text)
         self.assertIn("Run the selected ChatGPT-directed slot through Motion + HyperFrames", self.workflow_text)
