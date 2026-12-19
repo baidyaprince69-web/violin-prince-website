@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-20-regenerate-after-private-voice-bridge-pass-20261219",
+  "request_id": "daily-batch-2026-12-20-attempt7-after-pr280-merged",
   "production_date": "2026-12-20",
-  "attempt": 6,
-  "retry_reason": "Regenerate the blocked four-slot batch with fresh story candidates. Preserve strict source verification, exact 35-word Qwen3 narration and duplicate-topic checks. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
+  "attempt": 7,
+  "retry_reason": "Regenerate the blocked four-slot batch using the merged bounded Qwen3 narration exact-word-count retry. Seek distinct, source-backed candidates for Music Secrets, Production Tech and Melody Stories; preserve strict publisher evidence and duplicate-topic checks. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
 }
