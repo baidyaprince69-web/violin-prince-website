@@ -100,24 +100,27 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 36,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-19T16:53:06.375385+00:00",
+  "progress_updated_at": "2026-12-19T16:59:24.246750+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 54,
+  "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 6,
+  "verified_story_group_count": 7,
   "selected_story_group_ids": [
+    "CURATED_24DE7F4719AE",
     "CURATED_4DA01BA8CD1B",
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -444,6 +447,12 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Major Minor",
+      "url": "https://ccnmtl.columbia.edu/projects/majmin/lessons/10236.html",
+      "publisher_domain": "ccnmtl.columbia.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -656,6 +665,25 @@
           "published_at": "Wed, 16 Dec 2026 13:30:10 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_24DE7F4719AE",
+      "topic_hint": "How a minor triad shapes the opening motive of Mendelssohn's Fingal's Cave",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_72A5B5E412628B1C"
+      ],
+      "publisher_families": [
+        "columbia.edu"
+      ],
+      "sources": [
+        {
+          "title": "Major Minor",
+          "url": "https://ccnmtl.columbia.edu/projects/majmin/lessons/10236.html",
+          "publisher_domain": "ccnmtl.columbia.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -674,9 +702,23 @@
       "source_group_id": "CURATED_4DA01BA8CD1B",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "Three Chord Tones, One Famous Melody",
+      "source_group_id": "CURATED_24DE7F4719AE",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "fe31f673211772a4e3d24fc72029524bd5666c220270392af5a8016bfd2fae0b"
+  "batch_sha256": "bed62abfe76440816d31e2f45f3eb518c49a2b5592cc66e16faf536718b1781b"
 }
