@@ -281,6 +281,7 @@ def build_asset_provenance(
                 "character_visible": bool(shot.get("character_visible")),
                 "strict_visual_requirements": bool(shot.get("strict_visual_requirements")),
                 "required_visual_concepts": list(shot.get("required_visual_concepts") or []),
+                "required_vector_mode": str(shot.get("required_vector_mode") or ""),
                 "selected_visual_asset_ids": list(shot.get("selected_visual_asset_ids") or []),
                 "selected_vector_plate_id": str(shot.get("selected_vector_plate_id") or ""),
                 "asset_gap_count": int(shot.get("asset_gap_count") or 0),
