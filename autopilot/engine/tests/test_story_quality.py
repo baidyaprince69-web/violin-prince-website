@@ -269,6 +269,9 @@ class NarrationCompletenessTests(unittest.TestCase):
         retry_prompt = model.call_args_list[1].args[1]["messages"][0]["content"]
         self.assertIn("exactly 35 spoken words", retry_prompt)
         self.assertIn("7, 9, 10 and 9 words", retry_prompt)
+        self.assertIn(r"[\w’'-]+", retry_prompt)
+        self.assertIn("en dashes and em dashes split tokens", retry_prompt)
+        self.assertNotIn("ordinary whitespace-separated", retry_prompt)
 
 
 class NarrationEvidenceQualityTests(unittest.TestCase):

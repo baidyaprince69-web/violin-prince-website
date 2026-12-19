@@ -1804,6 +1804,34 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertLessEqual(sum(engine.narration_word_count(q) for q in production_quotes), 25)
 
 
+    def test_music_secrets_vibrato_fallback_has_direct_unsw_support(self):
+        seed = next(
+            item for item in engine.curated_evergreen_story_seeds("music-secrets")
+            if item["topic"] == "How violin vibrato changes timbre as well as pitch"
+        )
+        specification = seed["deterministic_fallback"]
+        sentences = specification["narration_sentences"]
+        script = " ".join(sentences)
+        self.assertEqual(
+            seed["reference_urls"][0]["url"],
+            "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+        )
+        self.assertEqual(specification["allowed_publisher_domains"], ["phys.unsw.edu.au"])
+        self.assertEqual([engine.narration_word_count(value) for value in sentences], [7, 9, 10, 9])
+        self.assertEqual(engine.narration_word_count(script), 35)
+        self.assertFalse(engine.narration_validation_error(script))
+        article_excerpt = (
+            "Vibrato changes the pitch of the note played. It also changes the amplitude and the spectrum. "
+            "The regular rocking backwards and forwards of the finger on the left hand that stops the string "
+            "changes the length of the string. This causes a cyclical variation in pitch. "
+            "This has the effect of changing the timbre of the instrument as well."
+        )
+        quotes = [item["quote"] for item in specification["narration_evidence"]]
+        self.assertTrue(all(quote in article_excerpt for quote in quotes))
+        self.assertEqual([item["sentence_number"] for item in specification["narration_evidence"]], [2, 3, 4])
+        self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
+
+
 
 if __name__ == "__main__":
     unittest.main()
