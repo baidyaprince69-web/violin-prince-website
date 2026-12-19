@@ -251,6 +251,23 @@ def validate_daily_bundle(
             )
             if instrument_scene_count < 2:
                 raise PublishBlocked("Educational motion-graphics production must show a violin prop in at least two rendered shots.")
+            for scene_record in procedural_scenes:
+                required_concepts = scene_record.get("required_visual_concepts")
+                selected_ids = scene_record.get("selected_visual_asset_ids")
+                required_mode = str(scene_record.get("required_vector_mode") or "")
+                plate_id = str(scene_record.get("selected_vector_plate_id") or "")
+                if (
+                    scene_record.get("strict_visual_requirements") is not True
+                    or not isinstance(required_concepts, list) or not required_concepts
+                    or not isinstance(selected_ids, list) or plate_id not in selected_ids
+                    or not plate_id.startswith("plate.")
+                    or not required_mode
+                    or int(scene_record.get("asset_gap_count") or 0) != 0
+                ):
+                    raise PublishBlocked(
+                        "Every educational procedural scene must carry a strictly matched local visual plate, "
+                        "its required topic concepts, and zero visual asset gaps."
+                    )
         elif (
             rig.get("approval_status") != "approved"
             or not re.fullmatch(r"[0-9a-f]{64}", str(rig.get("bundle_sha256") or ""))
