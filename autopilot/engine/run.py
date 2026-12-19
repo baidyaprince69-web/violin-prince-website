@@ -3564,6 +3564,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "cover_payoff": "Use an illustrated Violin Prince performance insert while abstract MIDI data blocks resolve into sound waves, clearly distinguishing the artwork from an actual software or recording demonstration."
             }
+        {
+            "story_type": "music_technology",
+            "topic": "How audio bit depth controls quantization noise and dynamic range",
+            "title": "What More Audio Bit Depth Actually Changes",
+            "description": "digital audio bit depth quantization rounding error noise amplitude levels dynamic range decibels",
+            "reference_urls": [
+                {
+                    "title": "7.4 Quantization and decibels",
+                    "url": "https://www.cs.cmu.edu/~15322/book/ch07/04.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["cs.cmu.edu"],
+                "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 7.4: Quantization and decibels.",
+                "core_claim": "In digital audio, bit depth sets the number of representable amplitude levels; additional bits reduce quantization error and increase available dynamic range.",
+                "hook": "Why does digital audio need bit depth?",
+                "narration_sentences": [
+                    "Why does digital audio need bit depth?",
+                    "Audio samples are rounded to representable digital amplitude levels.",
+                    "More levels mean less rounding error in every digital sample.",
+                    "Sixteen-bit audio provides about ninety-six decibels of dynamic range.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "quantize the real-valued samples"},
+                    {"sentence_number": 3, "quote": "Each additional bit doubles the number of levels"},
+                    {"sentence_number": 4, "quote": "get about 16 × 6 = 96 dB of dynamic range"},
+                ],
+                "scenes": [
+                    {
+                        "id": "bit-depth-hook",
+                        "caption": "WHY AUDIO NEEDS BIT DEPTH",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a smooth audio waveform beside a clean sequence of discrete amplitude steps. Show the move from continuous amplitude to representable digital levels conceptually, without numbers, axes, interface elements, invented measurements, labels or text panels. Deep walnut, restrained copper and warm ivory.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "quantization-levels",
+                        "caption": "MORE LEVELS, LESS ROUNDING ERROR",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration comparing a coarse stepped waveform with a finer stepped representation that follows the same smooth curve more closely. Use no numeric bit labels, scales, measured traces, fabricated values or software UI. Premium 2D linework in copper and ivory against dark walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "bit-depth-performance-payoff",
+                        "caption": "BIT DEPTH SHAPES THE RECORDING",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. Let a subtle abstract waveform resolve into precise digital steps beside the instrument, clearly explanatory artwork rather than a real recording or measurement. Keep both hands anatomically plausible and unobstructed. No text boxes, lyrics, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince violin-performance insert as the digital audio waveform resolves into representable levels; clearly present it as explanatory artwork, not a recorded performance or real measurement.",
+            },
+        },
         },
     ],
     "melody-stories": [
