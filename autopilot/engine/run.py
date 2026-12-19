@@ -4888,13 +4888,86 @@ def compose_narration(
     final_script = " ".join(final_sentences).strip()
     final_issue = narration_validation_error(final_script)
     if final_issue:
-        debug_record.update({
-            "status": "failed",
-            "final_script": final_script,
-            "final_validation_issue": final_issue,
-        })
+        # Anonymous text models sometimes miss the exact word budget by a few
+        # tokens even when the first rewrite prompt gives explicit sentence
+        # counts. Allow one bounded, evidence-grounded count correction rather
+        # than blocking the entire story after a single formatting miss.
+        retry_payload = {
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a precise spoken-narration line editor for Violin Prince. "
+                        "Correct the supplied four-sentence narration to exactly 35 spoken words, "
+                        "using sentence counts of exactly 7, 9, 10 and 9 words. Count words with "
+                        "ordinary whitespace-separated spoken tokens; contractions and hyphenated "
+                        "terms count as one word. Preserve the same factual meaning, subject, "
+                        "chronology and supported claims. Use only facts in the verified publisher "
+                        "evidence. Do not add facts, measurements, names, dates, examples or claims. "
+                        "Do not pad with filler. Shorten redundant phrasing or clarify only what the "
+                        "evidence already states. Return JSON only with narration_script and "
+                        "narration_sentences, an array containing exactly four sentences. "
+                        "Before returning, count each sentence and verify 7/9/10/9 and 35 total words."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "Story topic: " + str(plan.get("topic") or plan.get("title") or "")[:300]
+                        + "\nStory title: " + str(plan.get("title") or "")[:220]
+                        + "\nCore claim: " + str(plan.get("core_claim") or "")[:500]
+                        + "\nNarration that needs exact-count correction: " + final_script
+                        + "\nValidation issue: " + final_issue
+                        + "\nVerified publisher evidence: "
+                        + json.dumps(repair_evidence, ensure_ascii=False)
+                    ),
+                },
+            ],
+            "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
+            "max_completion_tokens": 500,
+            "temperature": 0.1,
+        }
+        debug_record["format_retry_attempted"] = True
+        debug_record["format_retry_initial_issue"] = final_issue
         debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
-        raise PipelineError("Narration rewrite did not pass the flexible format check: " + final_issue)
+        try:
+            retry_response = ai("text-generation", retry_payload)
+            retry_corrected = parse_planner_result(retry_response)
+        except Exception as exc:
+            debug_record.update({
+                "status": "failed",
+                "format_retry_error": str(exc)[:700],
+            })
+            debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+            raise PipelineError("Narration exact-count retry failed: " + str(exc)[:500]) from exc
+
+        retry_sentences = retry_corrected.get("narration_sentences")
+        if isinstance(retry_sentences, list):
+            retry_sentences = [
+                re.sub(r"\s+", " ", str(value or "")).strip()
+                for value in retry_sentences
+            ]
+        else:
+            retry_sentences = narration_sentences(retry_corrected.get("narration_script") or "")
+        if len(retry_sentences) != 4 or any(not value for value in retry_sentences):
+            debug_record.update({
+                "status": "failed",
+                "format_retry_error": "The exact-count retry did not return four non-empty sentences.",
+            })
+            debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+            raise PipelineError(debug_record["format_retry_error"])
+
+        final_sentences = retry_sentences
+        final_script = " ".join(final_sentences).strip()
+        final_issue = narration_validation_error(final_script)
+        if final_issue:
+            debug_record.update({
+                "status": "failed",
+                "final_script": final_script,
+                "final_validation_issue": final_issue,
+            })
+            debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
+            raise PipelineError("Narration exact-count retry did not pass validation: " + final_issue)
 
     plan["narration_sentences"] = final_sentences
     plan["narration_script"] = final_script
@@ -4906,9 +4979,9 @@ def compose_narration(
     })
     debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
     log(
-        "Narration passed the single-pass flexible check ("
+        "Narration passed the bounded correction and exact voice-contract check ("
         + str(narration_word_count(final_script))
-        + " words; one plain-text correction at most)."
+        + " words; maximum two model corrections)."
     )
     return final_script
 
