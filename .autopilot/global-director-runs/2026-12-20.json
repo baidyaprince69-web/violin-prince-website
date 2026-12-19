@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T14:54:11.593635+00:00",
+  "progress_updated_at": "2026-12-19T14:57:00.510656+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -66,13 +66,15 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets"
   ],
   "blocked_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -674,9 +676,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Verified page exposed only 55 readable paragraph character"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 30 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Europe needs innovation like the air it breathes: EU Commission Execut [france24.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Publisher response was not readable HTML (HTTP 403, co"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "5c2d3e26a12332e43159137a6c89d8dc76393e6fa46f0a64734b7e8c7c2826ec"
+  "batch_sha256": "3694c583b32acd597cfc8424a452b316708fbf4b3982e7e4a6ee8818511ede28"
 }
