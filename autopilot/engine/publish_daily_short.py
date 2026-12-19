@@ -262,6 +262,7 @@ def validate_daily_bundle(
                     or not isinstance(selected_ids, list) or plate_id not in selected_ids
                     or not plate_id.startswith("plate.")
                     or not required_mode
+                    or str(scene_record.get("selected_vector_plate_mode") or "") != required_mode
                     or int(scene_record.get("asset_gap_count") or 0) != 0
                 ):
                     raise PublishBlocked(
