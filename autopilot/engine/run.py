@@ -4944,7 +4944,7 @@ def compose_narration(
         retry_sentences = retry_corrected.get("narration_sentences")
         if isinstance(retry_sentences, list):
             retry_sentences = [
-                re.sub(r"\\s+", " ", str(value or "")).strip()
+                re.sub(r"\s+", " ", str(value or "")).strip()
                 for value in retry_sentences
             ]
         else:
@@ -4979,9 +4979,9 @@ def compose_narration(
     })
     debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
     log(
-        "Narration passed the single-pass flexible check ("
+        "Narration passed the bounded correction and exact voice-contract check ("
         + str(narration_word_count(final_script))
-        + " words; one plain-text correction at most)."
+        + " words; maximum two model corrections)."
     )
     return final_script
 
