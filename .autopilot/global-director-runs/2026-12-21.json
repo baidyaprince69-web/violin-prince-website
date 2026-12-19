@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-19T20:40:21.008345+00:00",
+  "progress_updated_at": "2026-12-19T20:42:38.237755+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -565,9 +567,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "9d796c4b250cf855e98ed9e138fb2ef5ba710245170c161fa1d68789c23c5464"
+  "batch_sha256": "eb9601cdf453c31341fa06c206a39df411a4d1083d1f6b6ccb772056456fdc62"
 }
