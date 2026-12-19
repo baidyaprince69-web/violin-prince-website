@@ -7,7 +7,7 @@
       "production_date": "2026-12-20",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Narration rewrite did not pass the flexible format check: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Research on the effects of curvature and shear keys on torsional stiff [nature.com]: topic_relevance_or_claim_overlap_below_threshold (score=0.133); readable_body_chars=12000 | Why the Coronado Bridge is curved [fox5sandiego.com]: not_an_article_specific_publisher_pag"
     },
     {
       "production_date": "2026-12-20",
