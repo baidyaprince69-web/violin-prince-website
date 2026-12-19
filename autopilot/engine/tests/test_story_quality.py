@@ -147,45 +147,45 @@ class StoryDateQualityTests(unittest.TestCase):
 class NarrationCompletenessTests(unittest.TestCase):
     def test_dangling_preposition_at_end_of_sentence_is_rejected(self):
         script = (
-            "A silent film needs music. "
-            "An astronaut leaves her trusted robot behind. "
-            "Karen O performs Soft Machine's theme, giving the film new emotion. "
-            "The song is a lullaby about finding a place to belong in."
+            "Why does this silent film need music? "
+            "An astronaut leaves her trusted robot behind in silence. "
+            "Karen O performs Soft Machine's theme, giving the film emotion. "
+            "A lullaby about finding a place to belong in."
         )
         error = pipeline.narration_validation_error(script)
         self.assertIn("sentence 4 appears incomplete", error)
         self.assertIn("dangling word 'in'", error)
 
-    def test_complete_narration_sentence_passes_the_same_validation(self):
+    def test_complete_35_word_narration_passes_the_same_validation(self):
         script = (
-            "A silent film needs music. "
-            "An astronaut leaves her trusted robot behind. "
-            "Karen O performs Soft Machine's theme, giving the film new emotion. "
-            "The song is a lullaby about finding a place to belong here."
+            "Why does this silent film need music? "
+            "An astronaut leaves her trusted robot behind in silence. "
+            "Karen O performs Soft Machine's theme, giving the film emotion. "
+            "A lullaby about finding a place to belong here."
         )
+        self.assertEqual(pipeline.narration_word_count(script), 35)
         self.assertEqual(pipeline.narration_validation_error(script), "")
 
-
-    def test_variable_length_narration_is_accepted_without_exact_35_word_quota(self):
+    def test_exact_35_word_qwen3_contract_is_enforced(self):
         script = (
-            "Why does the violin sound change? "
+            "Why can violin sound change so much? "
             "The soundpost connects the violin's front and back plates. "
-            "It transfers vibrations between those wooden plates. "
+            "It transfers string vibrations between the two wooden body plates. "
             "That small support helps shape the instrument's acoustic response."
         )
-        self.assertEqual(pipeline.narration_word_count(script), 31)
+        self.assertEqual(pipeline.narration_word_count(script), 35)
         self.assertEqual(pipeline.narration_validation_error(script), "")
 
-    def test_narration_outside_the_flexible_range_is_rejected(self):
+    def test_narration_outside_exact_35_word_contract_is_rejected(self):
         too_short = (
             "Why does sound change? "
             "The soundpost connects two wooden plates. "
             "It transfers vibrations through the violin. "
             "That shapes its tone."
         )
-        self.assertIn("28–42", pipeline.narration_validation_error(too_short))
+        self.assertIn("exactly 35", pipeline.narration_validation_error(too_short))
 
-    def test_composer_uses_one_plain_text_rewrite_instead_of_word_array_cycles(self):
+    def test_composer_uses_one_plain_text_rewrite_when_first_rewrite_is_valid(self):
         initial = {
             "topic": "The violin soundpost",
             "title": "The Violin's Hidden Soundpost",
@@ -196,24 +196,79 @@ class NarrationCompletenessTests(unittest.TestCase):
                 "This changes resonance.",
             ],
         }
-        final_script = (
-            "Why does the violin sound change? "
-            "The soundpost connects the violin's front and back plates. "
-            "It transfers vibrations between those wooden plates. "
-            "That small support helps shape the instrument's acoustic response."
-        )
+        final_sentences = [
+            "Why can violin sound change so much?",
+            "The soundpost connects the violin's front and back plates.",
+            "It transfers string vibrations between the two wooden body plates.",
+            "That small support helps shape the instrument's acoustic response.",
+        ]
+        final_script = " ".join(final_sentences)
         with tempfile.TemporaryDirectory() as folder:
             with patch.object(pipeline, "WORK", Path(folder)), patch.object(
                 pipeline,
                 "ai",
-                return_value={"response": json.dumps({"narration_script": final_script})},
+                return_value={"response": json.dumps({
+                    "narration_script": final_script,
+                    "narration_sentences": final_sentences,
+                })},
             ) as model:
                 result = pipeline.compose_narration(initial, [], evidence_sources=[])
 
         self.assertEqual(result, final_script)
         self.assertEqual(initial["narration_script"], final_script)
+        self.assertEqual(pipeline.narration_word_count(result), 35)
         self.assertEqual(model.call_count, 1)
         self.assertNotIn("tools", model.call_args.args[1])
+
+    def test_composer_retries_once_when_first_rewrite_misses_exact_word_count(self):
+        initial = {
+            "topic": "Chromaspheres sample-based instrument",
+            "title": "One Recording Becomes an Instrument",
+            "narration_sentences": [
+                "Can one recording become an instrument?",
+                "Chromaspheres changes samples into sounds.",
+                "Its engines shape recordings.",
+                "Composers can use those sounds.",
+            ],
+        }
+        good_sentences = [
+            "Can one recording become a playable instrument?",
+            "Chromaspheres lets composers turn recordings into new playable sounds.",
+            "Its engines offer wavetable, granular, spectral, and sample sound shaping.",
+            "This creates fresh starting points for new musical compositions.",
+        ]
+        bad_sentences = [
+            good_sentences[0],
+            good_sentences[1],
+            good_sentences[2],
+            "This creates starting points for new musical compositions around the world.",
+        ]
+        good_script = " ".join(good_sentences)
+        bad_script = " ".join(bad_sentences)
+        self.assertEqual(pipeline.narration_word_count(bad_script), 37)
+        self.assertEqual(pipeline.narration_word_count(good_script), 35)
+        responses = [
+            {"response": json.dumps({
+                "narration_script": bad_script,
+                "narration_sentences": bad_sentences,
+            })},
+            {"response": json.dumps({
+                "narration_script": good_script,
+                "narration_sentences": good_sentences,
+            })},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(pipeline, "WORK", Path(folder)), patch.object(
+                pipeline, "ai", side_effect=responses
+            ) as model:
+                result = pipeline.compose_narration(initial, [], evidence_sources=[])
+
+        self.assertEqual(result, good_script)
+        self.assertEqual(initial["narration_script"], good_script)
+        self.assertEqual(model.call_count, 2)
+        retry_prompt = model.call_args_list[1].args[1]["messages"][0]["content"]
+        self.assertIn("exactly 35 spoken words", retry_prompt)
+        self.assertIn("7, 9, 10 and 9 words", retry_prompt)
 
 
 class NarrationEvidenceQualityTests(unittest.TestCase):
