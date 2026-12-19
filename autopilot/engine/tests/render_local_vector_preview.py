@@ -27,6 +27,16 @@ SCENES = [
      "caption": "Compare two sound patterns", "image_prompt": "Two sound-wave patterns"},
     {"id": "cover-performance", "visual_mode": "cover_performance",
      "caption": "The violin performance payoff", "image_prompt": "Violin and bow performance visual"},
+    {"id": "vibrato-fingerboard", "visual_mode": "vibrato_fingerboard",
+     "caption": "The stopping finger rocks along the string", "image_prompt": "Violin fingerboard and vibrato finger motion"},
+    {"id": "vibrato-spectrum", "visual_mode": "vibrato_spectrum",
+     "caption": "Pitch and harmonic balance shift", "image_prompt": "Schematic violin vibrato spectrum comparison"},
+    {"id": "quantization-steps", "visual_mode": "quantization_steps",
+     "caption": "Coarse and fine digital amplitude steps", "image_prompt": "Digital audio quantization step comparison"},
+    {"id": "melody-triad", "visual_mode": "melody_triad",
+     "caption": "Three chord tones form a motive", "image_prompt": "Three-note minor triad diagram"},
+    {"id": "melody-neighbor", "visual_mode": "melody_neighbor",
+     "caption": "A neighbor note resolves to a triad tone", "image_prompt": "Neighboring ornamental pitch returns to triad"},
 ]
 
 STUDIO_PLAN = {
