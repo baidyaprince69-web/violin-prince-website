@@ -3941,7 +3941,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "The whole passage still grows from one minor triad.",
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "motive based on the triad"},
+                    {"sentence_number": 2, "quote": "have a motive based on the triad"},
                     {"sentence_number": 3, "quote": "go right back to its neighbor in the triad"},
                     {"sentence_number": 4, "quote": "elaboration of a single underlying minor triad"},
                 ],
