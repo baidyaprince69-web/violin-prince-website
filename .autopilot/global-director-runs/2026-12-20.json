@@ -41,7 +41,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T14:27:56.792300+00:00",
+  "progress_updated_at": "2026-12-19T14:33:00.630073+00:00",
   "research_item_count": 49,
   "eligible_research_item_count": 49,
   "evergreen_ai_story_count": 0,
@@ -51,12 +51,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -576,9 +578,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 34 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: The exact-count retry did not return four non-empty sentences."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ae82481702adde0eaf495cb8914f4a74bd1e405dc3bdc57f2986ed20a478dcb5"
+  "batch_sha256": "0690550a2b87f68d833b8bcbcc1360898e4b518f53d72882a1e69d89f37dea49"
 }
