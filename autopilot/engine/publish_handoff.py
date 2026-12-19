@@ -284,6 +284,7 @@ def build_asset_provenance(
                 "required_vector_mode": str(shot.get("required_vector_mode") or ""),
                 "selected_visual_asset_ids": list(shot.get("selected_visual_asset_ids") or []),
                 "selected_vector_plate_id": str(shot.get("selected_vector_plate_id") or ""),
+                "selected_vector_plate_mode": str(shot.get("selected_vector_plate_mode") or ""),
                 "asset_gap_count": int(shot.get("asset_gap_count") or 0),
                 "origin": "native_motion_hyperframes_procedural_scene",
                 "provider": "Violin Prince procedural 2D renderer",
