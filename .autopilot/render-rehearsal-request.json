@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "rehearsal-2026-12-20-music-secrets-001",
+  "request_id": "rehearsal-2026-12-20-music-secrets-story-visual-fix-001",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-20",
   "slot_id": "music-secrets",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "First real scheduled-render-path rehearsal. Render the exact prepared educational slot, validate the final MP4 and provenance, and retain an inspection artifact. Do not invoke any public or private video uploader."
+  "reason": "Re-render the exact prepared Music Secrets slot after merging strict story-specific vector plates, scene-preserving Director fallback, strict visual provenance and publisher fail-closed checks. Retain MP4 and QA evidence for inspection only. Do not upload or publish to any video platform."
 }
