@@ -11,7 +11,8 @@ WIDTH, HEIGHT = 1024, 1792
 RENDERER_VERSION = "violin-prince-vector-illustrator-v2"
 MODES = {
     "macro_illustration", "mechanism_illustration", "internal_anatomy_illustration",
-    "violin_internal_cutaway", "waveform", "melody_map", "comparison", "cover_performance",
+    "violin_internal_cutaway", "vibrato_fingerboard", "vibrato_spectrum",
+    "quantization_steps", "waveform", "melody_map", "comparison", "cover_performance",
 }
 NAVY = (7, 17, 31)
 NAVY_MID = (11, 31, 47)
@@ -733,6 +734,174 @@ def _studio_cover(transparent: bool = False):
     return image
 
 
+
+def _vibrato_fingerboard(transparent: bool = False):
+    """Show a violin stopping finger rocking lengthwise along one string."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=40)
+    label_font = ImageFont.load_default(size=27)
+    small_font = ImageFont.load_default(size=22)
+
+    d.text((78, 76), "VIOLIN FINGERBOARD", font=title_font, fill=(*IVORY, 255))
+    d.text((82, 136), "VIBRATO ROCKS THE STOPPING FINGER", font=small_font, fill=(*TEAL_LIGHT, 255))
+
+    # A cropped neck and fingerboard. Strings run lengthwise from the scroll
+    # toward the bridge; the contact point moves along that same axis.
+    neck = [(365, 275), (659, 275), (625, 1545), (399, 1545)]
+    d.polygon(neck, fill=(67, 47, 38, 255), outline=(*GOLD_LIGHT, 255), width=8)
+    board = [(405, 300), (619, 300), (590, 1500), (434, 1500)]
+    d.polygon(board, fill=(28, 28, 27, 255), outline=(118, 91, 63, 255), width=5)
+
+    # Four strings are shown; the stopped string is highlighted.
+    string_x = (455, 493, 531, 569)
+    for index, x in enumerate(string_x):
+        color = GOLD_LIGHT if index == 1 else (226, 211, 178, 210)
+        width = 5 if index == 1 else 3
+        d.line((x, 322, x - 1, 1475), fill=(*color, 245), width=width)
+    d.line((405, 338, 619, 338), fill=(*GOLD, 255), width=8)
+    d.line((435, 1462, 590, 1462), fill=(*GOLD, 255), width=8)
+
+    # Two translucent outlines show the small lengthwise rocking range.
+    d.rounded_rectangle(
+        (442, 735, 546, 905), radius=48,
+        outline=(*TEAL_LIGHT, 160), width=8,
+    )
+    d.rounded_rectangle(
+        (442, 895, 546, 1065), radius=48,
+        outline=(*GOLD_LIGHT, 160), width=8,
+    )
+
+    # The central fingertip presses the highlighted string. The stylised hand
+    # is deliberately cropped so the teaching focus remains on contact position.
+    hand = [(295, 805), (354, 748), (425, 752), (463, 796),
+            (512, 803), (538, 840), (529, 888), (485, 914),
+            (426, 902), (377, 944), (324, 927), (286, 878)]
+    d.polygon(hand, fill=(151, 100, 74, 245), outline=(*GOLD_LIGHT, 240), width=5)
+    d.rounded_rectangle(
+        (424, 785, 539, 925), radius=48,
+        fill=(190, 143, 111, 255), outline=(239, 205, 164, 255), width=5,
+    )
+    d.ellipse((473, 826, 525, 881), fill=(225, 185, 149, 255),
+              outline=(247, 220, 183, 255), width=4)
+    d.line((500, 845, 500, 880), fill=(*GOLD_LIGHT, 255), width=5)
+
+    # Direction arrows follow the string axis: toward scroll and toward bridge.
+    d.line((708, 835, 708, 665), fill=(*TEAL_LIGHT, 255), width=8)
+    d.polygon([(708, 625), (681, 675), (735, 675)], fill=(*TEAL_LIGHT, 255))
+    d.line((708, 962, 708, 1135), fill=(*GOLD_LIGHT, 255), width=8)
+    d.polygon([(708, 1175), (681, 1125), (735, 1125)], fill=(*GOLD_LIGHT, 255))
+    d.text((752, 645), "TOWARD", font=small_font, fill=(*TEAL_LIGHT, 255))
+    d.text((752, 675), "SCROLL", font=label_font, fill=(*TEAL_LIGHT, 255))
+    d.text((752, 1095), "TOWARD", font=small_font, fill=(*GOLD_LIGHT, 255))
+    d.text((752, 1125), "BRIDGE", font=label_font, fill=(*GOLD_LIGHT, 255))
+    d.text((82, 1630), "THE FINGER MOVES ALONG THE STRING", font=label_font, fill=(*IVORY, 255))
+    return image
+
+
+def _vibrato_spectrum(transparent: bool = False):
+    """Compare two vibrato phases through pitch shift and changing harmonic balance."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=40)
+    label_font = ImageFont.load_default(size=28)
+    small_font = ImageFont.load_default(size=22)
+
+    d.text((78, 76), "VIBRATO CHANGES THE SPECTRUM", font=title_font, fill=(*IVORY, 255))
+    d.text((82, 136), "PITCH MOVES; HARMONIC STRENGTHS ALSO VARY", font=small_font,
+           fill=(*TEAL_LIGHT, 255))
+
+    left, right, top, bottom = 128, 906, 365, 1395
+    d.line((left, bottom, right, bottom), fill=(*IVORY, 220), width=5)
+    d.line((left, bottom, left, top), fill=(*IVORY, 220), width=5)
+    d.text((left, bottom + 32), "LOWER FREQUENCY", font=small_font, fill=(*TEAL_LIGHT, 255))
+    d.text((right - 225, bottom + 32), "HIGHER FREQUENCY", font=small_font,
+           fill=(*TEAL_LIGHT, 255))
+
+    # Harmonic peaks shift slightly in frequency and change relative height
+    # between two points in the vibrato cycle. The curves are schematic, not data.
+    base_x = [205, 325, 445, 565, 685, 805]
+    lower_heights = [355, 520, 430, 315, 390, 250]
+    higher_heights = [405, 390, 555, 265, 315, 360]
+    for x, height in zip(base_x, lower_heights):
+        d.line((x - 8, bottom, x - 8, bottom - height), fill=(*TEAL_LIGHT, 220), width=13)
+        d.ellipse((x - 17, bottom - height - 10, x + 1, bottom - height + 10),
+                  fill=(*TEAL_LIGHT, 245))
+    for x, height in zip(base_x, higher_heights):
+        d.line((x + 8, bottom, x + 8, bottom - height), fill=(*GOLD_LIGHT, 210), width=11)
+        d.ellipse((x - 1, bottom - height - 9, x + 17, bottom - height + 9),
+                  fill=(*GOLD_LIGHT, 245))
+
+    lower_curve = [
+        (base_x[0] - 8, bottom - lower_heights[0]),
+        (base_x[1] - 8, bottom - lower_heights[1]),
+        (base_x[2] - 8, bottom - lower_heights[2]),
+        (base_x[3] - 8, bottom - lower_heights[3]),
+        (base_x[4] - 8, bottom - lower_heights[4]),
+        (base_x[5] - 8, bottom - lower_heights[5]),
+    ]
+    higher_curve = [
+        (base_x[0] + 8, bottom - higher_heights[0]),
+        (base_x[1] + 8, bottom - higher_heights[1]),
+        (base_x[2] + 8, bottom - higher_heights[2]),
+        (base_x[3] + 8, bottom - higher_heights[3]),
+        (base_x[4] + 8, bottom - higher_heights[4]),
+        (base_x[5] + 8, bottom - higher_heights[5]),
+    ]
+    d.line(lower_curve, fill=(*TEAL_LIGHT, 210), width=5, joint="curve")
+    d.line(higher_curve, fill=(*GOLD_LIGHT, 210), width=5, joint="curve")
+    d.text((132, 255), "LOWER PITCH PHASE", font=label_font, fill=(*TEAL_LIGHT, 255))
+    d.text((595, 255), "HIGHER PITCH PHASE", font=label_font, fill=(*GOLD_LIGHT, 255))
+    d.text((130, 1530), "SCHEMATIC HARMONIC COMPARISON - NOT MEASURED DATA",
+           font=small_font, fill=(*IVORY, 225))
+    return image
+
+
+def _quantization_steps(transparent: bool = False):
+    """Show coarse and fine sample-level steps following the same smooth signal."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=40)
+    label_font = ImageFont.load_default(size=28)
+    small_font = ImageFont.load_default(size=22)
+
+    d.text((78, 76), "DIGITAL AUDIO USES DISCRETE LEVELS", font=title_font,
+           fill=(*IVORY, 255))
+    d.text((82, 136), "MORE AVAILABLE LEVELS FOLLOW THE SIGNAL MORE CLOSELY",
+           font=small_font, fill=(*TEAL_LIGHT, 255))
+
+    def smooth_y(x: float, center: float, amplitude: float, phase: float = 0.0) -> float:
+        return center - amplitude * math.sin((x - 155) / 650 * math.tau + phase)
+
+    # Two panels are drawn as open compositions, not boxed cards.
+    rows = [
+        (560, 320, 7, GOLD_LIGHT, "COARSER LEVEL STEPS"),
+        (1190, 320, 24, TEAL_LIGHT, "FINER LEVEL STEPS"),
+    ]
+    for center, amplitude, levels, color, label in rows:
+        d.text((126, center - 250), label, font=label_font, fill=(*color, 255))
+        d.line((128, center + 120, 896, center + 120), fill=(*IVORY, 190), width=3)
+        points = []
+        for x in range(145, 881, 5):
+            y = smooth_y(x, center, amplitude)
+            level = round((center - y) / (amplitude * 2) * (levels - 1))
+            quantized_y = center - (level / max(1, levels - 1) * (amplitude * 2) - amplitude)
+            points.append((x, round(quantized_y)))
+        step_points = []
+        for index, (x, y) in enumerate(points):
+            if index == 0:
+                step_points.append((x, y))
+            else:
+                prev_x, prev_y = points[index - 1]
+                step_points.extend([(x, prev_y), (x, y)])
+        d.line(step_points, fill=(*color, 235), width=7, joint="curve")
+        smooth = [(x, round(smooth_y(x, center, amplitude))) for x in range(145, 881, 5)]
+        d.line(smooth, fill=(*IVORY, 125), width=3)
+    d.text((130, 1580), "SAME SIGNAL, DIFFERENT LEVEL RESOLUTION", font=small_font,
+           fill=(*IVORY, 235))
+    return image
+
+
 def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
                  output_path: str | Path, *, transparent_background: bool = False) -> Path:
     """Render a reviewed visual mode from a closed set of deterministic local compositions."""
@@ -743,6 +912,9 @@ def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
     profile = _scene_profile(plan)
     renderers = {
         "macro_illustration": _studio_macro if profile == "studio_acoustics" else _macro,
+        "vibrato_fingerboard": _vibrato_fingerboard,
+        "vibrato_spectrum": _vibrato_spectrum,
+        "quantization_steps": _quantization_steps,
         "mechanism_illustration": _mechanism,
         "internal_anatomy_illustration": _internal_anatomy,
         "violin_internal_cutaway": _violin_internal_cutaway,
