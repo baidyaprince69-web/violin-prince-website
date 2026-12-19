@@ -3321,6 +3321,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with subtle harmonic ribbons, clearly presented as explanatory artwork rather than creator-recorded footage."
             }
         },
+        {
+            "story_type": "violin_physics",
+            "topic": "How violin vibrato changes timbre as well as pitch",
+            "title": "Why Violin Vibrato Changes Tone",
+            "description": "violin vibrato pitch spectrum timbre frequency response harmonics",
+            "reference_urls": [
+                {
+                    "title": "Articulation and vibrato on the violin",
+                    "url": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "University of New South Wales Music Acoustics, Articulation and vibrato on the violin.",
+                "core_claim": "Vibrato changes string length and pitch while also changing the violin's timbre through frequency-dependent changes in its spectral envelope.",
+                "hook": "Can violin vibrato change more than pitch?",
+                "narration_sentences": [
+                    "Can violin vibrato change more than pitch?",
+                    "A left-hand rocking finger changes string length and pitch.",
+                    "That same movement also changes amplitude and the sound spectrum.",
+                    "So vibrato can shape timbre alongside the note's pitch.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "changes the length of the string"},
+                    {"sentence_number": 3, "quote": "It also changes the amplitude and the spectrum"},
+                    {"sentence_number": 4, "quote": "changing the timbre of the instrument as well"},
+                ],
+                "scenes": [
+                    {
+                        "id": "vibrato-hook",
+                        "caption": "VIBRATO CHANGES MORE THAN PITCH",
+                        "image_prompt": "Vertical 9:16 premium editorial close-up illustration of a violin fingerboard and stopping finger, with a restrained left-right motion cue suggesting vibrato. Keep the finger, string and fingerboard anatomy clean and plausible; no labels, measurements, interface or text panels. Deep walnut, copper and warm ivory.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "vibrato-spectrum",
+                        "caption": "PITCH AND SPECTRUM BOTH MOVE",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration of a sustained violin note represented by a clean harmonic spectrum whose peaks subtly shift and change strength through a vibrato cycle. No numeric axes, measurements, scientific interface or unsupported waveforms. Premium dark walnut with copper and ivory linework.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "vibrato-performance-payoff",
+                        "caption": "VIBRATO SHAPES THE TONE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow; use subtle tonal ribbons around the instrument, with the violinist's hands anatomically accurate and unobstructed. This is explanatory artwork, not footage of an actual recording. No text boxes, lyrics, notation, logo or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use a clearly illustrated Violin Prince violin-performance insert with subtle tonal ribbons, not a claim that a creator recording is present.",
+            },
+        },
     ],
     "production-tech": [
         {
@@ -4809,9 +4863,10 @@ def compose_narration(
     prompt = (
         "You are the concise narration editor for Violin Prince. Rewrite the supplied short-video narration "
         "as exactly four natural spoken sentences: a curiosity hook, context, one memorable supported detail, "
-        "and a clear factual payoff. Use exactly 35 spoken words. Use exact sentence word budgets of 7, 9, 10 and 9 words "
-        "for sentences one through four, respectively. These satisfy the hook's 5–8 word range and the body sentences' 5–12 word range. "
-        "Count each sentence separately before returning, and verify the four counts are 7/9/10/9 and the total is exactly 35; do not print counts. "
+        "and a clear factual payoff. Use exactly 35 spoken words. Use exact sentence word budgets of 7, 9, 10 and 9 words. "
+        "Count spoken words with the same Unicode token rule as the voice validator: each match of [\\w’'-]+ counts as one word. "
+        "Apostrophes and ASCII hyphens stay inside a token; en dashes and em dashes split tokens even without surrounding spaces. "
+        "Avoid en dashes and em dashes. Count each sentence separately and verify 7/9/10/9 and 35 total; do not print counts. "
         "Keep sentences easy to say aloud. Use only "
         "facts explicitly supported by the supplied publisher evidence. Do not invent measurements, dates, "
         "quotes, names, outcomes or explanations. "
@@ -4899,9 +4954,10 @@ def compose_narration(
                     "content": (
                         "You are a precise spoken-narration line editor for Violin Prince. "
                         "Correct the supplied four-sentence narration to exactly 35 spoken words, "
-                        "using sentence counts of exactly 7, 9, 10 and 9 words. Count words with "
-                        "ordinary whitespace-separated spoken tokens; contractions and hyphenated "
-                        "terms count as one word. Preserve the same factual meaning, subject, "
+                        "using sentence counts of exactly 7, 9, 10 and 9 words. Count spoken words with the same Unicode token rule as the voice validator: "
+                        "each match of [\\w’'-]+ counts as one word. Apostrophes and ASCII hyphens stay inside a token; "
+                        "en dashes and em dashes split tokens even without surrounding spaces. Avoid en dashes and em dashes. "
+                        "Preserve the same factual meaning, subject, "
                         "chronology and supported claims. Use only facts in the verified publisher "
                         "evidence. Do not add facts, measurements, names, dates, examples or claims. "
                         "Do not pad with filler. Shorten redundant phrasing or clarify only what the "
