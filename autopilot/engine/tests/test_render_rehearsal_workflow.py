@@ -17,12 +17,14 @@ class RenderRehearsalWorkflowContractTests(unittest.TestCase):
         self.assertIn('--slot-id "$SLOT_ID"', self.content)
         self.assertIn('--workspace-root "$SLOT_WORKSPACE_ROOT"', self.content)
         self.assertIn("EXPECTED_BATCH_SHA256:", self.content)
-        self.assertIn("validate_daily_batch", self.content)
+        self.assertIn("load_daily_batch", self.content)
         self.assertIn("evaluate_daily_batch_readiness", self.content)
 
     def test_rehearsal_is_not_connected_to_any_public_upload_path(self):
         self.assertIn('PUBLISH_ENABLED: "false"', self.content)
         self.assertIn('public_uploader_invoked": False', self.content)
+        self.assertIn('request.get("publish_to_youtube") is not False', self.content)
+        self.assertIn('request.get("external_uploads") is not False', self.content)
         self.assertNotIn("upload_public_short_uploadpost.py", self.content)
         self.assertNotIn("UPLOAD_POST_API_KEY", self.content)
         self.assertNotIn("YOUTUBE_EXPECTED_CHANNEL_ID", self.content)
