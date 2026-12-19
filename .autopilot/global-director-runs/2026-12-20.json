@@ -66,7 +66,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 34,
   "excluded_recent_topic_count": 35,
-  "progress_updated_at": "2026-12-19T16:16:43.510175+00:00",
+  "progress_updated_at": "2026-12-19T16:19:14.016828+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -77,12 +77,15 @@
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "Google Unveils Lyria 4, a Music-Generation AI That Helps With Everything From Song Structure to Arrangement",
@@ -653,9 +656,14 @@
       "source_group_id": "CURATED_53C742B40A97",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 33 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_A8D92C2AC02F11AB: host=cs.cmu.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "3694c583b32acd597cfc8424a452b316708fbf4b3982e7e4a6ee8818511ede28"
+  "batch_sha256": "2adf3a522c4dba2cad8d7f5c462fd61e84d1f6d1d937d9e96ce2ce05e18b8db3"
 }
