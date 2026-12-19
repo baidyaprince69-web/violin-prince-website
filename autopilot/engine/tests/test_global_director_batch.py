@@ -1832,7 +1832,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
 
 
-    def test_production_tech_bit_depth_fallback_has_direct_cmu_support(self):
+    def test_production_tech_bit_depth_fallback_has_direct_columbia_support(self):
         seed = next(
             item for item in engine.curated_evergreen_story_seeds("production-tech")
             if item["topic"] == "How audio bit depth controls quantization noise and dynamic range"
@@ -1842,9 +1842,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         script = " ".join(sentences)
         self.assertEqual(
             seed["reference_urls"][0]["url"],
-            "https://www.cs.cmu.edu/~15322/book/ch07/04.html",
+            "https://sites.music.columbia.edu/cmc/MusicAndComputers/applets/2_2_sampled_fader.php",
         )
-        self.assertEqual(specification["allowed_publisher_domains"], ["cs.cmu.edu"])
+        self.assertEqual(specification["allowed_publisher_domains"], ["sites.music.columbia.edu"])
         self.assertEqual(
             [engine.narration_word_count(sentence) for sentence in sentences],
             [7, 9, 10, 9],
@@ -1852,9 +1852,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(engine.narration_word_count(script), 35)
         self.assertFalse(engine.narration_validation_error(script))
         article_excerpt = (
-            "we must also quantize the real-valued samples ... "
-            "Each additional bit doubles the number of levels, halving the error ... "
-            "we get about 16 × 6 = 96 dB of dynamic range"
+            "we are quantizing to 5 bits, which only gives us 32 levels ... "
+            "An audio CD uses 16 bits, which yields 65,536 levels and extremely low hiss ... "
+            "Quantization can cause hiss in a digital recording"
         )
         quotes = [item["quote"] for item in specification["narration_evidence"]]
         self.assertTrue(all(quote in article_excerpt for quote in quotes))
