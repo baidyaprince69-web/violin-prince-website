@@ -333,6 +333,31 @@ class VisualAssetPickerTests(unittest.TestCase):
             {"plate.audio.quantization-steps"},
         )
 
+
+
+    def test_strict_melody_triad_and_neighbor_select_their_own_exact_vector_modes(self):
+        cases = [
+            ("melody-triad", "melody_triad", "plate.music.melody-triad"),
+            ("melody-neighbor", "melody_neighbor", "plate.music.melody-neighbor"),
+        ]
+        for concept, mode, asset_id in cases:
+            with self.subTest(concept=concept):
+                result = pick_visual_assets({
+                    "topic": "How a minor triad shapes a melodic motive",
+                    "narration": "Three chord tones create a motive. A neighbor note decorates it.",
+                    "required_concepts": [concept],
+                    "strict_required_match": True,
+                    "concept_tags": ["melody", "pitch", "music-theory"],
+                    "preferred_libraries": ["music-theory", "technical-visuals"],
+                    "max_objects": 3,
+                }, self.catalog)
+                self.assertEqual(result["status"], "selected")
+                self.assertEqual(len(result["selected_assets"]), 1)
+                selected = result["selected_assets"][0]
+                self.assertEqual(selected["asset_id"], asset_id)
+                self.assertEqual(selected["render_binding"]["source"]["visual_mode"], mode)
+                self.assertEqual(result["asset_gaps"], [])
+
     def test_strict_picker_reports_missing_visual_instead_of_using_generic_match(self):
         result = pick_visual_assets({
             "topic": "An unsupported diagram topic with generic audio words",
