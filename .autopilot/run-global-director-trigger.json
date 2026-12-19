@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-18-berklee-counterpoint-pr275",
-  "production_date": "2026-12-18",
-  "attempt": 5,
-  "retry_reason": "Regenerate only the blocked melody-stories slot using the direct, authoritative Berklee Online counterpoint article and its exact evidence quotations. Preserve the two ready slots. Enforce exactly 35 spoken words with the 7/9/10/9 sentence budget and all current source checks. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
+  "request_id": "daily-batch-2026-12-20-regenerate-after-private-voice-bridge-pass-20261219",
+  "production_date": "2026-12-20",
+  "attempt": 6,
+  "retry_reason": "Regenerate the blocked four-slot batch with fresh story candidates. Preserve strict source verification, exact 35-word Qwen3 narration and duplicate-topic checks. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
 }
