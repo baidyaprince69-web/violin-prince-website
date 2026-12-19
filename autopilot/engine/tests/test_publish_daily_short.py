@@ -178,6 +178,13 @@ class DailyPublicPublisherTests(unittest.TestCase):
                     "environment": "concert_stage",
                     "animated_object_count": 3,
                     "instrument_object_count": 1,
+                    "strict_visual_requirements": True,
+                    "required_visual_concepts": ["vibrato-fingerboard"],
+                    "required_vector_mode": "vibrato_fingerboard",
+                    "selected_visual_asset_ids": ["plate.violin.vibrato-fingerboard"],
+                    "selected_vector_plate_id": "plate.violin.vibrato-fingerboard",
+                    "selected_vector_plate_mode": "vibrato_fingerboard",
+                    "asset_gap_count": 0,
                     "origin": "native_motion_hyperframes_procedural_scene",
                     "provider": "Violin Prince procedural 2D renderer",
                     "rights_status": "original_procedural_vector_animation",
@@ -226,6 +233,24 @@ class DailyPublicPublisherTests(unittest.TestCase):
         self.assertEqual(video, self.video)
         self.assertEqual(plan["publish_metadata"]["privacy_status"], "public")
         self.assertEqual(audit["sha256"], self.provenance["assets"]["final_video"]["sha256"])
+
+    def test_graphics_only_publisher_rejects_a_scene_without_a_strict_story_visual(self):
+        self.test_evergreen_graphics_only_bundle_accepts_one_authoritative_source()
+        self.provenance["assets"]["procedural_scenes"][0]["strict_visual_requirements"] = False
+        (self.output / "asset-provenance.json").write_text(
+            json.dumps(self.provenance), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(daily.PublishBlocked, "strictly matched local visual plate"):
+            self.validate()
+
+    def test_graphics_only_publisher_rejects_a_plate_with_the_wrong_vector_mode(self):
+        self.test_evergreen_graphics_only_bundle_accepts_one_authoritative_source()
+        self.provenance["assets"]["procedural_scenes"][0]["selected_vector_plate_mode"] = "macro_illustration"
+        (self.output / "asset-provenance.json").write_text(
+            json.dumps(self.provenance), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(daily.PublishBlocked, "strictly matched local visual plate"):
+            self.validate()
 
     def test_private_visibility_is_rejected(self):
         self.manifest["youtube_privacy"] = "private"

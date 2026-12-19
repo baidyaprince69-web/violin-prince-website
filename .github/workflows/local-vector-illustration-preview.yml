@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/local-vector-illustration-provider
+      - codex/story-specific-visual-asset-guard
     paths:
       - "autopilot/engine/local_vector_illustrator.py"
       - "autopilot/engine/tests/render_local_vector_preview.py"
@@ -37,7 +38,7 @@ jobs:
       - name: Run local illustrator regression tests
         run: python autopilot/engine/tests/test_local_vector_illustrator.py
 
-      - name: Render all six local illustration modes
+      - name: Render original and story-specific local illustration plates
         run: python autopilot/engine/tests/render_local_vector_preview.py work/local-vector-preview
 
       - name: Preserve visual review plates

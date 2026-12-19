@@ -965,9 +965,34 @@ def render_procedural_daily_video(
     if not output_video.is_file() or output_video.stat().st_size < 150000:
         raise ProceduralDailyRenderError("The final procedural MP4 is missing or unexpectedly small.")
 
+    project_payload_path = project_dir / "project.json"
+    try:
+        project_payload = json.loads(project_payload_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        # Older presenter-led callers and isolated renderer tests may not create
+        # a project manifest. Keep those legacy routes compatible, but never
+        # permit a strict educational shot to lose its exact visual-asset proof.
+        strict_visual_shots = [
+            str(shot.get("id") or "")
+            for shot in shots
+            if isinstance(shot, dict) and shot.get("strict_visual_requirements") is True
+        ]
+        if strict_visual_shots:
+            raise ProceduralDailyRenderError(
+                "Strict educational shots require the procedural project's visual-asset selection manifest: "
+                + ", ".join(strict_visual_shots[:8])
+            ) from exc
+        project_payload = {}
+    visual_selections = {
+        str(item.get("shot_id") or ""): item
+        for item in (project_payload.get("visual_asset_selections") or [])
+        if isinstance(item, dict)
+    }
+
     manifest_shots = []
     for shot in shots:
         environment = shot.get("procedural_scene") or {}
+        selection = visual_selections.get(str(shot.get("id") or ""), {})
         manifest_shots.append({
             "shot_id": str(shot.get("id") or ""),
             "start_seconds": shot.get("start_seconds"),
@@ -979,6 +1004,13 @@ def render_procedural_daily_video(
                 if isinstance(item, dict) and str(item.get("kind") or "").casefold() == "violin"
             ),
             "character_visible": bool((shot.get("character_action") or {}).get("visible")),
+            "strict_visual_requirements": bool(selection.get("strict_visual_requirements")),
+            "required_visual_concepts": list(selection.get("required_visual_concepts") or []),
+            "required_vector_mode": str(shot.get("required_vector_mode") or ""),
+            "selected_visual_asset_ids": list(selection.get("selected_asset_ids") or []),
+            "selected_vector_plate_id": str(selection.get("staged_vector_plate_id") or ""),
+            "selected_vector_plate_mode": str(selection.get("staged_vector_plate_mode") or ""),
+            "asset_gap_count": len(selection.get("asset_gaps") or []),
         })
     plan["procedural_director_manifest"] = {
         "render_mode": "procedural_2d",

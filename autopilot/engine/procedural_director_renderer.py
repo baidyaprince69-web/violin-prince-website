@@ -425,6 +425,20 @@ def build_procedural_director_project(
             for item in procedural.get("objects", [])
             if isinstance(item, dict) and item.get("kind")
         ]
+        strict_visual_requirements = shot.get("strict_visual_requirements") is True
+        required_visual_concepts = (
+            shot.get("required_visual_concepts")
+            if isinstance(shot.get("required_visual_concepts"), list) else []
+        )
+        required_vector_mode = str(shot.get("required_vector_mode") or "").strip()
+        if strict_visual_requirements and not required_vector_mode:
+            raise ProceduralDirectorError(
+                f"Strict visual shot {shot.get('id')} has no required_vector_mode; refusing generic substitutions."
+            )
+        if strict_visual_requirements and not required_visual_concepts:
+            raise ProceduralDirectorError(
+                f"Strict visual shot {shot.get('id')} has no required_visual_concepts; refusing generic substitutions."
+            )
         picker_request = {
             "topic": str(shot.get("visual_subject") or ""),
             "narration": str(shot.get("narration_cue") or ""),
@@ -435,10 +449,8 @@ def build_procedural_director_project(
                 for item in procedural.get("objects", [])
                 if isinstance(item, dict) and item.get("kind")
             ],
-            "required_concepts": (
-                shot.get("required_visual_concepts")
-                if isinstance(shot.get("required_visual_concepts"), list) else []
-            ),
+            "required_concepts": required_visual_concepts,
+            "strict_required_match": strict_visual_requirements,
             "previous_asset_ids": previous_asset_ids[-4:],
             "existing_object_kinds": existing_object_kinds,
             "preferred_libraries": list(shot.get("preferred_visual_libraries") or []),
@@ -462,6 +474,26 @@ def build_procedural_director_project(
             if item.get("type") == "visual_plate"
             and item.get("render_binding", {}).get("source", {}).get("kind") == "local_vector_mode"
         ), None)
+        if strict_visual_requirements and (
+            asset_selection.get("asset_gaps")
+            or not any(
+                item.get("type") == "visual_plate"
+                and item.get("render_binding", {}).get("source", {}).get("kind") == "local_vector_mode"
+                for item in asset_selection.get("selected_assets", [])
+            )
+        ):
+            raise ProceduralDirectorError(
+                f"Strict visual shot {shot.get('id')} has no exact, approved local visual plate for "
+                + ", ".join(str(value) for value in required_visual_concepts)
+                + ". Asset gaps: " + json.dumps(asset_selection.get("asset_gaps") or [], ensure_ascii=False)[:500]
+            )
+        if strict_visual_requirements:
+            selected_mode = str((selected_plate or {}).get("render_binding", {}).get("source", {}).get("visual_mode") or "")
+            if selected_mode != required_vector_mode:
+                raise ProceduralDirectorError(
+                    f"Strict visual shot {shot.get('id')} requires vector mode {required_vector_mode!r}, "
+                    f"but the selected plate resolved to {selected_mode or '[missing]'!r}."
+                )
         selected_character = next((
             item for item in asset_selection.get("selected_assets", [])
             if item.get("asset_id") == "character.violin-prince"
@@ -473,6 +505,8 @@ def build_procedural_director_project(
         selection_record: dict[str, Any] = {
             "shot_id": str(shot["id"]),
             "status": str(asset_selection.get("status") or "no_match"),
+            "strict_visual_requirements": strict_visual_requirements,
+            "required_visual_concepts": list(required_visual_concepts),
             "selected_asset_ids": [
                 str(item.get("asset_id") or "")
                 for item in asset_selection.get("selected_assets", [])
@@ -525,6 +559,7 @@ def build_procedural_director_project(
                 })
                 previous_asset_ids.append(asset_id)
                 selection_record["staged_vector_plate_id"] = asset_id
+                selection_record["staged_vector_plate_mode"] = str(staged_plate.get("visual_mode") or "")
                 selection_record["vector_plate_status"] = "staged_pending_placement"
                 vector_plate_manifest.append({
                     "shot_id": str(shot["id"]),
@@ -539,6 +574,10 @@ def build_procedural_director_project(
                     "license": "original_repository",
                 })
             except VisualPlateRenderError as exc:
+                if strict_visual_requirements:
+                    raise ProceduralDirectorError(
+                        f"Required local visual plate for {shot.get('id')} could not be rendered: {exc}"
+                    ) from exc
                 selection_record["vector_plate_status"] = "render_unavailable"
                 selection_record["vector_plate_warning"] = str(exc)
 
@@ -634,6 +673,10 @@ def build_procedural_director_project(
             asset_id = request["asset_id"]
             placed = placements_by_id.get(asset_id)
             if not placed:
+                if strict_visual_requirements and request.get("source_type") == "local_vector_mode":
+                    raise ProceduralDirectorError(
+                        f"Required story-specific visual plate for {shot.get('id')} has no safe placement."
+                    )
                 selection_record["staged_object_ids"].append({
                     "asset_id": asset_id,
                     "status": "blocked_no_safe_placement",
@@ -716,6 +759,10 @@ def build_procedural_director_project(
                         "license": "CC0 1.0 Universal",
                         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
                     })
+        if strict_visual_requirements and not selection_record.get("staged_vector_plate_id"):
+            raise ProceduralDirectorError(
+                f"Strict visual shot {shot.get('id')} did not stage its required local vector plate."
+            )
         selection_record["smart_placement"] = {
             **placement["diagnostics"],
             "placer_version": placement["placer_version"],

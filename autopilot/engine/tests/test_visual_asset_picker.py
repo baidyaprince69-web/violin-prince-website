@@ -173,7 +173,7 @@ class VisualAssetPickerTests(unittest.TestCase):
         ):
             self.assertIn(library_id, libraries)
             self.assertTrue(libraries[library_id]["asset_ids"])
-        self.assertEqual(len(self.catalog["assets"]), 43)
+        self.assertEqual(len(self.catalog["assets"]), 48)
         characters = next(item for item in self.catalog["libraries"] if item["id"] == "characters")
         self.assertEqual(len(characters["asset_ids"]), 4)
 
@@ -286,6 +286,96 @@ class VisualAssetPickerTests(unittest.TestCase):
         malformed["libraries"][0]["asset_ids"].append(asset["id"])
         with self.assertRaisesRegex(VisualAssetCatalogError, "exact licence name"):
             validate_catalog(malformed)
+
+
+    def test_strict_vibrato_fingerboard_match_excludes_unrelated_string_instruments(self):
+        result = pick_visual_assets({
+            "topic": "How a violin stopping finger creates vibrato",
+            "narration": "The fingertip rocks along the string and changes its effective length.",
+            "description": "Use a close violin fingerboard illustration.",
+            "required_concepts": ["vibrato-fingerboard"],
+            "strict_required_match": True,
+            "concept_tags": ["strings", "instrument", "sound"],
+            "max_objects": 3,
+        }, self.catalog)
+        self.assertEqual(result["status"], "selected")
+        ids = {item["asset_id"] for item in result["selected_assets"]}
+        self.assertEqual(ids, {"plate.violin.vibrato-fingerboard"})
+        self.assertTrue(result["strict_required_match"])
+        self.assertEqual(result["asset_gaps"], [])
+
+    def test_strict_vibrato_spectrum_match_does_not_fall_back_to_synth_or_cello(self):
+        result = pick_visual_assets({
+            "topic": "Pitch and harmonic spectrum through violin vibrato",
+            "narration": "Vibrato changes pitch and the strength of the harmonics.",
+            "required_concepts": ["vibrato-spectrum"],
+            "strict_required_match": True,
+            "concept_tags": ["instrument", "sound", "strings"],
+            "max_objects": 3,
+        }, self.catalog)
+        self.assertEqual(result["status"], "selected")
+        ids = {item["asset_id"] for item in result["selected_assets"]}
+        self.assertEqual(ids, {"plate.violin.vibrato-spectrum"})
+        self.assertNotIn("image.mint.cello", ids)
+        self.assertNotIn("image.mint.synthesizer-keyboard", ids)
+
+    def test_strict_quantization_match_requires_the_exact_digital_audio_plate(self):
+        result = pick_visual_assets({
+            "topic": "Audio bit depth and quantization steps",
+            "narration": "More available amplitude levels follow the same signal more closely.",
+            "required_concepts": ["quantization-steps"],
+            "strict_required_match": True,
+            "concept_tags": ["sound", "instrument", "production"],
+        }, self.catalog)
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(
+            {item["asset_id"] for item in result["selected_assets"]},
+            {"plate.audio.quantization-steps"},
+        )
+
+
+
+    def test_strict_melody_triad_and_neighbor_select_their_own_exact_vector_modes(self):
+        cases = [
+            ("melody-triad", "melody_triad", "plate.music.melody-triad"),
+            ("melody-neighbor", "melody_neighbor", "plate.music.melody-neighbor"),
+        ]
+        for concept, mode, asset_id in cases:
+            with self.subTest(concept=concept):
+                result = pick_visual_assets({
+                    "topic": "How a minor triad shapes a melodic motive",
+                    "narration": "Three chord tones create a motive. A neighbor note decorates it.",
+                    "required_concepts": [concept],
+                    "strict_required_match": True,
+                    "concept_tags": ["melody", "pitch", "music-theory"],
+                    "preferred_libraries": ["music-theory", "technical-visuals"],
+                    "max_objects": 3,
+                }, self.catalog)
+                self.assertEqual(result["status"], "selected")
+                self.assertEqual(len(result["selected_assets"]), 1)
+                selected = result["selected_assets"][0]
+                self.assertEqual(selected["asset_id"], asset_id)
+                self.assertEqual(selected["render_binding"]["source"]["visual_mode"], mode)
+                self.assertEqual(result["asset_gaps"], [])
+
+    def test_strict_picker_reports_missing_visual_instead_of_using_generic_match(self):
+        result = pick_visual_assets({
+            "topic": "An unsupported diagram topic with generic audio words",
+            "narration": "This mentions sound, strings and an instrument.",
+            "required_concepts": ["visual-concept-not-in-catalogue"],
+            "strict_required_match": True,
+            "concept_tags": ["sound", "strings", "instrument"],
+        }, self.catalog)
+        self.assertEqual(result["status"], "asset_gap")
+        self.assertEqual(result["selected_assets"], [])
+        self.assertEqual(result["asset_gaps"][0]["concept"], "visual-concept-not-in-catalogue")
+
+    def test_strict_picker_requires_explicit_required_visual_concepts(self):
+        with self.assertRaisesRegex(VisualAssetCatalogError, "required_concepts"):
+            pick_visual_assets({
+                "topic": "Violin audio illustration",
+                "strict_required_match": True,
+            }, self.catalog)
 
 
 if __name__ == "__main__":

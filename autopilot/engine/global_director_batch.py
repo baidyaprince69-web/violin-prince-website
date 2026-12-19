@@ -312,6 +312,97 @@ def build_deterministic_director_fallback(
     if any(not value for value in scene_captions):
         raise GlobalDirectorBatchError("Deterministic Director fallback found an empty approved scene caption.")
 
+    # The deterministic fallback must preserve the approved three-scene visual
+    # concepts when the free Director provider is rate-limited. Educational slots
+    # receive exact catalogue concepts so a generic word match cannot substitute
+    # guitar/cello/keyboard artwork for a violin mechanism or unrelated science prop.
+    slot_id = str(plan.get("slot_id") or "").strip()
+    slot_visual_contracts = {
+        "music-secrets": [
+            {
+                "required_visual_concepts": ["vibrato-fingerboard"],
+                "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                "visual_subject": "Violin stopping finger rocking along the fingerboard",
+                "setting": "A close technical violin-neck study with restrained studio lighting.",
+                "environment": "abstract",
+                "required_vector_mode": "vibrato_fingerboard",
+            },
+            {
+                "required_visual_concepts": ["vibrato-spectrum"],
+                "preferred_visual_libraries": ["musical-instruments", "technical-visuals", "audio-production"],
+                "visual_subject": "Two vibrato phases changing pitch and harmonic balance",
+                "setting": "A precise spectrum-study environment without numerical interface elements.",
+                "environment": "laboratory",
+                "required_vector_mode": "vibrato_spectrum",
+            },
+            {
+                "required_visual_concepts": ["violin-performance"],
+                "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                "visual_subject": "A complete violin and bow as the musical payoff",
+                "setting": "A warm concert-stage illustration centered on a complete violin and bow.",
+                "environment": "concert_stage",
+                "required_vector_mode": "cover_performance",
+            },
+        ],
+        "production-tech": [
+            {
+                "required_visual_concepts": ["quantization-steps"],
+                "preferred_visual_libraries": ["audio-production", "technical-visuals"],
+                "visual_subject": "A smooth audio signal represented by discrete amplitude steps",
+                "setting": "A clean digital-audio signal study with dark negative space.",
+                "environment": "abstract",
+                "required_vector_mode": "quantization_steps",
+            },
+            {
+                "required_visual_concepts": ["quantization-steps"],
+                "preferred_visual_libraries": ["audio-production", "technical-visuals"],
+                "visual_subject": "Coarse and fine amplitude-level resolution of one signal",
+                "setting": "A precise comparison of digital amplitude levels, without fake software controls.",
+                "environment": "laboratory",
+                "required_vector_mode": "quantization_steps",
+            },
+            {
+                "required_visual_concepts": ["violin-performance"],
+                "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                "visual_subject": "A complete violin and bow beside a digital-signal motif",
+                "setting": "A warm concert-stage illustration with one restrained digital signal accent.",
+                "environment": "concert_stage",
+                "required_vector_mode": "cover_performance",
+            },
+        ],
+        "melody-stories": [
+            {
+                "required_visual_concepts": ["melody-triad"],
+                "preferred_visual_libraries": ["music-theory", "technical-visuals"],
+                "visual_subject": "Three distinct chord tones forming a minor-triad motive",
+                "setting": "A sparse music-theory stage with three clear pitch points.",
+                "environment": "abstract",
+                "required_vector_mode": "melody_triad",
+            },
+            {
+                "required_visual_concepts": ["melody-neighbor"],
+                "preferred_visual_libraries": ["music-theory", "technical-visuals"],
+                "visual_subject": "One neighboring ornamental pitch resolving back to a triad tone",
+                "setting": "A focused music-theory study showing the neighboring note and return.",
+                "environment": "laboratory",
+                "required_vector_mode": "melody_neighbor",
+            },
+            {
+                "required_visual_concepts": ["violin-performance"],
+                "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                "visual_subject": "A complete violin and bow beside a three-tone melodic motif",
+                "setting": "A warm concert-stage illustration with a small three-tone motif.",
+                "environment": "concert_stage",
+                "required_vector_mode": "cover_performance",
+            },
+        ],
+    }
+    strict_scene_contracts = slot_visual_contracts.get(slot_id)
+    if strict_scene_contracts and len(scenes) != len(strict_scene_contracts):
+        raise GlobalDirectorBatchError(
+            f"Strict visual fallback for {slot_id} requires exactly {len(strict_scene_contracts)} approved scene beats."
+        )
+
     palette = {
         "dominant": "#211A18",
         "secondary": "#B86F45",
@@ -389,14 +480,41 @@ def build_deterministic_director_fallback(
         end = round((index + 1) * segment, 3)
         visible = index in {0, 4, 5}
         shot_scene_index = 0 if index < 2 else 1 if index < 4 else 2
+        source_scene = scenes[shot_scene_index]
+        strict_visual = strict_scene_contracts[shot_scene_index] if strict_scene_contracts else None
+        if strict_visual:
+            visual_subject = str(strict_visual["visual_subject"])
+            setting = str(strict_visual["setting"])
+            approved_prompt = str(source_scene.get("image_prompt") or "").strip()
+            if not approved_prompt:
+                raise GlobalDirectorBatchError(
+                    f"Strict visual fallback for {slot_id} is missing the approved scene image_prompt."
+                )
+            visual_variation = (
+                "Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point."
+                if index % 2 == 0 else
+                "Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement."
+            )
+            visual_description = (
+                approved_prompt
+                + " " + visual_variation
+                + " Preserve this approved story-specific subject; do not substitute unrelated instruments, "
+                "generic science props or decorative imagery for the required visual plate."
+            )
+            environment = str(strict_visual["environment"])
+        else:
+            visual_subject = visual_subjects[index]
+            setting = settings[index]
+            visual_description = visual_descriptions[index] + " Approved beat: " + scene_captions[shot_scene_index] + "."
+            environment = environments[index]
         shot = {
             "id": f"fallback-shot-{index + 1:02d}",
             "start_seconds": start,
             "end_seconds": end,
             "purpose": purposes[index],
-            "visual_subject": visual_subjects[index],
-            "setting": settings[index],
-            "visual_description": visual_descriptions[index] + " Approved beat: " + scene_captions[shot_scene_index] + ".",
+            "visual_subject": visual_subject,
+            "setting": setting,
+            "visual_description": visual_description,
             "composition": (
                 "Keep one focal movement in the central safe area, the whole frame readable on a phone, "
                 "and genuine negative space around the subject; no subtitle cards or opaque backing panels."
@@ -425,7 +543,7 @@ def build_deterministic_director_fallback(
                 ),
             },
             "procedural_scene": {
-                "environment": environments[index],
+                "environment": environment,
                 "objects": [dict(item) for item in object_sets[index]],
             },
             "character_action": {
@@ -444,6 +562,13 @@ def build_deterministic_director_fallback(
             ),
             "sound_effects": [],
         }
+        if strict_visual:
+            shot.update({
+                "strict_visual_requirements": True,
+                "required_visual_concepts": list(strict_visual["required_visual_concepts"]),
+                "preferred_visual_libraries": list(strict_visual["preferred_visual_libraries"]),
+                "required_vector_mode": str(strict_visual["required_vector_mode"]),
+            })
         shots.append(shot)
 
     director = {

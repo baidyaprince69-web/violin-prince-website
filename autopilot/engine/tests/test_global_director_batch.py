@@ -382,6 +382,78 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             "none",
         )
 
+    def test_educational_fallback_preserves_exact_scene_prompts_and_visual_asset_contracts(self):
+        script = (
+            "Can violin vibrato change more than pitch? "
+            "A left-hand rocking finger changes string length and pitch. "
+            "That same movement changes amplitude and the sound spectrum. "
+            "So vibrato can shape timbre alongside the note's pitch."
+        )
+        cases = {
+            "music-secrets": (
+                ["vibrato-fingerboard", "vibrato-spectrum", "violin-performance"],
+                ["vibrato_fingerboard", "vibrato_spectrum", "cover_performance"],
+            ),
+            "production-tech": (
+                ["quantization-steps", "quantization-steps", "violin-performance"],
+                ["quantization_steps", "quantization_steps", "cover_performance"],
+            ),
+            "melody-stories": (
+                ["melody-triad", "melody-neighbor", "violin-performance"],
+                ["melody_triad", "melody_neighbor", "cover_performance"],
+            ),
+        }
+        for slot_id, (expected_concepts, expected_modes) in cases.items():
+            with self.subTest(slot_id=slot_id):
+                plan = {
+                    "slot_id": slot_id,
+                    "title": "A story-specific educational video",
+                    "topic": f"Approved topic for {slot_id}",
+                    "hook": "What is the key musical idea?",
+                    "core_claim": "The prepared story contains one verified educational claim.",
+                    "narration_script": script,
+                    "target_duration_seconds": 24,
+                    "scenes": [
+                        {
+                            "caption": f"Approved scene {index + 1}",
+                            "visual_mode": "macro_illustration",
+                            "image_prompt": f"Approved visual prompt for {slot_id} scene {index + 1}.",
+                        }
+                        for index in range(3)
+                    ],
+                }
+                context = {
+                    "title": plan["title"],
+                    "topic": plan["topic"],
+                    "core_claim": plan["core_claim"],
+                    "hook": plan["hook"],
+                    "narration_script": script,
+                    "target_duration_seconds": 24,
+                }
+                director = generator.build_deterministic_director_fallback(
+                    plan,
+                    source_context=context,
+                    fallback_reason="HTTP 429 anonymous provider pool temporarily paused",
+                )
+                shots = director["storyboard"]["shots"]
+                self.assertEqual(len(shots), 6)
+                for shot_index, shot in enumerate(shots):
+                    source_index = shot_index // 2
+                    self.assertTrue(shot["strict_visual_requirements"])
+                    self.assertEqual(
+                        shot["required_visual_concepts"],
+                        [expected_concepts[source_index]],
+                    )
+                    self.assertEqual(
+                        shot["required_vector_mode"],
+                        expected_modes[source_index],
+                    )
+                    self.assertIn(
+                        f"Approved visual prompt for {slot_id} scene {source_index + 1}.",
+                        shot["visual_description"],
+                    )
+                    self.assertNotIn("city_night", shot["procedural_scene"]["environment"])
+
     def test_deterministic_director_fallback_rejects_missing_story_beats(self):
         with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "four validated narration"):
             generator.build_deterministic_director_fallback(
