@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.5.0",
+  "catalog_version": "1.6.0",
   "description": "Multi-library visual asset registry for Violin Prince. The smart picker searches across purpose-based libraries and returns explicit source, licence, behaviour and placement metadata.",
   "engine_contracts": {
     "stagecraft": "autopilot/engine/animation2d/src/stagecraft.mjs",
@@ -317,7 +317,8 @@
         "melody",
         "pitch",
         "note-sequence",
-        "music-theory"
+        "music-theory",
+        "melody-triad"
       ],
       "shot_purposes": [
         "explain",
@@ -380,7 +381,8 @@
         "performance",
         "violin",
         "playing",
-        "bow"
+        "bow",
+        "violin-performance"
       ],
       "shot_purposes": [
         "perform",
@@ -1767,6 +1769,182 @@
         "status": "verified",
         "evidence": "Original Violin Prince authored stylized SVG supporting character in stagecraft.mjs."
       }
+    },
+    {
+      "id": "plate.violin.vibrato-fingerboard",
+      "type": "visual_plate",
+      "name": "Violin vibrato fingerboard and stopping-finger illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "vibrato_fingerboard"
+      },
+      "tags": [
+        "vibrato-fingerboard",
+        "vibrato",
+        "fingerboard",
+        "stopping-finger",
+        "string-length",
+        "violin"
+      ],
+      "shot_purposes": [
+        "introduce",
+        "explain",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration rendered locally from repository source code."
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals"
+      ]
+    },
+    {
+      "id": "plate.violin.vibrato-spectrum",
+      "type": "visual_plate",
+      "name": "Violin vibrato pitch and harmonic spectrum illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "vibrato_spectrum"
+      },
+      "tags": [
+        "vibrato-spectrum",
+        "vibrato",
+        "spectrum",
+        "harmonics",
+        "timbre",
+        "pitch"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration rendered locally from repository source code."
+      },
+      "library_ids": [
+        "musical-instruments",
+        "technical-visuals",
+        "audio-production"
+      ]
+    },
+    {
+      "id": "plate.audio.quantization-steps",
+      "type": "visual_plate",
+      "name": "Digital audio quantization step comparison illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "quantization_steps"
+      },
+      "tags": [
+        "quantization-steps",
+        "quantization",
+        "bit-depth",
+        "audio",
+        "amplitude",
+        "digital-sample"
+      ],
+      "shot_purposes": [
+        "introduce",
+        "explain",
+        "demonstrate"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration rendered locally from repository source code."
+      },
+      "library_ids": [
+        "audio-production",
+        "technical-visuals"
+      ]
+    },
+    {
+      "id": "plate.music.melody-triad",
+      "type": "visual_plate",
+      "name": "Three-tone minor-triad motive illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "melody_triad"
+      },
+      "tags": [
+        "melody-triad",
+        "minor-triad",
+        "triad",
+        "melody",
+        "pitch",
+        "music-theory"
+      ],
+      "shot_purposes": [
+        "introduce",
+        "explain",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration rendered locally from repository source code."
+      },
+      "library_ids": [
+        "music-theory",
+        "technical-visuals"
+      ]
+    },
+    {
+      "id": "plate.music.melody-neighbor",
+      "type": "visual_plate",
+      "name": "Neighboring ornamental note resolving to a triad tone illustration",
+      "source": {
+        "kind": "local_vector_mode",
+        "path": "autopilot/engine/local_vector_illustrator.py",
+        "visual_mode": "melody_neighbor"
+      },
+      "tags": [
+        "melody-neighbor",
+        "neighbor-note",
+        "ornament",
+        "melody",
+        "triad",
+        "pitch"
+      ],
+      "shot_purposes": [
+        "explain",
+        "demonstrate",
+        "reveal"
+      ],
+      "supported_behaviors": [],
+      "auto_select": true,
+      "decorative_only": false,
+      "license": {
+        "kind": "original_repository",
+        "status": "verified",
+        "evidence": "Original deterministic Violin Prince vector illustration rendered locally from repository source code."
+      },
+      "library_ids": [
+        "music-theory",
+        "technical-visuals"
+      ]
     }
   ],
   "behaviors": [
@@ -2041,7 +2219,9 @@
         "plate.violin.internal-cutaway",
         "plate.violin.mechanism",
         "plate.violin.overview",
-        "plate.violin.performance"
+        "plate.violin.performance",
+        "plate.violin.vibrato-fingerboard",
+        "plate.violin.vibrato-spectrum"
       ]
     },
     {
@@ -2054,7 +2234,9 @@
         "image.mint.studio-condenser-microphone",
         "image.mint.synthesizer-keyboard",
         "image.mint.turntable-record-player",
-        "plate.audio.waveform"
+        "plate.audio.waveform",
+        "plate.violin.vibrato-spectrum",
+        "plate.audio.quantization-steps"
       ]
     },
     {
@@ -2064,7 +2246,9 @@
       "asset_ids": [
         "character.musician",
         "object.music-note",
-        "plate.music.melody-map"
+        "plate.music.melody-map",
+        "plate.music.melody-triad",
+        "plate.music.melody-neighbor"
       ]
     },
     {
@@ -2135,7 +2319,12 @@
         "plate.violin.mechanism",
         "plate.violin.overview",
         "plate.violin.performance",
-        "plate.visual.comparison"
+        "plate.visual.comparison",
+        "plate.violin.vibrato-fingerboard",
+        "plate.violin.vibrato-spectrum",
+        "plate.audio.quantization-steps",
+        "plate.music.melody-triad",
+        "plate.music.melody-neighbor"
       ]
     },
     {
