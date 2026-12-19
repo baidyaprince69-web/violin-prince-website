@@ -965,9 +965,23 @@ def render_procedural_daily_video(
     if not output_video.is_file() or output_video.stat().st_size < 150000:
         raise ProceduralDailyRenderError("The final procedural MP4 is missing or unexpectedly small.")
 
+    project_payload_path = project_dir / "project.json"
+    try:
+        project_payload = json.loads(project_payload_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProceduralDailyRenderError(
+            "The procedural project is missing its visual-asset selection manifest."
+        ) from exc
+    visual_selections = {
+        str(item.get("shot_id") or ""): item
+        for item in (project_payload.get("visual_asset_selections") or [])
+        if isinstance(item, dict)
+    }
+
     manifest_shots = []
     for shot in shots:
         environment = shot.get("procedural_scene") or {}
+        selection = visual_selections.get(str(shot.get("id") or ""), {})
         manifest_shots.append({
             "shot_id": str(shot.get("id") or ""),
             "start_seconds": shot.get("start_seconds"),
@@ -979,6 +993,11 @@ def render_procedural_daily_video(
                 if isinstance(item, dict) and str(item.get("kind") or "").casefold() == "violin"
             ),
             "character_visible": bool((shot.get("character_action") or {}).get("visible")),
+            "strict_visual_requirements": bool(selection.get("strict_visual_requirements")),
+            "required_visual_concepts": list(selection.get("required_visual_concepts") or []),
+            "selected_visual_asset_ids": list(selection.get("selected_asset_ids") or []),
+            "selected_vector_plate_id": str(selection.get("staged_vector_plate_id") or ""),
+            "asset_gap_count": len(selection.get("asset_gaps") or []),
         })
     plan["procedural_director_manifest"] = {
         "render_mode": "procedural_2d",
