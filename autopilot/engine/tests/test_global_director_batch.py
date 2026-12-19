@@ -1828,6 +1828,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         )
         quotes = [item["quote"] for item in specification["narration_evidence"]]
         self.assertTrue(all(quote in article_excerpt for quote in quotes))
+        self.assertTrue(all(len(quote) >= 28 for quote in quotes))
         self.assertEqual([item["sentence_number"] for item in specification["narration_evidence"]], [2, 3, 4])
         self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
 
@@ -1920,7 +1921,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(engine.narration_word_count(script), 35)
         self.assertFalse(engine.narration_validation_error(script))
         article_excerpt = (
-            "a motive based on the triad ... "
+            "are going to have a motive based on the triad ... "
             "go right back to its neighbor in the triad ... "
             "elaboration of a single underlying minor triad"
         )
