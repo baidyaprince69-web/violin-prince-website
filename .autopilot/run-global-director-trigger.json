@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-20-attempt9-after-pr282-merged",
+  "request_id": "daily-batch-2026-12-20-attempt10-after-pr283-columbia-source-merged",
   "production_date": "2026-12-20",
-  "attempt": 9,
-  "retry_reason": "Regenerate the four-slot batch using the merged validator-aligned Qwen3 narration token-count contract and the new direct university-sourced fallbacks: Carnegie Mellon audio bit depth/quantization for Production Tech and University of Puget Sound musical motives for Melody Stories. Preserve exact 35-word and four-sentence checks, source re-fetch, direct publisher article validation, exact quotes, evidence limits, and recent-topic duplicate protection. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
+  "attempt": 10,
+  "retry_reason": "Regenerate the four-slot batch using the merged validator-aligned Qwen3 narration contract, the direct Columbia University Sampled Fader source for Production Tech bit depth/quantization, the direct Puget Sound motive source for Melody Stories, and the verified UNSW vibrato Music Secrets source. Preserve exact 35-word/four-sentence checks, source re-fetch, direct publisher article validation, exact quotations, evidence limits, and recent-topic duplicate protection. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
 }
