@@ -559,6 +559,7 @@ def build_procedural_director_project(
                 })
                 previous_asset_ids.append(asset_id)
                 selection_record["staged_vector_plate_id"] = asset_id
+                selection_record["staged_vector_plate_mode"] = str(staged_plate.get("visual_mode") or "")
                 selection_record["vector_plate_status"] = "staged_pending_placement"
                 vector_plate_manifest.append({
                     "shot_id": str(shot["id"]),
