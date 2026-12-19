@@ -756,7 +756,7 @@ def _vibrato_fingerboard(transparent: bool = False):
     # Four strings are shown; the stopped string is highlighted.
     string_x = (455, 493, 531, 569)
     for index, x in enumerate(string_x):
-        color = GOLD_LIGHT if index == 1 else (226, 211, 178, 210)
+        color = GOLD_LIGHT if index == 1 else (226, 211, 178)
         width = 5 if index == 1 else 3
         d.line((x, 322, x - 1, 1475), fill=(*color, 245), width=width)
     d.line((405, 338, 619, 338), fill=(*GOLD, 255), width=8)
