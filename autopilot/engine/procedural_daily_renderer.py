@@ -995,6 +995,7 @@ def render_procedural_daily_video(
             "character_visible": bool((shot.get("character_action") or {}).get("visible")),
             "strict_visual_requirements": bool(selection.get("strict_visual_requirements")),
             "required_visual_concepts": list(selection.get("required_visual_concepts") or []),
+            "required_vector_mode": str(shot.get("required_vector_mode") or ""),
             "selected_visual_asset_ids": list(selection.get("selected_asset_ids") or []),
             "selected_vector_plate_id": str(selection.get("staged_vector_plate_id") or ""),
             "asset_gap_count": len(selection.get("asset_gaps") or []),
