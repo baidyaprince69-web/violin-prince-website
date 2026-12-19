@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-19T20:33:43.115592+00:00",
+  "progress_updated_at": "2026-12-19T20:40:21.008345+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -21,11 +21,13 @@
   "verified_story_group_count": 6,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -558,9 +560,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: inside vollebak’s sonic jacket, an emotional resonance chamber for the [designboom.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=12000 | Influence of many-body correlation and mixed-valence fluctuations on X [nature.com]: topic_relevanc"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "a4f041589b7b5d0953ea9a049c41ae693e6f77a379e50f66b9ad06d45d177ad2"
+  "batch_sha256": "9d796c4b250cf855e98ed9e138fb2ef5ba710245170c161fa1d68789c23c5464"
 }
