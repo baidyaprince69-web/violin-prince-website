@@ -41,7 +41,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T14:23:03.728360+00:00",
+  "progress_updated_at": "2026-12-19T14:27:56.792300+00:00",
   "research_item_count": 49,
   "eligible_research_item_count": 49,
   "evergreen_ai_story_count": 0,
@@ -50,11 +50,13 @@
   "verified_story_group_count": 6,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -569,9 +571,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Research on the effects of curvature and shear keys on torsional stiff [nature.com]: topic_relevance_or_claim_overlap_below_threshold (score=0.133); readable_body_chars=12000 | Why the Coronado Bridge is curved [fox5sandiego.com]: not_an_article_specific_publisher_pag"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "883cff7992a2e9b5a8c8bb538ede7faac262a1bc214e410af4f7062ad40ce7bd"
+  "batch_sha256": "ae82481702adde0eaf495cb8914f4a74bd1e405dc3bdc57f2986ed20a478dcb5"
 }

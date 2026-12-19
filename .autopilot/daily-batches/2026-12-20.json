@@ -13,7 +13,7 @@
       "production_date": "2026-12-20",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 27 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration rewrite did not pass the flexible format check: it has 39 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+      "blocked_reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-20",
