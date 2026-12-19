@@ -377,6 +377,57 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         self.assertTrue(project["diagnostics"]["preview_only"])
         self.assertTrue(all(scene["character_actions"] == {} for scene in project["scenes"]))
 
+    def test_strict_story_visual_requirement_stages_only_the_matching_local_plate(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        plan["presenter_mode"] = "motion_graphics_only"
+        plan["preview_only"] = True
+        shot = plan["storyboard"]["shots"][0]
+        shot["strict_visual_requirements"] = True
+        shot["required_visual_concepts"] = ["vibrato-fingerboard"]
+        shot["required_vector_mode"] = "vibrato_fingerboard"
+        shot["preferred_visual_libraries"] = ["musical-instruments", "technical-visuals"]
+
+        with tempfile.TemporaryDirectory() as temporary:
+            project = build_procedural_director_project(
+                plan,
+                temporary,
+                rig_bundle_dir=None,
+            )
+
+        selection = project["visual_asset_selections"][0]
+        self.assertTrue(selection["strict_visual_requirements"])
+        self.assertEqual(
+            selection["selected_asset_ids"],
+            ["plate.violin.vibrato-fingerboard"],
+        )
+        self.assertEqual(
+            selection["staged_vector_plate_id"],
+            "plate.violin.vibrato-fingerboard",
+        )
+        self.assertEqual(selection["asset_gaps"], [])
+        self.assertEqual(selection["vector_plate_status"], "staged")
+        self.assertEqual(project["vector_plate_manifest"][0]["visual_mode"], "vibrato_fingerboard")
+
+    def test_strict_story_visual_requirement_fails_when_its_plate_is_missing(self):
+        import copy
+
+        plan = copy.deepcopy(self.plan)
+        plan["presenter_mode"] = "motion_graphics_only"
+        plan["preview_only"] = True
+        shot = plan["storyboard"]["shots"][0]
+        shot["strict_visual_requirements"] = True
+        shot["required_visual_concepts"] = ["not-in-the-approved-catalog"]
+        shot["required_vector_mode"] = "vibrato_fingerboard"
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ProceduralDirectorError, "no exact, approved local visual plate"):
+                build_procedural_director_project(
+                    plan,
+                    temporary,
+                    rig_bundle_dir=None,
+                )
+
     def test_full_body_bundle_assets_are_preserved_in_master_director_project(self):
         import shutil
 
