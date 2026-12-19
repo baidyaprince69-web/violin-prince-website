@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T14:51:47.944725+00:00",
+  "progress_updated_at": "2026-12-19T14:54:11.593635+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -65,12 +65,15 @@
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "Google Unveils Lyria 4, a Music-Generation AI That Helps With Everything From Song Structure to Arrangement",
@@ -666,9 +669,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Verified page exposed only 55 readable paragraph character"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4421937cc7bcb564efb666e08171ba3d9e3fe3725f3d6721825d32b76b743454"
+  "batch_sha256": "5c2d3e26a12332e43159137a6c89d8dc76393e6fa46f0a64734b7e8c7c2826ec"
 }

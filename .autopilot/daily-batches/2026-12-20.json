@@ -763,7 +763,7 @@
       "production_date": "2026-12-20",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+      "blocked_reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Verified page exposed only 55 readable paragraph character"
     },
     {
       "production_date": "2026-12-20",
