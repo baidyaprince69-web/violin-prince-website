@@ -3863,6 +3863,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with two original independent melodic paths combining into one balanced texture, clearly presented as explanatory artwork rather than a recorded creator take."
             }
         },
+                {
+            "story_type": "melody_and_composition",
+            "topic": "How composers develop short musical motives through later sequences",
+            "title": "The Tiny Idea Behind a Bigger Melody",
+            "description": "music theory motive motif smallest identifiable melodic idea development sequences composition",
+            "reference_urls": [
+                {
+                    "title": "Motive",
+                    "url": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["musictheory.pugetsound.edu"],
+                "reference_attribution": "University of Puget Sound, Music Theory for the 21st-Century Classroom, Section 11.1: Motive.",
+                "core_claim": "A motive or motif is the smallest identifiable melodic idea in music; composers can extract and develop motives through sequences later in a movement.",
+                "hook": "What makes a tiny musical idea memorable?",
+                "narration_sentences": [
+                    "What makes a tiny musical idea memorable?",
+                    "Motives are the smallest identifiable melodic ideas in music.",
+                    "Composers often develop tiny ideas through sequences in long works.",
+                    "A phrase's motives can reappear later in the movement.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "smallest identifiable melodic idea in music"},
+                    {"sentence_number": 3, "quote": "to develop them through sequences"},
+                    {"sentence_number": 4, "quote": "Later in the movement we find Beethoven extracting motives"},
+                ],
+                "scenes": [
+                    {
+                        "id": "motive-hook",
+                        "caption": "A TINY IDEA, A CLEAR IDENTITY",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a tiny original melodic contour made from a few glowing abstract pitch points. Let the little shape feel memorable and distinct, without using staff notation, note names, lyrics, copied compositions, measurements or text panels. Deep walnut, copper and warm ivory.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "motive-development",
+                        "caption": "ONE IDEA, MANY DEVELOPMENTS",
+                        "image_prompt": "Vertical 9:16 cinematic music-theory visualization. Show one short original abstract pitch contour being extracted from a longer phrase and reappearing at a later point in a subtly developed sequence. Keep the contour invented and non-notational; no copied melody, labels, numerical values, sheet music or UI. Premium copper and ivory linework on dark walnut.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "motive-performance-payoff",
+                        "caption": "A SMALL IDEA CAN RETURN",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff, with a complete violin and bow. Let the same original abstract contour recur beside the instrument at different visual positions, suggesting a motif developing through a composition. Clearly explanatory artwork, not recorded performance footage. Keep hands anatomically plausible; no text boxes, lyrics, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with the same original abstract motif returning in a developed form, clearly presented as explanatory artwork rather than actual performance footage.",
+            },
+        },
     ],
 }
 
