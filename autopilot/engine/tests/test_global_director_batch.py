@@ -1832,7 +1832,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
 
 
-    def test_production_tech_bit_depth_fallback_has_direct_cmu_support(self):
+    def test_production_tech_bit_depth_fallback_has_direct_columbia_support(self):
         seed = next(
             item for item in engine.curated_evergreen_story_seeds("production-tech")
             if item["topic"] == "How audio bit depth controls quantization noise and dynamic range"
