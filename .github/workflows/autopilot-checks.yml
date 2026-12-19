@@ -14,6 +14,7 @@ on:
       - ".github/voice-tests/**"
       - ".github/workflows/qwen3-voice-preflight.yml"
       - ".github/workflows/violin-prince-autopilot.yml"
+      - ".github/workflows/violin-prince-render-rehearsal.yml"
       - ".github/workflows/publisher-fallback.yml"
       - ".github/workflows/youtube-connection-check.yml"
       - ".github/workflows/autopilot-checks.yml"
