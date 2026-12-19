@@ -3564,6 +3564,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "cover_payoff": "Use an illustrated Violin Prince performance insert while abstract MIDI data blocks resolve into sound waves, clearly distinguishing the artwork from an actual software or recording demonstration."
             }
+        },
         {
             "story_type": "music_technology",
             "topic": "How audio bit depth controls quantization noise and dynamic range",
@@ -3617,7 +3618,6 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "cover_payoff": "Use an illustrated Violin Prince violin-performance insert as the digital audio waveform resolves into representable levels; clearly present it as explanatory artwork, not a recorded performance or real measurement.",
             },
-        },
         },
     ],
     "melody-stories": [
