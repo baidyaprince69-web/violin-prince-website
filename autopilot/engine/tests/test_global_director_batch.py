@@ -1862,6 +1862,39 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
 
 
+    def test_melody_motive_fallback_has_direct_puget_sound_support(self):
+        seed = next(
+            item for item in engine.curated_evergreen_story_seeds("melody-stories")
+            if item["topic"] == "How composers develop short musical motives through later sequences"
+        )
+        specification = seed["deterministic_fallback"]
+        sentences = specification["narration_sentences"]
+        script = " ".join(sentences)
+        self.assertEqual(
+            seed["reference_urls"][0]["url"],
+            "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+        )
+        self.assertEqual(
+            specification["allowed_publisher_domains"],
+            ["musictheory.pugetsound.edu"],
+        )
+        self.assertEqual(
+            [engine.narration_word_count(sentence) for sentence in sentences],
+            [7, 9, 10, 9],
+        )
+        self.assertEqual(engine.narration_word_count(script), 35)
+        self.assertFalse(engine.narration_validation_error(script))
+        article_excerpt = (
+            "A motive (or motif) is the smallest identifiable melodic idea in music ... "
+            "Later in the movement we find Beethoven extracting motives from this four-measure phrase "
+            "in order to develop them through sequences."
+        )
+        quotes = [item["quote"] for item in specification["narration_evidence"]]
+        self.assertTrue(all(quote in article_excerpt for quote in quotes))
+        self.assertEqual([item["sentence_number"] for item in specification["narration_evidence"]], [2, 3, 4])
+        self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
+
+
 
 if __name__ == "__main__":
     unittest.main()
