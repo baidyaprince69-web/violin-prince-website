@@ -3581,7 +3581,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["sites.music.columbia.edu"],
                 "reference_attribution": "Columbia University, Music and Computers, Sampled Fader.",
                 "core_claim": "Audio bit depth controls how many distinct amplitude levels represent a digital sample; 5-bit and 16-bit audio have very different level counts and quantization hiss.",
-                "hook": "Why do digital recordings need bit depth?",
+                "hook": "Why does digital audio need bit depth?",
                 "narration_sentences": [
                     "Why does digital audio need bit depth?",
                     "Five bits mean just thirty-two distinct digital sample values.",
@@ -3589,7 +3589,7 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     "Quantization can sometimes add unwanted hiss across digital recordings.",
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "we are quantizing to 5 bits, which only gives us 32 levels"},
+                    {"sentence_number": 2, "quote": "quantizing to 5 bits, which only gives us 32 levels"},
                     {"sentence_number": 3, "quote": "16 bits, which yields 65,536 levels"},
                     {"sentence_number": 4, "quote": "Quantization can cause hiss in a digital recording"},
                 ],
