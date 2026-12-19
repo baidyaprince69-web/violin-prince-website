@@ -490,8 +490,14 @@ def build_deterministic_director_fallback(
                 raise GlobalDirectorBatchError(
                     f"Strict visual fallback for {slot_id} is missing the approved scene image_prompt."
                 )
+            visual_variation = (
+                "Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point."
+                if index % 2 == 0 else
+                "Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement."
+            )
             visual_description = (
                 approved_prompt
+                + " " + visual_variation
                 + " Preserve this approved story-specific subject; do not substitute unrelated instruments, "
                 "generic science props or decorative imagery for the required visual plate."
             )
