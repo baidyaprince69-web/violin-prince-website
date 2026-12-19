@@ -24,7 +24,7 @@ class RenderRehearsalWorkflowContractTests(unittest.TestCase):
         self.assertIn('PUBLISH_ENABLED: "false"', self.content)
         self.assertIn('public_uploader_invoked": False', self.content)
         self.assertIn('request.get("publish_to_youtube") is not False', self.content)
-        self.assertIn('request.get("external_uploads") is not False', self.content)
+        self.assertIn('request.get("video_platform_uploads") is not False', self.content)
         self.assertNotIn("upload_public_short_uploadpost.py", self.content)
         self.assertNotIn("UPLOAD_POST_API_KEY", self.content)
         self.assertNotIn("YOUTUBE_EXPECTED_CHANNEL_ID", self.content)
