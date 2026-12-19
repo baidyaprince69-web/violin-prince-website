@@ -66,7 +66,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 34,
   "excluded_recent_topic_count": 35,
-  "progress_updated_at": "2026-12-19T16:19:14.016828+00:00",
+  "progress_updated_at": "2026-12-19T16:21:31.887417+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -78,13 +78,15 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets"
   ],
   "blocked_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -661,9 +663,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 33 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_A8D92C2AC02F11AB: host=cs.cmu.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 47 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "2adf3a522c4dba2cad8d7f5c462fd61e84d1f6d1d937d9e96ce2ce05e18b8db3"
+  "batch_sha256": "4e28f0400f4d141f3d6f57c87f15699eb78ef81b1322a0a82722e95fc580dcb5"
 }
