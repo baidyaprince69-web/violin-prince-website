@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T13:51:41.792819+00:00",
+  "progress_updated_at": "2026-12-19T13:57:57.050899+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -37,11 +37,13 @@
   "verified_story_group_count": 6,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -610,9 +612,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Narration rewrite did not pass the flexible format check: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 27 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration rewrite did not pass the flexible format check: it has 39 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "67f13a90bf7b151b1a692375842b974868be029157c21d7e8cecc239beca88a5"
+  "batch_sha256": "645f5651dc63442d542e8ec3caa68ff96a54932f0b857655902c474cffecff16"
 }
