@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 32,
   "excluded_recent_topic_count": 32,
-  "progress_updated_at": "2026-12-19T14:00:23.297693+00:00",
+  "progress_updated_at": "2026-12-19T14:00:24.792422+00:00",
   "research_item_count": 58,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -39,13 +39,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -624,6 +626,11 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration rewrite did not pass the flexible format check: it has 37 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Roy Howat, The Art of French Piano Music: Debussy, Ravel, Fauré, Chabr [cambridge.org]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=4278 | What is the ‘Gen Alpha melody’? ‘Stolen’ tune is topping the pop chart [yahoo.com]: publisher_not_in_"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
