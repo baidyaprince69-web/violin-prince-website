@@ -3568,30 +3568,30 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
         {
             "story_type": "music_technology",
             "topic": "How audio bit depth controls quantization noise and dynamic range",
-            "title": "What More Audio Bit Depth Actually Changes",
-            "description": "digital audio bit depth quantization rounding error noise amplitude levels dynamic range decibels",
+            "title": "What Digital Audio Bit Depth Changes",
+            "description": "digital audio bit depth sample values 5-bit 16-bit quantization hiss",
             "reference_urls": [
                 {
-                    "title": "7.4 Quantization and decibels",
-                    "url": "https://www.cs.cmu.edu/~15322/book/ch07/04.html",
+                    "title": "Sampled Fader",
+                    "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/applets/2_2_sampled_fader.php",
                 },
             ],
             "deterministic_fallback": {
                 "content_origin": "curated_deterministic_evergreen_explainer",
-                "allowed_publisher_domains": ["cs.cmu.edu"],
-                "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 7.4: Quantization and decibels.",
-                "core_claim": "In digital audio, bit depth sets the number of representable amplitude levels; additional bits reduce quantization error and increase available dynamic range.",
-                "hook": "Why does digital audio need bit depth?",
+                "allowed_publisher_domains": ["sites.music.columbia.edu"],
+                "reference_attribution": "Columbia University, Music and Computers, Sampled Fader.",
+                "core_claim": "Audio bit depth controls how many distinct amplitude levels represent a digital sample; 5-bit and 16-bit audio have very different level counts and quantization hiss.",
+                "hook": "Why do digital recordings need bit depth?",
                 "narration_sentences": [
                     "Why does digital audio need bit depth?",
-                    "Audio samples are rounded to representable digital amplitude levels.",
-                    "More levels mean less rounding error in every digital sample.",
-                    "Sixteen-bit audio provides about ninety-six decibels of dynamic range.",
+                    "Five bits mean just thirty-two distinct digital sample values.",
+                    "Sixteen bits can provide sixty-five thousand levels with less hiss.",
+                    "Quantization can sometimes add unwanted hiss across digital recordings.",
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "quantize the real-valued samples"},
-                    {"sentence_number": 3, "quote": "Each additional bit doubles the number of levels"},
-                    {"sentence_number": 4, "quote": "get about 16 × 6 = 96 dB of dynamic range"},
+                    {"sentence_number": 2, "quote": "we are quantizing to 5 bits, which only gives us 32 levels"},
+                    {"sentence_number": 3, "quote": "16 bits, which yields 65,536 levels"},
+                    {"sentence_number": 4, "quote": "Quantization can cause hiss in a digital recording"},
                 ],
                 "scenes": [
                     {
