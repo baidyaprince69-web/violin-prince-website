@@ -461,6 +461,11 @@ def pick_visual_assets(
     required_list = _as_string_list(shot.get("required_concepts"), "required_concepts")
     context_list = _as_string_list(shot.get("concept_tags"), "concept_tags")
     required, context = set(required_list), set(context_list)
+    strict_required_match = shot.get("strict_required_match") is True
+    if strict_required_match and not required:
+        raise VisualAssetCatalogError(
+            "strict_required_match requires at least one required_concepts entry."
+        )
     text = " ".join(str(shot.get(key) or "") for key in ("topic", "narration", "description"))
     text_tokens = _text_tokens(text)
     purpose = _slug(shot.get("shot_purpose"))
@@ -502,6 +507,9 @@ def pick_visual_assets(
     excluded_decorative = 0
 
     for asset in data["assets"]:
+        asset_required_hits = {_slug(tag) for tag in asset.get("tags", [])} & required
+        if strict_required_match and not asset_required_hits:
+            continue
         if asset["type"] == "character":
             role = str(asset.get("character_role") or "")
             if role == "presenter" and not include_character:
@@ -641,6 +649,7 @@ def pick_visual_assets(
         "catalog_version": data["catalog_version"],
         "status": status,
         "shot_purpose": purpose,
+        "strict_required_match": strict_required_match,
         "selected_assets": selected,
         "selected_behaviors": selected_behaviors,
         "asset_gaps": gaps,
