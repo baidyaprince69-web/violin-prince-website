@@ -1895,6 +1895,47 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertLessEqual(sum(engine.narration_word_count(quote) for quote in quotes), 25)
 
 
+    def test_melody_triad_fallback_has_direct_columbia_support(self):
+        seed = next(
+            item for item in engine.curated_evergreen_story_seeds("melody-stories")
+            if item["topic"] == (
+                "How a minor triad shapes the opening motive of Mendelssohn's Fingal's Cave"
+            )
+        )
+        specification = seed["deterministic_fallback"]
+        sentences = specification["narration_sentences"]
+        script = " ".join(sentences)
+        self.assertEqual(
+            seed["reference_urls"][0]["url"],
+            "https://ccnmtl.columbia.edu/projects/majmin/lessons/10236.html",
+        )
+        self.assertEqual(
+            specification["allowed_publisher_domains"],
+            ["ccnmtl.columbia.edu"],
+        )
+        self.assertEqual(
+            [engine.narration_word_count(sentence) for sentence in sentences],
+            [7, 9, 10, 9],
+        )
+        self.assertEqual(engine.narration_word_count(script), 35)
+        self.assertFalse(engine.narration_validation_error(script))
+        article_excerpt = (
+            "a motive based on the triad ... "
+            "go right back to its neighbor in the triad ... "
+            "elaboration of a single underlying minor triad"
+        )
+        quotes = [item["quote"] for item in specification["narration_evidence"]]
+        self.assertTrue(all(quote in article_excerpt for quote in quotes))
+        self.assertEqual(
+            [item["sentence_number"] for item in specification["narration_evidence"]],
+            [2, 3, 4],
+        )
+        self.assertLessEqual(
+            sum(engine.narration_word_count(quote) for quote in quotes),
+            25,
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()

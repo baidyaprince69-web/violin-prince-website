@@ -3917,6 +3917,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with the same original abstract motif returning in a developed form, clearly presented as explanatory artwork rather than actual performance footage.",
             },
         },
+        {
+            "story_type": "melody_and_composition",
+            "topic": "How a minor triad shapes the opening motive of Mendelssohn's Fingal's Cave",
+            "title": "Three Chord Tones, One Famous Melody",
+            "description": "Mendelssohn Fingal's Cave opening motive minor triad ornamental neighbor melody harmony",
+            "reference_urls": [
+                {
+                    "title": "Major Minor",
+                    "url": "https://ccnmtl.columbia.edu/projects/majmin/lessons/10236.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["ccnmtl.columbia.edu"],
+                "reference_attribution": "Columbia University Center for New Media Teaching and Learning, Major & Minor in Elaborated Triads, Lesson 4.",
+                "core_claim": "The opening of Mendelssohn's Fingal's Cave uses a melodic motive based on a minor triad; a neighboring ornamental note briefly decorates the triad while the underlying harmony remains audible.",
+                "hook": "Can three tones shape a famous melody?",
+                "narration_sentences": [
+                    "Can three tones shape a famous melody?",
+                    "Mendelssohn builds a motive from the underlying minor triad.",
+                    "He briefly adds a neighbor, then returns to the triad.",
+                    "The whole passage still grows from one minor triad.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "motive based on the triad"},
+                    {"sentence_number": 3, "quote": "go right back to its neighbor in the triad"},
+                    {"sentence_number": 4, "quote": "elaboration of a single underlying minor triad"},
+                ],
+                "scenes": [
+                    {
+                        "id": "minor-triad-hook",
+                        "caption": "THREE TONES, ONE MOTIVE",
+                        "image_prompt": "Vertical 9:16 premium editorial music illustration: three distinct glowing pitch points form a compact minor-triad shape, with a restrained amber line suggesting a melodic idea. Keep it abstract and original, not sheet music or a copied score. Deep walnut, copper and warm ivory; no labels, lyrics, logos, measurements or text panels.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "neighboring-note-decoration",
+                        "caption": "ONE NOTE ADDS COLOR",
+                        "image_prompt": "Vertical 9:16 cinematic music-theory visualization of a three-point minor-triad motif with one neighboring pitch briefly appearing beside a chord tone before resolving back. Use original abstract pitch dots and lines, not recognizable notation or a copied Mendelssohn score. Premium copper and ivory on dark walnut; no labels, axes or UI.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "fingals-cave-payoff",
+                        "caption": "THE CHORD REMAINS THE FOUNDATION",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. A small original three-tone motif and one neighboring ornamental accent resolve into a warm harmonic glow beside the instrument. Clearly explanatory artwork, not footage or a reconstruction of Mendelssohn's score. Keep hands anatomically plausible; no text boxes, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with an original three-tone motif and a single neighboring ornamental accent resolving back into the underlying triad; present it as explanatory artwork, not recorded performance.",
+            },
+        },
     ],
 }
 
