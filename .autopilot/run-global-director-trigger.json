@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-20-attempt11-after-pr284-columbia-melody-source-merged",
+  "request_id": "daily-batch-2026-12-20-attempt12-after-pr285-quote-length-fix-merged",
   "production_date": "2026-12-20",
-  "attempt": 11,
-  "retry_reason": "Regenerate the four-slot batch using the merged exact Qwen3 narration token-count contract, the direct Columbia University Sampled Fader source for Production Tech bit depth/quantization, the direct Columbia University Major & Minor in Elaborated Triads lesson for Melody Stories (Mendelssohn's Fingal's Cave triad-based opening motive), and the verified UNSW vibrato Music Secrets source. Preserve exact 35-word/four-sentence checks, source re-fetch, article-title identity, direct readable publisher page validation, exact quotations, evidence limits, and recent-topic duplicate protection. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
+  "attempt": 12,
+  "retry_reason": "Regenerate the four-slot batch using the merged exact Qwen3 narration token-count contract, the direct Columbia University Sampled Fader source for Production Tech bit depth/quantization, the direct Columbia University Major & Minor in Elaborated Triads lesson for Melody Stories with the expanded exact sentence-2 quotation meeting the 28-character evidence minimum, and the verified UNSW vibrato Music Secrets source. Preserve exact 35-word/four-sentence checks, source re-fetch, article-title identity, direct readable publisher page validation, exact quotations, 25-word evidence cap, and recent-topic duplicate protection. Keep Real Performance creator-recording-only. Preparation only; do not render, upload, or publish."
 }
