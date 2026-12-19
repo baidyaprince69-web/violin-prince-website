@@ -12,7 +12,7 @@ RENDERER_VERSION = "violin-prince-vector-illustrator-v2"
 MODES = {
     "macro_illustration", "mechanism_illustration", "internal_anatomy_illustration",
     "violin_internal_cutaway", "vibrato_fingerboard", "vibrato_spectrum",
-    "quantization_steps", "waveform", "melody_map", "comparison", "cover_performance",
+    "quantization_steps", "melody_triad", "melody_neighbor", "waveform", "melody_map", "comparison", "cover_performance",
 }
 NAVY = (7, 17, 31)
 NAVY_MID = (11, 31, 47)
@@ -902,6 +902,65 @@ def _quantization_steps(transparent: bool = False):
     return image
 
 
+
+def _melody_triad(transparent: bool = False):
+    """Show three distinct chord tones forming one original melodic motive."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=40)
+    small_font = ImageFont.load_default(size=23)
+    d.text((78, 76), "THREE CHORD TONES", font=title_font, fill=(*IVORY, 255))
+    d.text((82, 136), "ONE MINOR-TRIAD MOTIVE", font=small_font, fill=(*TEAL_LIGHT, 255))
+
+    points = [(238, 1110), (512, 660), (786, 1110)]
+    d.line(points, fill=(*GOLD_LIGHT, 230), width=9, joint="curve")
+    d.line([(238, 1180), (786, 1180)], fill=(*TEAL_LIGHT, 90), width=3)
+    for index, (x, y) in enumerate(points):
+        radius = 46 if index == 1 else 38
+        d.ellipse((x - radius * 1.9, y - radius * 1.9,
+                   x + radius * 1.9, y + radius * 1.9),
+                  fill=(*GOLD, 35))
+        d.ellipse((x - radius, y - radius, x + radius, y + radius),
+                  fill=(*GOLD_LIGHT, 255), outline=(*IVORY, 255), width=5)
+        d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=(*NAVY, 255))
+    d.text((140, 1325), "ROOT", font=small_font, fill=(*IVORY, 245))
+    d.text((462, 455), "THIRD", font=small_font, fill=(*IVORY, 245))
+    d.text((707, 1325), "FIFTH", font=small_font, fill=(*IVORY, 245))
+    d.text((150, 1555), "A SMALL SET OF NOTES CAN SHAPE A MOTIVE",
+           font=small_font, fill=(*TEAL_LIGHT, 245))
+    return image
+
+
+def _melody_neighbor(transparent: bool = False):
+    """Show a neighboring ornamental pitch resolving back to a triad tone."""
+    image = _background(transparent=transparent)
+    d = ImageDraw.Draw(image, "RGBA")
+    title_font = ImageFont.load_default(size=39)
+    small_font = ImageFont.load_default(size=23)
+    d.text((78, 76), "ONE NEIGHBORING NOTE", font=title_font, fill=(*IVORY, 255))
+    d.text((82, 136), "BRIEFLY DECORATES THE TRIAD", font=small_font,
+           fill=(*TEAL_LIGHT, 255))
+
+    chord = [(210, 1150), (460, 790), (710, 1150)]
+    d.line(chord, fill=(*GOLD_LIGHT, 220), width=8, joint="curve")
+    neighbor = (832, 780)
+    d.line([chord[2], (782, 920), neighbor], fill=(*TEAL_LIGHT, 205), width=6)
+    d.line([neighbor, (892, 952), chord[2]], fill=(*TEAL_LIGHT, 205), width=6)
+    for x, y in chord:
+        d.ellipse((x - 62, y - 62, x + 62, y + 62),
+                  fill=(*GOLD, 42), outline=(*GOLD_LIGHT, 255), width=7)
+        d.ellipse((x - 12, y - 12, x + 12, y + 12), fill=(*NAVY, 255))
+    x, y = neighbor
+    d.ellipse((x - 44, y - 44, x + 44, y + 44),
+              fill=(*TEAL, 45), outline=(*TEAL_LIGHT, 255), width=7)
+    d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=(*NAVY, 255))
+    d.text((112, 1375), "TRIAD TONES", font=small_font, fill=(*GOLD_LIGHT, 255))
+    d.text((680, 615), "NEIGHBOR", font=small_font, fill=(*TEAL_LIGHT, 255))
+    d.text((118, 1585), "THE LINE RETURNS TO ITS HARMONIC FOUNDATION",
+           font=small_font, fill=(*IVORY, 245))
+    return image
+
+
 def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
                  output_path: str | Path, *, transparent_background: bool = False) -> Path:
     """Render a reviewed visual mode from a closed set of deterministic local compositions."""
@@ -915,6 +974,8 @@ def render_scene(scene: dict[str, Any], index: int, plan: dict[str, Any] | None,
         "vibrato_fingerboard": _vibrato_fingerboard,
         "vibrato_spectrum": _vibrato_spectrum,
         "quantization_steps": _quantization_steps,
+        "melody_triad": _melody_triad,
+        "melody_neighbor": _melody_neighbor,
         "mechanism_illustration": _mechanism,
         "internal_anatomy_illustration": _internal_anatomy,
         "violin_internal_cutaway": _violin_internal_cutaway,
