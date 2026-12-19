@@ -101,6 +101,7 @@ jobs:
           python -m unittest discover -s autopilot/engine/tests -p "test_kaggle_blender_gpu_poc.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_slot_workflow_gates.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_workflow_privacy_contract.py" -v
+          python -m unittest discover -s autopilot/engine/tests -p "test_render_rehearsal_workflow.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_upload_public_short_uploadpost.py" -v
 
       - name: Run daily-plan evidence and snapshot identity regression tests
@@ -252,6 +253,7 @@ jobs:
               ".github/workflows/master-creative-director.yml",
               ".github/workflows/master-creative-director-freellmapi.yml",
               ".github/workflows/violin-prince-autopilot.yml",
+              ".github/workflows/violin-prince-render-rehearsal.yml",
               ".github/workflows/violin-prince-run-now.yml",
               ".github/workflows/publisher-fallback.yml",
               ".github/workflows/youtube-connection-check.yml",
@@ -273,6 +275,7 @@ jobs:
       - name: Check production workflow and voice test templates exist
         run: |
           test -s .github/workflows/violin-prince-autopilot.yml
+          test -s .github/workflows/violin-prince-render-rehearsal.yml
           test -s .github/workflows/violin-prince-run-now.yml
           test -s autopilot/engine/animation2d/package.json
           test -s autopilot/engine/animation2d/build.mjs
