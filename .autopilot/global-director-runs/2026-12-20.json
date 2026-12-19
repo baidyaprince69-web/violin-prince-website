@@ -78,21 +78,24 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 34,
   "excluded_recent_topic_count": 35,
-  "progress_updated_at": "2026-12-19T16:26:41.804372+00:00",
+  "progress_updated_at": "2026-12-19T16:33:00.379972+00:00",
   "research_item_count": 54,
-  "eligible_research_item_count": 54,
+  "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 6,
+  "verified_story_group_count": 7,
   "selected_story_group_ids": [
+    "CURATED_4DA01BA8CD1B",
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -419,6 +422,12 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "Sampled Fader",
+      "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/applets/2_2_sampled_fader.php",
+      "publisher_domain": "sites.music.columbia.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -631,6 +640,25 @@
           "published_at": "Wed, 16 Dec 2026 13:30:10 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_4DA01BA8CD1B",
+      "topic_hint": "How audio bit depth controls quantization noise and dynamic range",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_B96755702D40DFFC"
+      ],
+      "publisher_families": [
+        "columbia.edu"
+      ],
+      "sources": [
+        {
+          "title": "Sampled Fader",
+          "url": "https://sites.music.columbia.edu/cmc/MusicAndComputers/applets/2_2_sampled_fader.php",
+          "publisher_domain": "sites.music.columbia.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -641,9 +669,23 @@
       "source_group_id": "CURATED_53C742B40A97",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "What Digital Audio Bit Depth Changes",
+      "source_group_id": "CURATED_4DA01BA8CD1B",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4e28f0400f4d141f3d6f57c87f15699eb78ef81b1322a0a82722e95fc580dcb5"
+  "batch_sha256": "390f9afbebfe527414b18346e877e4245df6dbc77a68eea59b5565f901bd8c6b"
 }
