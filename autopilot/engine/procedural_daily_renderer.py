@@ -969,9 +969,20 @@ def render_procedural_daily_video(
     try:
         project_payload = json.loads(project_payload_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise ProceduralDailyRenderError(
-            "The procedural project is missing its visual-asset selection manifest."
-        ) from exc
+        # Older presenter-led callers and isolated renderer tests may not create
+        # a project manifest. Keep those legacy routes compatible, but never
+        # permit a strict educational shot to lose its exact visual-asset proof.
+        strict_visual_shots = [
+            str(shot.get("id") or "")
+            for shot in shots
+            if isinstance(shot, dict) and shot.get("strict_visual_requirements") is True
+        ]
+        if strict_visual_shots:
+            raise ProceduralDailyRenderError(
+                "Strict educational shots require the procedural project's visual-asset selection manifest: "
+                + ", ".join(strict_visual_shots[:8])
+            ) from exc
+        project_payload = {}
     visual_selections = {
         str(item.get("shot_id") or ""): item
         for item in (project_payload.get("visual_asset_selections") or [])
