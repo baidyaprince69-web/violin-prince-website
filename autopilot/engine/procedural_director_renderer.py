@@ -430,6 +430,11 @@ def build_procedural_director_project(
             shot.get("required_visual_concepts")
             if isinstance(shot.get("required_visual_concepts"), list) else []
         )
+        required_vector_mode = str(shot.get("required_vector_mode") or "").strip()
+        if strict_visual_requirements and not required_vector_mode:
+            raise ProceduralDirectorError(
+                f"Strict visual shot {shot.get('id')} has no required_vector_mode; refusing generic substitutions."
+            )
         if strict_visual_requirements and not required_visual_concepts:
             raise ProceduralDirectorError(
                 f"Strict visual shot {shot.get('id')} has no required_visual_concepts; refusing generic substitutions."
@@ -482,6 +487,13 @@ def build_procedural_director_project(
                 + ", ".join(str(value) for value in required_visual_concepts)
                 + ". Asset gaps: " + json.dumps(asset_selection.get("asset_gaps") or [], ensure_ascii=False)[:500]
             )
+        if strict_visual_requirements:
+            selected_mode = str((selected_plate or {}).get("render_binding", {}).get("source", {}).get("visual_mode") or "")
+            if selected_mode != required_vector_mode:
+                raise ProceduralDirectorError(
+                    f"Strict visual shot {shot.get('id')} requires vector mode {required_vector_mode!r}, "
+                    f"but the selected plate resolved to {selected_mode or '[missing]'!r}."
+                )
         selected_character = next((
             item for item in asset_selection.get("selected_assets", [])
             if item.get("asset_id") == "character.violin-prince"
