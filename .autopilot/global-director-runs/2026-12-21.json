@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-19T20:42:38.237755+00:00",
+  "progress_updated_at": "2026-12-19T20:42:40.045899+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 52,
   "evergreen_ai_story_count": 0,
@@ -23,13 +23,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -572,9 +574,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "eb9601cdf453c31341fa06c206a39df411a4d1083d1f6b6ccb772056456fdc62"
+  "batch_sha256": "101d6ad3181edb1f116e3510b5cd63e61ec9febcef5c429e5672594097d8705f"
 }
