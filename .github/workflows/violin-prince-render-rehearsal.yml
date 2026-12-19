@@ -1,0 +1,303 @@
+name: Violin Prince Non-Publishing Render Rehearsal
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/render-rehearsal-request.json"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  # Do not overlap the rehearsal with a scheduled public-production slot.
+  group: violin-prince-public-youtube-queue
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  validate_request:
+    runs-on: ubuntu-latest
+    outputs:
+      production_date: ${{ steps.request.outputs.production_date }}
+      slot_id: ${{ steps.request.outputs.slot_id }}
+      batch_path: ${{ steps.request.outputs.batch_path }}
+      batch_sha256: ${{ steps.request.outputs.batch_sha256 }}
+      workspace_root: ${{ steps.request.outputs.workspace_root }}
+    steps:
+      - name: Check out the prepared batch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install batch-readiness dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r autopilot/engine/requirements.txt
+
+      - name: Validate the exact educational slot and production approvals
+        id: request
+        env:
+          PYTHONPATH: autopilot/engine
+          REQUEST_PATH: .autopilot/render-rehearsal-request.json
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import date
+          from pathlib import Path
+
+          from daily_readiness import evaluate_daily_batch_readiness
+          from slot_registry import load_daily_batch, slot_workspace
+
+          request_path = Path(os.environ["REQUEST_PATH"])
+          request = json.loads(request_path.read_text(encoding="utf-8"))
+          if request.get("schema_version") != 1:
+              raise SystemExit("The render-rehearsal request must use schema_version=1.")
+          request_id = str(request.get("request_id") or "").strip()
+          if not request_id:
+              raise SystemExit("A non-empty request_id is required.")
+          production_date = str(request.get("production_date") or "").strip()
+          try:
+              if date.fromisoformat(production_date).isoformat() != production_date:
+                  raise ValueError("not canonical")
+          except ValueError as exc:
+              raise SystemExit("production_date must use canonical YYYY-MM-DD.") from exc
+
+          slot_id = str(request.get("slot_id") or "").strip()
+          if slot_id not in {"music-secrets", "production-tech", "melody-stories"}:
+              raise SystemExit("The rehearsal is restricted to ready educational slots; Real Performance is not eligible.")
+
+          batch_path = Path(".autopilot/daily-batches") / f"{production_date}.json"
+          plans = load_daily_batch(batch_path, expected_date=production_date)
+          selected = next((item for item in plans if item.get("slot_id") == slot_id), None)
+          if selected is None:
+              raise SystemExit(f"The exact batch does not contain slot {slot_id!r}.")
+          if str(selected.get("slot_status") or "ready").strip().lower() != "ready":
+              reason = str(selected.get("blocked_reason") or "The selected slot is not ready.")
+              raise SystemExit("Rehearsal blocked: " + reason[:500])
+
+          readiness = evaluate_daily_batch_readiness(
+              Path("."),
+              batch_path=str(batch_path),
+              today=production_date,
+              slot_id=slot_id,
+          )
+          if not readiness.get("ready"):
+              blockers = readiness.get("blockers") or ["Unknown production-readiness blocker."]
+              raise SystemExit("Production readiness blocked: " + " | ".join(str(item) for item in blockers))
+
+          batch_sha256 = hashlib.sha256(batch_path.read_bytes()).hexdigest()
+          workspace_root = slot_workspace(Path("work/slots"), production_date, slot_id).as_posix()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"production_date={production_date}\n")
+              output.write(f"slot_id={slot_id}\n")
+              output.write(f"batch_path={batch_path.as_posix()}\n")
+              output.write(f"batch_sha256={batch_sha256}\n")
+              output.write(f"workspace_root={workspace_root}\n")
+          print(json.dumps({
+              "request_id": request_id,
+              "production_date": production_date,
+              "slot_id": slot_id,
+              "title": selected.get("title"),
+              "readiness": readiness,
+              "batch_sha256": batch_sha256,
+              "publishing": "disabled; no public uploader exists in this workflow",
+          }, ensure_ascii=False, indent=2))
+          PY
+
+  private_voice_preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify private Qwen3 worker access without exposing the token
+        env:
+          PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${PRIVATE_VOICE_REPO_TOKEN:-}" || {
+            echo "::error::PRIVATE_VOICE_REPO_TOKEN is not configured."
+            exit 1
+          }
+          api_headers=(
+            -H "Authorization: Bearer ${PRIVATE_VOICE_REPO_TOKEN}"
+            -H "Accept: application/vnd.github+json"
+            -H "X-GitHub-Api-Version: 2022-11-28"
+          )
+          workflow_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "${api_headers[@]}" \
+            "https://api.github.com/repos/baidyaprince69-web/violin-prince-private-voice/actions/workflows/private-qwen3-narration.yml")"
+          case "$workflow_status" in
+            200) echo "Private narration workflow is readable." ;;
+            401) echo "::error::PRIVATE_VOICE_REPO_TOKEN is invalid, expired or revoked."; exit 1 ;;
+            403|404) echo "::error::Private voice token needs access to the worker repository and Actions: read/write."; exit 1 ;;
+            *) echo "::error::Private voice workflow preflight returned HTTP $workflow_status."; exit 1 ;;
+          esac
+          contents_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "${api_headers[@]}" \
+            "https://api.github.com/repos/baidyaprince69-web/violin-prince-private-voice/contents/.github/workflows/private-qwen3-narration.yml?ref=main")"
+          case "$contents_status" in
+            200) echo "Private narration workflow contents are readable." ;;
+            401) echo "::error::PRIVATE_VOICE_REPO_TOKEN is invalid, expired or revoked."; exit 1 ;;
+            403|404) echo "::error::Private voice token needs Contents: read access."; exit 1 ;;
+            *) echo "::error::Private voice contents preflight returned HTTP $contents_status."; exit 1 ;;
+          esac
+
+  render_rehearsal:
+    needs: [validate_request, private_voice_preflight]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RUN_ID: ${{ github.run_id }}
+      RUN_MODE: render_rehearsal
+      SLOT_BATCH_MODE: "true"
+      PIPELINE_STAGE: full
+      SEO_LEARNING_REPORT_PATH: work/seo-learning-data/seo-learning/latest.enc.json
+      VIOLIN_PRINCE_PRESENTER_ENABLED: "true"
+    steps:
+      - name: Check out the exact main-branch batch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: autopilot/engine/requirements.txt
+
+      - name: Install production Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r autopilot/engine/requirements.txt
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Set up Node.js 22 for Motion and HyperFrames
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Motion and HyperFrames
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Render the exact batch slot with the scheduled production renderer
+        env:
+          PYTHONPATH: autopilot/engine
+          RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          RUN_MODE: render_rehearsal
+          SLOT_BATCH_MODE: "true"
+          SLOT_ID: ${{ needs.validate_request.outputs.slot_id }}
+          SLOT_PRODUCTION_DATE: ${{ needs.validate_request.outputs.production_date }}
+          SLOT_BATCH_PATH: ${{ needs.validate_request.outputs.batch_path }}
+          SLOT_WORKSPACE_ROOT: ${{ needs.validate_request.outputs.workspace_root }}
+          EXPECTED_BATCH_SHA256: ${{ needs.validate_request.outputs.batch_sha256 }}
+          PRODUCTION_EVENT_SHA: ${{ github.sha }}
+          PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
+          PUBLISH_ENABLED: "false"
+          HYPERFRAMES_NO_UPDATE_CHECK: "1"
+          CI: "true"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python autopilot/engine/run_daily_plan.py \
+            --batch "$SLOT_BATCH_PATH" \
+            --slot-id "$SLOT_ID" \
+            --workspace-root "$SLOT_WORKSPACE_ROOT"
+
+      - name: Independently validate the rendered MP4 and provenance
+        env:
+          PYTHONPATH: autopilot/engine
+          RUN_ID: ${{ github.run_id }}
+          SLOT_ID: ${{ needs.validate_request.outputs.slot_id }}
+          PRODUCTION_DATE: ${{ needs.validate_request.outputs.production_date }}
+          SLOT_WORKSPACE_ROOT: ${{ needs.validate_request.outputs.workspace_root }}
+          PUBLISH_ENABLED: "false"
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from publish_daily_short import validate_daily_bundle
+
+          if os.environ.get("PUBLISH_ENABLED") != "false":
+              raise SystemExit("Rehearsal safety failure: PUBLISH_ENABLED must remain false.")
+
+          root = Path(os.environ["SLOT_WORKSPACE_ROOT"])
+          output = root / "output"
+          plan_path = root / "package" / "creative_plan.json"
+          manifest, provenance, plan, video, audit = validate_daily_bundle(
+              output,
+              plan_path,
+              run_id=os.environ["RUN_ID"],
+              expected_slot_id=os.environ["SLOT_ID"],
+              production_date=os.environ["PRODUCTION_DATE"],
+              expected_privacy_status="public",
+          )
+          quality = audit["video_quality"]
+          report = {
+              "status": "passed",
+              "publication": "not attempted",
+              "public_uploader_invoked": False,
+              "run_id": os.environ["RUN_ID"],
+              "production_date": os.environ["PRODUCTION_DATE"],
+              "slot_id": os.environ["SLOT_ID"],
+              "title": manifest.get("title"),
+              "video_path": str(video),
+              "sha256": audit["sha256"],
+              "size_bytes": audit["size_bytes"],
+              "video_quality": quality,
+              "render_mode": manifest.get("render_mode"),
+              "shot_count": manifest.get("shot_count"),
+              "music_sync_event_count": manifest.get("music_sync_event_count"),
+              "factual_source_count": len((provenance.get("factual_provenance") or {}).get("sources") or []),
+              "evidence_claim_count": len((provenance.get("factual_provenance") or {}).get("narration_claim_evidence") or []),
+              "narration_word_count": len(str(plan.get("narration_script") or "").split()),
+              "publish_ready": manifest.get("publish_ready"),
+          }
+          report_path = output / "render-rehearsal-qa.json"
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(
+                  "## Non-publishing render rehearsal passed\n\n"
+                  f"- **Video:** {manifest.get('title')}\n"
+                  f"- **Slot:** {os.environ['SLOT_ID']}\n"
+                  f"- **Duration:** {quality.get('duration_seconds')} seconds\n"
+                  f"- **Frame:** {quality.get('width')} × {quality.get('height')} ({quality.get('video_codec')})\n"
+                  f"- **Audio:** {quality.get('audio_codec')} at {quality.get('audio_sample_rate')} Hz\n"
+                  f"- **Public upload:** Not attempted\n"
+                  f"- **MP4 SHA-256:** {audit['sha256']}\n"
+              )
+          PY
+
+      - name: Retain the rehearsal MP4 and QA evidence for visual/audio inspection
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-render-rehearsal-${{ needs.validate_request.outputs.production_date }}-${{ needs.validate_request.outputs.slot_id }}
+          path: |
+            ${{ format('{0}/output/violin-prince-short.mp4', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/output/publish-manifest.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/output/asset-provenance.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/output/slot-receipt.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/output/render-rehearsal-qa.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/package/creative_plan.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/package/master-director/master-director-plan.json', needs.validate_request.outputs.workspace_root) }}
+            ${{ format('{0}/output/master-director-render-report.json', needs.validate_request.outputs.workspace_root) }}
+          if-no-files-found: error
+          retention-days: 3
