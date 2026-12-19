@@ -420,6 +420,10 @@ class ProceduralDirectorRendererTests(unittest.TestCase):
         plan = copy.deepcopy(self.plan)
         plan["presenter_mode"] = "motion_graphics_only"
         plan["preview_only"] = True
+        for scene_shot in plan["storyboard"]["shots"]:
+            action = scene_shot.get("character_action")
+            if isinstance(action, dict):
+                action["visible"] = False
         shot = plan["storyboard"]["shots"][0]
         shot["strict_visual_requirements"] = True
         shot["required_visual_concepts"] = ["not-in-the-approved-catalog"]
