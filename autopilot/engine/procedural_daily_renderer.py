@@ -998,6 +998,7 @@ def render_procedural_daily_video(
             "required_vector_mode": str(shot.get("required_vector_mode") or ""),
             "selected_visual_asset_ids": list(selection.get("selected_asset_ids") or []),
             "selected_vector_plate_id": str(selection.get("staged_vector_plate_id") or ""),
+            "selected_vector_plate_mode": str(selection.get("staged_vector_plate_mode") or ""),
             "asset_gap_count": len(selection.get("asset_gaps") or []),
         })
     plan["procedural_director_manifest"] = {
