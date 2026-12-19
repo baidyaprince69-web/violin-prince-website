@@ -100,7 +100,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 36,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-19T16:53:04.626229+00:00",
+  "progress_updated_at": "2026-12-19T16:53:06.375385+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -112,10 +112,12 @@
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -662,6 +664,14 @@
       "status": "ready",
       "title": "Why Violin Vibrato Changes Tone",
       "source_group_id": "CURATED_53C742B40A97",
+      "source_count": 1,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "What Digital Audio Bit Depth Changes",
+      "source_group_id": "CURATED_4DA01BA8CD1B",
       "source_count": 1,
       "preserved_existing_plan": true
     }
