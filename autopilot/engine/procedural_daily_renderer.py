@@ -530,8 +530,13 @@ def align_director_music_sync_cues(
         "cues": aligned,
     }
 
-def _validated_batch_director_plan(plan: dict[str, Any]) -> dict[str, Any]:
-    """Validate a Master Director plan supplied by the daily ChatGPT batch.
+def _validated_batch_director_plan(
+    plan: dict[str, Any],
+    *,
+    verified_sources: list[dict[str, Any]] | None = None,
+    beat_analysis: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate and refresh deterministic fallback plans from the daily batch.
 
     The plan is bound to its exact production date, slot, title, topic and
     narration script. The provider marker is assigned here, never trusted from
@@ -563,6 +568,51 @@ def _validated_batch_director_plan(plan: dict[str, Any]) -> dict[str, Any]:
             )
 
     director_plan = copy.deepcopy(supplied)
+
+    slot_id = str(plan.get("slot_id") or "")
+    source_provider = supplied.get("_director_provider")
+    if (
+        slot_id in {"music-secrets", "production-tech", "melody-stories"}
+        and isinstance(source_provider, dict)
+        and source_provider.get("provider") == "deterministic_procedural_fallback"
+        and source_provider.get("model_selection") == "local_storyboard_template_v1"
+    ):
+        # Prepared batch plans can outlive the visual-contract code version
+        # that created them. Refresh only the deterministic local fallback
+        # using the current slot contract and the already-approved editorial
+        # plan. This makes no inference request and preserves the bound facts,
+        # narration, sources and three approved scene beats.
+        try:
+            from global_director_batch import build_deterministic_director_fallback
+
+            source_context = _director_story_context(
+                plan,
+                verified_sources if isinstance(verified_sources, list) else [],
+                beat_analysis,
+            )
+            director_plan = build_deterministic_director_fallback(
+                plan,
+                source_context=source_context,
+                fallback_reason=str(
+                    source_provider.get("fallback_reason")
+                    or "Legacy deterministic fallback refreshed to the current slot visual contract."
+                ),
+            )
+        except Exception as exc:
+            raise ProceduralDailyRenderError(
+                "The legacy deterministic educational Director plan could not be refreshed "
+                "against the current local visual contracts: " + str(exc)
+            ) from exc
+        director_plan["production_binding"] = dict(binding)
+        director_plan["batch_visual_contract_refresh"] = {
+            "status": "refreshed",
+            "source_provider": "deterministic_procedural_fallback",
+            "model_selection": "local_storyboard_template_v1",
+            "target_contract": DIRECTOR_CONTRACT_VERSION,
+            "method": "local_deterministic_rebuild_from_approved_batch_scenes",
+            "external_inference_used": False,
+        }
+
     # Never accept a model-returned provider identity from the editable batch.
     # The renderer assigns an auditable label from the batch-generation mode.
     unattended = plan.get("director_origin") == "unattended_global_director"
@@ -576,7 +626,6 @@ def _validated_batch_director_plan(plan: dict[str, Any]) -> dict[str, Any]:
         "source": "validated-main-branch-daily-batch",
     }
 
-    slot_id = str(plan.get("slot_id") or "")
     if slot_id in {"music-secrets", "production-tech", "melody-stories"}:
         authorization = plan.get("production_authorization")
         if not (
@@ -711,7 +760,11 @@ def render_procedural_daily_video(
 
     renderer = render_function or render_master_director_video
     if "master_director_plan" in plan:
-        director_plan = _validated_batch_director_plan(plan)
+        director_plan = _validated_batch_director_plan(
+            plan,
+            verified_sources=verified_sources,
+            beat_analysis=beat_analysis,
+        )
     elif director_generator is not None:
         # Explicit injection is retained for isolated tests and controlled
         # development tools. The scheduled production path never uses it.
