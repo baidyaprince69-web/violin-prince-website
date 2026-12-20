@@ -7,7 +7,7 @@
       "production_date": "2026-12-22",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Narration exact-count retry did not pass validation: the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-22",
