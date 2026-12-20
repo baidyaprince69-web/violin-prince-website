@@ -7,7 +7,7 @@
       "production_date": "2026-12-21",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: inside vollebak’s sonic jacket, an emotional resonance chamber for the [designboom.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=12000 | Influence of many-body correlation and mixed-valence fluctuations on X [nature.com]: topic_relevanc"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-21",
