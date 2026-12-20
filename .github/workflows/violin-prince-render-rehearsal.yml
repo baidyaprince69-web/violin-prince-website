@@ -290,7 +290,7 @@ jobs:
           PY
 
       - name: Retain the rehearsal MP4 and QA evidence for visual/audio inspection
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: violin-prince-render-rehearsal-${{ needs.validate_request.outputs.production_date }}-${{ needs.validate_request.outputs.slot_id }}
@@ -303,5 +303,5 @@ jobs:
             ${{ format('{0}/package/creative_plan.json', needs.validate_request.outputs.workspace_root) }}
             ${{ format('{0}/package/master-director/master-director-plan.json', needs.validate_request.outputs.workspace_root) }}
             ${{ format('{0}/output/master-director-render-report.json', needs.validate_request.outputs.workspace_root) }}
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 3
