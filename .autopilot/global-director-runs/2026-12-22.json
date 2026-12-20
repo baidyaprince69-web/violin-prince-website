@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-20T20:54:04.368915+00:00",
+  "progress_updated_at": "2026-12-20T20:56:29.227996+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -650,9 +652,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: planner citations must include at least two exact source IDs from the one selected eligible story group.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 33 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "bbaa222acb067018d6491ae1010e23b2c7e830e5ca3827a010a6cf65cdb3adb5"
+  "batch_sha256": "1a98e77b0591f20dd9f9b1db3b8a7cac31389727c5a0a3393654f39ab5d3926a"
 }
