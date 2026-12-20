@@ -551,6 +551,93 @@ class ProceduralDailyRendererTests(unittest.TestCase):
         with self.assertRaisesRegex(ProceduralDailyRenderError, "production_binding.narration_script"):
             _validated_batch_director_plan(batch_plan)
 
+    def test_legacy_deterministic_educational_plan_refreshes_current_visual_contracts(self):
+        batch_plan = {
+            "production_date": "2026-12-20",
+            "slot_id": "music-secrets",
+            "title": "Why Violin Vibrato Changes Tone",
+            "topic": "How violin vibrato affects pitch and timbre",
+            "hook": "Can violin vibrato change more than pitch?",
+            "core_claim": "Violin vibrato can shape timbre alongside pitch.",
+            "narration_script": (
+                "Vibrato rocks the stopping finger along the string. "
+                "This changes pitch continuously around the note. "
+                "The same motion also shifts spectral balance and amplitude. "
+                "Vibrato therefore shapes tone as well as pitch."
+            ),
+            "target_duration_seconds": 24,
+            "scenes": [
+                {
+                    "caption": "VIBRATO CHANGES MORE THAN PITCH",
+                    "image_prompt": "An anatomically clear violin fingerboard and stopping finger.",
+                },
+                {
+                    "caption": "PITCH AND SPECTRUM BOTH MOVE",
+                    "image_prompt": "A violin harmonic spectrum with two vibrato phases.",
+                },
+                {
+                    "caption": "VIBRATO SHAPES THE TONE",
+                    "image_prompt": "A complete illustrated violin and bow.",
+                },
+            ],
+            "director_origin": "unattended_global_director",
+            "production_authorization": {
+                "mode": "approved_public_motion_graphics",
+                "visual_provider": "local_vector",
+                "illustration_approval_sha256": "c" * 64,
+            },
+        }
+        legacy_director = _valid_director_plan()
+        legacy_director["_director_provider"] = {
+            "provider": "deterministic_procedural_fallback",
+            "model_selection": "local_storyboard_template_v1",
+            "fallback_reason": "A previous FreeLLMAPI provider outage.",
+            "contract_version": "violin-prince-master-director-v3",
+        }
+        legacy_director["production_binding"] = {
+            field: batch_plan[field]
+            for field in ("production_date", "slot_id", "title", "topic", "narration_script")
+        }
+        for shot in legacy_director["storyboard"]["shots"]:
+            for field in (
+                "strict_visual_requirements",
+                "required_visual_concepts",
+                "preferred_visual_libraries",
+                "required_vector_mode",
+            ):
+                shot.pop(field, None)
+        batch_plan["master_director_plan"] = legacy_director
+
+        accepted = _validated_batch_director_plan(batch_plan)
+        shots = accepted["storyboard"]["shots"]
+        expected_contracts = [
+            ("vibrato-fingerboard", "vibrato_fingerboard"),
+            ("vibrato-fingerboard", "vibrato_fingerboard"),
+            ("vibrato-spectrum", "vibrato_spectrum"),
+            ("vibrato-spectrum", "vibrato_spectrum"),
+            ("violin-performance", "cover_performance"),
+            ("violin-performance", "cover_performance"),
+        ]
+        self.assertEqual(len(shots), len(expected_contracts))
+        for shot, (concept, mode) in zip(shots, expected_contracts):
+            self.assertIs(shot["strict_visual_requirements"], True)
+            self.assertEqual(shot["required_visual_concepts"], [concept])
+            self.assertEqual(shot["required_vector_mode"], mode)
+            self.assertTrue(shot["preferred_visual_libraries"])
+        self.assertEqual(
+            accepted["batch_visual_contract_refresh"]["status"],
+            "refreshed",
+        )
+        self.assertIs(
+            accepted["batch_visual_contract_refresh"]["external_inference_used"],
+            False,
+        )
+        self.assertEqual(accepted["production_binding"], legacy_director["production_binding"])
+        self.assertEqual(
+            accepted["_director_provider"]["provider"],
+            "unattended-global-director",
+        )
+
     def test_educational_batch_director_selects_hash_authorized_graphics_only(self):
         batch_plan = {
             "production_date": "2026-11-26",
