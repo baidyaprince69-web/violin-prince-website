@@ -13,7 +13,7 @@
       "production_date": "2026-12-21",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Narration exact-count retry did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: the opening hook has 9 words; 5–8 are required by the private Qwen3 voice contract"
+      "blocked_reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. unselected source-first candidate: Story quality gate blocked: planner citations must include at least two exact source IDs from the one selected eligible story group.. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Narration exact-count retry did not pass validation: it has 33 spoken words; exactly 35 are required by the private Qwen3 voice contract"
     },
     {
       "production_date": "2026-12-21",
