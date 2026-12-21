@@ -511,6 +511,61 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         quoted_words = sum(engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"])
         self.assertLessEqual(quoted_words, 25)
 
+    def test_openlearn_melody_fallback_uses_verified_pseudo_polyphony_quotes(self):
+        seed = next(
+            item for item in engine.curated_evergreen_story_seeds("melody-stories")
+            if item["title"] == "One Melody, More Than One Voice"
+        )
+        source = {
+            "source_id": "OPENLEARN_PSEUDO_POLYPHONY",
+            "title": "2 Melodies within melodies",
+            "url": (
+                "https://www.open.edu/openlearn/history-the-arts/music/"
+                "voice-leading-analysis-music-2-the-middleground/content-section-2"
+            ),
+            "publisher_domain": "www.open.edu",
+            "article_page_verified": True,
+            "article_page_kind": "article",
+            "evidence_text": (
+                "In some cases, there is not just one voice, but more than one, within a single treble melody. "
+                "These strands are harmonic voices: they move in counterpoint with one another. "
+                "The clearest examples of this device, which is sometimes called ‘pseudo-polyphony’, "
+                "are found in music of the late Baroque."
+            ),
+        }
+        source_group = {
+            "group_id": "EVERGREEN_OPENLEARN_PSEUDO_POLYPHONY",
+            "topic_hint": seed["topic"],
+            "publisher_families": ["open.edu"],
+            "independent_publisher_count": 1,
+            "sources": [source],
+        }
+        with patch.object(
+            generator, "validate_and_enrich_plan", side_effect=lambda plan: (plan, [source])
+        ):
+            plan = generator.build_curated_deterministic_evergreen_plan(
+                "melody-stories", "2026-12-22", seed, source_group
+            )
+
+        self.assertTrue(_is_evergreen_reference_plan(plan))
+        self.assertEqual(plan["story_type"], "melody_and_composition")
+        self.assertEqual(plan["source_group"]["group_id"], source_group["group_id"])
+        self.assertEqual(plan["narration_sentences"], seed["deterministic_fallback"]["narration_sentences"])
+        self.assertEqual([engine.narration_word_count(s) for s in plan["narration_sentences"]], [7, 9, 10, 9])
+        self.assertEqual(engine.narration_word_count(plan["narration_script"]), 35)
+        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertEqual(engine.validate_creative_plan(plan), [])
+        self.assertEqual(len(plan["narration_evidence"]), 3)
+        quoted_words = sum(
+            engine.narration_word_count(item["quote"])
+            for item in plan["narration_evidence"]
+        )
+        self.assertLessEqual(quoted_words, 25)
+        self.assertTrue(all(
+            item["quote"] in source["evidence_text"]
+            for item in plan["narration_evidence"]
+        ))
+
     def test_curated_melody_fallback_refuses_unverified_or_unapproved_sources(self):
         seed = engine.curated_evergreen_story_seeds("melody-stories")[0]
         bad_group = {

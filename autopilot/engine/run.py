@@ -3971,6 +3971,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with an original three-tone motif and a single neighboring ornamental accent resolving back into the underlying triad; present it as explanatory artwork, not recorded performance.",
             },
         },
+        {
+            "story_type": "melody_and_composition",
+            "topic": "How one melodic part can express several independent musical lines",
+            "title": "One Melody, More Than One Voice",
+            "description": "melody counterpoint pseudo-polyphony independent musical lines within one melodic part",
+            "reference_urls": [
+                {
+                    "title": "2 Melodies within melodies — OpenLearn, The Open University",
+                    "url": "https://www.open.edu/openlearn/history-the-arts/music/voice-leading-analysis-music-2-the-middleground/content-section-2",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["open.edu"],
+                "reference_attribution": "The Open University, OpenLearn, Voice-leading analysis of music 2: the middleground, section 2: Melodies within melodies.",
+                "core_claim": "A single melodic part can suggest multiple independent voices; those voices can move in counterpoint, creating a layered texture sometimes called pseudo-polyphony.",
+                "hook": "Can one melody contain several musical lines?",
+                "narration_sentences": [
+                    "Can one melody contain several musical lines?",
+                    "A melodic part can express more than one voice.",
+                    "Separate lines can interact through counterpoint inside a single melody.",
+                    "This texture is sometimes described as pseudo-polyphony in music.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "not just one voice, but more than one"},
+                    {"sentence_number": 3, "quote": "These strands are harmonic voices: they move in counterpoint"},
+                    {"sentence_number": 4, "quote": "sometimes called ‘pseudo-polyphony’"},
+                ],
+                "scenes": [
+                    {
+                        "id": "pseudo-polyphony-hook",
+                        "caption": "ONE MELODY, SEVERAL LINES",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration. One continuous abstract melodic path gently separates into two distinct luminous voice-lines, each retaining its own contour. No musical notation, note names, lyrics, copied melodies, labels or numbers. Deep walnut shadows, warm copper glow and restrained ivory accents.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "pseudo-polyphony-counterpoint",
+                        "caption": "SEPARATE VOICES, SHARED MUSIC",
+                        "image_prompt": "Vertical 9:16 cinematic music-theory visualization showing two original abstract melodic lines moving independently while remaining balanced together. Use distinct glowing pitch paths with clear visual separation and gentle interaction; no staff notation, labels, numbers, copied compositions or UI. Premium copper and ivory linework on dark walnut.",
+                        "visual_mode": "melody_map",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "pseudo-polyphony-violin-payoff",
+                        "caption": "MORE THAN ONE LINE, ONE INSTRUMENT",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff. Show the approved full-body violinist with a complete violin and bow; two original abstract melodic paths travel beside the instrument to explain how one part can imply multiple voices. This is educational artwork, not footage of a recorded creator performance. Keep hands anatomically plausible; no text boxes, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with two original melodic voice-lines moving independently beside one violin, clearly presented as educational artwork rather than recorded creator footage.",
+            },
+        },
     ],
 }
 
