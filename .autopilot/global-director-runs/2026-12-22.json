@@ -54,7 +54,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T16:22:31.151150+00:00",
+  "progress_updated_at": "2026-12-21T16:23:35.111545+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -63,11 +63,13 @@
   "verified_story_group_count": 7,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -679,9 +681,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 2 contains a token that is not exactly one spoken word; sentence 3 returned 11 word tokens; exactly 10 are required; sentence 4 contains a token that is not exactly one spoken word"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: Evidence-first research found no story group with one authoritative readable direct reference page. No topic was selected and no narration or visuals were created."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "fd61a93e481935efca9662c8ee56ba030b24d6cfb6a0aef6a43431ae89c4c4f7"
+  "batch_sha256": "dcc22b75815a68657bab3393186b60b6f373176ca0874c18c26af304d0efdc36"
 }
