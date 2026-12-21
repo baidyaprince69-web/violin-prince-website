@@ -13,7 +13,7 @@
       "production_date": "2026-12-22",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for production-tech: Evidence-first research found no story group with one authoritative readable direct reference page. No topic was selected and no narration or visuals were created."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
     },
     {
       "production_date": "2026-12-22",

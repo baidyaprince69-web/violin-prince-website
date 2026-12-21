@@ -67,7 +67,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T19:00:52.752479+00:00",
+  "progress_updated_at": "2026-12-21T19:03:01.671776+00:00",
   "research_item_count": 48,
   "eligible_research_item_count": 48,
   "evergreen_ai_story_count": 0,
@@ -76,11 +76,13 @@
   "verified_story_group_count": 6,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -621,9 +623,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Best violin strings [bing.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: HTTP 403; content-type text/html; final URL https://www.kron4.com/reviews/br/music-br/string-instruments-br/b"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "9d078c38b4c90dc7054e7f7043c0434707ab00bb9a72114820a9391e341c23d9"
+  "batch_sha256": "f513c9291d1ebc1b0377bcfdc9349fe913881c7419ad5acc815c8c2354e3be40"
 }
