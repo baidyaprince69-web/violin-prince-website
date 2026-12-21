@@ -5424,7 +5424,7 @@ def compose_narration(
                     if word_array_attempt > 1:
                         previous = word_array_attempts[-1]
                         attempt_payload["messages"][1]["content"] += (
-                            "\\n\\nCORRECTION RETRY "
+                            "CORRECTION RETRY "
                             + str(word_array_attempt)
                             + "/3. Your previous structured response failed local validation. "
                             + "Do not repeat it. Previous returned array lengths were "
