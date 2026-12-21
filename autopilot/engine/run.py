@@ -5280,19 +5280,178 @@ def compose_narration(
                 final_counts = [
                     narration_word_count(value) for value in final_sentences
                 ]
+                target_counts = [7, 9, 10, 9]
+                array_fields = [
+                    "sentence_" + str(index) + "_words"
+                    for index in range(1, 5)
+                ]
+                array_properties = {
+                    field: {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "pattern": r"^[\w’'-]+[,.!?;:]?$",
+                        },
+                        "minItems": count,
+                        "maxItems": count,
+                    }
+                    for field, count in zip(array_fields, target_counts)
+                }
+                word_array_schema = {
+                    "type": "object",
+                    "properties": array_properties,
+                    "required": array_fields,
+                    "additionalProperties": False,
+                }
                 debug_record.update({
-                    "status": "failed",
+                    "status": "in_progress",
                     "final_script": final_script,
                     "final_validation_issue": final_issue,
                     "final_count_retry_sentence_word_counts": final_counts,
+                    "structured_word_array_repair_attempted": True,
+                    "structured_word_array_targets": target_counts,
                 })
                 debug_path.write_text(
                     json.dumps(debug_record, ensure_ascii=False, indent=2),
                     encoding="utf-8",
                 )
-                raise PipelineError(
-                    "Narration final word-count correction did not pass validation: "
-                    + final_issue + "; sentence counts=" + json.dumps(final_counts)
+
+                word_array_payload = {
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are a precise spoken-narration editor. Make the smallest natural "
+                                "word-level corrections to this verified four-sentence music narration. "
+                                "Preserve its factual meaning, chronology, subject, and supported claims. "
+                                "Do not add facts, measurements, dates, names, examples, or comparisons. "
+                                "Return exactly four arrays of individual spoken word tokens. The required "
+                                "array lengths are 7, 9, 10 and 9 tokens respectively. Every array item "
+                                "must contain exactly one spoken token; keep apostrophes and ASCII hyphens "
+                                "inside a token. Put the original sentence's comma or other punctuation "
+                                "on the appropriate token and ensure each sentence's final token ends "
+                                "with its correct sentence punctuation. Never pad with filler."
+                            ),
+                        },
+                        {
+                            "role": "user",
+                            "content": (
+                                "Correct this narration while staying strictly within the verified evidence.\n"
+                                + final_script
+                                + "\nCurrent sentence counts: "
+                                + json.dumps(final_counts)
+                                + "\nRequired sentence counts: [7, 9, 10, 9].\n"
+                                + "Current validation issue: " + final_issue + "\n"
+                                + "Verified publisher evidence: "
+                                + json.dumps(repair_evidence, ensure_ascii=False)
+                            ),
+                        },
+                    ],
+                    "tools": [{
+                        "type": "function",
+                        "function": {
+                            "name": "submit_narration_word_arrays",
+                            "description": (
+                                "Return four exact-length arrays of individual spoken word tokens, "
+                                "preserving the verified narration meaning and sentence punctuation."
+                            ),
+                            "parameters": word_array_schema,
+                        },
+                    }],
+                    "tool_choice": {
+                        "type": "function",
+                        "function": {"name": "submit_narration_word_arrays"},
+                    },
+                    "max_completion_tokens": 650,
+                    "temperature": 0.05,
+                }
+                try:
+                    word_array_response = ai("text-generation", word_array_payload)
+                    word_array_result = parse_planner_result(word_array_response)
+                except Exception as exc:
+                    debug_record.update({
+                        "status": "failed",
+                        "structured_word_array_error": str(exc)[:700],
+                    })
+                    debug_path.write_text(
+                        json.dumps(debug_record, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                    raise PipelineError(
+                        "Narration structured word-array correction failed: "
+                        + str(exc)[:500]
+                    ) from exc
+
+                corrected_sentences = []
+                word_array_errors = []
+                for index, (field, expected_count) in enumerate(
+                    zip(array_fields, target_counts), start=1
+                ):
+                    tokens = word_array_result.get(field)
+                    if not isinstance(tokens, list) or len(tokens) != expected_count:
+                        word_array_errors.append(
+                            f"sentence {index} must contain exactly {expected_count} word tokens"
+                        )
+                        continue
+                    normalized_tokens = []
+                    for token in tokens:
+                        token_text = str(token or "").strip()
+                        if (
+                            not token_text
+                            or re.search(r"\s", token_text)
+                            or narration_word_count(token_text) != 1
+                            or not re.fullmatch(r"[\w’'-]+[,.!?;:]?", token_text)
+                        ):
+                            word_array_errors.append(
+                                f"sentence {index} contains a token that is not exactly one spoken word"
+                            )
+                            break
+                        normalized_tokens.append(token_text)
+                    if len(normalized_tokens) != expected_count:
+                        continue
+                    sentence = " ".join(normalized_tokens)
+                    if not sentence.endswith((".", "!", "?")):
+                        word_array_errors.append(
+                            f"sentence {index} is missing final sentence punctuation"
+                        )
+                    corrected_sentences.append(sentence)
+
+                if not word_array_errors and len(corrected_sentences) == 4:
+                    corrected_script = " ".join(corrected_sentences).strip()
+                    corrected_issue = narration_validation_error(corrected_script)
+                else:
+                    corrected_script = ""
+                    corrected_issue = "; ".join(word_array_errors) or (
+                        "the structured correction did not return four valid word arrays"
+                    )
+
+                if corrected_issue:
+                    debug_record.update({
+                        "status": "failed",
+                        "final_script": corrected_script or final_script,
+                        "final_validation_issue": corrected_issue,
+                    })
+                    debug_path.write_text(
+                        json.dumps(debug_record, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                    raise PipelineError(
+                        "Narration structured word-array correction did not pass validation: "
+                        + corrected_issue
+                    )
+
+                final_sentences = corrected_sentences
+                final_script = corrected_script
+                final_issue = ""
+                debug_record.update({
+                    "structured_word_array_repair_passed": True,
+                    "structured_sentence_word_counts": [
+                        narration_word_count(value) for value in final_sentences
+                    ],
+                })
+                debug_path.write_text(
+                    json.dumps(debug_record, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
                 )
 
     plan["narration_sentences"] = final_sentences
