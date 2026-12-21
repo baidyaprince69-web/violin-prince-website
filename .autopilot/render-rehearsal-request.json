@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "rehearsal-2026-12-20-music-secrets-direct-cleanup-004",
+  "request_id": "rehearsal-2026-12-20-music-secrets-delegated-cleanup-005",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-20",
   "slot_id": "music-secrets",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "Repeat the approved 2026-12-20 Music Secrets non-publishing rehearsal after merge of the direct private transfer-branch cleanup fix. Verify the private Qwen3 narration transfer is consumed and its exact branch is deleted; preserve MP4 and QA evidence for independent inspection. Do not upload or publish."
+  "reason": "Repeat the exact approved Music Secrets slot as a non-publishing rehearsal on current main, now containing delegated private cleanup. The public bridge token remains Contents: read; cleanup runs with the private repository's own GITHUB_TOKEN. Verify exact transfer branch deletion, preserve MP4/provenance/QA artifacts for inspection, and do not upload or publish."
 }
