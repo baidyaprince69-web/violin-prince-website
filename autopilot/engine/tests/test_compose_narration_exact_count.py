@@ -109,6 +109,12 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                         bad_response,
                         bad_response,
                         bad_response,
+                        {"response": {
+                            "sentence_1_words": VALID_SENTENCES[0].split(),
+                            "sentence_2_words": VALID_SENTENCES[1].split(),
+                            "sentence_3_words": VALID_SENTENCES[2].split(),
+                            "sentence_4_words": VALID_SENTENCES[3].split()[:-1],
+                        }},
                         structured_response,
                     ],
                 ) as mocked_ai:
@@ -118,7 +124,7 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                         evidence_sources=self._evidence(),
                     )
 
-                self.assertEqual(mocked_ai.call_count, 4)
+                self.assertEqual(mocked_ai.call_count, 5)
                 self.assertEqual(result, " ".join(VALID_SENTENCES))
                 self.assertEqual(pipeline.narration_validation_error(result), "")
                 payload = mocked_ai.call_args_list[3].args[1]
@@ -161,18 +167,20 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                         bad_response,
                         bad_response,
                         {"response": invalid_arrays},
+                        {"response": invalid_arrays},
+                        {"response": invalid_arrays},
                     ],
                 ) as mocked_ai:
                     with self.assertRaisesRegex(
                         pipeline.PipelineError,
-                        "not exactly one spoken word",
+                        "after three attempts",
                     ):
                         pipeline.compose_narration(
                             self._plan(),
                             self._evidence(),
                             evidence_sources=self._evidence(),
                         )
-                self.assertEqual(mocked_ai.call_count, 4)
+                self.assertEqual(mocked_ai.call_count, 6)
             finally:
                 pipeline.WORK = previous_work
 
@@ -190,18 +198,20 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                         bad_response,
                         bad_response,
                         {"response": {"sentence_1_words": ["Can"]}},
+                        {"response": {"sentence_1_words": ["Can"]}},
+                        {"response": {"sentence_1_words": ["Can"]}},
                     ],
                 ) as mocked_ai:
                     with self.assertRaisesRegex(
                         pipeline.PipelineError,
-                        "structured word-array correction did not pass validation",
+                        "after three attempts",
                     ):
                         pipeline.compose_narration(
                             self._plan(),
                             self._evidence(),
                             evidence_sources=self._evidence(),
                         )
-                self.assertEqual(mocked_ai.call_count, 4)
+                self.assertEqual(mocked_ai.call_count, 6)
             finally:
                 pipeline.WORK = previous_work
 
