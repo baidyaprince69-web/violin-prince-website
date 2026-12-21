@@ -5370,12 +5370,10 @@ def compose_narration(
                         return [], "the structured correction did not return a JSON object"
                     corrected = []
                     errors = []
-                    observed = []
                     for index, (field, expected_count) in enumerate(
                         zip(array_fields, target_counts), start=1
                     ):
                         tokens = word_array_result.get(field)
-                        observed.append(len(tokens) if isinstance(tokens, list) else None)
                         if not isinstance(tokens, list) or len(tokens) != expected_count:
                             errors.append(
                                 f"sentence {index} returned "
