@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T15:32:10.059171+00:00",
+  "progress_updated_at": "2026-12-21T15:36:49.104412+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -37,11 +37,13 @@
   "verified_story_group_count": 7,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -665,9 +667,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Narration final word-count correction did not pass validation: it has 36 spoken words; exactly 35 are required by the private Qwen3 voice contract; sentence counts=[8, 7, 13, 8]"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: Narration final word-count correction did not pass validation: it has 42 spoken words; exactly 35 are required by the private Qwen3 voice contract; sentence counts=[7, 10, 12, 13]"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "d7f4769953a39cb46226a3f4b52a4b8000354eb2ffb1fadd79b8e3ebd09c36d8"
+  "batch_sha256": "5ffb230736014ce37c6c518f3e2237ec747d264ee2d3224a4c34ce79d5001aa2"
 }
