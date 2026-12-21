@@ -5290,7 +5290,7 @@ def compose_narration(
                         "type": "array",
                         "items": {
                             "type": "string",
-                            "pattern": r"^[\\w’'-]+[,.!?;:]?$",
+                            "pattern": r"^[\w’'-]+[,.!?;:]?$",
                         },
                         "minItems": count,
                         "maxItems": count,
@@ -5398,7 +5398,7 @@ def compose_narration(
                         token_text = str(token or "").strip()
                         if (
                             not token_text
-                            or re.search(r"\\s", token_text)
+                            or re.search(r"\s", token_text)
                             or narration_word_count(token_text) != 1
                             or not re.fullmatch(r"[\\w’'-]+[,.!?;:]?", token_text)
                         ):
