@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 42,
-  "progress_updated_at": "2026-12-21T23:52:01.268106+00:00",
+  "progress_updated_at": "2026-12-21T23:54:52.668568+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -626,9 +628,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; upstage/solar-mini-4-5-free: HTTP 400 All routed providers rejected the request as invalid. Attempt trail: kilo/upstage/solar-mini-4-5-free key1: provider_bad_request. Last error: Kilo Gateway API error 422: Unprocessa; prime-intellect/intellect-4:free: HTTP 429 2 keys. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "86cbc0c9551e1ad18c0506450aca1223851e08424bee50d5315632c2cc83562b"
+  "batch_sha256": "ebb9838cc68f1217ba5b510057a07e5169238c1e631b5bbf4628d45561b5bbfd"
 }
