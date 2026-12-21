@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T15:36:49.104412+00:00",
+  "progress_updated_at": "2026-12-21T15:40:05.433967+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -38,12 +38,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -672,9 +674,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: Narration final word-count correction did not pass validation: it has 42 spoken words; exactly 35 are required by the private Qwen3 voice contract; sentence counts=[7, 10, 12, 13]"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Evidence-first selection checked 2 eligible story group(s), but none passed final story verification. Lyria 4's song-plan approach to AI music generation and editing: Story quality gate blocked: planner returned a story_type outside the scheduled category. | Lyria 4's song-plan approach to AI music generation and editing: Story quality gate blocked: planner returned a story_type outside the scheduled category.. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "5ffb230736014ce37c6c518f3e2237ec747d264ee2d3224a4c34ce79d5001aa2"
+  "batch_sha256": "545b8b0c4efa6533c567d9b33faf0f5018c7494f44fcaeac146fc7898ff24d9b"
 }
