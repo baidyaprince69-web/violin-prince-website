@@ -13,7 +13,7 @@
       "production_date": "2026-12-22",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for production-tech: Narration final word-count correction did not pass validation: it has 42 spoken words; exactly 35 are required by the private Qwen3 voice contract; sentence counts=[7, 10, 12, 13]"
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: Narration structured word-array correction did not pass validation: sentence 2 must contain exactly 9 word tokens"
     },
     {
       "production_date": "2026-12-22",
