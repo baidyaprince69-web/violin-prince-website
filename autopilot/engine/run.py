@@ -5388,9 +5388,9 @@ def compose_narration(
                             token_text = str(token or "").strip()
                             if (
                                 not token_text
-                                or re.search(r"\\s", token_text)
+                                or re.search(r"\s", token_text)
                                 or narration_word_count(token_text) != 1
-                                or not re.fullmatch(r"[\\w’'-]+[,.!?;:]?", token_text)
+                                or not re.fullmatch(r"[\w’'-]+[,.!?;:]?", token_text)
                             ):
                                 errors.append(
                                     f"sentence {index} contains a token that is not exactly one spoken word"
