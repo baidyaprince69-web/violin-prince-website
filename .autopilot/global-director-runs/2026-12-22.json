@@ -80,7 +80,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T21:55:03.470282+00:00",
+  "progress_updated_at": "2026-12-21T21:55:05.888868+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -91,12 +91,15 @@
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "40 Great Bridges in Music History",
@@ -774,9 +777,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "6f1c1dcc4b0a997ab66c191cb791947a49557f2704b158dc2c75090e3d3eebd3"
+  "batch_sha256": "2f5e5d1ab046e0c972891666d6faf4739da10bf31413591640da28a2075c626a"
 }

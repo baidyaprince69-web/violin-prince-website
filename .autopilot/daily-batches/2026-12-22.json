@@ -816,7 +816,7 @@
       "production_date": "2026-12-22",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for production-tech: Editorial agent skipped: The editorial planner explicitly declined the available evidence."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
     },
     {
       "production_date": "2026-12-22",
