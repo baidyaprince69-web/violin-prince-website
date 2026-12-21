@@ -118,8 +118,9 @@ class FakeSession:
 
 
 class FakeCleanupSession:
-    def __init__(self, branch_statuses=(404,)):
+    def __init__(self, branch_statuses=(404,), fallback_status=404):
         self.branch_statuses = list(branch_statuses)
+        self.fallback_status = fallback_status
         self.requests = []
         self.get_requests = []
 
@@ -129,7 +130,7 @@ class FakeCleanupSession:
 
     def get(self, url, **kwargs):
         self.get_requests.append((url, kwargs))
-        status = self.branch_statuses.pop(0) if self.branch_statuses else 404
+        status = self.branch_statuses.pop(0) if self.branch_statuses else self.fallback_status
         return FakeResponse(status_code=status)
 
 
@@ -168,8 +169,10 @@ class PrivateTransferCleanupTests(unittest.TestCase):
         self.assertEqual(session.requests, [])
 
     def test_fails_closed_when_private_cleanup_does_not_remove_branch(self):
-        session = FakeCleanupSession(branch_statuses=(200, 200, 200, 200))
-        with patch("private_voice_client.time.sleep"):
+        session = FakeCleanupSession(branch_statuses=(200, 200), fallback_status=200)
+        with patch("private_voice_client.time.sleep"), patch(
+            "private_voice_client.time.monotonic", side_effect=(0, 0, 2)
+        ):
             with self.assertRaisesRegex(
                 PrivateVoiceBridgeError, "did not remove this request"
             ):
