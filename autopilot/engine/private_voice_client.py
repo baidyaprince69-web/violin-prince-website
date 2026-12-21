@@ -16,7 +16,6 @@ import requests
 
 PRIVATE_REPO = "baidyaprince69-web/violin-prince-private-voice"
 WORKFLOW_FILE = "private-qwen3-narration.yml"
-CLEANUP_WORKFLOW_FILE = "private-qwen3-cleanup.yml"
 API_ROOT = "https://api.github.com"
 WORD_RE = re.compile(r"[\w’'-]+", re.UNICODE)
 GENERATION_SEEDS = (43, 44, 45)
@@ -165,61 +164,49 @@ def _download_private_transfer_file(
     return data
 
 
-def _find_cleanup_run(
-    session: requests.Session, token: str, request_id: str, dispatched_at: datetime
-):
-    url = (
-        f"{API_ROOT}/repos/{PRIVATE_REPO}/actions/workflows/"
-        f"{CLEANUP_WORKFLOW_FILE}/runs?event=workflow_dispatch&branch=main&per_page=100"
-    )
-    payload = _json_request(session, "GET", url, token)
-    runs = payload.get("workflow_runs", []) if isinstance(payload, dict) else []
-    expected_title = f"Clean up private narration transfer {request_id}"
-    candidates = []
-    for run in runs:
-        if run.get("event") != "workflow_dispatch" or run.get("head_branch") != "main":
-            continue
-        if run.get("path") and run.get("path") != f".github/workflows/{CLEANUP_WORKFLOW_FILE}":
-            continue
-        if str(run.get("display_title") or "") != expected_title:
-            continue
-        try:
-            created = datetime.fromisoformat(str(run.get("created_at", "")).replace("Z", "+00:00"))
-        except ValueError:
-            continue
-        if created >= dispatched_at:
-            candidates.append(run)
-    return max(candidates, key=lambda item: item.get("created_at", "")) if candidates else None
-
-
 def _request_private_transfer_cleanup(
-    session: requests.Session, token: str, request_id: str, timeout_seconds: int = 180
+    session: requests.Session, token: str, request_id: str
 ) -> dict:
-    """Ask the private repository to delete the transfer branch and confirm cleanup."""
-    dispatched_at = datetime.now(timezone.utc)
-    dispatch_url = (
-        f"{API_ROOT}/repos/{PRIVATE_REPO}/actions/workflows/"
-        f"{CLEANUP_WORKFLOW_FILE}/dispatches"
-    )
-    _json_request(
-        session, "POST", dispatch_url, token,
-        json={"ref": "main", "inputs": {"request_id": request_id}},
-    )
-    deadline = time.monotonic() + timeout_seconds
-    cleanup_run = None
-    while time.monotonic() < deadline:
-        cleanup_run = _find_cleanup_run(session, token, request_id, dispatched_at)
-        if cleanup_run and cleanup_run.get("status") == "completed":
-            if cleanup_run.get("conclusion") != "success":
-                raise PrivateVoiceBridgeError(
-                    "Private narration transfer cleanup failed: "
-                    + str(cleanup_run.get("html_url") or "open the private cleanup Actions run")
-                )
-            print("Temporary private narration branch was deleted.")
-            return cleanup_run
-        time.sleep(5)
+    """Delete and verify only this request's temporary private narration branch."""
+    request_id = str(request_id or "")
+    if not re.fullmatch(r"[0-9]{1,20}", request_id):
+        raise PrivateVoiceBridgeError("A numeric request ID is required for private transfer cleanup.")
+
+    branch = "private-qwen3-transfer-" + request_id
+    delete_url = f"{API_ROOT}/repos/{PRIVATE_REPO}/git/refs/heads/{branch}"
+    try:
+        response = session.request(
+            "DELETE", delete_url, headers=_headers(token), timeout=(20, 60)
+        )
+    except requests.RequestException as exc:
+        raise PrivateVoiceBridgeError("Could not reach the private transfer cleanup endpoint.") from exc
+
+    if response.status_code not in (204, 404, 422):
+        if response.status_code in (401, 403):
+            raise PrivateVoiceBridgeError(
+                "Private transfer cleanup needs Contents: write access to the private repository."
+            )
+        raise PrivateVoiceBridgeError(
+            f"Private transfer branch deletion returned HTTP {response.status_code}."
+        )
+
+    verify_url = f"{API_ROOT}/repos/{PRIVATE_REPO}/branches/{branch}"
+    try:
+        verification = session.get(
+            verify_url, headers=_headers(token), timeout=(20, 60)
+        )
+    except requests.RequestException as exc:
+        raise PrivateVoiceBridgeError("Could not verify private transfer branch deletion.") from exc
+
+    if verification.status_code == 404:
+        print("Temporary private narration branch deletion was verified.")
+        return {"branch": branch, "deleted": True}
+    if not verification.ok:
+        raise PrivateVoiceBridgeError(
+            f"Private transfer cleanup verification returned HTTP {verification.status_code}."
+        )
     raise PrivateVoiceBridgeError(
-        "The temporary private narration branch cleanup did not finish before the timeout."
+        "The temporary private narration branch still exists after the deletion request."
     )
 
 

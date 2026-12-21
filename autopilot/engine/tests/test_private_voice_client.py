@@ -19,6 +19,7 @@ from private_voice_client import (
     generate_private_voiceover,
     validate_private_narration,
     _download_private_transfer_file,
+    _request_private_transfer_cleanup,
 )
 
 SCRIPT = (
@@ -114,6 +115,56 @@ class FakeSession:
     def get(self, url, **kwargs):
         self.last_request = (url, kwargs)
         return self.response
+
+
+class FakeCleanupSession:
+    def __init__(self, delete_status=204, verify_status=404):
+        self.delete_status = delete_status
+        self.verify_status = verify_status
+        self.delete_request = None
+        self.verify_request = None
+
+    def request(self, method, url, **kwargs):
+        self.delete_request = (method, url, kwargs)
+        return FakeResponse(status_code=self.delete_status)
+
+    def get(self, url, **kwargs):
+        self.verify_request = (url, kwargs)
+        return FakeResponse(status_code=self.verify_status)
+
+
+class PrivateTransferCleanupTests(unittest.TestCase):
+    def test_deletes_only_the_exact_request_branch_and_verifies_absence(self):
+        session = FakeCleanupSession()
+        result = _request_private_transfer_cleanup(session, "test-token", "123456789")
+        self.assertEqual(result, {
+            "branch": "private-qwen3-transfer-123456789",
+            "deleted": True,
+        })
+        method, url, options = session.delete_request
+        self.assertEqual(method, "DELETE")
+        self.assertTrue(url.endswith("/git/refs/heads/private-qwen3-transfer-123456789"))
+        self.assertEqual(options["headers"]["Authorization"], "Bearer test-token")
+        verify_url, verify_options = session.verify_request
+        self.assertTrue(verify_url.endswith("/branches/private-qwen3-transfer-123456789"))
+        self.assertEqual(verify_options["headers"]["Authorization"], "Bearer test-token")
+
+    def test_accepts_a_branch_already_removed_by_another_cleanup_attempt(self):
+        session = FakeCleanupSession(delete_status=404, verify_status=404)
+        result = _request_private_transfer_cleanup(session, "test-token", "123456789")
+        self.assertTrue(result["deleted"])
+
+    def test_fails_when_the_branch_still_exists_after_delete(self):
+        session = FakeCleanupSession(delete_status=204, verify_status=200)
+        with self.assertRaisesRegex(PrivateVoiceBridgeError, "still exists"):
+            _request_private_transfer_cleanup(session, "test-token", "123456789")
+
+    def test_rejects_non_numeric_request_ids_before_any_api_call(self):
+        session = FakeCleanupSession()
+        with self.assertRaisesRegex(PrivateVoiceBridgeError, "numeric request ID"):
+            _request_private_transfer_cleanup(session, "test-token", "../other-branch")
+        self.assertIsNone(session.delete_request)
+        self.assertIsNone(session.verify_request)
 
 
 class PrivateTransferFileTests(unittest.TestCase):
