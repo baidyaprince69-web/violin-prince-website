@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 42,
-  "progress_updated_at": "2026-12-21T23:51:59.296492+00:00",
+  "progress_updated_at": "2026-12-21T23:52:01.268106+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -21,11 +21,13 @@
   "verified_story_group_count": 7,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -619,9 +621,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No distinct curated evergreen reference topic remains for music-secrets."
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "763d53084706aec7133a67ea09ea4a6a1affc1759b6b397c39fbd19f775430ce"
+  "batch_sha256": "86cbc0c9551e1ad18c0506450aca1223851e08424bee50d5315632c2cc83562b"
 }
