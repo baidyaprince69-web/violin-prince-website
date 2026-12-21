@@ -7,7 +7,7 @@
       "production_date": "2026-12-22",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 2 contains a token that is not exactly one spoken word; sentence 3 returned 11 word tokens; exactly 10 are required; sentence 4 contains a token that is not exactly one spoken word"
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Best violin strings [bing.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: HTTP 403; content-type text/html; final URL https://www.kron4.com/reviews/br/music-br/string-instruments-br/b"
     },
     {
       "production_date": "2026-12-22",
