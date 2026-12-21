@@ -185,11 +185,16 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                 with patch.object(
                     pipeline,
                     "ai",
-                    side_effect=[bad_response, bad_response, bad_response],
+                    side_effect=[
+                        bad_response,
+                        bad_response,
+                        bad_response,
+                        {"response": {"sentence_1_words": ["Can"]}},
+                    ],
                 ) as mocked_ai:
                     with self.assertRaisesRegex(
                         pipeline.PipelineError,
-                        "sentence counts=",
+                        "structured word-array correction did not pass validation",
                     ):
                         pipeline.compose_narration(
                             self._plan(),
