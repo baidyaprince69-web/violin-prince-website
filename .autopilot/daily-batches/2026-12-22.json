@@ -19,7 +19,7 @@
       "production_date": "2026-12-22",
       "slot_id": "melody-stories",
       "slot_status": "blocked",
-      "blocked_reason": "Current-news planning failed: Evidence-first selection checked 2 eligible story group(s), but none passed final story verification. Lyria 4's song-plan approach to AI music generation and editing: Story quality gate blocked: planner returned a story_type outside the scheduled category. | Lyria 4's song-plan approach to AI music generation and editing: Story quality gate blocked: planner returned a story_type outside the scheduled category.. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
+      "blocked_reason": "Current-news planning failed: The exact-count retry did not return four non-empty sentences.. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True"
     },
     {
       "production_date": "2026-12-22",
