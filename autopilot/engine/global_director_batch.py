@@ -741,6 +741,8 @@ def build_curated_deterministic_source_group(
                 + ", verified=" + str(verified)
                 + ", readable=" + str(readable)
                 + ", authoritative=" + str(authoritative)
+                + ", resolution=" + str(candidate.get("publisher_resolution_status") or "not_attempted")
+                + ", error=" + str(candidate.get("publisher_resolution_error") or "")[:160]
             )
 
     # Each reviewed deterministic slot names one exact authoritative article.
@@ -854,6 +856,8 @@ def build_curated_deterministic_evergreen_plan(
                 + ", verified=" + str(verified)
                 + ", readable=" + str(readable)
                 + ", authoritative=" + str(authoritative)
+                + ", resolution=" + str(candidate.get("publisher_resolution_status") or "not_attempted")
+                + ", error=" + str(candidate.get("publisher_resolution_error") or "")[:160]
             )
     if len(sources) != 1:
         raise GlobalDirectorBatchError(

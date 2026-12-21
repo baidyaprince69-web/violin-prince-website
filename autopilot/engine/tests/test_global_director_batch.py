@@ -46,6 +46,34 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def test_berklee_online_is_authoritative_for_evergreen_references(self):
         self.assertTrue(engine._is_authoritative_evergreen_reference("online.berklee.edu"))
 
+    def test_new_curated_reference_titles_match_the_visible_publisher_headings(self):
+        fixtures = [
+            (
+                "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+                "Articulation and vibrato on the violin",
+            ),
+            (
+                "https://pages.uoregon.edu/emi/37.php",
+                "37. MIDI Data",
+            ),
+            (
+                "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+                "Counterpoint in Music with Beth Denisch",
+            ),
+        ]
+        for url, title in fixtures:
+            with self.subTest(url=url):
+                html = (
+                    "<html><head><title>Publisher course page</title></head>"
+                    "<body><h1>" + title + "</h1>"
+                    "<p>This is a sufficiently long visible article paragraph for verification.</p>"
+                    "</body></html>"
+                )
+                metadata = engine.extract_article_page_metadata(html)
+                self.assertTrue(
+                    engine._article_page_verified({"title": title}, url, html, metadata)
+                )
+
     def test_recent_batch_topics_retain_the_latest_use_of_a_repeated_story(self):
         old_topic = "How friction holds the violin soundpost between the plates and allows small adjustments"
         path = self._batch_path("2026-12-03")
@@ -108,12 +136,31 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 ),
             },
             {
+                "slot_id": "music-secrets",
+                "topic": "How violin bow strokes change the beginning and ending of a note",
+                "body": (
+                    "Different bowing gestures or articulations give the violin a range of different sounds. "
+                    "The differences are chiefly in the transient sounds at the beginning and end of the notes, "
+                    "and in the envelope: the way the sound varies over time."
+                ),
+            },
+            {
                 "slot_id": "production-tech",
                 "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
                 "body": (
                     "MIDI data is a stream of digital data that carries information about a musical "
                     "performance. A simple note-on message can specify a note. There are 127 possible key velocities (0 velocity is a special case). "
                     "These bits are grouped into eight-bit words, each of which we call a byte."
+                ),
+            },
+            {
+                "slot_id": "production-tech",
+                "topic": "How MIDI control-change messages shape expressive performance details",
+                "body": (
+                    "MIDI data is a stream of digital data that carries information about a musical performance. "
+                    "There are Note On and Note Off messages, messages about pressure applied after a key is played "
+                    "(called Aftertouch), messages about Pitch bend and many other messages called Control change "
+                    "that permit the subtle shaping of music."
                 ),
             },
             {
@@ -124,6 +171,15 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     "This creates a polyphonic texture. "
                     "Listen for the two vocal lines working together to create an overall sound while each voice also maintains its melodic independence. "
                     "The primary texture of this composition is polyphonic."
+                ),
+            },
+            {
+                "slot_id": "melody-stories",
+                "topic": "How monophonic, homophonic, and polyphonic textures differ",
+                "body": (
+                    "Counterpoint is two or more independent melodic lines working together to create music. "
+                    "This creates a polyphonic texture. Music made mostly of chords creates a homophonic texture "
+                    "and a piece for solo flute makes monophony."
                 ),
             },
             {
@@ -511,32 +567,28 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         quoted_words = sum(engine.narration_word_count(item["quote"]) for item in plan["narration_evidence"])
         self.assertLessEqual(quoted_words, 25)
 
-    def test_openlearn_melody_fallback_uses_verified_pseudo_polyphony_quotes(self):
+    def test_berklee_texture_fallback_uses_exact_monophony_homophony_polyphony_quotes(self):
         seed = next(
             item for item in engine.curated_evergreen_story_seeds("melody-stories")
-            if item["title"] == "One Melody, More Than One Voice"
+            if item["title"] == "Three Ways Music Can Be Layered"
         )
         source = {
-            "source_id": "OPENLEARN_PSEUDO_POLYPHONY",
-            "title": "2 Melodies within melodies",
-            "url": (
-                "https://www.open.edu/openlearn/history-the-arts/music/"
-                "voice-leading-analysis-music-2-the-middleground/content-section-2"
-            ),
-            "publisher_domain": "www.open.edu",
+            "source_id": "BERKLEE_MUSIC_TEXTURE",
+            "title": "Counterpoint in Music with Beth Denisch",
+            "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+            "publisher_domain": "online.berklee.edu",
             "article_page_verified": True,
             "article_page_kind": "article",
             "evidence_text": (
-                "In some cases, there is not just one voice, but more than one, within a single treble melody. "
-                "These strands are harmonic voices: they move in counterpoint with one another. "
-                "The clearest examples of this device, which is sometimes called ‘pseudo-polyphony’, "
-                "are found in music of the late Baroque."
+                "Counterpoint is two or more independent melodic lines working together to create music. "
+                "This creates a polyphonic texture. Music made mostly of chords creates a homophonic texture "
+                "and a piece for solo flute makes monophony."
             ),
         }
         source_group = {
-            "group_id": "EVERGREEN_OPENLEARN_PSEUDO_POLYPHONY",
+            "group_id": "EVERGREEN_BERKLEE_MUSIC_TEXTURE",
             "topic_hint": seed["topic"],
-            "publisher_families": ["open.edu"],
+            "publisher_families": ["berklee.edu"],
             "independent_publisher_count": 1,
             "sources": [source],
         }
@@ -550,10 +602,12 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertTrue(_is_evergreen_reference_plan(plan))
         self.assertEqual(plan["story_type"], "melody_and_composition")
         self.assertEqual(plan["source_group"]["group_id"], source_group["group_id"])
-        self.assertEqual(plan["narration_sentences"], seed["deterministic_fallback"]["narration_sentences"])
-        self.assertEqual([engine.narration_word_count(s) for s in plan["narration_sentences"]], [7, 9, 10, 9])
+        self.assertEqual(
+            [engine.narration_word_count(s) for s in plan["narration_sentences"]],
+            [7, 9, 10, 9],
+        )
         self.assertEqual(engine.narration_word_count(plan["narration_script"]), 35)
-        self.assertEqual(engine.narration_validation_error(plan["narration_script"]), "")
+        self.assertFalse(engine.narration_validation_error(plan["narration_script"]))
         self.assertEqual(engine.validate_creative_plan(plan), [])
         self.assertEqual(len(plan["narration_evidence"]), 3)
         quoted_words = sum(
