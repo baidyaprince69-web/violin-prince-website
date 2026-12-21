@@ -6,8 +6,811 @@
     {
       "production_date": "2026-12-22",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Best violin strings [bing.com]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: HTTP 403; content-type text/html; final URL https://www.kron4.com/reviews/br/music-br/string-instruments-br/b"
+      "slot_status": "ready",
+      "story_type": "violin_physics",
+      "topic": "How violin bow strokes change the beginning and ending of a note",
+      "title": "What Makes Violin Bow Strokes Sound Different",
+      "core_claim": "Violin articulations differ in the transient sounds at note beginnings and endings, and in the sound envelope that describes how each note changes over time.",
+      "hook": "Why do different bow strokes sound distinct?",
+      "description": "An original Violin Prince educational music explainer based on University of New South Wales Music Acoustics, Articulation and vibrato on the violin. https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+      "hashtags": [
+        "#Violin",
+        "#Melody",
+        "#MusicTheory",
+        "#ViolinPrince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained sound-envelope motif, clearly presented as explanatory artwork rather than a claim of an actual recording.",
+      "narration_sentences": [
+        "Why do different bow strokes sound distinct?",
+        "Different bowing gestures create distinct sounds from the violin.",
+        "Short transients appear at the beginning and end of notes.",
+        "The sound envelope also changes as each note develops."
+      ],
+      "narration_script": "Why do different bow strokes sound distinct? Different bowing gestures create distinct sounds from the violin. Short transients appear at the beginning and end of notes. The sound envelope also changes as each note develops.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "SRC_0A887F4621604BD9",
+          "quote": "Different bowing gestures or articulations",
+          "publisher_domain": "phys.unsw.edu.au"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "SRC_0A887F4621604BD9",
+          "quote": "transient sounds at the beginning and end of the notes",
+          "publisher_domain": "phys.unsw.edu.au"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "SRC_0A887F4621604BD9",
+          "quote": "the way the sound varies over time",
+          "publisher_domain": "phys.unsw.edu.au"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Articulation and vibrato on the violin",
+          "url": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+          "source_id": "SRC_0A887F4621604BD9",
+          "publisher_domain": "phys.unsw.edu.au",
+          "source_feed": "curated evergreen reference",
+          "link_type": "publisher_article",
+          "source_url_original": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+          "publisher_url": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+          "evidence_text": "Vibrato — a small cyclic movement of one of the left fingers on the string — changes the pitch of the note played. It also changes the amplitude and the spectrum. This variation as a result of vibrato is very important to the characteristic sound of the violin. This page explains why, using sound files and graphical representations of the sound and its spectrum. Articulation and the sound of the violin . A look at several different bowing gestures. Vibrato and the sound of the violin . An analysis of pitch and timbre vibrato and their importance to violin sound. Different bowing gestures or articulations give the violin a range of different sounds. The differences are chiefly in the transient sounds at the beginning and end of the notes, and in the envelope: the way the sound varies over time. These are illustrated with sound files and oscillograms. All of the examples in this section show oscillograms and sound files. The oscillogram plots the voltage from the microphone (in linear but arbitrary units) as a function of time (measured in seconds). The voltage is proportional to the sound pressure, which was measured one metre from the violin in a room with very low reverberation. The violinist is student Tricia Ho, who worked in the Music Acoustics lab in 2005. In each case, the first oscillogram is that of the sound file. A section of it is highlighted. The highlighted section is then shown in the next oscillogram, with the time axis magnified. Here we are not concerned with the details of the waveform, but rather with its envelope, ie the way the magnitude of the wave changes over time. You may wish to revise Bows and strings , Strings and harmonics or An introduction to violin acoustics before proceeding. Collé is somewhat similar to saltando , except that the latter is performed with the upper part of the bow. Sul ponticello contrasts with sul tasto : in the latter, the string is bowed over the fingerboard, which is unusually far from the bridge. Sul tasto (next heading) produces much less power in the high harmonics, which we show by comparing the spectra below. The first spectrum is for a note played sul ponticello , obtained from the sound files shown in oscillograms above: note the weak fundamental and the strong harmonics. The second spectrum is for the same note played sul tasto , ie with the bow well away from the bridge. We discuss sul tasto further below, but notice in the spectra that playing sul tasto produces a sound that is relatively weak in high harmonics. However, as mentioned in An introduction to violin acoustics , this has the effect of changing the timbre of the instrument as well. Briefly, the gain of the violin body is a strong function of frequency. Consequently, even a modest proportional change in the frequency of one of the higher harmonics of a note will change its loudness, sometimes dramatically. So the spectral envelope of the sound varies strongly during one cycle of vibrato. (For an excellent paper about this, see J. Meyer: \"On the Tonal Effect of String Vibrato\", Acustica, 76 283-291 (1992).) Let's see how important it is. Tricia plays the note A#4 (sul A) first without and then with vibrato. At each of the two times indicated by the vertical dashed lines, we calculate the spectrum of the note. These are shown below. First, notice that the pitch is different - this is clearer for the high harmonics than for the fundamental because, while the proportional change in frequency is the same for all harmonics, its absolute value is greater for high frequencies. Second, notice the differences in the shape of the spectra. At the bottom of the tremolo pitch cycle (blue spectrum), the second, third, fifth and thirteenth harmonics are at least several decibels stronger than those of the note at the top of the tremolo pitch cycle (red spectrum). (Six decibels is four times as much power: see What is a decibel? .) So the violin note con vibrato has varying pitch, and strongly varying spectrum. Human perceptions have evolved to notice things that change in time, so vibrato is noticed. Also, human voices rarely produce steady, unchanging tones. Vibrato makes the sound more interesting or 'alive'. ) This paper compares our sensitivity to pitch and timbre vibrato. Now all of the sounds we have heard above were recorded with a close microphone and in room with very little reverberation. This means that we hear something like the sound that is output by the instrument. Commonly, one hears an instrument from some distance, and in a room that provides reverberation. So one hears the direct sound coming from the instrument added to the sound that is reflected (often multiple times) off walls, floor and ceiling. In the case of a note senza vibrato , this makes relatively little difference. The frequencies of all the reflections are the same, so they all add up to make a relatively simple note. In contrast, when playing con vibrato , the delayed notes may have different frequencies, and that difference changes with time. This gives rise to complex interference effects. In the sound files linked below, reverberation has been added to the sound files linked above. So, the complicated frequency response of the violin, when combined with vibrato, results in a sound is more complicated and 'alive' than a note without vibrato, and this sound is further complicated when reverberation is present, because this adds strong variation in amplitude due to the interference effects. Strings and standing waves (a simple introduction to vibrating strings). Bows and strings (a simple introduction to that interaction). Chladni patterns (experimental results showing the vibration of the plates of violins). The research papers of John McLennan , PhD student in Music Acoustics at UNSW. A study of torsional waves in the bowed string, and how they are strongly coupled to the normal transverse waves during normal playing. Acoustics for violin and guitar makers by Erik Jansson. Almeida, A., Schubert, E. and Wolfe, J. (2021) \" Timbre Vibrato Perception and Description \", Music Perception , 38 , 282-292. And finally, yes, we felt obliged to put on our FAQ some comments about that hoary old question \"what was the Stadivarius secret?\". In the middle of a long, sustained note, each vibration of the violin string and each cycle of the sound it produces is nearly identical to the one that preceded it. The string undergoes Helmholtz motion, which is shown in animation in Bows and strings . A good, steady tone is musically useful. However, much of the interest in violin sounds comes from the transients: the short lived effects at the beginning and end of each note, and the modifications between these. To the violinist, these are achieved by different articulations or bowing styles. Col legno is an unusual articulation. The Italian col legno means 'with the wood' and that is just what the violinist does: s/he plays the string with the wood of the back of the bow, making a rattling sound on the string. In the oscillograms below, notice the loud initial transient as the wood strikes the bow percussively. The magnitude of the sound then decreases rapidly, because the wood does not input energy effectively as it is dragged over the strings (unlike the Helmholtz motion produced by the bow in its normal use). The French collé means 'glued'. The lower part of the bow (which can exert more force) strikes the string rapidly. The sound builds up rapidly at the start of each note, and then slows smoothly (perhaps like two surfaces with fresh glue?) before lifting off. Pizzicato means plucked with the finger. The fleshy ball of the finger is used, rather than the nail. Once the string is released from the finger, there is no effective mechanism for putting more energy into the string (although violinists may try to prolong the sound by adding vibrato with the left hand). Consequently, the sound has a moderately large magnitude initially, but decays rapidly away. The Italian spiccato means 'enunciated'. The bow lands percussively on the string and remains in contact while it is drawn across a little. The attack (the initial transient) is not so rapid as in col legno , because the bow hair is softer than the wood. Further, there is time for the bow to provide some continuous input of energy before it 'bounces' off the string. The Italian sul ponticello means 'on the bridge'. Bowing the string over the bridge, it is virtually impossible to set up stable, regular Helmholtz motion, and rather easy to excite, at least briefly, some harmonic Helmholtz motion (both are described in Bows and strings ). This gives a peculiar and irregular sound, with lots of high harmonics. Sul tasto means 'on the fingerboard': the string is bowed over the fingerboard, near the end. This position produces a sound with weaker high harmonics than normal playing (bow between fingerboard and bridge) and much weaker than for sul ponticello . It is rather similar to flautando , which has a sound somewhat like that of a flute: less strong in high harmonics and with a little broad band sound as well. The spectra above contrast sul ponticello and sul tasto , so it is interesting to compare the sound files, too. In tremolo , the bow remains in contact with the string, but the bowing direction is changed rapidly. The rate of bowing is usually left to the performer so, in a violin or cello section, a tremolo note will have usually have bows moving in random phase. Vibrato is an important part of the playing style and sound of the violin and related instruments, especially in the music of the romantic and most post-romantic periods. The regular rocking backwards and forwards of the finger on the left hand that stops the string changes the length of the string (and also, slightly, the tension). This causes a cyclical variation in pitch. A#4 senza vibrato . A#4 con vibrato . Here is an oscillogram of the second sound (the note con vibrato ). Note the regular changes in the envelope, which varies about six times per second - a typical rate for vibrato and a comfortable rate to rock one's finger. A#4 senza vibrato . A#4 con vibrato . (Both sounds with reverb.) All sound samples were played by Tricia Ho, who worked in the Music Acoustics lab in 2005. [ Basics | Research | Publications | Flutes | Clarinet | Saxophone | Brass | Didjeridu | Guitar | Violin | Voice | Cochlear ] [ People | Contact Us | Home ] As of June 2005, relativity is 100 years old. Our contribution is Einstein Light: relativity in brief... or in detail. It explains the key ideas in a short multimedia presentation, which is supported by links to broader and deeper explanations. © Joe Wolfe / J.Wolfe@unsw.edu.au phone 61-2-9385 4954 (UT + 10, +11 Oct-Mar) Joe's music site",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "publisher_resolution_status": "direct_publisher_url"
+        }
+      ],
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "story_plan_provider": "curated_deterministic_reference_fallback",
+      "target_duration_seconds": 24,
+      "timeline": [],
+      "scenes": [
+        {
+          "id": "bow-articulation-hook",
+          "caption": "WHY BOW STROKES SOUND DIFFERENT",
+          "image_prompt": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Show a few distinct abstract onset shapes near the string to suggest different articulations. Keep the instrument and bow anatomically plausible; no text panels, labels, notation, measurements or watermark. Deep walnut, copper and warm ivory.",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "_original_scene_index": 0,
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "Why do different bow strokes sound distinct? Different bowing gestures create distinct s"
+        },
+        {
+          "id": "bow-articulation-transients",
+          "caption": "THE NOTE'S BEGINNING AND END",
+          "image_prompt": "Vertical 9:16 technical editorial illustration of an original abstract sound envelope with a clear beginning, sustained middle and ending. Use a few restrained copper and ivory traces to show how articulation changes the transient shape, without axes, numbers, measurements, UI or fabricated data.",
+          "visual_mode": "mechanism_illustration",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "_original_scene_index": 1,
+          "graphic_label": "THE DETAIL 1",
+          "graphic_detail": "Short transients appear at the beginning and end of notes."
+        },
+        {
+          "id": "bow-articulation-payoff",
+          "caption": "ARTICULATION SHAPES THE TONE",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. Show a warm, restrained sound envelope flowing from the strings as explanatory artwork, not recorded performance footage. Keep both hands plausible and unobstructed; no text boxes, notation, logos or watermark.",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "_original_scene_index": 2,
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "The sound envelope also changes as each note develops."
+        }
+      ],
+      "publish_metadata": {
+        "title": "What Makes Violin Bow Strokes Sound Different",
+        "description": "University of New South Wales Music Acoustics, Articulation and vibrato on the violin. https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+        "tags": [
+          "melodic contour",
+          "melody",
+          "music theory",
+          "violin",
+          "Violin Prince"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "story_coherence": {
+        "status": "passed",
+        "core_claim": "Violin articulations differ in the transient sounds at note beginnings and endings, and in the sound envelope that describes how each note changes over time.",
+        "topic_terms": [
+          "articulation",
+          "beginning",
+          "change",
+          "describe",
+          "differ",
+          "each",
+          "ending",
+          "envelope",
+          "note",
+          "over",
+          "sound",
+          "time",
+          "transient",
+          "violin"
+        ],
+        "cited_sources": [
+          {
+            "source_id": "SRC_0A887F4621604BD9",
+            "matching_topic_terms": [
+              "articulation",
+              "beginning",
+              "change",
+              "each",
+              "envelope",
+              "note",
+              "over",
+              "sound",
+              "time",
+              "transient",
+              "violin"
+            ],
+            "minimum_overlap": 2
+          }
+        ],
+        "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+      },
+      "source_group": {
+        "group_id": "CURATED_53C742B40A97",
+        "topic_hint": "How violin bow strokes change the beginning and ending of a note",
+        "publisher_families": [
+          "unsw.edu.au"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_0A887F4621604BD9"
+        ],
+        "verified_source_ids": [
+          "SRC_0A887F4621604BD9"
+        ]
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_0A887F4621604BD9",
+            "quote": "Different bowing gestures or articulations",
+            "publisher_domain": "phys.unsw.edu.au"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_0A887F4621604BD9",
+            "quote": "transient sounds at the beginning and end of the notes",
+            "publisher_domain": "phys.unsw.edu.au"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_0A887F4621604BD9",
+            "quote": "the way the sound varies over time",
+            "publisher_domain": "phys.unsw.edu.au"
+          }
+        ],
+        "checked_at": "2026-12-21T21:51:01.551516+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "phys.unsw.edu.au"
+        ],
+        "publisher_families": [
+          "unsw.edu.au"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-21T21:51:01.551455Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_0A887F4621604BD9",
+              "publisher_domain": "phys.unsw.edu.au",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-21",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": false,
+        "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+      },
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-21",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "violin_physics",
+        "visual_modes": [
+          "macro_illustration",
+          "mechanism_illustration",
+          "cover_performance"
+        ],
+        "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained sound-envelope motif, clearly presented as explanatory artwork rather than a claim of an actual recording.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "visual_reference": null,
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "Violin articulations differ in the transient sounds at note beginnings and endings, and in the sound envelope that describes how each note changes over time.",
+          "viewer_question": "Why do different bow strokes sound distinct?",
+          "emotional_arc": [
+            "curiosity",
+            "recognition",
+            "discovery",
+            "musical payoff"
+          ],
+          "key_revelations": [
+            "Different bowing gestures create distinct sounds from the violin.",
+            "Short transients appear at the beginning and end of notes.",
+            "The sound envelope also changes as each note develops."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "What Makes Violin Bow Strokes Sound Different",
+          "visual_metaphor": "Three approved story beats become a single moving signal path, then resolve in an original illustrated Violin Prince performance.",
+          "creative_rationale": "The editorial plan supplies the verified facts and scene concepts; this deterministic direction adds only camera, depth and motion language for the approved beats.",
+          "art_direction": "Premium 2D editorial motion design, warm walnut shadows, restrained copper light, warm ivory highlights and an unchanged approved Violin Prince performance rig.",
+          "palette": {
+            "dominant": "#211A18",
+            "secondary": "#B86F45",
+            "accent": "#E7D6B5",
+            "harmony": "temperature_contrast",
+            "reasoning": "Near-black walnut provides a quiet stage, copper marks the moving musical idea, and warm ivory keeps essential details legible.",
+            "contrast_strategy": "Reserve copper for moving focal elements; keep typography in warm ivory over dark negative space without cards or backing panels."
+          },
+          "lighting_plan": "Low-key walnut stage lighting, warm focal illumination and restrained atmospheric depth.",
+          "composition_language": "One focal subject, varied scale, layered parallax and generous negative space."
+        },
+        "storyboard": {
+          "duration_seconds": 24.0,
+          "shots": [
+            {
+              "id": "fallback-shot-01",
+              "start_seconds": 0.0,
+              "end_seconds": 4.0,
+              "purpose": "hook",
+              "visual_subject": "Violin stopping finger rocking along the fingerboard",
+              "setting": "A close technical violin-neck study with restrained studio lighting.",
+              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Show a few distinct abstract onset shapes near the string to suggest different articulations. Keep the instrument and bow anatomically plausible; no text panels, labels, notation, measurements or watermark. Deep walnut, copper and warm ivory. Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "audience-level three-quarter view",
+                "movement": "dolly_in",
+                "focus": "The opening question in one moving musical line"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "opening-line",
+                    "kind": "light_streak",
+                    "x": 0.18,
+                    "y": 0.54,
+                    "size": 34.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "opening-pulse",
+                    "kind": "orb",
+                    "x": 0.52,
+                    "y": 0.5,
+                    "size": 42.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "violin-prince-prop",
+                    "kind": "violin",
+                    "x": 0.78,
+                    "y": 0.57,
+                    "size": 72,
+                    "color": "#E7D6B5",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "Why do different bow strokes sound distinct?",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "vibrato-fingerboard"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals"
+              ],
+              "required_vector_mode": "vibrato_fingerboard"
+            },
+            {
+              "id": "fallback-shot-02",
+              "start_seconds": 4.0,
+              "end_seconds": 8.0,
+              "purpose": "context",
+              "visual_subject": "Violin stopping finger rocking along the fingerboard",
+              "setting": "A close technical violin-neck study with restrained studio lighting.",
+              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Show a few distinct abstract onset shapes near the string to suggest different articulations. Keep the instrument and bow anatomically plausible; no text panels, labels, notation, measurements or watermark. Deep walnut, copper and warm ivory. Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "macro",
+                "angle": "precise close technical view",
+                "movement": "truck_left",
+                "focus": "WHY BOW STROKES SOUND DIFFERENT — a close visual reading"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "macro-ring",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.44,
+                    "size": 56.0,
+                    "color": "#B86F45",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.3
+                  },
+                  {
+                    "id": "macro-spark",
+                    "kind": "spark",
+                    "x": 0.73,
+                    "y": 0.32,
+                    "size": 18.0,
+                    "color": "#E7D6B5",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 1.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Different bowing gestures create distinct sounds from the violin.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "vibrato-fingerboard"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals"
+              ],
+              "required_vector_mode": "vibrato_fingerboard"
+            },
+            {
+              "id": "fallback-shot-03",
+              "start_seconds": 8.0,
+              "end_seconds": 12.0,
+              "purpose": "reveal",
+              "visual_subject": "Two vibrato phases changing pitch and harmonic balance",
+              "setting": "A precise spectrum-study environment without numerical interface elements.",
+              "visual_description": "Vertical 9:16 technical editorial illustration of an original abstract sound envelope with a clear beginning, sustained middle and ending. Use a few restrained copper and ivory traces to show how articulation changes the transient shape, without axes, numbers, measurements, UI or fabricated data. Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "precise close technical view",
+                "movement": "orbit",
+                "focus": "THE NOTE'S BEGINNING AND END — the central mechanism"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "mechanism-path",
+                    "kind": "comet",
+                    "x": 0.18,
+                    "y": 0.54,
+                    "size": 30.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.7
+                  },
+                  {
+                    "id": "mechanism-node",
+                    "kind": "orb",
+                    "x": 0.68,
+                    "y": 0.48,
+                    "size": 24.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "Different bowing gestures create distinct sounds from the violin.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "vibrato-spectrum"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals",
+                "audio-production"
+              ],
+              "required_vector_mode": "vibrato_spectrum"
+            },
+            {
+              "id": "fallback-shot-04",
+              "start_seconds": 12.0,
+              "end_seconds": 16.0,
+              "purpose": "explanation",
+              "visual_subject": "Two vibrato phases changing pitch and harmonic balance",
+              "setting": "A precise spectrum-study environment without numerical interface elements.",
+              "visual_description": "Vertical 9:16 technical editorial illustration of an original abstract sound envelope with a clear beginning, sustained middle and ending. Use a few restrained copper and ivory traces to show how articulation changes the transient shape, without axes, numbers, measurements, UI or fabricated data. Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "overhead",
+                "angle": "overhead editorial view",
+                "movement": "pan",
+                "focus": "THE NOTE'S BEGINNING AND END — the wider relationship"
+              },
+              "animation": {
+                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "wide-orbit",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 72.0,
+                    "color": "#B86F45",
+                    "motion": "orbit",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "wide-particle",
+                    "kind": "particle",
+                    "x": 0.82,
+                    "y": 0.26,
+                    "size": 12.0,
+                    "color": "#E7D6B5",
+                    "motion": "drift",
+                    "depth_plane": "background",
+                    "period_seconds": 3.2
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "light_transition",
+              "narration_cue": "Short transients appear at the beginning and end of notes.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "vibrato-spectrum"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals",
+                "audio-production"
+              ],
+              "required_vector_mode": "vibrato_spectrum"
+            },
+            {
+              "id": "fallback-shot-05",
+              "start_seconds": 16.0,
+              "end_seconds": 20.0,
+              "purpose": "payoff",
+              "visual_subject": "A complete violin and bow as the musical payoff",
+              "setting": "A warm concert-stage illustration centered on a complete violin and bow.",
+              "visual_description": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. Show a warm, restrained sound envelope flowing from the strings as explanatory artwork, not recorded performance footage. Keep both hands plausible and unobstructed; no text boxes, notation, logos or watermark. Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "audience-level three-quarter view",
+                "movement": "tracking",
+                "focus": "ARTICULATION SHAPES THE TONE — an illustrated violin payoff"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "payoff-glow",
+                    "kind": "orb",
+                    "x": 0.52,
+                    "y": 0.46,
+                    "size": 52.0,
+                    "color": "#E7D6B5",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.9
+                  },
+                  {
+                    "id": "payoff-trail",
+                    "kind": "light_streak",
+                    "x": 0.2,
+                    "y": 0.66,
+                    "size": 28.0,
+                    "color": "#B86F45",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 2.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "The sound envelope also changes as each note develops.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "violin-performance"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals"
+              ],
+              "required_vector_mode": "cover_performance"
+            },
+            {
+              "id": "fallback-shot-06",
+              "start_seconds": 20.0,
+              "end_seconds": 24.0,
+              "purpose": "ending",
+              "visual_subject": "A complete violin and bow as the musical payoff",
+              "setting": "A warm concert-stage illustration centered on a complete violin and bow.",
+              "visual_description": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. Show a warm, restrained sound envelope flowing from the strings as explanatory artwork, not recorded performance footage. Keep both hands plausible and unobstructed; no text boxes, notation, logos or watermark. Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "audience-level three-quarter view",
+                "movement": "dolly_out",
+                "focus": "The complete idea resolves into one final musical image"
+              },
+              "animation": {
+                "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
+                "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
+                "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
+                "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
+                "motion_rationale": "The movement directs attention to the approved story beat without adding new factual claims."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "ending-ring",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "size": 66.0,
+                    "color": "#B86F45",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "ending-spark",
+                    "kind": "spark",
+                    "x": 0.78,
+                    "y": 0.3,
+                    "size": 16.0,
+                    "color": "#E7D6B5",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 1.5
+                  },
+                  {
+                    "id": "violin-prince-prop",
+                    "kind": "violin",
+                    "x": 0.78,
+                    "y": 0.57,
+                    "size": 72,
+                    "color": "#E7D6B5",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.12
+                }
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The sound envelope also changes as each note develops.",
+              "music_cue": "Editorial synchronization target: align the approved narration beat and scene reveal; no unmeasured beat time is claimed.",
+              "sound_effects": [],
+              "strict_visual_requirements": true,
+              "required_visual_concepts": [
+                "violin-performance"
+              ],
+              "preferred_visual_libraries": [
+                "musical-instruments",
+                "technical-visuals"
+              ],
+              "required_vector_mode": "cover_performance"
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Six purposeful beats: hook, two explanatory angles, a reveal, the violin payoff and a final resolution.",
+          "transition_language": "Use restrained match cuts, one motivated whip pan and short dissolves only where the visual path continues.",
+          "typography": "Short, readable on-video typography placed directly over negative space; no cards, panels or text boxes.",
+          "sound_design": "Keep the approved narration clear; keep any original or cleared violin illustration bed secondary.",
+          "music_mood": "Curious and warm, gradually opening into a musical payoff.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 6.72,
+              "event": "Reveal the second approved scene beat.",
+              "reason": "Editorial target aligned to the narration; not a measured beat claim."
+            },
+            {
+              "time_seconds": 17.28,
+              "event": "Resolve the illustrated violin payoff.",
+              "reason": "Editorial target aligned to the final narration phrase; not a measured beat claim."
+            }
+          ],
+          "final_payoff": "Resolve the verified core claim into the final approved cover-performance beat, then let the full-body Violin Prince silhouette hold the final frame."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "deterministic_procedural_fallback",
+          "model_selection": "local_storyboard_template_v1",
+          "fallback_reason": "All FreeLLMAPI Director model candidates failed safely: kilo-auto/free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys.; upstage/solar-mini-4-5-free: HTTP 400 All routed providers rejected the request as invalid. Attempt trail: kilo/upstage/solar-mini-4-5-free key1: provider_bad_request. Last error: Kilo Gateway API error 422: Unprocessa; prime-intellect/intellect-4:free: HTTP 429 1 key is paused by provider free limits and comes back in about 1 minute. Add keys from more providers in Keys. This request pinned model 'prime-intellect/intellect-4:free'; use \"a; recursive/flint-v1.1:free: HTTP 429 1 key is paused by provid",
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "none",
+          "cost_policy": "no_inference_request"
+        },
+        "production_binding": {
+          "production_date": "2026-12-22",
+          "slot_id": "music-secrets",
+          "title": "What Makes Violin Bow Strokes Sound Different",
+          "topic": "How violin bow strokes change the beginning and ending of a note",
+          "narration_script": "Why do different bow strokes sound distinct? Different bowing gestures create distinct sounds from the violin. Short transients appear at the beginning and end of notes. The sound envelope also changes as each note develops."
+        }
+      }
     },
     {
       "production_date": "2026-12-22",
