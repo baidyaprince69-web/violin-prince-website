@@ -165,48 +165,63 @@ def _download_private_transfer_file(
 
 
 def _request_private_transfer_cleanup(
-    session: requests.Session, token: str, request_id: str
+    session: requests.Session, token: str, request_id: str, timeout_seconds: int = 300
 ) -> dict:
-    """Delete and verify only this request's temporary private narration branch."""
+    """Ask the private repository's own Actions token to delete and verify this branch."""
     request_id = str(request_id or "")
     if not re.fullmatch(r"[0-9]{1,20}", request_id):
         raise PrivateVoiceBridgeError("A numeric request ID is required for private transfer cleanup.")
 
     branch = "private-qwen3-transfer-" + request_id
-    delete_url = f"{API_ROOT}/repos/{PRIVATE_REPO}/git/refs/heads/{branch}"
-    try:
-        response = session.request(
-            "DELETE", delete_url, headers=_headers(token), timeout=(20, 60)
-        )
-    except requests.RequestException as exc:
-        raise PrivateVoiceBridgeError("Could not reach the private transfer cleanup endpoint.") from exc
-
-    if response.status_code not in (204, 404, 422):
-        if response.status_code in (401, 403):
-            raise PrivateVoiceBridgeError(
-                "Private transfer cleanup needs Contents: write access to the private repository."
-            )
-        raise PrivateVoiceBridgeError(
-            f"Private transfer branch deletion returned HTTP {response.status_code}."
-        )
-
     verify_url = f"{API_ROOT}/repos/{PRIVATE_REPO}/branches/{branch}"
-    try:
-        verification = session.get(
-            verify_url, headers=_headers(token), timeout=(20, 60)
-        )
-    except requests.RequestException as exc:
-        raise PrivateVoiceBridgeError("Could not verify private transfer branch deletion.") from exc
 
-    if verification.status_code == 404:
-        print("Temporary private narration branch deletion was verified.")
+    def branch_status() -> int:
+        try:
+            response = session.get(
+                verify_url, headers=_headers(token), timeout=(20, 60)
+            )
+        except requests.RequestException as exc:
+            raise PrivateVoiceBridgeError(
+                "Could not verify the private narration transfer branch status."
+            ) from exc
+        if response.status_code not in (200, 404):
+            if response.status_code in (401, 403):
+                raise PrivateVoiceBridgeError(
+                    "Private transfer verification requires Contents: read access to the private repository."
+                )
+            raise PrivateVoiceBridgeError(
+                f"Private transfer branch verification returned HTTP {response.status_code}."
+            )
+        return response.status_code
+
+    if branch_status() == 404:
+        print("Temporary private narration branch was already absent.")
         return {"branch": branch, "deleted": True}
-    if not verification.ok:
-        raise PrivateVoiceBridgeError(
-            f"Private transfer cleanup verification returned HTTP {verification.status_code}."
+
+    dispatch_url = (
+        f"{API_ROOT}/repos/{PRIVATE_REPO}/actions/workflows/"
+        "private-qwen3-cleanup.yml/dispatches"
+    )
+    try:
+        _json_request(
+            session, "POST", dispatch_url, token,
+            json={"ref": "main", "inputs": {"request_id": request_id}},
         )
+    except PrivateVoiceBridgeError as exc:
+        raise PrivateVoiceBridgeError(
+            "Could not dispatch the private repository cleanup workflow; "
+            "PRIVATE_VOICE_REPO_TOKEN needs Actions: read/write access."
+        ) from exc
+
+    deadline = time.monotonic() + max(1, int(timeout_seconds))
+    while time.monotonic() < deadline:
+        if branch_status() == 404:
+            print("Temporary private narration branch deletion was verified.")
+            return {"branch": branch, "deleted": True}
+        time.sleep(5)
+
     raise PrivateVoiceBridgeError(
-        "The temporary private narration branch still exists after the deletion request."
+        "The private cleanup workflow did not remove this request's transfer branch before the timeout."
     )
 
 

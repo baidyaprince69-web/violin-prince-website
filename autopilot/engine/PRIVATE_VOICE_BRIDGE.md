@@ -8,7 +8,7 @@ This bridge keeps the enrolled reference voice private while allowing the public
 2. The private runner checks `private/voice-approval.json`, decrypts the voice package only in its temporary workspace, and generates audio with `Qwen/Qwen3-TTS-12Hz-0.6B-Base`.
 3. The private runner uses `faster-whisper==1.2.1` with `word_timestamps=True` to estimate word boundaries using cross-attention and dynamic time warping. It independently checks that the recognized word sequence exactly matches the requested script. Missing, extra, reordered, or low-coverage word timings fail the job.
 4. The private runner creates a one-request orphan branch in the private repository containing only `narration.wav` and `narration.json`. It never uploads the reference WAV, decrypted transcript, or model cache, and it does not use Actions artifact storage.
-5. The public bridge downloads those two files from that private branch into its ephemeral runner workspace, verifies checksums, script hash, exact word sequence, timing order, audio format, the 20.0–24.0-second raw-duration target, and sentence coverage, then deletes only that request's temporary branch directly through the private repository API and verifies that the branch is absent. The narration WAV is written only to the render workspace; it is not placed in a public artifact or release.
+5. The public bridge downloads those two files from that private branch into its ephemeral runner workspace, verifies checksums, script hash, exact word sequence, timing order, audio format, the 20.0–24.0-second raw-duration target, and sentence coverage, then dispatches the private repository's cleanup workflow, which uses its own scoped GITHUB_TOKEN to delete only that request's temporary branch; the public bridge verifies that exact branch is absent. The narration WAV is written only to the render workspace; it is not placed in a public artifact or release.
 
 Qwen3's `generate_voice_clone` interface returns generated waveforms and a sample rate, not per-word timing cues. The timing step therefore uses a separate speech-recognition pass. This is transcript-checked word timing, not a phoneme-level forced alignment.
 
@@ -20,7 +20,7 @@ References:
 
 Create a fine-grained personal access token with access to **only** `baidyaprince69-web/violin-prince-private-voice`. Grant:
 - **Actions:** Read and write (to dispatch the private workflow and inspect its run).
-- **Contents:** Read and write (to download the two approved transfer files and delete the exact temporary transfer branch after validation).
+- **Contents:** Read-only (to download the two approved transfer files and verify that the exact temporary transfer branch has been removed by the private cleanup workflow).
 
 Add it to the public `baidyaprince69-web/violin-prince-website` repository as an Actions secret named:
 
