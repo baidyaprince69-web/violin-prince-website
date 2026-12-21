@@ -5179,13 +5179,121 @@ def compose_narration(
         final_script = " ".join(final_sentences).strip()
         final_issue = narration_validation_error(final_script)
         if final_issue:
+            observed_counts = [narration_word_count(value) for value in final_sentences]
+            target_counts = [7, 9, 10, 9]
+            count_diagnostics = [
+                f"Sentence {index}: currently {observed}; target {target}; "
+                f"{'add' if target > observed else 'remove' if target < observed else 'no change'} "
+                f"{abs(target - observed)} word(s)."
+                for index, (observed, target) in enumerate(
+                    zip(observed_counts, target_counts), start=1
+                )
+            ]
             debug_record.update({
-                "status": "failed",
-                "final_script": final_script,
-                "final_validation_issue": final_issue,
+                "final_count_retry_attempted": True,
+                "format_retry_sentence_word_counts": observed_counts,
+                "final_count_retry_targets": target_counts,
             })
-            debug_path.write_text(json.dumps(debug_record, ensure_ascii=False, indent=2), encoding="utf-8")
-            raise PipelineError("Narration exact-count retry did not pass validation: " + final_issue)
+            debug_path.write_text(
+                json.dumps(debug_record, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            count_retry_payload = {
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are making one final, minimal word-count correction to an already "
+                            "fact-checked four-sentence music narration. Preserve its factual meaning, "
+                            "chronology, subject, and all supported claims. Do not introduce a new fact, "
+                            "measurement, date, name, example, comparison, or interpretation. Make the "
+                            "smallest natural edits needed to meet exactly 7, 9, 10 and 9 spoken words "
+                            "in sentences one through four (35 words total). Count spoken words using "
+                            "the same Unicode word-token rule as the voice validator. Apostrophes and "
+                            "ASCII hyphens stay inside a token. Return JSON only with narration_sentences "
+                            "as an array of exactly four complete spoken sentences. Count each sentence "
+                            "again before responding."
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": (
+                            "Current verified narration:\n" + final_script
+                            + "\nCurrent validation issue: " + final_issue
+                            + "\nSentence word counts and required correction:\n"
+                            + "\n".join(count_diagnostics)
+                            + "\nRequired sentence counts: [7, 9, 10, 9]."
+                            + "\nVerified publisher evidence (do not go beyond it): "
+                            + json.dumps(repair_evidence, ensure_ascii=False)
+                        ),
+                    },
+                ],
+                "chat_template_kwargs": {"enable_thinking": False, "clear_thinking": True},
+                "max_completion_tokens": 500,
+                "temperature": 0.05,
+            }
+            try:
+                count_retry_response = ai("text-generation", count_retry_payload)
+                count_retry_corrected = parse_planner_result(count_retry_response)
+            except Exception as exc:
+                debug_record.update({
+                    "status": "failed",
+                    "final_count_retry_error": str(exc)[:700],
+                })
+                debug_path.write_text(
+                    json.dumps(debug_record, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                raise PipelineError(
+                    "Narration final word-count correction failed: " + str(exc)[:500]
+                ) from exc
+
+            count_retry_sentences = count_retry_corrected.get("narration_sentences")
+            if isinstance(count_retry_sentences, list):
+                count_retry_sentences = [
+                    re.sub(r"\s+", " ", str(value or "")).strip()
+                    for value in count_retry_sentences
+                ]
+            else:
+                count_retry_sentences = narration_sentences(
+                    count_retry_corrected.get("narration_script") or ""
+                )
+            if len(count_retry_sentences) != 4 or any(not value for value in count_retry_sentences):
+                count_retry_error = (
+                    "The final word-count correction did not return four non-empty sentences."
+                )
+                debug_record.update({
+                    "status": "failed",
+                    "final_count_retry_error": count_retry_error,
+                })
+                debug_path.write_text(
+                    json.dumps(debug_record, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                raise PipelineError(count_retry_error)
+
+            final_sentences = count_retry_sentences
+            final_script = " ".join(final_sentences).strip()
+            final_issue = narration_validation_error(final_script)
+            if final_issue:
+                final_counts = [
+                    narration_word_count(value) for value in final_sentences
+                ]
+                debug_record.update({
+                    "status": "failed",
+                    "final_script": final_script,
+                    "final_validation_issue": final_issue,
+                    "final_count_retry_sentence_word_counts": final_counts,
+                })
+                debug_path.write_text(
+                    json.dumps(debug_record, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                raise PipelineError(
+                    "Narration final word-count correction did not pass validation: "
+                    + final_issue + "; sentence counts=" + json.dumps(final_counts)
+                )
 
     plan["narration_sentences"] = final_sentences
     plan["narration_script"] = final_script
@@ -5199,7 +5307,7 @@ def compose_narration(
     log(
         "Narration passed the bounded correction and exact voice-contract check ("
         + str(narration_word_count(final_script))
-        + " words; maximum two model corrections)."
+        + " words; up to three model correction passes)."
     )
     return final_script
 
