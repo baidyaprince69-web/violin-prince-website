@@ -5219,12 +5219,12 @@ def compose_narration(
                     {
                         "role": "user",
                         "content": (
-                            "Current verified narration:\\n" + final_script
-                            + "\\nCurrent validation issue: " + final_issue
-                            + "\\nSentence word counts and required correction:\\n"
-                            + "\\n".join(count_diagnostics)
-                            + "\\nRequired sentence counts: [7, 9, 10, 9]."
-                            + "\\nVerified publisher evidence (do not go beyond it): "
+                            "Current verified narration:\n" + final_script
+                            + "\nCurrent validation issue: " + final_issue
+                            + "\nSentence word counts and required correction:\n"
+                            + "\n".join(count_diagnostics)
+                            + "\nRequired sentence counts: [7, 9, 10, 9]."
+                            + "\nVerified publisher evidence (do not go beyond it): "
                             + json.dumps(repair_evidence, ensure_ascii=False)
                         ),
                     },
@@ -5252,7 +5252,7 @@ def compose_narration(
             count_retry_sentences = count_retry_corrected.get("narration_sentences")
             if isinstance(count_retry_sentences, list):
                 count_retry_sentences = [
-                    re.sub(r"\\s+", " ", str(value or "")).strip()
+                    re.sub(r"\s+", " ", str(value or "")).strip()
                     for value in count_retry_sentences
                 ]
             else:
