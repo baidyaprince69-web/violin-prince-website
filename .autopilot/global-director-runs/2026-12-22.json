@@ -80,22 +80,25 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 38,
   "excluded_recent_topic_count": 38,
-  "progress_updated_at": "2026-12-21T21:55:05.888868+00:00",
+  "progress_updated_at": "2026-12-21T22:01:42.202106+00:00",
   "research_item_count": 55,
-  "eligible_research_item_count": 56,
+  "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 9,
+  "verified_story_group_count": 10,
   "selected_story_group_ids": [
-    "CURATED_53C742B40A97"
+    "CURATED_53C742B40A97",
+    "CURATED_E4CB3945F9EE"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "melody-stories"
   ],
   "blocked_slots": [
     "production-tech"
@@ -436,6 +439,12 @@
       "url": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
       "publisher_domain": "phys.unsw.edu.au",
       "published_at": ""
+    },
+    {
+      "title": "Counterpoint in Music with Beth Denisch",
+      "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+      "publisher_domain": "online.berklee.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -761,6 +770,25 @@
           "published_at": null
         }
       ]
+    },
+    {
+      "group_id": "CURATED_E4CB3945F9EE",
+      "topic_hint": "How monophonic, homophonic, and polyphonic textures differ",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_9D28ADE913027C58"
+      ],
+      "publisher_families": [
+        "berklee.edu"
+      ],
+      "sources": [
+        {
+          "title": "Counterpoint in Music with Beth Denisch",
+          "url": "https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
+          "publisher_domain": "online.berklee.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -782,9 +810,23 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "Three Ways Music Can Be Layered",
+      "source_group_id": "CURATED_E4CB3945F9EE",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "2f5e5d1ab046e0c972891666d6faf4739da10bf31413591640da28a2075c626a"
+  "batch_sha256": "ab3675bfb4159c0616662e25e3b54cdd54c5869b3f9a6b4033fea58d8d436713"
 }
