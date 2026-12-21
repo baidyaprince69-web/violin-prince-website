@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "rehearsal-2026-12-20-music-secrets-contract-refresh-003",
+  "request_id": "rehearsal-2026-12-20-music-secrets-direct-cleanup-004",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-20",
   "slot_id": "music-secrets",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "Re-run the exact approved Music Secrets slot after merging the deterministic legacy-plan visual-contract refresh. The renderer must rebuild the pre-contract stored fallback locally from the approved three story scenes, attach all six strict plate concept/mode contracts, render with the scheduled production renderer, and retain MP4 plus provenance even if QA blocks. Publishing and all video-platform uploads remain disabled."
+  "reason": "Repeat the approved 2026-12-20 Music Secrets non-publishing rehearsal after merge of the direct private transfer-branch cleanup fix. Verify the private Qwen3 narration transfer is consumed and its exact branch is deleted; preserve MP4 and QA evidence for independent inspection. Do not upload or publish."
 }
