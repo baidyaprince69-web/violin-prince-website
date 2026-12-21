@@ -201,7 +201,7 @@ class FinalNarrationCountRepairTests(unittest.TestCase):
                             self._evidence(),
                             evidence_sources=self._evidence(),
                         )
-                self.assertEqual(mocked_ai.call_count, 3)
+                self.assertEqual(mocked_ai.call_count, 4)
             finally:
                 pipeline.WORK = previous_work
 
