@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 42,
-  "progress_updated_at": "2026-12-21T23:54:52.668568+00:00",
+  "progress_updated_at": "2026-12-21T23:54:54.416232+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 55,
   "evergreen_ai_story_count": 0,
@@ -23,13 +23,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -633,9 +635,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: FreeLLMAPI text planning failed: All FreeLLMAPI text-planning model candidates failed safely: kilo-auto/free: FreeLLMAPI request time budget expired.; upstage/solar-mini-4-5-free: HTTP 400 All routed providers rejected the request as invalid. Attempt trail: kilo/upstage/solar-mini-4-5-free key1: provider_bad_request. Last error: Kilo Gateway API error 422: Unprocessa; prime-intellect/intellect-4:free: HTTP 429 2 keys. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ebb9838cc68f1217ba5b510057a07e5169238c1e631b5bbf4628d45561b5bbfd"
+  "batch_sha256": "26021cedb5668943d63d97c77dfc5d12e823c77171a90c5a9847e94d40c3fd22"
 }
