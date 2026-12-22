@@ -137,10 +137,12 @@ jobs:
         env:
           SLOT_BATCH_PATH: ${{ steps.batch.outputs.batch_path }}
           PRODUCTION_DATE: ${{ steps.batch.outputs.production_date }}
+          SLOT_ID: ${{ steps.batch.outputs.slot_id }}
         run: |
           python autopilot/engine/daily_readiness.py \
             --batch "$SLOT_BATCH_PATH" \
-            --today "$PRODUCTION_DATE"
+            --today "$PRODUCTION_DATE" \
+            --slot-id "$SLOT_ID"
 
       - name: Report that no public-ready story is available
         if: steps.batch.outputs.slot_status != 'ready'

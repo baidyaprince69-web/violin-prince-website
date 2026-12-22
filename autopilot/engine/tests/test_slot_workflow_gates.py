@@ -54,6 +54,8 @@ class BlockedSlotWorkflowTests(unittest.TestCase):
         self.assertIn("group: violin-prince-public-youtube-queue", content)
         self.assertIn("select_public_queue.py", content)
         self.assertIn("daily_readiness.py", content)
+        self.assertIn('SLOT_ID: ${{ steps.batch.outputs.slot_id }}', content)
+        self.assertIn('--slot-id "$SLOT_ID"', content)
         self.assertIn("run_daily_plan.py", content)
         self.assertIn("upload_public_short_uploadpost.py", content)
         self.assertIn('YOUTUBE_PRIVACY_STATUS: "public"', content)
