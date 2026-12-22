@@ -833,10 +833,10 @@
       "narration_sentences": [
         "What does MIDI tell you beyond the notes?",
         "It carries control-change messages for subtle musical expression.",
-        "Pitch-bend messages change pitch without replacing note events.",
+        "Pitch bend, aftertouch, and control-change are MIDI messages.",
         "MIDI data travels from component to component in a MIDI system."
       ],
-      "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch-bend messages change pitch without replacing note events. MIDI data travels from component to component in a MIDI system.",
+      "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch bend, aftertouch, and control-change are MIDI messages. MIDI data travels from component to component in a MIDI system.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -847,7 +847,7 @@
         {
           "sentence_number": 3,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "messages about Pitch bend",
+          "quote": "messages about how pressure was applied to a key after it was played (called Aftertouch), messages about Pitch bend and more than a hundred other messages called Control change messages",
           "publisher_domain": "pages.uoregon.edu"
         },
         {
@@ -1621,7 +1621,7 @@
           "slot_id": "production-tech",
           "title": "MIDI Has More Than Note Commands",
           "topic": "How MIDI control-change messages shape expressive performance details",
-          "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch-bend messages change pitch without replacing note events. MIDI data travels from component to component in a MIDI system."
+          "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch bend, aftertouch, and control-change are MIDI messages. MIDI data travels from component to component in a MIDI system."
         }
       }
     },
