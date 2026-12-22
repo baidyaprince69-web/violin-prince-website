@@ -2,8 +2,6 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "daily-batch-2026-12-22-retry7-production-tech-exact-quotes",
-  "production_date": "2026-12-22",
-  "attempt": 7,
-  "retry_reason": "Recover only the blocked Production Tech slot in the existing 2026-12-22 batch after PR #297. Preserve the already-ready Music Secrets and Melody Stories plans from attempt 6 unchanged. Retry the University of Oregon Section 37: MIDI Data direct authoritative article using the repaired contiguous exact quotations: sentence 2 quote must match the verified publisher body; sentence 3 must use the contiguous phrase 'messages about Pitch bend and more than' without crossing HTML anchors; sentence 4 must use 'These bits are grouped into eight-bit words'. Keep the source page directly fetched, readable, verified and approved; keep the existing 35-word four-sentence narration contract [7,9,10,9], 5–8 word hook, and 25-word total evidence quote cap. Do not relax source or exact-substring checks and do not substitute an unrelated article. Real Performance stays blocked without the actual creator-recorded private PCM WAV; MIDI or sampled audio cannot be presented as a creator recording. Preparation only: no rendering, uploading, or publishing."
+  "request_id": "dec23-sul-ponticello-recovery-2026-12-23-a1",
+  "production_date": "2026-12-23"
 }
