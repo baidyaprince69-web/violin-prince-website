@@ -296,7 +296,7 @@ jobs:
             exit 1
           fi
 
-      - name: Check out the exact event commit selected during readiness
+      - name: Check out the daily Global Director batch at the exact event commit selected during readiness
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
