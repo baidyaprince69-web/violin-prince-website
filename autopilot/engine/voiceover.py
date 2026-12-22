@@ -202,10 +202,9 @@ def require_approved_own_voice(approval_file: str | Path | None = None) -> None:
 
 
 ASR_DOMAIN_HINTS = (
-    "violin", "bow", "bowed", "plucked", "harmonics",
-    "articulations", "transient", "envelopes",
-    "MIDI", "velocity", "control-change", "pitch-bend",
-    "counterpoint", "melodic", "polyphonic", "monophony",
+    "violin", "bow", "bowing", "bowed", "plucked", "harmonics",
+    "transient", "envelopes", "MIDI", "velocity",
+    "control-change", "pitch-bend", "polyphonic", "monophonic",
     "homophonic", "melodies", "textures", "melody", "pitch", "note",
 )
 
