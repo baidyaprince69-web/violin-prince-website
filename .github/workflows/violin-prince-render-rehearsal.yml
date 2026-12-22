@@ -30,7 +30,7 @@ jobs:
       - name: Check out the prepared batch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -169,7 +169,7 @@ jobs:
       - name: Check out the exact main-branch batch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
