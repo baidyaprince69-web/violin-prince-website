@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 47,
   "excluded_recent_topic_count": 47,
-  "progress_updated_at": "2026-12-22T22:31:46.373026+00:00",
+  "progress_updated_at": "2026-12-22T22:31:48.003913+00:00",
   "research_item_count": 56,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -23,13 +23,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -542,9 +544,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "Current-news planning failed: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. Lyria 4's structure-first AI music workflow: Story quality gate blocked: planner returned a story_type outside the scheduled category.. Evergreen fallback failed: No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "6016ba97142d83662ae12ea831b5e3dd2d1668ef7df80ee324ce4f4a0ca4f576"
+  "batch_sha256": "7261f065fdb17a1064e53cd32724fd252a88d882aa6794aa77c2e96cfc553193"
 }
