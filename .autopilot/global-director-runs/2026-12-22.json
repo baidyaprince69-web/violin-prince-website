@@ -773,7 +773,7 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "55ab72378c5cdedf5e35735592b9ec939321a934c5d2045992ab0c984b40074d",
+  "batch_sha256": "6a4e85b1351c56540d2fcd1a9c529519b09dd10f39efff336c3caf980e10750b",
   "completed_at": "2026-12-22T07:00:52.477535+00:00",
   "checkpoint_commit_errors": [],
   "post_generation_script_calibration": {
@@ -784,5 +784,11 @@
     ],
     "reason": "Align each Master Director production_binding narration script with the approved daily batch. Production Tech narration was further revised to match verified MIDI source evidence."
   },
-  "batch_fingerprint_corrected_at": "2026-12-22T13:35:00Z"
+  "batch_fingerprint_corrected_at": "2026-12-22",
+  "pre_release_storyboard_correction": {
+    "updated_slots": [
+      "music-secrets"
+    ],
+    "reason": "Replaced stale vibrato/fingerboard storyboard bindings with the catalogue's approved violin-and-bow performance plate and schematic waveform plate for attack, sustain and release."
+  }
 }
