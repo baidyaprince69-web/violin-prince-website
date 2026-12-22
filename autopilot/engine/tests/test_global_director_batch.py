@@ -177,7 +177,8 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     "MIDI data is a stream of digital data that carries information about a musical performance. "
                     "There are Note On and Note Off messages, messages about pressure applied after a key is played "
                     "(called Aftertouch), messages about Pitch bend and more than a hundred other messages called "
-                    "Control change messages that permit the subtle shaping of music."
+                    "Control change messages that permit the subtle shaping of music. "
+                    "These bits are grouped into eight-bit words, each of which we call a byte."
                 ),
             },
             {
