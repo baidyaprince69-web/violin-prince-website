@@ -773,7 +773,15 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "83a447fe0c5ef6c9a26c8200299d410126061d4df0ce533b781dc3719d0095a3",
+  "batch_sha256": "054e3a7ed21d60acfcd45f4c3ffdd6d1394e891d1d63ec95c1cebca9eb5bdee1",
   "completed_at": "2026-12-22T07:00:52.477535+00:00",
-  "checkpoint_commit_errors": []
+  "checkpoint_commit_errors": [],
+  "post_generation_script_calibration": {
+    "updated_slots": [
+      "music-secrets",
+      "production-tech",
+      "melody-stories"
+    ],
+    "reason": "Preserve the exact 35-word four-sentence script contract while improving spoken syllable density and ASR terminology."
+  }
 }
