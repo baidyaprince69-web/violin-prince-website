@@ -773,7 +773,7 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "dbe506ecfe2c562f6df4a881cb4bebc6d5f41432b9b77681679c3127e3f1dae4",
+  "batch_sha256": "3450dba196524f96b1b01f54f2f7aa7b7bee929a493487397c47f263c29cacab",
   "completed_at": "2026-12-22T07:00:52.477535+00:00",
   "checkpoint_commit_errors": [],
   "post_generation_script_calibration": {
@@ -783,5 +783,6 @@
       "melody-stories"
     ],
     "reason": "Align each Master Director production_binding narration script with the approved daily batch. Production Tech narration was further revised to match verified MIDI source evidence."
-  }
+  },
+  "batch_fingerprint_corrected_at": "2026-12-22T13:35:00Z"
 }
