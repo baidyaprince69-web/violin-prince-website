@@ -296,10 +296,44 @@ jobs:
             exit 1
           fi
 
-      - name: Check out the latest main branch, including the daily Global Director batch
+      - name: Check out the exact event commit selected during readiness
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
+
+      - name: Verify pinned production commit and selected batch snapshot
+        if: env.SLOT_BATCH_MODE == 'true'
+        env:
+          EXPECTED_EVENT_SHA: ${{ github.sha }}
+          EXPECTED_BATCH_SHA256: ${{ needs.daily_readiness.outputs.batch_sha256 }}
+          SLOT_BATCH_PATH: ${{ needs.daily_readiness.outputs.batch_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_event_sha="$(git rev-parse HEAD)"
+          if [[ "$actual_event_sha" != "$EXPECTED_EVENT_SHA" ]]; then
+            echo "::error::Production checkout does not match the exact event commit selected during readiness."
+            exit 1
+          fi
+
+          if [[ ! "$EXPECTED_BATCH_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Readiness did not provide a valid daily-batch SHA-256."
+            exit 1
+          fi
+          if [[ ! -f "$SLOT_BATCH_PATH" ]]; then
+            echo "::error::The selected daily-batch snapshot is missing from the pinned production commit."
+            exit 1
+          fi
+
+          actual_batch_sha="$(sha256sum "$SLOT_BATCH_PATH" | awk '{print $1}')"
+          if [[ "$actual_batch_sha" != "$EXPECTED_BATCH_SHA256" ]]; then
+            echo "::error::Pinned daily-batch SHA-256 differs from the snapshot selected during readiness."
+            echo "Expected: $EXPECTED_BATCH_SHA256"
+            echo "Actual:   $actual_batch_sha"
+            exit 1
+          fi
+
+          echo "Production commit and exact daily-batch snapshot both match readiness."
 
       - name: Read ChatGPT daily production request
         id: daily_request
