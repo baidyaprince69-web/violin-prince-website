@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "render-2026-12-22-production-tech-corrected-nonpublishing-003",
+  "request_id": "render-2026-12-22-melody-stories-corrected-nonpublishing-003",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-22",
-  "slot_id": "production-tech",
+  "slot_id": "melody-stories",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "Render corrected Production Tech script and source evidence with synchronized Master Director narration binding. Downloadable MP4 only; keep PUBLISH_ENABLED=false and do not use YouTube or external uploaders."
+  "reason": "Render corrected Melody Stories plan with synchronized Master Director narration binding. Downloadable MP4 only; keep PUBLISH_ENABLED=false and do not use YouTube or external uploaders."
 }
