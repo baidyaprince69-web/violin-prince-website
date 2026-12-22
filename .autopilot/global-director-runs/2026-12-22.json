@@ -91,22 +91,25 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-22T06:55:39.716474+00:00",
+  "progress_updated_at": "2026-12-22T07:00:47.403055+00:00",
   "research_item_count": 55,
-  "eligible_research_item_count": 55,
+  "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 6,
+  "verified_story_group_count": 7,
   "selected_story_group_ids": [
+    "CURATED_20486FB8D198",
     "CURATED_53C742B40A97",
     "CURATED_E4CB3945F9EE"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -439,6 +442,12 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "37. MIDI Data",
+      "url": "https://pages.uoregon.edu/emi/37.php",
+      "publisher_domain": "pages.uoregon.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -699,6 +708,25 @@
           "published_at": "Tue, 15 Dec 2026 22:24:00 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_20486FB8D198",
+      "topic_hint": "How MIDI control-change messages shape expressive performance details",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_CC903192551A5C1E"
+      ],
+      "publisher_families": [
+        "uoregon.edu"
+      ],
+      "sources": [
+        {
+          "title": "37. MIDI Data",
+          "url": "https://pages.uoregon.edu/emi/37.php",
+          "publisher_domain": "pages.uoregon.edu",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -709,9 +737,23 @@
       "source_group_id": "CURATED_53C742B40A97",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "MIDI Has More Than Note Commands",
+      "source_group_id": "CURATED_20486FB8D198",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "ab3675bfb4159c0616662e25e3b54cdd54c5869b3f9a6b4033fea58d8d436713"
+  "batch_sha256": "83a447fe0c5ef6c9a26c8200299d410126061d4df0ce533b781dc3719d0095a3"
 }
