@@ -205,6 +205,8 @@ ASR_DOMAIN_HINTS = (
     "violin", "bow", "bowed", "plucked", "harmonics",
     "MIDI", "velocity", "counterpoint", "melodic", "polyphonic",
     "melody", "pitch", "note",
+    "bowing", "transient", "envelopes", "control-change", "pitch-bend",
+    "monophonic", "homophonic", "melodies", "textures",
 )
 
 
