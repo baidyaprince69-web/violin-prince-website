@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "render-2026-12-22-production-tech-calibrated-nonpublishing-002",
+  "request_id": "render-2026-12-22-music-secrets-corrected-nonpublishing-003",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-22",
-  "slot_id": "production-tech",
+  "slot_id": "music-secrets",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "Render the calibrated 2026-12-22 Production Tech slot as a downloadable MP4 for creator inspection. Keep PUBLISH_ENABLED=false; do not invoke YouTube, Upload-Post or any external uploader."
+  "reason": "Render corrected Music Secrets plan with synchronized Master Director narration binding. Downloadable MP4 only; keep PUBLISH_ENABLED=false and do not use YouTube or external uploaders."
 }
