@@ -2,8 +2,8 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "one_public_queue_item",
-  "request_id": "violin-prince-public-release-2026-12-23-music-secrets-a1",
+  "request_id": "violin-prince-public-release-2026-12-23-music-secrets-a2",
   "production_date": "2026-12-23",
   "requested_slot_id": "music-secrets",
-  "reason": "Creator-requested first public release from the ready December 23 Global Director batch; all standard duplicate, readiness, media QA and YouTube public verification gates remain mandatory."
+  "reason": "Retry the guarded December 23 Music Secrets public release after fixing Run Now readiness to pass the selected educational slot ID."
 }
