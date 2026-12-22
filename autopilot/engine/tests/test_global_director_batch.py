@@ -46,6 +46,23 @@ class GlobalDirectorBatchTests(unittest.TestCase):
     def test_berklee_online_is_authoritative_for_evergreen_references(self):
         self.assertTrue(engine._is_authoritative_evergreen_reference("online.berklee.edu"))
 
+    def test_midi_quotes_do_not_cross_inline_link_boundaries(self):
+        html = (
+            "<html><body><h1>37. MIDI Data</h1><p>"
+            "There are Note On and Note Off messages, messages about pressure applied to a key "
+            "after it was played (called <a href='aftertouch'>Aftertouch</a>), messages about "
+            "<a href='pitch-bend'>Pitch bend</a> and more than a hundred other messages called "
+            "<a href='control-change'>Control change</a> messages that permit the subtle shaping of music."
+            "</p><p>These bits are grouped into eight-bit words, each of which we call a byte.</p>"
+            "</body></html>"
+        )
+        parser = engine.ParagraphExtractor()
+        parser.feed(html)
+        parser.close()
+        evidence = " ".join(parser.paragraphs)
+        self.assertIn("messages about Pitch bend and more than", evidence)
+        self.assertIn("These bits are grouped into eight-bit words", evidence)
+
     def test_new_curated_reference_titles_match_the_visible_publisher_headings(self):
         fixtures = [
             (
@@ -159,8 +176,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "body": (
                     "MIDI data is a stream of digital data that carries information about a musical performance. "
                     "There are Note On and Note Off messages, messages about pressure applied after a key is played "
-                    "(called Aftertouch), messages about Pitch bend and many other messages called Control change "
-                    "that permit the subtle shaping of music."
+                    "(called Aftertouch), messages about Pitch bend and more than a hundred other messages called "
+                    "Control change messages that permit the subtle shaping of music. "
+                    "These bits are grouped into eight-bit words, each of which we call a byte."
                 ),
             },
             {

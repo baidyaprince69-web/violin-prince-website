@@ -3693,13 +3693,13 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "narration_sentences": [
                     "How does MIDI add expression to notes?",
                     "MIDI carries control-change messages alongside basic note events too.",
-                    "It includes pitch bend and aftertouch for expressive performance details.",
-                    "These controls can permit subtle shaping of performance details.",
+                    "MIDI also sends messages about pitch bend and expressive control.",
+                    "A MIDI byte groups eight bits into one word.",
                 ],
                 "narration_evidence": [
-                    {"sentence_number": 2, "quote": "messages called Control change"},
-                    {"sentence_number": 3, "quote": "called Aftertouch), messages about Pitch bend"},
-                    {"sentence_number": 4, "quote": "permit the subtle shaping of music"},
+                    {"sentence_number": 2, "quote": "messages called Control change messages"},
+                    {"sentence_number": 3, "quote": "messages about Pitch bend and more than"},
+                    {"sentence_number": 4, "quote": "These bits are grouped into eight-bit words"},
                 ],
                 "scenes": [
                     {
