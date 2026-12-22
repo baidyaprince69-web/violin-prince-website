@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "overrides": {
+    "2026-12-22": {
+      "30 17 * * *": {
+        "slot_id": "real-performance",
+        "reason": "Defer Melody Stories so Music Secrets is the first public release."
+      },
+      "30 23 * * *": {
+        "slot_id": "music-secrets",
+        "reason": "First public release target: Music Secrets at 23:30 IST on 2026-12-22."
+      }
+    }
+  }
+}
