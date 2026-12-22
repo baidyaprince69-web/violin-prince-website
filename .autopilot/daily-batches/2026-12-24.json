@@ -7,7 +7,7 @@
       "production_date": "2026-12-24",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Every A+ Violin Needs an ‘F’: Why the Instrument Has Those Distinctive [wqxr.org]: not_an_article_specific_publisher_page, publisher_not_in_authoritative_reference_allowlist; readable_body_chars=0; page check: Verified page exposed only 55 readable paragraph character"
     },
     {
       "production_date": "2026-12-24",
