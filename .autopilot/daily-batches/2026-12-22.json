@@ -309,15 +309,15 @@
               "start_seconds": 0,
               "end_seconds": 4,
               "purpose": "hook",
-              "visual_subject": "Violin stopping finger rocking along the fingerboard",
-              "setting": "A close technical violin-neck study with restrained studio lighting.",
-              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Show a few distinct abstract onset shapes near the string to suggest different articulations. Keep the instrument and bow anatomically plausible; no text panels, labels, notation, measurements or watermark. Deep walnut, copper and warm ivory. Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "visual_subject": "Bow hair travelling across the violin strings and shaping each note's attack",
+              "setting": "A close violin performance study centred on the bow-string contact point.",
+              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Keep the bow hair visibly contacting the strings between bridge and fingerboard, with a controlled angled bow path and a restrained onset accent. Focus on bow movement and string contact; do not depict a stopping-finger or vibrato study. Preserve plausible violin and bow anatomy, deep walnut shadows, copper and warm ivory; no text panels, labels, measurements or watermark.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "wide",
                 "angle": "audience-level three-quarter view",
                 "movement": "dolly_in",
-                "focus": "The opening question in one moving musical line"
+                "focus": "The bow hair meeting the strings: the source of the note's attack"
               },
               "animation": {
                 "subject_action": "The full-body Violin Prince performer sustains a restrained, looping violin phrase.",
@@ -381,31 +381,31 @@
               "sound_effects": [],
               "strict_visual_requirements": true,
               "required_visual_concepts": [
-                "vibrato-fingerboard"
+                "bow"
               ],
               "preferred_visual_libraries": [
                 "musical-instruments",
                 "technical-visuals"
               ],
-              "required_vector_mode": "vibrato_fingerboard"
+              "required_vector_mode": "cover_performance"
             },
             {
               "id": "fallback-shot-02",
               "start_seconds": 4,
               "end_seconds": 8,
               "purpose": "context",
-              "visual_subject": "Violin stopping finger rocking along the fingerboard",
-              "setting": "A close technical violin-neck study with restrained studio lighting.",
-              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Show a few distinct abstract onset shapes near the string to suggest different articulations. Keep the instrument and bow anatomically plausible; no text panels, labels, notation, measurements or watermark. Deep walnut, copper and warm ivory. Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "visual_subject": "Bow hair travelling across the violin strings and shaping each note's attack",
+              "setting": "A close violin performance study centred on the bow-string contact point.",
+              "visual_description": "Vertical 9:16 premium editorial illustration of a complete violin and bow in a clear playing position. Keep the bow hair visibly contacting the strings between bridge and fingerboard, with a controlled angled bow path and a restrained onset accent. Focus on bow movement and string contact; do not depict a stopping-finger or vibrato study. Preserve plausible violin and bow anatomy, deep walnut shadows, copper and warm ivory; no text panels, labels, measurements or watermark.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "macro",
                 "angle": "precise close technical view",
                 "movement": "truck_left",
-                "focus": "WHY BOW STROKES SOUND DIFFERENT — a close visual reading"
+                "focus": "The bow's path across the strings and its changing contact"
               },
               "animation": {
-                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "subject_action": "The bow travels across the violin strings in a controlled stroke.",
                 "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
                 "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
                 "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
@@ -455,31 +455,31 @@
               "sound_effects": [],
               "strict_visual_requirements": true,
               "required_visual_concepts": [
-                "vibrato-fingerboard"
+                "bow"
               ],
               "preferred_visual_libraries": [
                 "musical-instruments",
                 "technical-visuals"
               ],
-              "required_vector_mode": "vibrato_fingerboard"
+              "required_vector_mode": "cover_performance"
             },
             {
               "id": "fallback-shot-03",
               "start_seconds": 8,
               "end_seconds": 12,
               "purpose": "reveal",
-              "visual_subject": "Two vibrato phases changing pitch and harmonic balance",
-              "setting": "A precise spectrum-study environment without numerical interface elements.",
-              "visual_description": "Vertical 9:16 technical editorial illustration of an original abstract sound envelope with a clear beginning, sustained middle and ending. Use a few restrained copper and ivory traces to show how articulation changes the transient shape, without axes, numbers, measurements, UI or fabricated data. Opening beat: establish the focal mechanism clearly, then guide the camera toward its most important contact point. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "visual_subject": "A sound envelope showing the attack, sustained middle and release of a violin note",
+              "setting": "An abstract audio-analysis space with one clear, schematic waveform envelope.",
+              "visual_description": "Vertical 9:16 technical editorial illustration of an original sound waveform and its changing envelope. Show a clear beginning, sustained middle and ending using restrained copper and ivory traces. Keep the graphic explicitly schematic, without axes, numbers, measured values, spectrum comparisons or vibrato imagery. No user interface, text panels, labels or watermark.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "medium",
                 "angle": "precise close technical view",
                 "movement": "orbit",
-                "focus": "THE NOTE'S BEGINNING AND END — the central mechanism"
+                "focus": "The note's attack, sustained middle and release"
               },
               "animation": {
-                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "subject_action": "The schematic waveform envelope rises at the attack, holds through the sustain and tapers at release.",
                 "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
                 "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
                 "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
@@ -529,32 +529,30 @@
               "sound_effects": [],
               "strict_visual_requirements": true,
               "required_visual_concepts": [
-                "vibrato-spectrum"
+                "waveform"
               ],
               "preferred_visual_libraries": [
-                "musical-instruments",
-                "technical-visuals",
                 "audio-production"
               ],
-              "required_vector_mode": "vibrato_spectrum"
+              "required_vector_mode": "waveform"
             },
             {
               "id": "fallback-shot-04",
               "start_seconds": 12,
               "end_seconds": 16,
               "purpose": "explanation",
-              "visual_subject": "Two vibrato phases changing pitch and harmonic balance",
-              "setting": "A precise spectrum-study environment without numerical interface elements.",
-              "visual_description": "Vertical 9:16 technical editorial illustration of an original abstract sound envelope with a clear beginning, sustained middle and ending. Use a few restrained copper and ivory traces to show how articulation changes the transient shape, without axes, numbers, measurements, UI or fabricated data. Follow-up beat: use a tighter alternate angle and reveal the next explanatory detail through controlled focal movement. Preserve this approved story-specific subject; do not substitute unrelated instruments, generic science props or decorative imagery for the required visual plate.",
+              "visual_subject": "A sound envelope showing the attack, sustained middle and release of a violin note",
+              "setting": "An abstract audio-analysis space with one clear, schematic waveform envelope.",
+              "visual_description": "Vertical 9:16 technical editorial illustration of an original sound waveform and its changing envelope. Show a clear beginning, sustained middle and ending using restrained copper and ivory traces. Keep the graphic explicitly schematic, without axes, numbers, measured values, spectrum comparisons or vibrato imagery. No user interface, text panels, labels or watermark.",
               "composition": "Keep one focal movement in the central safe area, the whole frame readable on a phone, and genuine negative space around the subject; no subtitle cards or opaque backing panels.",
               "camera": {
                 "shot_size": "overhead",
                 "angle": "overhead editorial view",
                 "movement": "pan",
-                "focus": "THE NOTE'S BEGINNING AND END — the wider relationship"
+                "focus": "How the sound envelope changes as the note develops"
               },
               "animation": {
-                "subject_action": "The story's focal signal travels and responds in a measured sequence.",
+                "subject_action": "The schematic waveform envelope rises at the attack, holds through the sustain and tapers at release.",
                 "environment_motion": "Layered haze and distant particles move at a slower parallax rate than the focal objects.",
                 "graphic_action": "A concise unboxed line or marker follows the approved scene beat; no unsourced figures or labels appear.",
                 "depth_motion": "Background atmosphere drifts slowly while the midground signal and foreground accent move independently.",
@@ -604,14 +602,12 @@
               "sound_effects": [],
               "strict_visual_requirements": true,
               "required_visual_concepts": [
-                "vibrato-spectrum"
+                "waveform"
               ],
               "preferred_visual_libraries": [
-                "musical-instruments",
-                "technical-visuals",
                 "audio-production"
               ],
-              "required_vector_mode": "vibrato_spectrum"
+              "required_vector_mode": "waveform"
             },
             {
               "id": "fallback-shot-05",
