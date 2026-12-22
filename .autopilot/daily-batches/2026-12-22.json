@@ -11,7 +11,7 @@
       "topic": "How violin bow strokes change the beginning and ending of a note",
       "title": "What Makes Violin Bow Strokes Sound Different",
       "core_claim": "Violin articulations differ in the transient sounds at note beginnings and endings, and in the sound envelope that describes how each note changes over time.",
-      "hook": "Why do violin bow articulations sound so different?",
+      "hook": "Why do violin bowing styles sound so distinct?",
       "description": "An original Violin Prince educational music explainer based on University of New South Wales Music Acoustics, Articulation and vibrato on the violin. https://www.phys.unsw.edu.au/jw/violinarticulation.html",
       "hashtags": [
         "#Violin",
@@ -22,12 +22,12 @@
       "narrative_style": "documentary",
       "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained sound-envelope motif, clearly presented as explanatory artwork rather than a claim of an actual recording.",
       "narration_sentences": [
-        "Why do violin bow articulations sound so different?",
+        "Why do violin bowing styles sound so distinct?",
         "Each technique shapes a note's attack, sustain, and release.",
-        "Bow articulations shape transient attacks and evolving sound envelopes.",
-        "Those envelopes help explain each articulation's distinct sound character."
+        "Bow strokes shape transient attacks and changing sound envelopes.",
+        "Those envelopes reveal each bow stroke's distinctive acoustic character."
       ],
-      "narration_script": "Why do violin bow articulations sound so different? Each technique shapes a note's attack, sustain, and release. Bow articulations shape transient attacks and evolving sound envelopes. Those envelopes help explain each articulation's distinct sound character.",
+      "narration_script": "Why do violin bowing styles sound so distinct? Each technique shapes a note's attack, sustain, and release. Bow strokes shape transient attacks and changing sound envelopes. Those envelopes reveal each bow stroke's distinctive acoustic character.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -820,7 +820,7 @@
       "topic": "How MIDI control-change messages shape expressive performance details",
       "title": "MIDI Has More Than Note Commands",
       "core_claim": "MIDI carries musical performance information through messages including pitch bend, aftertouch and control changes that permit subtle expressive shaping.",
-      "hook": "What does MIDI store beyond musical notes?",
+      "hook": "What does MIDI tell you beyond the notes?",
       "description": "An original Violin Prince educational music explainer based on Jeffrey Stolet, Electronic Music Interactive, 2nd edition, University of Oregon, Section 37: MIDI Data. https://pages.uoregon.edu/emi/37.php",
       "hashtags": [
         "#Violin",
@@ -831,12 +831,12 @@
       "narrative_style": "documentary",
       "cover_payoff": "Use an illustrated Violin Prince performance insert with abstract control paths shaping a musical phrase, clearly distinguishing it from an actual recording or software capture.",
       "narration_sentences": [
-        "What does MIDI store beyond musical notes?",
-        "Alongside note events, MIDI transmits control-change messages for expressive musical detail.",
-        "Pitch-bend messages also help shape musical expression in MIDI.",
-        "All these instructions travel as digital data streams."
+        "What does MIDI tell you beyond the notes?",
+        "It carries useful control-change messages for musical expression too.",
+        "Pitch-bend messages can also adjust pitch during live performances.",
+        "These digital instructions travel directly between connected devices too."
       ],
-      "narration_script": "What does MIDI store beyond musical notes? Alongside note events, MIDI transmits control-change messages for expressive musical detail. Pitch-bend messages also help shape musical expression in MIDI. All these instructions travel as digital data streams.",
+      "narration_script": "What does MIDI tell you beyond the notes? It carries useful control-change messages for musical expression too. Pitch-bend messages can also adjust pitch during live performances. These digital instructions travel directly between connected devices too.",
       "narration_evidence": [
         {
           "sentence_number": 2,
@@ -1633,7 +1633,7 @@
       "topic": "How monophonic, homophonic, and polyphonic textures differ",
       "title": "Three Ways Music Can Be Layered",
       "core_claim": "Music texture can be monophonic when a single line stands alone, homophonic when chords dominate, or polyphonic when independent melodic lines work together.",
-      "hook": "How do musical textures organize independent melodic lines?",
+      "hook": "How do we hear one or many lines?",
       "description": "An original Violin Prince educational music explainer based on Berklee Online, Counterpoint in Music with Beth Denisch. https://online.berklee.edu/takenote/contemporary-counterpoint-interview-beth-denisch/",
       "hashtags": [
         "#Violin",
@@ -1644,12 +1644,12 @@
       "narrative_style": "documentary",
       "cover_payoff": "Use an illustrated Violin Prince performance insert with distinct abstract musical lines, clearly presented as educational artwork rather than an actual creator recording.",
       "narration_sentences": [
-        "How do musical textures organize independent melodic lines?",
-        "A solo flute demonstrates monophony with one melody alone.",
-        "Chord-centered accompaniment usually creates a homophonic texture in music.",
-        "Multiple independent melodies combine to form polyphonic musical texture."
+        "How do we hear one or many lines?",
+        "A solo flute is monophonic with one melody alone.",
+        "Chords often build a homophonic sound in many songs.",
+        "Independent lines can weave together into rich polyphonic music."
       ],
-      "narration_script": "How do musical textures organize independent melodic lines? A solo flute demonstrates monophony with one melody alone. Chord-centered accompaniment usually creates a homophonic texture in music. Multiple independent melodies combine to form polyphonic musical texture.",
+      "narration_script": "How do we hear one or many lines? A solo flute is monophonic with one melody alone. Chords often build a homophonic sound in many songs. Independent lines can weave together into rich polyphonic music.",
       "narration_evidence": [
         {
           "sentence_number": 2,
