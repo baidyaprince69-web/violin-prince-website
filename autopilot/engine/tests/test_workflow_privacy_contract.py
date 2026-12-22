@@ -220,7 +220,13 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertIn("daily Global Director batch", self.workflow_text)
         self.assertIn("Select the pre-authored public-ready plan", self.workflow_text)
         self.assertIn("SCHEDULED_SLOT_ID", self.workflow_text)
-        self.assertIn("ref: main", self.workflow_text)
+        production_checkout = self.workflow_text.split(
+            "Check out the daily Global Director batch", 1
+        )[1].split("Read ChatGPT daily production request", 1)[0]
+        self.assertIn("ref: ${{ github.sha }}", production_checkout)
+        self.assertNotIn("ref: main", production_checkout)
+        self.assertIn("Verify pinned production commit and selected batch snapshot", production_checkout)
+        self.assertIn("sha256sum", production_checkout)
         self.assertNotIn("COPILOT_GITHUB_TOKEN", self.workflow_text)
         self.assertNotIn("@github/copilot", self.workflow_text)
         self.assertNotIn("scheduled_story_builder.py", self.workflow_text)
