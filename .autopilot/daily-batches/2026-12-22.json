@@ -808,7 +808,7 @@
           "slot_id": "music-secrets",
           "title": "What Makes Violin Bow Strokes Sound Different",
           "topic": "How violin bow strokes change the beginning and ending of a note",
-          "narration_script": "Why do different bow strokes sound distinct? Different bowing gestures create distinct sounds from the violin. Short transients appear at the beginning and end of notes. The sound envelope also changes as each note develops."
+          "narration_script": "Why do violin bowing styles sound so distinct? Each technique shapes a note's attack, sustain, and release. Bow strokes shape transient attacks and changing sound envelopes. Those envelopes reveal each bow stroke's distinctive acoustic character."
         }
       }
     },
@@ -832,28 +832,28 @@
       "cover_payoff": "Use an illustrated Violin Prince performance insert with abstract control paths shaping a musical phrase, clearly distinguishing it from an actual recording or software capture.",
       "narration_sentences": [
         "What does MIDI tell you beyond the notes?",
-        "It carries useful control-change messages for musical expression too.",
-        "Pitch-bend messages can also adjust pitch during live performances.",
-        "These digital instructions travel directly between connected devices too."
+        "It carries control-change messages for subtle musical expression.",
+        "Pitch-bend messages change pitch without replacing note events.",
+        "MIDI data travels from component to component in a MIDI system."
       ],
-      "narration_script": "What does MIDI tell you beyond the notes? It carries useful control-change messages for musical expression too. Pitch-bend messages can also adjust pitch during live performances. These digital instructions travel directly between connected devices too.",
+      "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch-bend messages change pitch without replacing note events. MIDI data travels from component to component in a MIDI system.",
       "narration_evidence": [
         {
           "sentence_number": 2,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "messages called Control change messages that permit the subtle shaping of music",
+          "quote": "Control change messages that permit the subtle shaping of music",
           "publisher_domain": "pages.uoregon.edu"
         },
         {
           "sentence_number": 3,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "messages about Pitch bend and more than",
+          "quote": "messages about Pitch bend",
           "publisher_domain": "pages.uoregon.edu"
         },
         {
           "sentence_number": 4,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "a stream of digital data (numbers)",
+          "quote": "This data is carried from component to component in a MIDI system",
           "publisher_domain": "pages.uoregon.edu"
         }
       ],
@@ -1001,19 +1001,19 @@
           {
             "sentence_number": 2,
             "source_id": "SRC_CC903192551A5C1E",
-            "quote": "messages called Control change messages that permit the subtle shaping of music",
+            "quote": "Control change messages that permit the subtle shaping of music",
             "publisher_domain": "pages.uoregon.edu"
           },
           {
             "sentence_number": 3,
             "source_id": "SRC_CC903192551A5C1E",
-            "quote": "messages about Pitch bend and more than",
+            "quote": "messages about Pitch bend",
             "publisher_domain": "pages.uoregon.edu"
           },
           {
             "sentence_number": 4,
             "source_id": "SRC_CC903192551A5C1E",
-            "quote": "a stream of digital data (numbers)",
+            "quote": "This data is carried from component to component in a MIDI system",
             "publisher_domain": "pages.uoregon.edu"
           }
         ],
@@ -1621,7 +1621,7 @@
           "slot_id": "production-tech",
           "title": "MIDI Has More Than Note Commands",
           "topic": "How MIDI control-change messages shape expressive performance details",
-          "narration_script": "How does MIDI add expression to notes? MIDI carries control-change messages alongside basic note events too. MIDI also sends messages about pitch bend and expressive control. A MIDI byte groups eight bits into one word."
+          "narration_script": "What does MIDI tell you beyond the notes? It carries control-change messages for subtle musical expression. Pitch-bend messages change pitch without replacing note events. MIDI data travels from component to component in a MIDI system."
         }
       }
     },
@@ -2429,7 +2429,7 @@
           "slot_id": "melody-stories",
           "title": "Three Ways Music Can Be Layered",
           "topic": "How monophonic, homophonic, and polyphonic textures differ",
-          "narration_script": "How many musical lines can you hear? A solo flute shows what monophony means in music. Music made mostly of chords often creates a homophonic texture. Several independent melodies create polyphonic musical texture in music."
+          "narration_script": "How do we hear one or many lines? A solo flute is monophonic with one melody alone. Chords often build a homophonic sound in many songs. Independent lines can weave together into rich polyphonic music."
         }
       }
     },
