@@ -28,7 +28,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 44,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-22T21:14:57.911428+00:00",
+  "progress_updated_at": "2026-12-22T21:15:33.099415+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 58,
   "evergreen_ai_story_count": 0,
@@ -39,12 +39,15 @@
     "CURATED_53C742B40A97"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "40 Great Bridges in Music History",
@@ -656,9 +659,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "Current-news planning failed: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 4 returned 13 word tokens; exactly 9 are required. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: How a stereo-mic captured unknown bands and delightful sound [npr.org]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=6283 | How Willie Burton captured sound for ‘The Odyssey’ with Zaxcom [headlinerhub.com]: not_an_article_specific_publisher_"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "e8e42a8bea85cbbd1e83e55b55158a1f2f3f4f7c1cfdd63c3ea5c4fa66f404a5"
+  "batch_sha256": "ec0437b7bb95264bdd86a002a89e87b8da28670626b77e8ff928c0771ae9d0a6"
 }

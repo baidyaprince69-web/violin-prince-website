@@ -872,7 +872,7 @@
       "production_date": "2026-12-23",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for production-tech: A curated narration quotation is not an exact substring of the verified article body: sentence=3; source_id=SRC_CC903192551A5C1E; quote='called Aftertouch), messages about Pitch bend'; evidence_chars=4668; evidence_excerpt='The Synthesis Process Introduction Representing Sound Waveforms Synthesis Modules Musical Expression Control of Synthesis MIDI Part I MIDI Part II MIDI Part III 35. MIDI Channels 36. MIDI Modes 37"
+      "blocked_reason": "Current-news planning failed: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 4 returned 13 word tokens; exactly 9 are required. Evergreen fallback failed: No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: How a stereo-mic captured unknown bands and delightful sound [npr.org]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=6283 | How Willie Burton captured sound for ‘The Odyssey’ with Zaxcom [headlinerhub.com]: not_an_article_specific_publisher_"
     },
     {
       "production_date": "2026-12-23",
