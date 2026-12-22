@@ -773,7 +773,7 @@
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "054e3a7ed21d60acfcd45f4c3ffdd6d1394e891d1d63ec95c1cebca9eb5bdee1",
+  "batch_sha256": "1087dd254f5859460bc27141277642636775519b705918e83536db96528505e3",
   "completed_at": "2026-12-22T07:00:52.477535+00:00",
   "checkpoint_commit_errors": [],
   "post_generation_script_calibration": {
@@ -782,6 +782,6 @@
       "production-tech",
       "melody-stories"
     ],
-    "reason": "Preserve the exact 35-word four-sentence script contract while improving spoken syllable density and ASR terminology."
+    "reason": "Updated all scripts to exactly 35 words across four sentences with source-supported claims and improved spoken cadence."
   }
 }
