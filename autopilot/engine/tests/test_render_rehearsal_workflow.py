@@ -20,6 +20,10 @@ class RenderRehearsalWorkflowContractTests(unittest.TestCase):
         self.assertIn("load_daily_batch", self.content)
         self.assertIn("evaluate_daily_batch_readiness", self.content)
 
+    def test_each_queued_request_uses_its_own_triggering_commit(self):
+        self.assertEqual(self.content.count("ref: ${{ github.sha }}"), 2)
+        self.assertNotIn("ref: main", self.content)
+
     def test_rehearsal_is_not_connected_to_any_public_upload_path(self):
         self.assertIn('PUBLISH_ENABLED: "false"', self.content)
         self.assertIn('public_uploader_invoked": False', self.content)
