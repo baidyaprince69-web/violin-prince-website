@@ -3429,6 +3429,85 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with a restrained sound-envelope motif, clearly presented as explanatory artwork rather than a claim of an actual recording.",
             },
         },
+
+        {
+            "story_type": "violin_physics",
+            "topic": "How sul ponticello bowing near the bridge emphasizes high harmonics",
+            "title": "Why Sul Ponticello Sounds So Bright",
+            "description": "sul ponticello bowing near violin bridge high harmonics Helmholtz motion",
+            "reference_urls": [
+                {
+                    "title": "Articulation and vibrato on the violin",
+                    "url": "https://www.phys.unsw.edu.au/jw/violinarticulation.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "University of New South Wales Music Acoustics, Articulation and vibrato on the violin.",
+                "core_claim": "Sul ponticello bowing near the bridge makes stable, regular string motion difficult and can produce an irregular tone rich in high harmonics.",
+                "hook": "Why does sul ponticello sound so bright?",
+                "narration_sentences": [
+                    "Why does sul ponticello sound so bright?",
+                    "Sul ponticello means bowing very close to the violin bridge itself.",
+                    "This makes regular string motion difficult to maintain.",
+                    "The result is an irregular tone rich in harmonics.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "Bowing the string over the bridge"},
+                    {"sentence_number": 3, "quote": "stable, regular Helmholtz motion"},
+                    {"sentence_number": 4, "quote": "peculiar and irregular sound, with lots of high harmonics"},
+                ],
+                "scenes": [
+                    {
+                        "id": "sul-ponticello-hook",
+                        "caption": "BOWING CLOSE TO THE BRIDGE",
+                        "image_prompt": "Vertical 9:16 premium technical editorial illustration of a complete violin in a close three-quarter view. Show the bow hair contacting the strings very near the bridge, with plausible spacing and instrument anatomy. Emphasize the bow-to-string contact area without depicting fingers on the fingerboard, labels, measurements, notation, interface panels or watermark. Deep walnut shadows, restrained copper light and warm ivory detail.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                        "director_visual_contract": {
+                            "required_visual_concepts": ["bridge", "strings", "vibration"],
+                            "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                            "visual_subject": "Bow hair contacting the violin strings close to the bridge",
+                            "setting": "A close, physically plausible violin bridge and bow-contact study.",
+                            "environment": "abstract",
+                            "required_vector_mode": "mechanism_illustration",
+                        },
+                    },
+                    {
+                        "id": "sul-ponticello-motion",
+                        "caption": "REGULAR STRING MOTION BECOMES DIFFICULT",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration of a violin bridge and bowed string with a restrained schematic depiction of irregular string motion near the bridge. Keep the image explanatory rather than measured: no axes, numeric values, fabricated spectrum, software UI, captions, labels or watermark. Use clean copper and ivory traces over dark walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2],
+                        "director_visual_contract": {
+                            "required_visual_concepts": ["bridge", "strings", "vibration"],
+                            "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                            "visual_subject": "Irregular bowed-string motion close to the violin bridge",
+                            "setting": "A precise technical study of the bowed string and bridge contact.",
+                            "environment": "laboratory",
+                            "required_vector_mode": "mechanism_illustration",
+                        },
+                    },
+                    {
+                        "id": "sul-ponticello-payoff",
+                        "caption": "A BRIGHT TONE RICH IN HARMONICS",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with a complete violin and bow. Show the bow working near the bridge and a restrained set of warm harmonic ribbons flowing from the strings as explanatory artwork, not measured audio data or recorded live footage. Keep both hands and the instrument anatomically plausible and unobstructed; no text boxes, labels, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                        "director_visual_contract": {
+                            "required_visual_concepts": ["violin-performance"],
+                            "preferred_visual_libraries": ["musical-instruments", "technical-visuals"],
+                            "visual_subject": "A complete Violin Prince performance illustration with bow near the bridge",
+                            "setting": "A warm concert-stage illustration centered on the complete violin and bow.",
+                            "environment": "concert_stage",
+                            "required_vector_mode": "cover_performance",
+                        },
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert with the bow close to the bridge and restrained harmonic ribbons; clearly present it as explanatory artwork, not an actual recording.",
+            },
+        },
     ],
     "production-tech": [
         {

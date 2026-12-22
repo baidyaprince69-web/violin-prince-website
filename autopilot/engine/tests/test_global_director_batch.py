@@ -162,6 +162,17 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 ),
             },
             {
+                "slot_id": "music-secrets",
+                "topic": "How sul ponticello bowing near the bridge emphasizes high harmonics",
+                "recent_topic": "How violin bow strokes change the beginning and ending of a note",
+                "body": (
+                    "Sul ponticello means 'on the bridge'. Bowing the string over the bridge, "
+                    "it is virtually impossible to set up stable, regular Helmholtz motion, and "
+                    "rather easy to excite, at least briefly, some harmonic Helmholtz motion. "
+                    "This gives a peculiar and irregular sound, with lots of high harmonics."
+                ),
+            },
+            {
                 "slot_id": "production-tech",
                 "topic": "How MIDI encodes musical performance instructions instead of recorded audio",
                 "body": (
@@ -231,7 +242,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                     self.assertGreaterEqual(len(item["quote"]), 28)
                     self.assertIn(item["quote"], case["body"])
 
-                old_topic = engine.EVERGREEN_REFERENCE_SEED_CATALOG[case["slot_id"]][0]["topic"]
+                old_topic = case.get("recent_topic") or engine.EVERGREEN_REFERENCE_SEED_CATALOG[case["slot_id"]][0]["topic"]
                 remaining = engine.curated_evergreen_story_seeds(
                     case["slot_id"],
                     recent_topics=[old_topic],
@@ -527,6 +538,49 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                         shot["visual_description"],
                     )
                     self.assertNotIn("city_night", shot["procedural_scene"]["environment"])
+
+    def test_music_seed_director_fallback_uses_scene_specific_bridge_visual_contracts(self):
+        seed = next(
+            item for item in engine.curated_evergreen_story_seeds("music-secrets")
+            if item["topic"] == "How sul ponticello bowing near the bridge emphasizes high harmonics"
+        )
+        specification = seed["deterministic_fallback"]
+        plan = {
+            "slot_id": "music-secrets",
+            "title": seed["title"],
+            "topic": seed["topic"],
+            "hook": specification["hook"],
+            "core_claim": specification["core_claim"],
+            "narration_script": " ".join(specification["narration_sentences"]),
+            "target_duration_seconds": 24,
+            "scenes": [dict(scene) for scene in specification["scenes"]],
+        }
+        context = {
+            "title": plan["title"],
+            "topic": plan["topic"],
+            "core_claim": plan["core_claim"],
+            "hook": plan["hook"],
+            "narration_script": plan["narration_script"],
+            "target_duration_seconds": 24,
+        }
+        director = generator.build_deterministic_director_fallback(
+            plan,
+            source_context=context,
+            fallback_reason="HTTP 429 anonymous provider pool temporarily paused",
+        )
+        shots = director["storyboard"]["shots"]
+        contracts = specification["scenes"]
+        self.assertEqual(len(shots), 6)
+        for index, scene in enumerate(contracts):
+            contract = scene["director_visual_contract"]
+            pair = shots[index * 2:(index + 1) * 2]
+            for shot in pair:
+                self.assertTrue(shot["strict_visual_requirements"])
+                self.assertEqual(shot["required_visual_concepts"], contract["required_visual_concepts"])
+                self.assertEqual(shot["required_vector_mode"], contract["required_vector_mode"])
+                self.assertEqual(shot["visual_subject"], contract["visual_subject"])
+                self.assertIn(scene["image_prompt"], shot["visual_description"])
+                self.assertEqual(shot["procedural_scene"]["environment"], contract["environment"])
 
     def test_deterministic_director_fallback_rejects_missing_story_beats(self):
         with self.assertRaisesRegex(generator.GlobalDirectorBatchError, "four validated narration"):
