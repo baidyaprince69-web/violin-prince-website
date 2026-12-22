@@ -3446,10 +3446,10 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "allowed_publisher_domains": ["phys.unsw.edu.au"],
                 "reference_attribution": "University of New South Wales Music Acoustics, Articulation and vibrato on the violin.",
                 "core_claim": "Sul ponticello bowing near the bridge makes stable, regular string motion difficult and can produce an irregular tone rich in high harmonics.",
-                "hook": "Why can bowing near a violin's bridge sound so bright?",
+                "hook": "Why does sul ponticello sound so bright?",
                 "narration_sentences": [
-                    "Why can bowing near a violin's bridge sound so bright?",
-                    "Sul ponticello means bowing directly over the bridge.",
+                    "Why does sul ponticello sound so bright?",
+                    "Sul ponticello means bowing very close to the violin bridge itself.",
                     "This makes regular string motion difficult to maintain.",
                     "The result is an irregular tone rich in harmonics.",
                 ],
