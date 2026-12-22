@@ -832,16 +832,16 @@
       "cover_payoff": "Use an illustrated Violin Prince performance insert with abstract control paths shaping a musical phrase, clearly distinguishing it from an actual recording or software capture.",
       "narration_sentences": [
         "What does MIDI store beyond musical notes?",
-        "Alongside note events, MIDI transmits control-change messages for continuous musical parameters.",
-        "Pitch-bend messages adjust pitch separately from the original note number.",
-        "All these instructions travel as digital data."
+        "Alongside note events, MIDI transmits control-change messages for expressive musical detail.",
+        "Pitch-bend messages also help shape musical expression in MIDI.",
+        "All these instructions travel as digital data streams."
       ],
-      "narration_script": "What does MIDI store beyond musical notes? Alongside note events, MIDI transmits control-change messages for continuous musical parameters. Pitch-bend messages adjust pitch separately from the original note number. All these instructions travel as digital data.",
+      "narration_script": "What does MIDI store beyond musical notes? Alongside note events, MIDI transmits control-change messages for expressive musical detail. Pitch-bend messages also help shape musical expression in MIDI. All these instructions travel as digital data streams.",
       "narration_evidence": [
         {
           "sentence_number": 2,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "messages called Control change messages",
+          "quote": "messages called Control change messages that permit the subtle shaping of music",
           "publisher_domain": "pages.uoregon.edu"
         },
         {
@@ -853,7 +853,7 @@
         {
           "sentence_number": 4,
           "source_id": "SRC_CC903192551A5C1E",
-          "quote": "These bits are grouped into eight-bit words",
+          "quote": "a stream of digital data (numbers)",
           "publisher_domain": "pages.uoregon.edu"
         }
       ],
@@ -1001,7 +1001,7 @@
           {
             "sentence_number": 2,
             "source_id": "SRC_CC903192551A5C1E",
-            "quote": "messages called Control change messages",
+            "quote": "messages called Control change messages that permit the subtle shaping of music",
             "publisher_domain": "pages.uoregon.edu"
           },
           {
@@ -1013,7 +1013,7 @@
           {
             "sentence_number": 4,
             "source_id": "SRC_CC903192551A5C1E",
-            "quote": "These bits are grouped into eight-bit words",
+            "quote": "a stream of digital data (numbers)",
             "publisher_domain": "pages.uoregon.edu"
           }
         ],
