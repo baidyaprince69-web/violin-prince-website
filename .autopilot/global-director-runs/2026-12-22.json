@@ -91,7 +91,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 42,
   "excluded_recent_topic_count": 44,
-  "progress_updated_at": "2026-12-22T07:00:47.403055+00:00",
+  "progress_updated_at": "2026-12-22T07:00:49.182597+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 56,
   "evergreen_ai_story_count": 0,
@@ -105,11 +105,13 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -751,6 +753,14 @@
       "director_model": null,
       "director_route": null,
       "director_fallback": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "Three Ways Music Can Be Layered",
+      "source_group_id": "CURATED_E4CB3945F9EE",
+      "source_count": 1,
+      "preserved_existing_plan": true
     }
   ],
   "rendered": false,
