@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "request_id": "render-2026-12-22-melody-stories-calibrated-nonpublishing-002",
+  "request_id": "render-2026-12-22-production-tech-calibrated-nonpublishing-002",
   "mode": "non_publishing_render_rehearsal",
   "production_date": "2026-12-22",
-  "slot_id": "melody-stories",
+  "slot_id": "production-tech",
   "publish_to_youtube": false,
   "video_platform_uploads": false,
-  "reason": "Render the calibrated 2026-12-22 Melody Stories slot as a downloadable MP4 for creator inspection after the previous non-publishing slot renders. Keep PUBLISH_ENABLED=false; do not invoke YouTube, Upload-Post or any external uploader."
+  "reason": "Render the calibrated 2026-12-22 Production Tech slot as a downloadable MP4 for creator inspection. Keep PUBLISH_ENABLED=false; do not invoke YouTube, Upload-Post or any external uploader."
 }
