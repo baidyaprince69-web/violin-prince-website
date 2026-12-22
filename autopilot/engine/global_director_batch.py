@@ -397,7 +397,33 @@ def build_deterministic_director_fallback(
             },
         ],
     }
-    strict_scene_contracts = slot_visual_contracts.get(slot_id)
+    scene_specific_contracts = [
+        scene.get("director_visual_contract") if isinstance(scene, dict) else None
+        for scene in scenes
+    ]
+    required_contract_fields = {
+        "required_visual_concepts",
+        "preferred_visual_libraries",
+        "visual_subject",
+        "setting",
+        "environment",
+        "required_vector_mode",
+    }
+    if (
+        len(scene_specific_contracts) == len(scenes)
+        and all(
+            isinstance(contract, dict)
+            and required_contract_fields.issubset(contract)
+            and isinstance(contract.get("required_visual_concepts"), list)
+            and contract.get("required_visual_concepts")
+            and isinstance(contract.get("preferred_visual_libraries"), list)
+            and contract.get("preferred_visual_libraries")
+            for contract in scene_specific_contracts
+        )
+    ):
+        strict_scene_contracts = scene_specific_contracts
+    else:
+        strict_scene_contracts = slot_visual_contracts.get(slot_id)
     if strict_scene_contracts and len(scenes) != len(strict_scene_contracts):
         raise GlobalDirectorBatchError(
             f"Strict visual fallback for {slot_id} requires exactly {len(strict_scene_contracts)} approved scene beats."
@@ -527,7 +553,7 @@ def build_deterministic_director_fallback(
                     else "overhead editorial view"
                 ),
                 "movement": camera_moves[index],
-                "focus": visual_subjects[index],
+                "focus": visual_subject,
             },
             "animation": {
                 "subject_action": (
