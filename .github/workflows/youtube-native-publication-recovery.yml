@@ -218,7 +218,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python autopilot/engine/publish_daily_short.py \\
+          python autopilot/engine/publish_daily_short.py \
             --output-dir "$OUTPUT_DIR" \\
             --plan "$PLAN_PATH" \\
             --run-id "$RUN_ID_TO_PUBLISH" \\
