@@ -60,7 +60,11 @@ class ManualSlotWorkflowContractTests(unittest.TestCase):
         self.assertIn("SLOT_BATCH_MODE", workflow)
         self.assertIn("Run the selected ChatGPT-directed slot through Motion + HyperFrames", workflow)
         self.assertIn("needs.daily_readiness.outputs.slot_status == 'ready'", workflow)
-        self.assertIn("upload_public_short_uploadpost.py", workflow)
+        self.assertIn("publish_daily_short.py", workflow)
+        self.assertIn("via native YouTube API", workflow)
+        self.assertIn("YOUTUBE_CLIENT_ID", workflow)
+        self.assertIn("YOUTUBE_CLIENT_SECRET", workflow)
+        self.assertIn("YOUTUBE_REFRESH_TOKEN", workflow)
         self.assertIn('YOUTUBE_PRIVACY_STATUS: "public"', workflow)
         self.assertIn('PUBLISH_ENABLED: "false"', workflow)
 

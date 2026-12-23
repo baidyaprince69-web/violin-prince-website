@@ -28,8 +28,9 @@ jobs:
       RUN_ID: ${{ github.run_id }}
       RUN_MODE: public_queue
       PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
-      UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-      UPLOAD_POST_USER: "default"
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
       YOUTUBE_EXPECTED_CHANNEL_ID: ${{ vars.YOUTUBE_EXPECTED_CHANNEL_ID }}
       YOUTUBE_PRIVACY_STATUS: "public"
       SEO_LEARNING_REPORT_PATH: work/seo-learning-data/seo-learning/latest.enc.json
@@ -79,7 +80,9 @@ jobs:
           python - <<'PY'
           import os
           required = (
-              "UPLOAD_POST_API_KEY",
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN",
               "YOUTUBE_EXPECTED_CHANNEL_ID",
               "PRIVATE_VOICE_REPO_TOKEN",
           )
@@ -96,6 +99,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install "requests>=2.32,<3" "Pillow>=10.4,<12" "fonttools[woff]>=4.50,<5"
+
+      - name: Verify native YouTube OAuth and channel access before rendering
+        env:
+          PYTHONPATH: autopilot/engine
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("autopilot/engine").resolve()))
+          from youtube_channel_audit import scan_uploads_playlist
+          audit = scan_uploads_playlist()
+          expected = os.environ["YOUTUBE_EXPECTED_CHANNEL_ID"].strip()
+          if audit["channel_id"] != expected:
+              raise SystemExit("Native YouTube OAuth resolved a different channel.")
+          print("Native YouTube OAuth passed: channel=" + audit["channel_id"])
+          print("Existing uploads checked: " + str(audit["uploads_examined"]))
+          PY
 
       - name: Set up Node.js 22 for Motion and HyperFrames
         uses: actions/setup-node@v4
@@ -199,7 +221,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      - name: Publish the validated video PUBLICLY to YouTube
+      - name: Publish the validated video PUBLICLY to YouTube via native YouTube API
         if: success() && steps.readiness.outputs.ready == 'true'
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
@@ -208,11 +230,27 @@ jobs:
           PLAN_PATH: ${{ format('{0}/package/creative_plan.json', steps.batch.outputs.workspace_root) }}
           SLOT_ID: ${{ steps.batch.outputs.slot_id }}
           PRODUCTION_DATE: ${{ steps.batch.outputs.production_date }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_EXPECTED_CHANNEL_ID: ${{ vars.YOUTUBE_EXPECTED_CHANNEL_ID }}
+          YOUTUBE_PRIVACY_STATUS: "public"
           PUBLISH_ENABLED: "false"
+          PYTHONPATH: autopilot/engine
         shell: bash
         run: |
           set -euo pipefail
-          python autopilot/engine/upload_public_short_uploadpost.py \
+          python - <<'PY'
+          import os
+          from upload_public_short_uploadpost import (
+              _require_public_creator_approval,
+              _require_slot_animation_approval,
+          )
+          _require_public_creator_approval()
+          _require_slot_animation_approval(os.environ["SLOT_ID"])
+          print("Creator public approval and slot-specific animation approval passed.")
+          PY
+          python autopilot/engine/publish_daily_short.py \
             --output-dir "$OUTPUT_DIR" \
             --plan "$PLAN_PATH" \
             --run-id "$GITHUB_RUN_ID" \

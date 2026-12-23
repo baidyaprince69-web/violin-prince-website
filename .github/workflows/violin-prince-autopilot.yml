@@ -85,25 +85,37 @@ jobs:
           python -m unittest discover -s autopilot/engine/tests -p "test_manual_slot_context.py" -v
           python -m unittest discover -s autopilot/engine/tests -p "test_select_public_queue.py" -v
 
-      - name: Verify public YouTube and private voice credentials
+      - name: Verify native YouTube OAuth and private voice credentials
         env:
-          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_EXPECTED_CHANNEL_ID: ${{ vars.YOUTUBE_EXPECTED_CHANNEL_ID }}
           PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+          python -m pip install --disable-pip-version-check "requests>=2.32,<3"
           python - <<'PY'
           import os
+          import sys
           required = [
-              "UPLOAD_POST_API_KEY",
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN",
               "YOUTUBE_EXPECTED_CHANNEL_ID",
               "PRIVATE_VOICE_REPO_TOKEN",
           ]
           missing = [name for name in required if not os.environ.get(name, "").strip()]
           if missing:
               raise SystemExit("Required production configuration is missing: " + ", ".join(missing))
-          print("Public YouTube and private voice credentials are configured.")
+          sys.path.insert(0, "autopilot/engine")
+          from youtube_channel_audit import scan_uploads_playlist
+          audit = scan_uploads_playlist()
+          if audit["channel_id"] != os.environ["YOUTUBE_EXPECTED_CHANNEL_ID"].strip():
+              raise SystemExit("Native YouTube OAuth resolved a different channel.")
+          print("Native YouTube OAuth passed: channel=" + audit["channel_id"])
+          print("Existing uploads checked: " + str(audit["uploads_examined"]))
           PY
 
           api_headers=(
@@ -531,11 +543,12 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      - name: Publish approved daily slot PUBLICLY to YouTube via Upload-Post
+      - name: Publish approved daily slot PUBLICLY to YouTube via native YouTube API
         if: success() && env.SLOT_BATCH_MODE == 'true' && env.PIPELINE_STAGE == 'full' && needs.daily_readiness.outputs.slot_status == 'ready'
         env:
-          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-          UPLOAD_POST_USER: "default"
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_EXPECTED_CHANNEL_ID: ${{ vars.YOUTUBE_EXPECTED_CHANNEL_ID }}
           YOUTUBE_PRIVACY_STATUS: "public"
           PUBLISH_ENABLED: "false"
@@ -545,10 +558,21 @@ jobs:
           PLAN_PATH: ${{ format('{0}/package/creative_plan.json', needs.daily_readiness.outputs.workspace_root) }}
           SLOT_ID: ${{ needs.daily_readiness.outputs.slot_id }}
           PRODUCTION_DATE: ${{ needs.daily_readiness.outputs.production_date }}
+          PYTHONPATH: autopilot/engine
         shell: bash
         run: |
           set -euo pipefail
-          python autopilot/engine/upload_public_short_uploadpost.py \
+          python - <<'PY'
+          import os
+          from upload_public_short_uploadpost import (
+              _require_public_creator_approval,
+              _require_slot_animation_approval,
+          )
+          _require_public_creator_approval()
+          _require_slot_animation_approval(os.environ["SLOT_ID"])
+          print("Creator public approval and slot-specific animation approval passed.")
+          PY
+          python autopilot/engine/publish_daily_short.py \
             --output-dir "$OUTPUT_DIR" \
             --plan "$PLAN_PATH" \
             --run-id "$GITHUB_RUN_ID" \
