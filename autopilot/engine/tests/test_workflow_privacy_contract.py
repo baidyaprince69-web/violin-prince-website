@@ -200,18 +200,22 @@ class WorkflowPublicationContractTests(unittest.TestCase):
         self.assertNotIn("Upload finished video", self.workflow_text)
         self.assertNotIn("Preserve stage diagnostics", self.workflow_text)
 
-    def test_scheduled_ready_slots_publish_publicly_through_upload_post(self):
+    def test_scheduled_ready_slots_publish_publicly_through_native_youtube_api(self):
         self.assertIn("Select the pre-authored public-ready plan for this exact scheduled category", self.workflow_text)
         self.assertIn('--slot-id "$SCHEDULED_SLOT_ID"', self.workflow_text)
         self.assertIn("select_public_queue.py", self.workflow_text)
         self.assertNotIn("scheduled_story_builder.py", self.workflow_text)
         self.assertIn("group: violin-prince-public-youtube-queue", self.workflow_text)
         self.assertIn("select_public_queue.py", self.workflow_text)
-        self.assertIn("Publish approved daily slot PUBLICLY to YouTube via Upload-Post", self.workflow_text)
-        self.assertIn("upload_public_short_uploadpost.py", self.workflow_text)
-        self.assertNotIn("upload_private_preview_uploadpost.py", self.workflow_text)
+        self.assertIn("Publish approved daily slot PUBLICLY to YouTube via native YouTube API", self.workflow_text)
+        self.assertIn("publish_daily_short.py", self.workflow_text)
+        self.assertIn("YOUTUBE_CLIENT_ID", self.workflow_text)
+        self.assertIn("YOUTUBE_CLIENT_SECRET", self.workflow_text)
+        self.assertIn("YOUTUBE_REFRESH_TOKEN", self.workflow_text)
+        self.assertIn("youtube_channel_audit import scan_uploads_playlist", self.workflow_text)
         self.assertIn('YOUTUBE_PRIVACY_STATUS: "public"', self.workflow_text)
-        self.assertNotIn("publish_daily_short.py", self.workflow_text)
+        self.assertNotIn("upload_public_short_uploadpost.py", self.workflow_text)
+        self.assertNotIn("upload_private_preview_uploadpost.py", self.workflow_text)
         self.assertNotIn('YOUTUBE_PRIVACY_STATUS: "private"', self.workflow_text)
         self.assertIn("needs.daily_readiness.outputs.slot_status == 'ready'", self.workflow_text)
 
@@ -265,8 +269,8 @@ class WorkflowPublicationContractTests(unittest.TestCase):
     def test_public_youtube_upload_uses_dedicated_guarded_route(self):
         self.assertIn("github.event_name == 'schedule'", self.workflow_text)
         self.assertNotIn('PUBLISH_ENABLED: "true"', self.workflow_text)
-        self.assertIn("upload_public_short_uploadpost.py", self.workflow_text)
-        self.assertNotIn("publish_daily_short.py", self.workflow_text)
+        self.assertIn("publish_daily_short.py", self.workflow_text)
+        self.assertNotIn("upload_public_short_uploadpost.py", self.workflow_text)
 
     def test_no_generic_publication_flag_is_enabled_during_rendering(self):
         self.assertIn('PUBLISH_ENABLED: "false"', self.workflow_text)
