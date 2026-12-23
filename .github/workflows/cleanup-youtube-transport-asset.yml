@@ -1,0 +1,60 @@
+name: Violin Prince — Remove temporary Metricool transport asset
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/public-youtube-transport-cleanup-request.json"
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup_transport_release:
+    name: Remove public GitHub transport copy after Metricool ingestion
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Verify Metricool owns a separate stored copy
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          request = json.loads(Path(".autopilot/public-youtube-transport-cleanup-request.json").read_text(encoding="utf-8"))
+          if request.get("schema_version") != 1 or request.get("status") != "media_ingested":
+              raise SystemExit("Cleanup requires a confirmed Metricool media-ingested status.")
+          if request.get("provider") != "metricool" or request.get("metricool_post_id") != 481764371:
+              raise SystemExit("Cleanup request does not match the confirmed Metricool post.")
+          if request.get("metricool_media_url") != "https://static.metricool.com/planner/202612/7665011-file-17733475091185715526.mp4":
+              raise SystemExit("Metricool stored-media URL does not match the confirmed upload response.")
+          if request.get("release_tag") != "violin-prince-short-51172986395":
+              raise SystemExit("Cleanup is scoped to the one temporary release tag.")
+          if request.get("sha256") != "0df9475d99d9bf521817b771be553dde9c9451c489ef74f18368080e64fa9d7e":
+              raise SystemExit("Cleanup request MP4 hash mismatch.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("release_tag=" + request["release_tag"] + "\n")
+          print("Metricool has copied the MP4 to its own hosted media storage.")
+          print("The YouTube schedule no longer depends on the GitHub release.")
+          PY
+
+      - name: Delete the temporary public release and tag
+        env:
+          RELEASE_TAG: ${{ steps.verify.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          gh release delete "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          echo "Temporary GitHub transport release and tag removed."
