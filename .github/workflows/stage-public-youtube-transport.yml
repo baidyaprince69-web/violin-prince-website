@@ -68,10 +68,10 @@ jobs:
           if title != "Why Sul Ponticello Sounds So Bright":
               raise SystemExit("Unexpected approved YouTube title.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("run_id=" + run_id + "\\n")
-              out.write("artifact_name=" + artifact + "\\n")
-              out.write("tag=violin-prince-short-" + run_id + "\\n")
-              out.write("title=" + title + "\\n")
+              out.write("run_id=" + run_id + "\n")
+              out.write("artifact_name=" + artifact + "\n")
+              out.write("tag=violin-prince-short-" + run_id + "\n")
+              out.write("title=" + title + "\n")
           print("Verified one-shot media transport request.")
           PY
 
