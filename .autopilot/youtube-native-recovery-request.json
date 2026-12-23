@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "requested",
+  "mode": "native_youtube_recovery",
+  "production_run_id": "51172986395",
+  "artifact_name": "violin-prince-public-queue-5",
+  "production_date": "2026-12-23",
+  "slot_id": "music-secrets",
+  "title": "Why Sul Ponticello Sounds So Bright",
+  "expected_sha256": "0df9475d99d9bf521817b771be553dde9c9451c489ef74f18368080e64fa9d7e",
+  "youtube_channel_id": "UCGCfZij4Fn3Ga2j2HiCT45w"
+}
