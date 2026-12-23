@@ -99,6 +99,38 @@ def _reject_reused_asset_hash(sha256: str, identity: str) -> None:
                     f"({record_path.relative_to(ROOT)}). Duplicate publication is blocked."
                 )
 
+def _upload_post_error_details(response: requests.Response) -> dict[str, Any]:
+    """Keep safe, actionable provider diagnostics without exposing credentials."""
+    try:
+        payload = response.json()
+    except (ValueError, requests.RequestException):
+        payload = {}
+    if not isinstance(payload, dict):
+        payload = {}
+
+    nested_error = payload.get("error")
+    sources = [payload]
+    if isinstance(nested_error, dict):
+        sources.insert(0, nested_error)
+
+    details: dict[str, Any] = {"http_status": int(response.status_code)}
+    allowed_fields = (
+        "error_code", "code", "message", "detail", "error_description",
+        "ip", "request_id", "status",
+    )
+    for source in sources:
+        for key in allowed_fields:
+            value = source.get(key)
+            if isinstance(value, (str, int, float)) and str(value).strip():
+                safe_value = re.sub(r"\s+", " ", str(value)).strip()[:300]
+                details.setdefault(key, safe_value)
+    if "message" not in details and isinstance(nested_error, str) and nested_error.strip():
+        details["message"] = re.sub(r"\s+", " ", nested_error).strip()[:300]
+    if len(details) == 1:
+        details["response_body_present"] = bool(getattr(response, "content", b""))
+    return details
+
+
 def _record_unknown(
     *,
     attempt_path: Path,
@@ -112,9 +144,10 @@ def _record_unknown(
     sha256: str,
     size_bytes: int,
     error: Exception,
+    provider_error: dict[str, Any] | None = None,
 ) -> None:
     completed_at = datetime.now(timezone.utc).isoformat()
-    message = re.sub(r"\s+", " ", str(error))[:500]
+    message = re.sub(r"\s+", " ", str(error))[:1000]
     receipt = {
         "schema_version": 1,
         "status": "outcome_unknown",
@@ -129,6 +162,7 @@ def _record_unknown(
         "size_bytes": size_bytes,
         "created_at_utc": completed_at,
         "error": message,
+        "provider_error": provider_error or None,
         "retry_allowed": False,
     }
     _write_json(receipt_path, receipt)
@@ -292,6 +326,7 @@ def upload_public_short(
     form.extend(("tags[]", str(tag)) for tag in tags)
     request_headers = {**headers, "Idempotency-Key": request_id}
 
+    provider_error: dict[str, Any] | None = None
     try:
         with video.open("rb") as stream:
             response = session.post(
@@ -302,8 +337,11 @@ def upload_public_short(
                 timeout=(30, 300),
             )
         if response.status_code not in (200, 202):
+            provider_error = _upload_post_error_details(response)
             raise PublishBlocked(
-                f"Upload-Post rejected the public request (HTTP {response.status_code}); automatic retry is blocked."
+                "Upload-Post rejected the public request; provider_error="
+                + json.dumps(provider_error, ensure_ascii=False, sort_keys=True)
+                + "; automatic retry is blocked."
             )
         initial_payload = response.json()
         if not isinstance(initial_payload, dict) or initial_payload.get("success") is not True:
@@ -352,6 +390,7 @@ def upload_public_short(
                 sha256=audit["sha256"],
                 size_bytes=audit["size_bytes"],
                 error=exc,
+                provider_error=provider_error,
             )
         except Exception as record_exc:
             raise PublishBlocked(

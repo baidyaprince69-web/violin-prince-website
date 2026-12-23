@@ -40,6 +40,34 @@ class PublicUploadApprovalTests(unittest.TestCase):
         self.temp.cleanup()
 
 
+    def test_upload_post_error_details_preserve_safe_provider_fields(self):
+        response = SimpleNamespace(
+            status_code=403,
+            json=Mock(return_value={
+                "error_code": "IP_NOT_ALLOWED",
+                "message": "Caller IP is not allowed",
+                "ip": "203.0.113.5",
+                "api_key": "must-not-be-recorded",
+            }),
+            content=b'{"error_code":"IP_NOT_ALLOWED"}',
+        )
+        details = publisher._upload_post_error_details(response)
+        self.assertEqual(details["http_status"], 403)
+        self.assertEqual(details["error_code"], "IP_NOT_ALLOWED")
+        self.assertEqual(details["message"], "Caller IP is not allowed")
+        self.assertEqual(details["ip"], "203.0.113.5")
+        self.assertNotIn("api_key", details)
+        self.assertNotIn("must-not-be-recorded", json.dumps(details))
+
+    def test_upload_post_error_details_tolerate_non_json_response(self):
+        response = SimpleNamespace(
+            status_code=403,
+            json=Mock(side_effect=ValueError("not JSON")),
+            content=b"opaque provider error",
+        )
+        details = publisher._upload_post_error_details(response)
+        self.assertEqual(details, {"http_status": 403, "response_body_present": True})
+
     def test_educational_slot_uses_motion_graphics_approval_not_presenter_rig(self):
         gate = SimpleNamespace(
             AnimationProductionGateError=RuntimeError,
