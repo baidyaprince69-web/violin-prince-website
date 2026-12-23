@@ -55,7 +55,12 @@ class GlobalDirectorWorkflowContractTests(unittest.TestCase):
         publishing = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("violin-prince-public-youtube-queue", publishing)
         self.assertIn("select_public_queue.py", publishing)
-        self.assertIn("upload_public_short_uploadpost.py", publishing)
+        self.assertIn("via native YouTube API", publishing)
+        self.assertIn("publish_daily_short.py", publishing)
+        self.assertIn("YOUTUBE_CLIENT_ID", publishing)
+        self.assertIn("YOUTUBE_CLIENT_SECRET", publishing)
+        self.assertIn("YOUTUBE_REFRESH_TOKEN", publishing)
+        self.assertNotIn("upload_public_short_uploadpost.py", publishing)
 
 
 if __name__ == "__main__":
