@@ -39,12 +39,43 @@ def _required(env: dict[str, str], name: str) -> str:
     return value
 
 
+def _provider_error_detail(response: requests.Response) -> str:
+    """Extract only provider-supplied error codes/messages, never request credentials."""
+    try:
+        payload = response.json()
+    except (ValueError, requests.RequestException):
+        payload = {}
+
+    if not isinstance(payload, dict):
+        return ""
+
+    error = payload.get("error")
+    if isinstance(error, dict):
+        code = str(error.get("status") or error.get("code") or "").strip()
+        message = str(error.get("message") or "").strip()
+        detail = ": ".join(part for part in (code, message) if part)
+        return detail[:500]
+
+    error_code = str(error or "").strip()
+    description = str(payload.get("error_description") or payload.get("message") or "").strip()
+    detail = ": ".join(part for part in (error_code, description) if part)
+    return detail[:500]
+
+
 def _request_json(response: requests.Response, label: str) -> dict[str, Any]:
     try:
         response.raise_for_status()
         payload = response.json()
-    except (requests.RequestException, ValueError) as exc:
-        raise ChannelAuditError(label + " request failed: " + str(exc)[:300]) from exc
+    except requests.RequestException as exc:
+        status = getattr(response, "status_code", None)
+        detail = _provider_error_detail(response)
+        status_text = f" (HTTP {status})" if status is not None else ""
+        detail_text = ": " + detail if detail else ""
+        raise ChannelAuditError(
+            f"{label} request failed{status_text}{detail_text}"
+        ) from exc
+    except ValueError as exc:
+        raise ChannelAuditError(label + " returned invalid JSON.") from exc
     if not isinstance(payload, dict):
         raise ChannelAuditError(label + " returned a non-object response.")
     return payload
