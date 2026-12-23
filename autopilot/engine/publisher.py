@@ -135,15 +135,45 @@ def youtube_upload(video_path: Path, plan: dict):
     video_id = str(upload_payload.get("id") or "").strip()
     if not video_id:
         raise PublishError("YouTube upload response did not contain a video ID.")
-    returned_privacy = str(
-        (upload_payload.get("status") or {}).get("privacyStatus") or ""
-    ).strip().lower()
+
+    # Read the video back from YouTube before recording a successful public receipt.
+    # This verifies the exact title, the expected connected channel (when supplied),
+    # and the actual visibility rather than trusting only the insert response.
+    details_response = HTTP.get(
+        "https://www.googleapis.com/youtube/v3/videos",
+        params={"part": "snippet,status", "id": video_id},
+        headers={"Authorization": "Bearer " + access_token},
+        timeout=45,
+    )
+    details_response.raise_for_status()
+    details_payload = details_response.json()
+    items = details_payload.get("items") or []
+    item = next(
+        (entry for entry in items if isinstance(entry, dict) and entry.get("id") == video_id),
+        None,
+    )
+    if item is None:
+        raise PublishError("YouTube accepted the upload but did not return its video details for verification.")
+    snippet = item.get("snippet") or {}
+    status = item.get("status") or {}
+    actual_title = str(snippet.get("title") or "")
+    actual_channel = str(snippet.get("channelId") or "")
+    returned_privacy = str(status.get("privacyStatus") or "").strip().lower()
+    expected_channel = os.environ.get("YOUTUBE_EXPECTED_CHANNEL_ID", "").strip()
+    if actual_title != title:
+        raise PublishError("YouTube read-back title does not match the approved publication title.")
+    if expected_channel and actual_channel != expected_channel:
+        raise PublishError("YouTube read-back channel ID does not match the protected Violin Prince channel.")
+    if returned_privacy != privacy:
+        raise PublishError("YouTube read-back privacy does not match the requested publication visibility.")
     return {
         "platform": "youtube",
         "ok": True,
         "id": video_id,
         "url": "https://www.youtube.com/watch?v=" + video_id,
         "privacy_status": returned_privacy,
+        "channel_id": actual_channel,
+        "title": actual_title,
     }
 
 
