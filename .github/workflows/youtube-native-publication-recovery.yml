@@ -1,0 +1,227 @@
+name: Violin Prince — Recover verified video through native YouTube API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/youtube-native-recovery-request.json"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: violin-prince-public-youtube-queue
+  cancel-in-progress: false
+
+jobs:
+  recover_public_upload:
+    name: Verify the failed provider attempt and publish the exact MP4 through YouTube
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_EXPECTED_CHANNEL_ID: ${{ vars.YOUTUBE_EXPECTED_CHANNEL_ID }}
+      YOUTUBE_PRIVACY_STATUS: "public"
+      PUBLISH_ENABLED: "false"
+      PYTHONPATH: autopilot/engine
+
+    steps:
+      - name: Check out main with publication receipt write access
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Validate one-shot recovery request
+        id: request
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import date
+          from pathlib import Path
+
+          path = Path(".autopilot/youtube-native-recovery-request.json")
+          if not path.is_file():
+              raise SystemExit("Native YouTube recovery request is missing.")
+          request = json.loads(path.read_text(encoding="utf-8"))
+          if not isinstance(request, dict):
+              raise SystemExit("Native YouTube recovery request must be an object.")
+          if request.get("schema_version") != 1 or request.get("status") != "requested":
+              raise SystemExit("Native YouTube recovery request is not a new schema-v1 request.")
+          if request.get("mode") != "native_youtube_recovery":
+              raise SystemExit("Unsupported native YouTube recovery mode.")
+          run_id = str(request.get("production_run_id") or "")
+          artifact = str(request.get("artifact_name") or "")
+          slot = str(request.get("slot_id") or "")
+          production_date = str(request.get("production_date") or "")
+          title = str(request.get("title") or "").strip()
+          digest = str(request.get("expected_sha256") or "").lower()
+          channel = str(request.get("youtube_channel_id") or "").strip()
+          if not re.fullmatch(r"\\d{6,20}", run_id):
+              raise SystemExit("production_run_id must be numeric.")
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", artifact):
+              raise SystemExit("artifact_name is malformed.")
+          if slot not in {"music-secrets", "production-tech", "melody-stories", "real-performance"}:
+              raise SystemExit("slot_id is not a canonical daily slot.")
+          try:
+              date.fromisoformat(production_date)
+          except ValueError as exc:
+              raise SystemExit("production_date must be YYYY-MM-DD.") from exc
+          if not title or len(title) > 100:
+              raise SystemExit("A valid expected YouTube title is required.")
+          if not re.fullmatch(r"[0-9a-f]{64}", digest):
+              raise SystemExit("expected_sha256 must be a SHA-256 hex digest.")
+          expected_channel = os.environ["YOUTUBE_EXPECTED_CHANNEL_ID"].strip()
+          if not expected_channel or channel != expected_channel:
+              raise SystemExit("Recovery request does not match the protected Violin Prince channel.")
+          if run_id != "51172986395" or slot != "music-secrets":
+              raise SystemExit("This recovery workflow is currently scoped to the verified December 23 Music Secrets artifact.")
+          if artifact != "violin-prince-public-queue-5":
+              raise SystemExit("Recovery request does not identify the retained production artifact.")
+          if production_date != "2026-12-23" or title != "Why Sul Ponticello Sounds So Bright":
+              raise SystemExit("Recovery request does not match the exact verified December 23 production.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("production_run_id=" + run_id + "\\n")
+              output.write("artifact_name=" + artifact + "\\n")
+              output.write("slot_id=" + slot + "\\n")
+              output.write("production_date=" + production_date + "\\n")
+              output.write("title=" + title + "\\n")
+              output.write("expected_sha256=" + digest + "\\n")
+          print("One-shot native YouTube recovery request verified.")
+          print("Production run: " + run_id + " | Slot: " + slot + " | Title: " + title)
+          PY
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install native YouTube publishing dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "requests>=2.32,<3"
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Require native YouTube OAuth credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          required = (
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN",
+              "YOUTUBE_EXPECTED_CHANNEL_ID",
+          )
+          missing = [name for name in required if not os.environ.get(name, "").strip()]
+          if missing:
+              raise SystemExit("Native YouTube OAuth configuration is missing: " + ", ".join(missing))
+          print("Native YouTube OAuth credentials are present.")
+          PY
+
+      - name: Download the exact verified production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.request.outputs.artifact_name }}
+          path: work/native-youtube-recovery
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.request.outputs.production_run_id }}
+
+      - name: Verify artifact hash, plan identity and production manifest
+        env:
+          ARTIFACT_ROOT: work/native-youtube-recovery
+          PRODUCTION_RUN_ID: ${{ steps.request.outputs.production_run_id }}
+          SLOT_ID: ${{ steps.request.outputs.slot_id }}
+          PRODUCTION_DATE: ${{ steps.request.outputs.production_date }}
+          EXPECTED_TITLE: ${{ steps.request.outputs.title }}
+          EXPECTED_SHA256: ${{ steps.request.outputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["ARTIFACT_ROOT"])
+          video = root / "output" / "violin-prince-short.mp4"
+          manifest_path = root / "output" / "publish-manifest.json"
+          provenance_path = root / "output" / "asset-provenance.json"
+          plan_path = root / "package" / "creative_plan.json"
+          for path in (video, manifest_path, provenance_path, plan_path):
+              if not path.is_file():
+                  raise SystemExit("Required retained production file is missing: " + str(path))
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+          plan = json.loads(plan_path.read_text(encoding="utf-8"))
+          digest = hashlib.sha256(video.read_bytes()).hexdigest()
+          if digest != os.environ["EXPECTED_SHA256"]:
+              raise SystemExit("Downloaded MP4 SHA-256 differs from the exact approved recovery request.")
+          if str(manifest.get("run_id")) != os.environ["PRODUCTION_RUN_ID"]:
+              raise SystemExit("Publisher manifest belongs to a different production run.")
+          if manifest.get("status") != "rendered" or manifest.get("publish_ready") is not True:
+              raise SystemExit("The retained production manifest is not publish-ready.")
+          if manifest.get("youtube_privacy") != "public":
+              raise SystemExit("The retained production manifest does not request public YouTube visibility.")
+          if manifest.get("title") != os.environ["EXPECTED_TITLE"] or plan.get("title") != os.environ["EXPECTED_TITLE"]:
+              raise SystemExit("The retained production title differs from the recovery request.")
+          if manifest.get("slot_id") != os.environ["SLOT_ID"] or plan.get("slot_id") != os.environ["SLOT_ID"]:
+              raise SystemExit("The retained production slot differs from the recovery request.")
+          if plan.get("production_date") != os.environ["PRODUCTION_DATE"]:
+              raise SystemExit("The retained production plan date differs from the recovery request.")
+          if str(provenance.get("run_id")) != os.environ["PRODUCTION_RUN_ID"]:
+              raise SystemExit("Asset provenance belongs to a different production run.")
+          final = (provenance.get("assets") or {}).get("final_video") or {}
+          if final.get("sha256") != digest or int(final.get("size_bytes") or 0) != video.stat().st_size:
+              raise SystemExit("Final-video provenance does not match the downloaded MP4.")
+          print("Exact production artifact verified.")
+          print("MP4 SHA-256: " + digest)
+          print("Size: " + str(video.stat().st_size) + " bytes")
+          PY
+
+      - name: Verify creator approval and slot-specific animation approval
+        env:
+          SLOT_ID: ${{ steps.request.outputs.slot_id }}
+        run: |
+          python - <<'PY'
+          import os
+          from upload_public_short_uploadpost import (
+              _require_public_creator_approval,
+              _require_slot_animation_approval,
+          )
+          _require_public_creator_approval()
+          _require_slot_animation_approval(os.environ["SLOT_ID"])
+          print("Creator public approval and slot-specific animation approval passed.")
+          PY
+
+      - name: Check the authenticated channel for an existing copy and publish once through YouTube
+        env:
+          GITHUB_REF_NAME: main
+          OUTPUT_DIR: work/native-youtube-recovery/output
+          PLAN_PATH: work/native-youtube-recovery/package/creative_plan.json
+          RUN_ID_TO_PUBLISH: ${{ steps.request.outputs.production_run_id }}
+          SLOT_ID: ${{ steps.request.outputs.slot_id }}
+          PRODUCTION_DATE: ${{ steps.request.outputs.production_date }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python autopilot/engine/publish_daily_short.py \\
+            --output-dir "$OUTPUT_DIR" \\
+            --plan "$PLAN_PATH" \\
+            --run-id "$RUN_ID_TO_PUBLISH" \\
+            --slot-id "$SLOT_ID" \\
+            --production-date "$PRODUCTION_DATE"
+
