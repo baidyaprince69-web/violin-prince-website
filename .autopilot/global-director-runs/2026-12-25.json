@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 48,
   "excluded_recent_topic_count": 48,
-  "progress_updated_at": "2026-12-23T22:16:09.310505+00:00",
+  "progress_updated_at": "2026-12-23T22:16:35.244737+00:00",
   "research_item_count": 57,
   "eligible_research_item_count": 57,
   "evergreen_ai_story_count": 0,
@@ -21,11 +21,13 @@
   "verified_story_group_count": 1,
   "selected_story_group_ids": [],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [],
   "blocked_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "research_items": [
     {
@@ -405,9 +407,14 @@
       "slot_id": "music-secrets",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for music-secrets: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 2 returned no word tokens; exactly 9 are required; sentence 3 returned no word tokens; exactly 10 are required; sentence 4 returned no word tokens; exactly 9 are required"
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How a violin's wooden body converts string vibration into audible sound through resonance and acoustic radiation: Story quality gate blocked: narration evidence repair did not pass: Story quality gate blocked: narration sentence 2 has no exact publisher quote suitable for production evidence; narration sentence 3 has"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "d123442859ea56094bc26f1127b1bc47ccae3972e0310e9c3ef22d3697443de1"
+  "batch_sha256": "d5c3dd5eebc9b40d47b5fb99b197ef4cb33d57708513956eabfeecef755bdb8d"
 }
