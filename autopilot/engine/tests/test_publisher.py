@@ -26,6 +26,7 @@ class FakeSession:
     def __init__(self):
         self.post_calls = []
         self.put_calls = []
+        self.get_calls = []
 
     def post(self, url, **kwargs):
         self.post_calls.append((url, kwargs))
@@ -36,6 +37,19 @@ class FakeSession:
     def put(self, url, **kwargs):
         self.put_calls.append((url, kwargs))
         return FakeResponse({"id": "youtube-video-123", "status": {"privacyStatus": "public"}})
+
+    def get(self, url, **kwargs):
+        self.get_calls.append((url, kwargs))
+        return FakeResponse({
+            "items": [{
+                "id": "youtube-video-123",
+                "snippet": {
+                    "title": "Verified Short",
+                    "channelId": "test-youtube-channel",
+                },
+                "status": {"privacyStatus": "public"},
+            }]
+        })
 
 
 class YouTubeUploaderTests(unittest.TestCase):
@@ -63,6 +77,7 @@ class YouTubeUploaderTests(unittest.TestCase):
                 "YOUTUBE_CLIENT_ID": "test-client-id",
                 "YOUTUBE_CLIENT_SECRET": "test-client-secret",
                 "YOUTUBE_REFRESH_TOKEN": "test-refresh-token",
+                "YOUTUBE_EXPECTED_CHANNEL_ID": "test-youtube-channel",
                 "YOUTUBE_PRIVACY_STATUS": "public",
             }
             with patch.dict(os.environ, env, clear=False), patch.object(publisher, "HTTP", session):
@@ -71,7 +86,13 @@ class YouTubeUploaderTests(unittest.TestCase):
         self.assertEqual(result["id"], "youtube-video-123")
         self.assertEqual(result["url"], "https://www.youtube.com/watch?v=youtube-video-123")
         self.assertEqual(result["privacy_status"], "public")
+        self.assertEqual(result["channel_id"], "test-youtube-channel")
+        self.assertEqual(result["title"], "Verified Short")
         self.assertEqual(len(session.post_calls), 2)
+        self.assertEqual(len(session.get_calls), 1)
+        details_url, details_args = session.get_calls[0]
+        self.assertEqual(details_url, "https://www.googleapis.com/youtube/v3/videos")
+        self.assertEqual(details_args["params"], {"part": "snippet,status", "id": "youtube-video-123"})
         token_url, token_args = session.post_calls[0]
         self.assertEqual(token_url, "https://oauth2.googleapis.com/token")
         self.assertEqual(token_args["data"]["refresh_token"], "test-refresh-token")
