@@ -219,9 +219,9 @@ jobs:
         run: |
           set -euo pipefail
           python autopilot/engine/publish_daily_short.py \
-            --output-dir "$OUTPUT_DIR" \\
-            --plan "$PLAN_PATH" \\
-            --run-id "$RUN_ID_TO_PUBLISH" \\
-            --slot-id "$SLOT_ID" \\
+            --output-dir "$OUTPUT_DIR" \
+            --plan "$PLAN_PATH" \
+            --run-id "$RUN_ID_TO_PUBLISH" \
+            --slot-id "$SLOT_ID" \
             --production-date "$PRODUCTION_DATE"
 
