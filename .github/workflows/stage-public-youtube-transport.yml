@@ -1,0 +1,149 @@
+name: Violin Prince — Stage verified MP4 for connected YouTube publisher
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/public-youtube-transport-request.json"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: violin-prince-public-youtube-transport
+  cancel-in-progress: false
+
+jobs:
+  stage_exact_mp4:
+    name: Verify and stage the exact approved MP4 as a temporary public media URL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate the one-shot transport request
+        id: request
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import date
+          from pathlib import Path
+
+          path = Path(".autopilot/public-youtube-transport-request.json")
+          request = json.loads(path.read_text(encoding="utf-8"))
+          if request.get("schema_version") != 1 or request.get("status") != "requested":
+              raise SystemExit("Transport request must be a fresh schema-v1 request.")
+          if request.get("mode") != "stage_exact_approved_youtube_media":
+              raise SystemExit("Unsupported transport mode.")
+          run_id = str(request.get("production_run_id") or "")
+          artifact = str(request.get("artifact_name") or "")
+          expected_sha = str(request.get("expected_sha256") or "").lower()
+          production_date = str(request.get("production_date") or "")
+          title = str(request.get("title") or "").strip()
+          slot_id = str(request.get("slot_id") or "")
+          if run_id != "51172986395":
+              raise SystemExit("Transport is scoped to the verified December 23 production run.")
+          if artifact != "violin-prince-public-queue-5":
+              raise SystemExit("Unexpected production artifact name.")
+          if expected_sha != "0df9475d99d9bf521817b771be553dde9c9451c489ef74f18368080e64fa9d7e":
+              raise SystemExit("Unexpected exact MP4 hash.")
+          if production_date != "2026-12-23" or slot_id != "music-secrets":
+              raise SystemExit("Unexpected production date or slot.")
+          if title != "Why Sul Ponticello Sounds So Bright":
+              raise SystemExit("Unexpected approved YouTube title.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("run_id=" + run_id + "\\n")
+              out.write("artifact_name=" + artifact + "\\n")
+              out.write("tag=violin-prince-short-" + run_id + "\\n")
+              out.write("title=" + title + "\\n")
+          print("Verified one-shot media transport request.")
+          PY
+
+      - name: Download the exact production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.request.outputs.artifact_name }}
+          path: work/transport
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.request.outputs.run_id }}
+
+      - name: Verify MP4 bytes, plan, manifest and provenance
+        env:
+          EXPECTED_SHA: "0df9475d99d9bf521817b771be553dde9c9451c489ef74f18368080e64fa9d7e"
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("work/transport")
+          video = root / "output" / "violin-prince-short.mp4"
+          manifest = json.loads((root / "output" / "publish-manifest.json").read_text(encoding="utf-8"))
+          provenance = json.loads((root / "output" / "asset-provenance.json").read_text(encoding="utf-8"))
+          plan = json.loads((root / "package" / "creative_plan.json").read_text(encoding="utf-8"))
+          digest = hashlib.sha256(video.read_bytes()).hexdigest()
+          if digest != os.environ["EXPECTED_SHA"]:
+              raise SystemExit("MP4 hash mismatch; refusing to stage.")
+          if manifest.get("status") != "rendered" or manifest.get("publish_ready") is not True:
+              raise SystemExit("Production manifest is not publish-ready.")
+          if manifest.get("title") != "Why Sul Ponticello Sounds So Bright":
+              raise SystemExit("Production manifest title mismatch.")
+          if str(manifest.get("run_id")) != "51172986395":
+              raise SystemExit("Production run ID mismatch.")
+          if str(provenance.get("run_id")) != "51172986395":
+              raise SystemExit("Asset provenance run ID mismatch.")
+          if plan.get("title") != "Why Sul Ponticello Sounds So Bright":
+              raise SystemExit("Creative plan title mismatch.")
+          if plan.get("production_date") != "2026-12-23" or plan.get("slot_id") != "music-secrets":
+              raise SystemExit("Creative plan identity mismatch.")
+          print("Exact approved MP4 verified: " + digest)
+          print("Size: " + str(video.stat().st_size))
+          PY
+
+      - name: Create a temporary public release asset for Metricool ingestion
+        env:
+          RELEASE_TAG: ${{ steps.request.outputs.tag }}
+          RELEASE_TITLE: ${{ steps.request.outputs.title }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::A release with this production identity already exists. Refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            "work/transport/output/violin-prince-short.mp4#violin-prince-short.mp4" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target main \
+            --title "$RELEASE_TITLE — temporary media transport" \
+            --notes "Temporary media transport asset for the already verified December 23, 2026 Violin Prince YouTube publication. Exact production MP4 SHA-256: 0df9475d99d9bf521817b771be553dde9c9451c489ef74f18368080e64fa9d7e. This release does not itself publish to YouTube."
+
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/violin-prince-short.mp4"
+          {
+            echo "## Temporary public media URL staged"
+            echo
+            echo "- Title: $RELEASE_TITLE"
+            echo "- URL: $url"
+            echo "- Target channel: UCGCfZij4Fn3Ga2j2HiCT45w"
+            echo "- YouTube publication: not yet submitted"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PUBLIC_MEDIA_URL=$url"
