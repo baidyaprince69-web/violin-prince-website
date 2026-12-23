@@ -68,7 +68,7 @@ jobs:
           title = str(request.get("title") or "").strip()
           digest = str(request.get("expected_sha256") or "").lower()
           channel = str(request.get("youtube_channel_id") or "").strip()
-          if not re.fullmatch(r"\\d{6,20}", run_id):
+          if not re.fullmatch(r"\d{6,20}", run_id):
               raise SystemExit("production_run_id must be numeric.")
           if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", artifact):
               raise SystemExit("artifact_name is malformed.")
@@ -92,12 +92,12 @@ jobs:
           if production_date != "2026-12-23" or title != "Why Sul Ponticello Sounds So Bright":
               raise SystemExit("Recovery request does not match the exact verified December 23 production.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("production_run_id=" + run_id + "\\n")
-              output.write("artifact_name=" + artifact + "\\n")
-              output.write("slot_id=" + slot + "\\n")
-              output.write("production_date=" + production_date + "\\n")
-              output.write("title=" + title + "\\n")
-              output.write("expected_sha256=" + digest + "\\n")
+              output.write("production_run_id=" + run_id + "\n")
+              output.write("artifact_name=" + artifact + "\n")
+              output.write("slot_id=" + slot + "\n")
+              output.write("production_date=" + production_date + "\n")
+              output.write("title=" + title + "\n")
+              output.write("expected_sha256=" + digest + "\n")
           print("One-shot native YouTube recovery request verified.")
           print("Production run: " + run_id + " | Slot: " + slot + " | Title: " + title)
           PY
