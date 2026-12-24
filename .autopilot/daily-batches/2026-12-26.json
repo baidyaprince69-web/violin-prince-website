@@ -4,10 +4,832 @@
   "generation_mode": "unattended_global_director",
   "plans": [
     {
+      "story_type": "instrument_design",
+      "topic": "Why violin f-holes are shaped like f",
+      "title": "Why Violin F-Holes Are Shaped Like F",
+      "core_claim": "Most sound produced by a violin and its ancestors flows through a sound hole's perimeter, not its interior.",
+      "hook": "Why are violin holes shaped like f?",
+      "description": "A short evergreen explainer about how violin sound holes evolved and why their perimeter matters for projecting resonant air.",
+      "hashtags": [
+        "#ViolinPrince",
+        "#ViolinFacts",
+        "#InstrumentDesign"
+      ],
+      "narration_sentences": [
+        "Why are violin holes shaped like f?",
+        "Sound holes evolved from circles to elongated f-holes over centuries.",
+        "Most sound flows through a sound hole's perimeter, not interior.",
+        "The f shape helps project resonant air outward."
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "A short original Violin Prince phrase played with the bow near the f-hole, while the hole's edge is highlighted, demonstrates how resonant air projects outward.",
+      "scenes": [
+        {
+          "caption": "From circles to f-holes",
+          "image_prompt": "Premium 2D editorial illustration of a violin's f-hole in midnight navy, muted teal, antique gold and warm ivory; tactile painted wood grain, confident contour linework, layered shading, macro close-up of the f-shaped opening, no text, no logos.",
+          "graphic_label": "Sound-hole evolution",
+          "graphic_detail": "From the 10th to 18th centuries, sound holes evolved from simple circles to more…",
+          "visual_mode": "macro_illustration",
+          "graphic_data": {
+            "type": "process_flow",
+            "labels": [
+              "simple circles",
+              "elongated f-holes"
+            ]
+          },
+          "_original_scene_index": 0,
+          "_legacy_asset_filename": "scene-1.jpg",
+          "id": "from-circles-to-f-holes-be95f319",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "caption": "Perimeter, not interior",
+          "image_prompt": "Premium 2D editorial cross-section of a violin body showing air resonance moving around the f-hole's edge, midnight navy, muted teal, antique gold, warm ivory, layered shading, no text, no logos.",
+          "graphic_label": "Where sound exits",
+          "graphic_detail": "Most sound produced by the violin and its ancestors flows through a sound hole's…",
+          "visual_mode": "mechanism_illustration",
+          "_original_scene_index": 1,
+          "_legacy_asset_filename": "scene-2.jpg",
+          "id": "perimeter-not-interior-4309fdb5",
+          "narration_sentence_indexes": [
+            2
+          ]
+        },
+        {
+          "caption": "Hear the f-hole project",
+          "image_prompt": "Premium 2D editorial illustration of a Violin Prince violin performance insert, bow on strings, f-hole edge glowing subtly, midnight navy, muted teal, antique gold, warm ivory, no text, no logos.",
+          "graphic_label": "Resonant air projects",
+          "graphic_detail": "The f shape helps project the violin's resonant air.",
+          "visual_mode": "cover_performance",
+          "_original_scene_index": 2,
+          "_legacy_asset_filename": "scene-3.jpg",
+          "id": "hear-the-f-hole-project-58dc0af4",
+          "narration_sentence_indexes": [
+            3
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Power efficiency in the violin",
+          "summary": "Power efficiency in the violin &nbsp;&nbsp; MIT News",
+          "evidence_text": "New study identifies key design features that boost violins’ acoustic power. From the 10th to 18th centuries, the sound holes of the violin, and its ancestors, evolved from simple circles to more elongated f-holes. Researchers found most of the sound produced from the violin and its ancestors flows through a sound hole's perimeter, not its interior. Images for download on the MIT News office website are made available to non-commercial entities, press and the general public under a Creative Commons Attribution Non-Commercial No Derivatives license . You may not alter the images provided, other than to crop them to size. A credit line must be used when reproducing images; if one is not provided below, credit the images to \"MIT.\" From the 10th to 18th centuries, the sound holes of the violin, and its ancestors, evolved from simple circles to more elongated f-holes. Researchers found most of the sound produced from the violin and its ancestors flows through a sound hole's perimeter, not its interior. Some of the most prized violins in the world were crafted in the Italian workshops of Amati, Stradivari, and Guarneri — master violinmaking families from the 17th and 18th centuries who produced increasingly powerful instruments in the renaissance and baroque musical eras. These violins, worth millions of dollars today, represent the Cremonese period — what is now considered the golden age of violinmaking. Now acousticians and fluid dynamicists at MIT, along with violinmakers at the North Bennet Street School in Boston, have analyzed measurements from hundreds of Cremonese-era violins, identifying key design features that contribute to these particular violins’ acoustic power, or fullness of sound. The team acquired technical drawings of Cremonese-era violins from museums, collector databases, and books, as well as X-ray and CAT scans of the instruments. They compared the dimensions of various features from one instrument to another, as well as measurements of acoustic resonances across instruments. The researchers found that a key feature affecting a violin’s sound is the shape and length of its “f-holes,” the f-shaped openings through which air escapes: The more elongated these are, the more sound a violin can produce. What’s more, an elongated sound hole takes up little space on the violin, while still producing a full sound — a design that the researchers found to be more power-efficient than the rounder sound holes of the violin’s ancestors, such as medieval fiddles, lyres, and rebecs. The thickness of a violin’s back plate also contributes to its acoustic power. Violins carved from wood are relatively elastic: As the instrument produces sound, the violin’s body may respond to the air vibrations, contracting and expanding minutely. A thicker back plate, they found, would boost a violin’s sound. The researchers found that as violins were crafted first by Amati, then Stradivari, and finally Guarneri, they slowly evolved to more elongated f-holes and thicker back plates. But were the design changes intentional? To answer this question, the researchers worked the measurements from hundreds of Cremonese-era violins into an evolutionary model, and found that any change in design could reasonably be explained by natural mutation — or, in this case, craftsmanship error. In other words, makers may have crafted violins with longer sound holes and thicker back plates not by design, but by accident. “We found that if you try to replicate a sound hole exactly from the last one you made, you’ll always have a little error,” says Nicholas Makris, a professor of mechanical and ocean engineering at MIT. “You’re cutting with a knife into thin wood and you can’t get it perfectly, and the error we report is about 2 percent … always within what would have happened if it was an evolutionary change, accidentally from random fluctuations.” Makris stresses that while each violinmaker inarguably possessed a good ear — in order to recognize and replicate the violins that sounded best — whether they recognized the particular design elements that contribute to a more powerful sound is still up for debate. “People had to be listening, and had to be picking things that were more efficient, and were making good selection of what instrument to replicate,” Makris says. “Whether they understood, ‘Oh, we need to make [the sound hole] more slender,’ we can’t say. But they definitely knew what was a better instrument to replicate.” Makris and his colleagues from MIT and the North Bennett Street School publish their results this week in the Proceedings of the Royal Society: A. Makris didn’t originally set out to study violin acoustics: His work is primarily in ocean exploration with acoustics, developing and applying technology to sense marine life and ocean phenomenon over large areas. But about a decade ago, he took up a new hobby, playing the lute. “I’m an acoustics expert, but promised myself I wouldn’t think about the acoustics of the instrument, I’m just going to play the thing,” Makris remembers. That thinking didn’t last long, as Makris started talking with lutemakers and players in an effort to better understand the instrument — which was once Europe’s most popular, but became effectively extinct for centuries before its recent re-emergence. The lute is much quieter than the violin: In addition to other design differences, its sound holes are circular rather than f-shaped, with elaborate interior carvings known as rosettes, inherited from the lute’s Middle Eastern ancestor, the oud. Several years ago, a noted lute player approached Makris with an intriguing quandary: Do the carvings within a lute’s sound hole make a difference to the overall sound produced? Makris realized that the relevant frequencies of sound were in the range where airflow through the sound hole behaves nearly as an incompressible fluid, and enlisted the help of Yuming Liu, a principal research scientist in MIT’s Department of Mechanical Engineering. The team modeled the airflow through a simple round hole, as well as a more elaborately patterned hole of the same diameter, and found that in both cases, the air flowed fastest at the hole’s periphery; its interior, whether open or partially filled, did not significantly affect the airflow. Answering the musician’s simple question turned into a seven-year project in which the team examined the acoustic dynamics of stringed instruments through time, from the oud, lute, and medieval fiddles to the guitar and ultimately the violin — a period spanning from the 10th century to the 18th century. Analysis of the violin came at the urging of team member Roman Barnas, director of violinmaking and repair at the North Bennet Street School, an expert on the construction of early instruments. Throughout the 800-year period the researchers examined, they noted an evolution in sound-hole shape — from a simple round hole to a semicircle, which eventually morphed into a c-shape that grew more elongated, ultimately assuming the f-shape of the violin. The perimeter of these shapes steadily grew, while the area of the interior void gradually decreased. As with the evolution in length of the violin’s f-hole during the Cremonese period, Makris’ team found that the overall shape of the violin’s ancestors slowly evolved to be more powerful and more acoustically efficient — though not necessarily by design. “We think these changes are still within the possibility of natural mutation,” Makris says. “All of these subtle parameters of shape, we’ve modeled, and are able to make very good predictions on what the effects will be on frequency and power.” Makris says the group’s results may be useful for master violinmakers looking to design more powerful, fuller-sounding instruments — although he acknowledges that there’s more to producing a quality violin than adjusting a few parameters. “Mystery is good, and there’s magic in violinmaking,” Makris says. “Some makers, I don’t know how they do it — it’s an art form. They have their techniques and methods. But here, for us, it’s good to understand scientifically as much as you can.” This research was funded in part by the Office of Naval Research. Adam Rutherford of BBC Radio 4 speaks with Prof. Nicholas Makris about his work examining the evolution of violin design during the 17 th and 18 th centuries. Makris explains that, “if you go over that roughly 200 years you see that the F-hole length was increasing over that time period,” an adjustment that increased the violin’s acoustic power. Matt Cantor of USA Today writes that by examining the key features that augment a violin’s sound, MIT researchers have found that the shape and design of the “f-holes” give the instrument its acousitcal power. The researchers also found that the instrument’s shape evolved gradually over time, by chance. The Naked Scientists feature Prof. Nicholas Makris explaining his research on the evolution of violin design and performing on the lute. Makris explains his finding that the violin’s “F-hole length increased from the Amati time period to the Guarneri time period,\" making the instrument's sound more powerful. A new study conducted by MIT researchers examines the unique acoustical properties of Cremona-era violins’ F-shaped holes, writes Douglas Quenqua for The New York Times . “The scientists found that the length of the holes, not the width, and the strength of the back plate had the biggest effects on sound quality,” Quenqua explains. The Economist writes about a new MIT study examining the development of violin design, which was found to have evolved by chance. The researchers also found that the shape and length of the violin’s “f-holes” give the instrument its acoustical power. A new study conducted by researchers from MIT found that a violin’s acoustic power comes from the design of the instrument, writes Joseph Dussault of The Christian Science Monitor . The researchers also found that the “violin’s distinctive, f-shaped sound hole came not as a result of human ingenuity, but rather a series of random mutations.” Devin Coldewey of NBC News writes about new MIT research into the evolution of violin design. The researchers found that “the characteristics of the instruments underwent changes surprisingly like evolution by natural selection,” Coldewey explains. One fish, two fish: New sensor improves fish counts MIT at COP31: Progress beyond the negotiating table From climate finance and carbon markets to clean energy innovation, the MIT community brought perspectives to global climate discussions that led to real-world progress. MIT neuroscientists shed new light on the features and function of the brain’s signaling stations. MIT engineers turn plastic waste into food ingredients The researchers engineered bacteria that can convert compounds derived from plastic waste into riboflavin, beta-carotene, and bovine protein. New research on teachers, screenwriters, and organizers finds uneven earnings limit the scope of effective collective bargaining. A magical night: MIT music ensembles perform for the New England Patriots and their fans MIT musicians entertain over 60,000 at Gillette Stadium, with one participant stating: “It was a truly magical, unforgettable life experience. My heart is so full of love for Music at MIT!” Physicists use light to “see” an atom, without actually illuminating it Offering a nondestructive way to measure an atom’s quantum state, the technique could speed up the read-out step in future quantum computers. Massachusetts Institute of Technology 77 Massachusetts Avenue, Cambridge, MA, USA",
+          "publisher_name": "MIT News",
+          "publisher_home": "https://news.mit.edu",
+          "publisher_domain": "news.mit.edu",
+          "url": "https://news.mit.edu/2015/violin-acoustic-power-0210",
+          "date": "Tue, 10 Feb 2015 08:00:00 GMT",
+          "source": "MIT News",
+          "published_at_utc": "2015-02-10T08:00:00Z",
+          "publication_date_source": "publisher_matched_rss_pubdate",
+          "article_page_verified": true,
+          "article_page_kind": "og_article_title_matched",
+          "source_url_original": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9hdnRhUGxzdmlHZlVvOUxkYXozV2c5MUIyVm1CQUtIVEtiLXdlZUtHdTRBNWptLXhjaWZxVmZJSUhfVkJCRjlUNXdoN2xGbFdma3ZyZnBHampOek1ER1pkRFVB?oc=5",
+          "publisher_resolution_status": "resolved_via_google_news_batchexecute",
+          "publisher_resolution_error": "",
+          "source_eligibility": "direct_publisher_article",
+          "link_type": "publisher_article",
+          "source_id": "SRC_FB8D835D3D2368B6"
+        },
+        {
+          "title": "Rachel Barton Pine's Love Affair with the Viola d'Amore",
+          "summary": "Rachel Barton Pine's Love Affair with the Viola d'Amore &nbsp;&nbsp; Violinist.com",
+          "evidence_text": "By visiting and continuing on Violinist.com, you consent to our use of analytics cookies. Please see our Privacy Policy for more information. Rachel Barton Pine's Love Affair with the Viola d'Amore October 6, 2015, 10:47 PM · Rachel Barton Pine's love affair with the viola d'amore began before she ever heard the instrument's uncommon voice. Rachel Barton Pine with her viola d'amore. Photo by Lisa Marie Mazzucco. \"Reading about the history of the great violinists of the past, going back to the 1700's, I was struck by the fact that the greatest virtuosos of their era were also known as great players of the viola d'amore as well,\" Rachel said, speaking with me over the phone from her home in Chicago last month. \"For example, Johann Georg Pisendel -- he was the foremost violinist in Germany at the time of Bach, and he is thought to have been the only violinist other than Bach to have played the Sonatas and Partitas during Bach's lifetime. And Leopold Mozart, (Wolfgang Amadeus) Mozart's father, of course, wrote about a viola d'amore in his treatise , calling it 'a special violin that sounds especially beautiful in the stillness of the night.' Pietro Locatelli , the greatest Italian virtuoso prior to Paganini, who actually wrote the prototype set of 24 caprices, the shoulders on which Paganini stood -- Locatelli was a great player of the viola d'amore.\" Knowing that these great heroes of violin history played this other instrument that was a kind of violin, Rachel decided that she, too, should take up the viola d'amore. And when Rachel Barton Pine takes up something, she takes it on. She first laid her hands on a viola d'amore in 2007, and by now she's conquered this complicated instrument. This fall she released Vivaldi: The Complete Viola d'Amore Concertos , recorded with Chicago period-instrument group Ars Antigua and guest artist, lutenist Hopkinson Smith . Of course, it wasn't an easy endeavor; in fact, just finding a viola d'amore to play can be a serious challenge. \"I joined the Viola D'Amore Society , in great hope and anticipation of one day laying my hands on one, but they're few and far between,\" Rachel said. \"If you're curious about Baroque violin, you can generally cross paths with somebody who's got one so you can pick it up and play a few notes and see what it's like. Or you could even splurge and buy yourself a cheap one, to at least give you a general idea. The viola d'amore is such a complicated instrument that there is no such thing as a cheap one that plays decently. So you can't just buy one to be a toy and then decide if you like it or not. You can't just turn to your colleague who has one lying around and try it. Neither of those scenarios really exists.\" What exactly is a viola d'amore? Well, there are a number things which it is not: \"The viola d'amore, despite its name, which has 'viola' in it -- is not a kind of viola,\" Rachel said. \"It is not an alto member of the violin family. The viola d'amore is more accurately described as a type of violin. The string length is, in fact, a violin string length, and it's an instrument meant to be played by a violinist, as a supplemental instrument. It's kind of like the English horn; nobody starts lessons on English horn or only plays English horn. You're an oboist, but when a particular movement or moment needs that color, you swap out temporarily for an English horn, and then go back to the oboe. So that is kind of what the viola d'amore is, it's like an extension of the violin.\" There are a number of differences between a violin and a viola d'amore -- a major one being that a viola d'amore has 12 to 14 strings! \"Most modern d'amores have 14 strings -- seven playing strings and seven resonating strings,\" Rachel said. \"I have a modern d'amore, a beautiful instrument from the mid-1800s. And then I have my beautiful historic d'amore (pictured above), which has never been altered. In other words, it's still in its original Baroque condition. That is the Gagliano instrument from 1774, which I bought in 2010 at the Tarisio auction, about 10 years after I got my beautiful, never-been-modernized 1770 Gagliano violin, from Charlie Beare's shop. So I bought them 10 years apart, on different continents, both of them in pristine, unaltered condition. After I acquired the d'amore, I took both the Gaglianos to Paul Becker's shop (in Chicago). He took one look at them and said, 'Oh, my gosh -- the tops of both instruments are from the same tree!' I don't necessarily believe in fate, but in this case, I thought, this has got to be fate, the total sibling reunion here! It's unbelievable.\" \"My particular Gagliano is unusual among d'amores in that it has a violin-type scroll (see above). The vast majority of d'amores have scrolls in the shape of a blind cupid's head, (see right)\" she said. \"The origin of the name 'd'amore\" is uncertain. In the Grove Dictionary , which usually knows everything about everything, it very helpfully says, 'Its origins are obscure.' There are two competing theories that have equal validity: one is that it's the 'viola of the Moors' because the idea of sympathetic strings is a very Middle Eastern device, and of course it always has the Islamic flame f-holes. On the other hand, the two sets of strings trembling in unison and the blind cupid's head scroll gives the theory that it's the 'viola of love.' So who knows what its name even means? Apparently musicologists don't!\" The viola d'amore is played on the shoulder, as a violin would be. Like a viola da gamba, it has sloped shoulders and a flat back. \"Its sound holes are neither that of violins nor viols -- the viols have c-shaped sound holes, the violins have f-shaped sound holes, and the viola d-amore sound holes are always in the shape of an Islamic flame,\" Rachel said. \"It makes it very attractive-looking, that's for sure. It does not have frets; it has six or seven playing strings and an equal number of resonating strings.\" In the Baroque era, there were more than 24 different documented tunings for the viola d'amore. \"Basically, whatever key you were playing in, you would tune the instrument to those notes, and tune the sympathetic strings, the resonating strings, to those same notes,\" Rachel said. \"If you were playing in the key of D, then you have D's and A's and F#'s and all those extra resonating D's and A's and F#'s. It would just ring and ring and ring, kind of like built-in reverb. Then if you wanted to play in Bb major, you'd have to not only re-tune, but you'd also have to swap out for different thicknesses of gut strings -- you can only tune down a string so far before it starts to become a flubby rubber band, you can only tune a string up so far before it breaks! So you couldn't necessarily play a lot of viola d'amore pieces on the same concert, unless they were all in the same key. As I said, it was a supplemental instrument -- you really wouldn't play a whole concert on d'amore.\" It wasn't until the late 1700s, the Classical Period, that the tuning became codified to the \"D tuning\" as follows: starting from the top string, the top string is \"D,\" one whole-step lower than the open E of a violin; \"A\" which is the same as an open A on the violin; \"F#\" or \"F natural\" depending on if it's minor or major; \"D\" which is the same as an open D string of a violin; \"A\" which is one whole step above a violin G string; and then \"D\" which is one whole step above a viola C string. If you have that lowest string, \"A,\" it would be one third lower than the lowest string of a viola. \"The D tuning has remained constant until the present day,\" Rachel said. And where does one find a set of d'amore strings in the modern world? \"Dominant makes a set of strings for modern viola d'amore. If you want to string it up a modern viola d'amore, you can buy yourself a set of Dominants and you're good to go!\" And how do those resonating strings work? They are tuned to the same notes as the playing strings. \"Basically they hook onto more or less where the button is, where the tailgut of the tailpiece goes. Then they run underneath the tailpiece; there are little tiny holes in the bottom part of the bridge that they run through. They continue their journey through the neck, the neck of a d'amore is hollow...this is why you can't get a cheap one, it's very complicated to build! They then continue up through the back of the peg box and then hook into pegs that are higher up towards the scroll than the pegs of the playing strings. That's why I think people look at it and think it's a kind of viola; the peg box is so long, it's an optical illusion. The string length is violin string length, but then its peg box goes on forever, which also makes it a heavy instrument.\" With a system that complex, how does one install those resonating strings? \"For most of the resonating strings, you have to have a shop do it,\" Rachel said. \"The good news is that they rarely ever break and they certainly never have to be changed because they've worn out -- as long as they haven't broken they can stay on there for many years. So that's a good thing, it certainly cuts down on the costs.\" \"First of all, it's a brain-twister,\" Rachel said, and it's not just because there are six or seven strings to play. \"There are certainly six-string instruments out there, in the electric violin world. Leila Josefowicz plays an electric six-string for John Adams' Violin Concerto , and in the non-classical world everybody is playing five-string, six-string, even seven-string instruments. But those are a bit easier to wrap your mind around because they are tuned in fifths: E-A-D-G, then the C string of a viola, then an F string, and if you go really extreme you've got a Bb seventh string, which is one whole step lower than the C string of a cello. Because they're always electric, you don't have acoustical issues the same way as with an instrument with its natural sound box. The curve of the bridge can actually be steeper, which allows you to more easily isolate the strings with your bow. Because it's going through an amp, you don't have to worry about the ribs being in a certain place.\" Playing the viola d'amore, with its unusual tuning, is a little like playing on a \"scordatura\" violin -- that is, a violin that is cross-tuned for pieces such as Rosary Sonatas by Biber , or the second movement of Mahler's Fourth Symphony, or Appalachian fiddle music. \"But that's only four strings,\" Rachel said. \"So to have cross-tuning, and six or seven strings -- now that's a big brain-twister!\" The instrument is also a challenge ergonomically, with its rather flat bridge. \"When you think you're crossing over one string, you might in fact accidentally be crossing over two strings,\" she said. \"The strings are simply closer together. So to know exactly where each one is, and know where you're going when you're going from string two to string five and then back to string three and over to string four and then string one....I'm not ashamed to say, the first few months of trying my hand at the instrument, I was still getting all mixed up, where my finger would be on string five and my bow would be on string six -- I was completely discombobulated!\" There aren't really any teachers of the d'amore; Rachel taught herself to play the instrument. \"If you know how to play the violin, it's just a question of letting your muscles sort themselves out,\" Rachel said. \"There are no shortcuts, you've just got to try it and drill it and eventually be able to do it. For me, it was just a question of finding a few easy pieces and working on them. It was like going back to Suzuki Book 1 because every single finger had a number over it! You can't just look at the note and know where that note is! You're almost reading tablature. And even now that I've been playing it for years, and I think this is true of most d'amore players, we still have an awful lot of finger numbers and Roman numerals for string numbers in our music. It's certainly not an instrum",
+          "publisher_name": "Violinist.com",
+          "publisher_home": "https://www.violinist.com",
+          "publisher_domain": "violinist.com",
+          "url": "https://www.violinist.com/blog/laurie/201510/17082/",
+          "date": "Tue, 06 Oct 2015 07:00:00 GMT",
+          "source": "Violinist.com",
+          "published_at_utc": "2015-10-06T07:00:00Z",
+          "publication_date_source": "publisher_matched_rss_pubdate",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "source_url_original": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iaWxaT0VBX2VqUnJmRXRDUlNDQ0lvNTVRSkttUVl1Z3FkRXRXZjFkUFhiWWdsT3c1eHVXV2tKcVA5c2ZhZ0pKZ0pRMDRfeUFkWjNPaGNMVjlNX2ZZblhKVA?oc=5",
+          "publisher_resolution_status": "resolved_via_google_news_batchexecute",
+          "publisher_resolution_error": "",
+          "source_eligibility": "direct_publisher_article",
+          "link_type": "publisher_article",
+          "source_id": "SRC_815760D28D4932B7"
+        }
+      ],
+      "timeline": [
+        {
+          "scene": 1,
+          "start_seconds": 0,
+          "end_seconds": 8
+        },
+        {
+          "scene": 2,
+          "start_seconds": 8,
+          "end_seconds": 16
+        },
+        {
+          "scene": 3,
+          "start_seconds": 16,
+          "end_seconds": 24
+        }
+      ],
+      "story_group_id": "EVERGREEN_2D70D2E1350B",
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "ai_original_evergreen_explainer",
+      "source_group": {
+        "group_id": "EVERGREEN_2D70D2E1350B",
+        "topic_hint": "The violin's f-holes are not merely decorative; their shape and placement help tune the instrument's air resonance and project sound outward.",
+        "publisher_families": [
+          "mit.edu",
+          "violinist.com"
+        ],
+        "independent_publisher_count": 2,
+        "source_ids": [
+          "SRC_FB8D835D3D2368B6",
+          "SRC_815760D28D4932B7"
+        ],
+        "verified_source_ids": [
+          "SRC_FB8D835D3D2368B6",
+          "SRC_815760D28D4932B7"
+        ]
+      },
+      "narration_script": "Why are violin holes shaped like f? Sound holes evolved from circles to elongated f-holes over centuries. Most sound flows through a sound hole's perimeter, not interior. The f shape helps project resonant air outward.",
+      "source_reference_hints": [
+        "SRC_FB8D835D3D2368B6",
+        "SRC_815760D28D4932B7"
+      ],
+      "source_resolution": {
+        "status": "seed_sources_resolved",
+        "seed_direct_source_count": 2,
+        "note": "Only direct publisher articles with readable evidence can enter the final package. Discovery-only links are search leads, not citations."
+      },
+      "creative_direction_version": "music-facts-premium-editorial-2d-v3",
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "instrument_design",
+        "visual_modes": [
+          "macro_illustration",
+          "mechanism_illustration",
+          "cover_performance"
+        ],
+        "cover_payoff": "A short original Violin Prince phrase played with the bow near the f-hole, while the hole's edge is highlighted, demonstrates how resonant air projects outward.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "sentence": "Sound holes evolved from circles to elongated f-holes over centuries.",
+          "source_id": "SRC_FB8D835D3D2368B6",
+          "publisher_name": "MIT News",
+          "publisher_domain": "news.mit.edu",
+          "quote": "Throughout the 800-year period the researchers examined, they noted an evolution in sound-hole shape — from a simple round hole to a semicircle, which eventually morphed into a c-shape that grew more elongated, ultimately assuming the f-shape of the violin.",
+          "matched_terms": [
+            "centurie",
+            "circle",
+            "elongated",
+            "evolved",
+            "hole"
+          ],
+          "claim_terms": [
+            "centurie",
+            "circle",
+            "elongated",
+            "evolved",
+            "hole"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "sentence_number": 3,
+          "sentence": "Most sound flows through a sound hole's perimeter, not interior.",
+          "source_id": "SRC_FB8D835D3D2368B6",
+          "publisher_name": "MIT News",
+          "publisher_domain": "news.mit.edu",
+          "quote": "Researchers found most of the sound produced from the violin and its ancestors flows through a sound hole's perimeter, not its interior.",
+          "matched_terms": [
+            "flow",
+            "hole",
+            "interior",
+            "not",
+            "perimeter"
+          ],
+          "claim_terms": [
+            "flow",
+            "hole",
+            "interior",
+            "not",
+            "perimeter"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "sentence_number": 4,
+          "sentence": "The f shape helps project resonant air outward.",
+          "source_id": "SRC_FB8D835D3D2368B6",
+          "publisher_name": "MIT News",
+          "publisher_domain": "news.mit.edu",
+          "quote": "The researchers found that a key feature affecting a violin’s sound is the shape and length of its “f-holes,” the f-shaped openings through which air escapes: The more elongated these are, the more sound a violin can produce.",
+          "matched_terms": [
+            "air",
+            "help",
+            "project",
+            "shape"
+          ],
+          "claim_terms": [
+            "air",
+            "help",
+            "outward",
+            "project",
+            "resonant",
+            "shape"
+          ],
+          "coverage": 0.667
+        }
+      ],
+      "timeline_evidence": [],
       "production_date": "2026-12-26",
       "slot_id": "music-secrets",
-      "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "slot_status": "ready",
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-24",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "sentence": "Sound holes evolved from circles to elongated f-holes over centuries.",
+            "source_id": "SRC_FB8D835D3D2368B6",
+            "publisher_name": "MIT News",
+            "publisher_domain": "news.mit.edu",
+            "quote": "Throughout the 800-year period the researchers examined, they noted an evolution in sound-hole shape — from a simple round hole to a semicircle, which eventually morphed into a c-shape that grew more elongated, ultimately assuming the f-shape of the violin.",
+            "matched_terms": [
+              "centurie",
+              "circle",
+              "elongated",
+              "evolved",
+              "hole"
+            ],
+            "claim_terms": [
+              "centurie",
+              "circle",
+              "elongated",
+              "evolved",
+              "hole"
+            ],
+            "coverage": 1.0
+          },
+          {
+            "sentence_number": 3,
+            "sentence": "Most sound flows through a sound hole's perimeter, not interior.",
+            "source_id": "SRC_FB8D835D3D2368B6",
+            "publisher_name": "MIT News",
+            "publisher_domain": "news.mit.edu",
+            "quote": "Researchers found most of the sound produced from the violin and its ancestors flows through a sound hole's perimeter, not its interior.",
+            "matched_terms": [
+              "flow",
+              "hole",
+              "interior",
+              "not",
+              "perimeter"
+            ],
+            "claim_terms": [
+              "flow",
+              "hole",
+              "interior",
+              "not",
+              "perimeter"
+            ],
+            "coverage": 1.0
+          },
+          {
+            "sentence_number": 4,
+            "sentence": "The f shape helps project resonant air outward.",
+            "source_id": "SRC_FB8D835D3D2368B6",
+            "publisher_name": "MIT News",
+            "publisher_domain": "news.mit.edu",
+            "quote": "The researchers found that a key feature affecting a violin’s sound is the shape and length of its “f-holes,” the f-shaped openings through which air escapes: The more elongated these are, the more sound a violin can produce.",
+            "matched_terms": [
+              "air",
+              "help",
+              "project",
+              "shape"
+            ],
+            "claim_terms": [
+              "air",
+              "help",
+              "outward",
+              "project",
+              "resonant",
+              "shape"
+            ],
+            "coverage": 0.667
+          }
+        ],
+        "checked_at": "2026-12-24T22:14:35.098534+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 2,
+        "publisher_domains": [
+          "news.mit.edu",
+          "violinist.com"
+        ],
+        "publisher_families": [
+          "mit.edu",
+          "violinist.com"
+        ],
+        "independent_publisher_count": 2,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-24T22:12:17.988954Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 104054.2,
+          "verified_sources": [
+            {
+              "source_id": "SRC_FB8D835D3D2368B6",
+              "publisher_domain": "news.mit.edu",
+              "published_at_utc": "2015-02-10T08:00:00Z",
+              "publication_precision": "timestamp",
+              "age_hours": 104054.2,
+              "freshness_status": "stale",
+              "freshness_eligible": false
+            },
+            {
+              "source_id": "SRC_815760D28D4932B7",
+              "publisher_domain": "violinist.com",
+              "published_at_utc": "2015-10-06T07:00:00Z",
+              "publication_precision": "timestamp",
+              "age_hours": 98343.2,
+              "freshness_status": "stale",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-24",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": true,
+        "human_review_status": "awaiting_approval"
+      },
+      "publish_metadata": {
+        "title": "Why Violin F-Holes Are Shaped Like F",
+        "description": "A short evergreen explainer about how violin sound holes evolved and why their perimeter matters for projecting resonant air.\n\nSources:\nPower efficiency in the violin: https://news.mit.edu/2015/violin-acoustic-power-0210\nRachel Barton Pine's Love Affair with the Viola d'Amore: https://www.violinist.com/blog/laurie/201510/17082/",
+        "tags": [
+          "Why",
+          "violin",
+          "f-holes",
+          "are",
+          "shaped",
+          "like",
+          "instrument_design",
+          "Violin Prince",
+          "Violin",
+          "Music"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "Violin sound holes evolved from circles into elongated f-holes, and most sound flows through a sound hole's perimeter rather than its interior.",
+          "viewer_question": "Why are violin holes shaped like f?",
+          "emotional_arc": [
+            "curiosity about the unusual shape",
+            "recognition of a long evolutionary change",
+            "clarity about perimeter airflow",
+            "appreciation of the efficient design"
+          ],
+          "key_revelations": [
+            "Sound holes evolved from simple circles to elongated f-holes from the 10th to 18th centuries.",
+            "Most sound produced by a violin and its ancestors flows through a sound hole's perimeter, not its interior.",
+            "A more elongated sound hole can produce a fuller sound while taking up little space."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "Perimeter Air Current",
+          "visual_metaphor": "The f-hole is shown as an elongated acoustic doorway where moving air is brightest and fastest at its edges, while the interior remains comparatively still.",
+          "creative_rationale": "This makes the verified perimeter-flow finding visible without claiming to show measured airflow data. The violin remains the central subject, and the evolving hole shape is represented through simple, accurate geometric forms.",
+          "art_direction": "A dark concert-stage environment with warm violin-wood tones, restrained teal airflow accents, and clean negative space for unboxed labels.",
+          "palette": {
+            "dominant": "#2B1A12",
+            "secondary": "#C9893B",
+            "accent": "#58C7C0",
+            "harmony": "complementary",
+            "reasoning": "Dark walnut and warm amber come from the violin body, while teal provides a cool, readable accent for air and resonance without copying a default palette.",
+            "contrast_strategy": "Warm wood tones carry the instrument and historical subject; teal marks airflow and labels; dark backgrounds keep small phone-screen text and instrument details legible."
+          },
+          "lighting_plan": "Low, warm stage light on the violin with a cool rim light tracing the f-hole perimeter and airflow path.",
+          "composition_language": "Centered instrument studies with one clear focal element per shot, using depth planes to separate atmosphere, explanatory forms, and near-camera air accents."
+        },
+        "storyboard": {
+          "duration_seconds": 20.0,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 5,
+              "purpose": "hook",
+              "visual_subject": "A floating violin with its f-hole emphasized as the central question",
+              "setting": "A dark concert stage with a single warm spotlight",
+              "visual_description": "The violin hovers in the spotlight while a soft teal current traces the f-hole's perimeter, introducing the question of why the opening has that shape.",
+              "composition": "Centered violin with negative space above and below for the hook text",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "slightly low, looking up at the instrument",
+                "movement": "dolly_in",
+                "focus": "sharp on the f-hole and strings"
+              },
+              "animation": {
+                "subject_action": "The violin gently pulses as the f-hole perimeter glows",
+                "environment_motion": "Stage haze drifts slowly behind the instrument",
+                "graphic_action": "A teal current traces the f-hole edge",
+                "depth_motion": "Background haze moves more slowly than the foreground air accent",
+                "motion_rationale": "The pulse and tracing current draw attention to the hole's edge, matching the hook question."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "hook-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.52,
+                    "size": 42.0,
+                    "color": "#C9893B",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "hook-air-current",
+                    "kind": "light_streak",
+                    "x": 0.5,
+                    "y": 0.46,
+                    "size": 18.0,
+                    "color": "#58C7C0",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.8
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.2
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Why f-shaped?",
+                "detail": "The opening's edge is the key acoustic feature",
+                "items": [
+                  "hole shape",
+                  "perimeter airflow",
+                  "sound projection"
+                ]
+              },
+              "transition_to_next": "whip_pan",
+              "narration_cue": "Why are violin holes shaped like f?",
+              "music_cue": "Editorial target: begin with a single sustained violin tone",
+              "sound_effects": [
+                "soft air whoosh",
+                "distant stage ambience"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 5,
+              "end_seconds": 10,
+              "purpose": "context",
+              "visual_subject": "The evolution from circular sound holes to elongated f-holes",
+              "setting": "A laboratory-style analysis space with measured instrument drawings",
+              "visual_description": "A simple circular hole transforms into a more elongated f-shaped opening while the violin remains visible as the subject of the comparison.",
+              "composition": "Circle on the left, elongated f-hole form on the right, violin centered below",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "frontal",
+                "movement": "parallax_track",
+                "focus": "sharp on both hole forms and violin"
+              },
+              "animation": {
+                "subject_action": "The violin floats steadily while the hole form stretches",
+                "environment_motion": "Subtle grid lines drift in the background",
+                "graphic_action": "The circular form elongates into an f-shaped outline",
+                "depth_motion": "Background grid moves slower than the foreground hole forms",
+                "motion_rationale": "The stretching form visualizes the historical change from circles to f-holes."
+              },
+              "procedural_scene": {
+                "environment": "laboratory",
+                "objects": [
+                  {
+                    "id": "context-circle",
+                    "kind": "ring",
+                    "x": 0.32,
+                    "y": 0.42,
+                    "size": 26.0,
+                    "color": "#B8C0C8",
+                    "motion": "rotate",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.0
+                  },
+                  {
+                    "id": "context-violin",
+                    "kind": "violin",
+                    "x": 0.68,
+                    "y": 0.56,
+                    "size": 34.0,
+                    "color": "#C9893B",
+                    "motion": "float",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.6
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Evolution over centuries",
+                "detail": "From simple circles to elongated f-holes",
+                "items": [
+                  "circle holes",
+                  "elongated f-holes",
+                  "greater perimeter"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Sound holes evolved from circles to elongated f-holes over centuries.",
+              "music_cue": "Editorial target: introduce a measured rhythmic pulse",
+              "sound_effects": [
+                "soft mechanical tick",
+                "paper-like whoosh"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 10,
+              "end_seconds": 15,
+              "purpose": "reveal",
+              "visual_subject": "Airflow moving fastest at the sound hole's perimeter",
+              "setting": "An abstract acoustic field around a violin f-hole",
+              "visual_description": "Teal particles trace the outer edge of the f-hole while the interior remains visually quiet, showing that the perimeter carries the flow.",
+              "composition": "Close view of the f-hole with airflow arcs around its edge",
+              "camera": {
+                "shot_size": "close_up",
+                "angle": "frontal",
+                "movement": "locked_off",
+                "focus": "sharp on the f-hole edge and airflow"
+              },
+              "animation": {
+                "subject_action": "The violin body holds steady as the f-hole edge glows",
+                "environment_motion": "Abstract field lines drift behind the instrument",
+                "graphic_action": "Particles travel along the perimeter rather than through the center",
+                "depth_motion": "Background field lines move slowly while foreground particles move faster",
+                "motion_rationale": "The edge-focused motion directly illustrates that most sound flows through the perimeter."
+              },
+              "procedural_scene": {
+                "environment": "abstract",
+                "objects": [
+                  {
+                    "id": "reveal-violin",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.54,
+                    "size": 40.0,
+                    "color": "#C9893B",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "reveal-perimeter-particles",
+                    "kind": "particle",
+                    "x": 0.5,
+                    "y": 0.44,
+                    "size": 14.0,
+                    "color": "#58C7C0",
+                    "motion": "orbit",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "reveal-air-arc",
+                    "kind": "light_streak",
+                    "x": 0.62,
+                    "y": 0.4,
+                    "size": 16.0,
+                    "color": "#7FD6D0",
+                    "motion": "travel_left",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.4
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": false,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.15
+                }
+              },
+              "graphic_data": {
+                "type": "signal_path",
+                "title": "Perimeter flow",
+                "detail": "Air moves fastest at the hole's edge",
+                "items": [
+                  "perimeter airflow",
+                  "not interior",
+                  "outward projection"
+                ]
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "Most sound flows through a sound hole's perimeter, not interior.",
+              "music_cue": "Editorial target: let the airflow reveal land on a sustained resonance",
+              "sound_effects": [
+                "airy resonance",
+                "soft high shimmer"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 15,
+              "end_seconds": 20,
+              "purpose": "payoff",
+              "visual_subject": "The violin projecting resonant air outward through its f-holes",
+              "setting": "A concert stage with warm light and outward-moving music notes",
+              "visual_description": "The violinist performs as music notes and teal air currents move outward from the f-holes, concluding with the efficient projection of sound.",
+              "composition": "Medium shot of the performer with the violin angled toward camera and outward motion to the right",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "slightly high, looking down toward the instrument",
+                "movement": "crane_up",
+                "focus": "sharp on the f-holes and bow contact"
+              },
+              "animation": {
+                "subject_action": "The performer plays with phrasing-driven bow and fingering motion",
+                "environment_motion": "Stage light and haze shift gently upward",
+                "graphic_action": "Music notes and air currents travel outward from the f-holes",
+                "depth_motion": "Background haze moves slowly while foreground notes move faster",
+                "motion_rationale": "Outward motion gives the acoustic finding a satisfying musical payoff."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "payoff-violin",
+                    "kind": "violin",
+                    "x": 0.46,
+                    "y": 0.56,
+                    "size": 44.0,
+                    "color": "#C9893B",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "payoff-music-note",
+                    "kind": "music_note",
+                    "x": 0.62,
+                    "y": 0.38,
+                    "size": 20.0,
+                    "color": "#F2D27A",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.5
+                  },
+                  {
+                    "id": "payoff-air-current",
+                    "kind": "light_streak",
+                    "x": 0.58,
+                    "y": 0.46,
+                    "size": 18.0,
+                    "color": "#58C7C0",
+                    "motion": "travel_right",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.3
+                  }
+                ]
+              },
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 1.8,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.3
+                }
+              },
+              "transition_to_next": "none",
+              "narration_cue": "The f shape helps project resonant air outward.",
+              "music_cue": "Editorial target: resolve on a warm, full violin chord",
+              "sound_effects": [
+                "projected violin tone",
+                "soft stage reverb"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Four purposeful beats over 20 seconds, with each shot adding a new visual or factual idea.",
+          "transition_language": "A whip pan moves from the hook into the historical comparison, a cut sharpens the reveal, and a dissolve softens into the musical payoff.",
+          "typography": "Short unboxed labels with restrained shadow, placed in negative space and kept clear of the instrument and performer.",
+          "sound_design": "Air, resonance and stage ambience support the acoustic explanation without overwhelming the narration.",
+          "music_mood": "Warm, focused and gradually fuller, ending on a resonant violin chord.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 0.0,
+              "event": "single sustained violin tone",
+              "reason": "Editorial target for the hook question"
+            },
+            {
+              "time_seconds": 5.0,
+              "event": "measured rhythmic pulse",
+              "reason": "Editorial target for the historical evolution beat"
+            },
+            {
+              "time_seconds": 10.0,
+              "event": "sustained resonance",
+              "reason": "Editorial target for the perimeter-flow reveal"
+            },
+            {
+              "time_seconds": 15.0,
+              "event": "warm full violin chord",
+              "reason": "Editorial target for the final payoff"
+            }
+          ],
+          "final_payoff": "The f-hole is revealed as an efficient elongated opening whose perimeter carries sound outward."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "freellmapi",
+          "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+          "model": "kilo-auto/free",
+          "routed_via": "kilo/kilo-auto/free",
+          "fallback_attempts": null,
+          "fallback_trail": null,
+          "attempts": [
+            {
+              "model": "kilo-auto/free",
+              "status": "accepted",
+              "routed_via": "kilo/kilo-auto/free"
+            }
+          ],
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "disabled",
+          "cost_policy": "anonymous-keyless-providers-only"
+        },
+        "production_binding": {
+          "production_date": "2026-12-26",
+          "slot_id": "music-secrets",
+          "title": "Why Violin F-Holes Are Shaped Like F",
+          "topic": "Why violin f-holes are shaped like f",
+          "narration_script": "Why are violin holes shaped like f? Sound holes evolved from circles to elongated f-holes over centuries. Most sound flows through a sound hole's perimeter, not interior. The f shape helps project resonant air outward."
+        }
+      }
     },
     {
       "production_date": "2026-12-26",
