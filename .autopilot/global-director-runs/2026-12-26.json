@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 48,
   "excluded_recent_topic_count": 48,
-  "progress_updated_at": "2026-12-24T22:15:23.244291+00:00",
+  "progress_updated_at": "2026-12-24T22:15:25.165299+00:00",
   "research_item_count": 55,
   "eligible_research_item_count": 67,
   "evergreen_ai_story_count": 1,
@@ -24,13 +24,15 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets"
   ],
   "blocked_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -484,9 +486,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Sound Particles Launches Beat Panner, a Creative Panning Sequencer for [majorhifi.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=4104 | Field‐based robotic leaf angle detection and characterization of maize [onlinelibrary.wiley.com]: not"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "a53cca3f1045017156e16554213c4d5774fbf2ce4aba61dda02d9c50d2b8983a"
+  "batch_sha256": "82c35dd192f70c4205d1ee7e07435e3a39cce3ed1ff5addc721eaae167052681"
 }
