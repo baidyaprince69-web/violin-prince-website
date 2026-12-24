@@ -835,7 +835,7 @@
       "production_date": "2026-12-26",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: Evergreen fallback needs at least one direct, readable authoritative reference page for this topic. No factual story was generated. Source diagnostics: Sound Particles Launches Beat Panner, a Creative Panning Sequencer for [majorhifi.com]: publisher_not_in_authoritative_reference_allowlist; readable_body_chars=4104 | Field‐based robotic leaf angle detection and characterization of maize [onlinelibrary.wiley.com]: not"
     },
     {
       "production_date": "2026-12-26",
