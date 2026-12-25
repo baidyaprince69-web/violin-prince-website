@@ -1946,6 +1946,43 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 self.assertEqual(engine.narration_validation_error(script), "")
                 evidence = specification["narration_evidence"]
                 self.assertEqual([item["sentence_number"] for item in evidence], [2, 3, 4])
+
+    def test_mp3_perceptual_compression_seed_remains_after_existing_tech_topics_are_used(self):
+        """Production Tech has a verified fallback beyond the already-used audio topics."""
+        seeds = engine.curated_evergreen_story_seeds("production-tech")
+        used_topics = [
+            value
+            for seed in seeds
+            if seed.get("title") != "How MP3 Makes Music Files Smaller"
+            for value in (seed.get("topic", ""), seed.get("title", ""))
+        ]
+        remaining = engine.curated_evergreen_story_seeds(
+            "production-tech",
+            recent_topics=used_topics,
+        )
+        selected = next(
+            (seed for seed in remaining if seed.get("title") == "How MP3 Makes Music Files Smaller"),
+            None,
+        )
+        self.assertIsNotNone(selected)
+        self.assertEqual(
+            selected["reference_urls"][0]["url"],
+            "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+        )
+        specification = selected["deterministic_fallback"]
+        self.assertIn("cs.cmu.edu", specification["allowed_publisher_domains"])
+        narration = specification["narration_sentences"]
+        self.assertEqual([engine.narration_word_count(s) for s in narration], [7, 9, 10, 9])
+        self.assertEqual(engine.narration_validation_error(" ".join(narration)), "")
+        publisher_text = (
+            "louder frequencies mask quieter ones. "
+            "When frequencies cannot be perceived, whether because of masking or the absolute threshold, "
+            "we can remove them from the spectrum. "
+            "Lossy music compression formats (like MP3 and Ogg Vorbis files) can achieve compression factors "
+            "around 10x relative to uncompressed CD-quality audio, with nearly imperceptible distortion."
+        )
+        for evidence in specification["narration_evidence"]:
+            self.assertIn(evidence["quote"], publisher_text)
                 self.assertTrue(all(len(item["quote"]) >= 28 for item in evidence))
                 self.assertLessEqual(sum(engine.narration_word_count(item["quote"]) for item in evidence), 25)
                 self.assertTrue(any(scene.get("visual_mode") == "cover_performance" for scene in specification["scenes"]))
