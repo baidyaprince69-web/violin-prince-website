@@ -77,6 +77,40 @@ class PerformanceInputTests(unittest.TestCase):
         with self.assertRaisesRegex(PerformanceInputError, "at least four"):
             validate_midi_performance_sidecar(payload)
 
+    def test_rejects_beat_grid_that_disagrees_with_declared_tempo(self):
+        valid = load_midi_performance_sidecar()
+        payload = {
+            "schema_version": 1,
+            "source": valid["source"],
+            "confidence": valid["confidence"],
+            "bpm": valid["bpm"],
+            "duration_seconds": valid["duration_seconds"],
+            "beat_times": list(valid["beat_times"]),
+            "downbeats": valid["downbeats"],
+            "note_events": valid["note_events"],
+            "midi_metadata": dict(valid["midi_metadata"]),
+        }
+        payload["beat_times"][1] = 0.5
+        with self.assertRaisesRegex(PerformanceInputError, "spacing does not match"):
+            validate_midi_performance_sidecar(payload)
+
+    def test_rejects_non_numeric_fingering_metadata(self):
+        valid = load_midi_performance_sidecar()
+        payload = {
+            "schema_version": 1,
+            "source": valid["source"],
+            "confidence": valid["confidence"],
+            "bpm": valid["bpm"],
+            "duration_seconds": valid["duration_seconds"],
+            "beat_times": valid["beat_times"],
+            "downbeats": valid["downbeats"],
+            "note_events": valid["note_events"],
+            "midi_metadata": dict(valid["midi_metadata"]),
+        }
+        payload["midi_metadata"]["mapped_first_position_notes"] = "many"
+        with self.assertRaisesRegex(PerformanceInputError, "counts must be integers"):
+            validate_midi_performance_sidecar(payload)
+
 
 if __name__ == "__main__":
     unittest.main()
