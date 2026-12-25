@@ -1946,6 +1946,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 self.assertEqual(engine.narration_validation_error(script), "")
                 evidence = specification["narration_evidence"]
                 self.assertEqual([item["sentence_number"] for item in evidence], [2, 3, 4])
+                self.assertTrue(all(len(item["quote"]) >= 28 for item in evidence))
+                self.assertLessEqual(sum(engine.narration_word_count(item["quote"]) for item in evidence), 25)
+                self.assertTrue(any(scene.get("visual_mode") == "cover_performance" for scene in specification["scenes"]))
+        self.assertIn("mcgill.ca", engine.EVERGREEN_REFERENCE_HOSTS)
+        self.assertIn("mtosmt.org", engine.EVERGREEN_REFERENCE_HOSTS)
 
     def test_mp3_perceptual_compression_seed_remains_after_existing_tech_topics_are_used(self):
         """Production Tech has a verified fallback beyond the already-used audio topics."""
@@ -1983,11 +1988,6 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         )
         for evidence in specification["narration_evidence"]:
             self.assertIn(evidence["quote"], publisher_text)
-                self.assertTrue(all(len(item["quote"]) >= 28 for item in evidence))
-                self.assertLessEqual(sum(engine.narration_word_count(item["quote"]) for item in evidence), 25)
-                self.assertTrue(any(scene.get("visual_mode") == "cover_performance" for scene in specification["scenes"]))
-        self.assertIn("mcgill.ca", engine.EVERGREEN_REFERENCE_HOSTS)
-        self.assertIn("mtosmt.org", engine.EVERGREEN_REFERENCE_HOSTS)
 
 
 
