@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 50,
-  "progress_updated_at": "2026-12-25T22:14:36.453994+00:00",
+  "progress_updated_at": "2026-12-25T22:14:38.411671+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -22,12 +22,14 @@
   "selected_story_group_ids": [],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -366,9 +368,14 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How a violin's wooden body and bridge convert string vibration into audible sound: Story quality gate blocked: narration evidence repair did not pass: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 3 returned"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "0f0743933d5af90f4234ef6424e439f4826114db5a53d7a5b27a89202ef5359f"
+  "batch_sha256": "8ba60cf7a2ae88f0270f45f917acada9cea803ec24995825eedbd14ff91c2553"
 }
