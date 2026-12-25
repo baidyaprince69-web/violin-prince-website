@@ -178,8 +178,15 @@ def get_audio(
     prefer_creator_assets=True,
     allow_fallback=True,
     allow_sampled_violin=True,
+    performance_events=None,
+    require_performance_sample=False,
 ):
-    """Load creator audio, an optional CC0 sample bed, or the ambient fallback."""
+    """Load a creator take, a MIDI-synchronized CC0 violin render, or an ambient bed.
+
+    A supplied performance_events map is authoritative: if it cannot be rendered
+    from the approved sampled instrument bank, fail instead of substituting a
+    different melody or ambient soundtrack.
+    """
     configured_path = os.environ.get("VIOLIN_RECORDING_PATH", "").strip()
     recording_path = (
         Path(configured_path) if configured_path
@@ -208,7 +215,9 @@ def get_audio(
             from violin_sampler import create_sampled_violin_bed
             audio_path = WORK / "sampled-violin-background.wav"
             audio_path, sample_info = create_sampled_violin_bed(
-                audio_path, seed_text=day_seed + ":" + RUN_ID
+                audio_path,
+                seed_text=day_seed + ":" + RUN_ID,
+                performance_events=performance_events,
             )
             log(
                 "Rendered a 24-second solo-violin bed from the CC0 sample pack "
@@ -220,6 +229,11 @@ def get_audio(
                 "kind": "generated_sampled_instrument",
             }, audio_path.read_bytes()
         except Exception as exc:
+            if require_performance_sample:
+                raise PipelineError(
+                    "The selected MIDI performance could not be rendered from the approved CC0 violin samples; "
+                    "refusing to substitute unrelated audio. " + str(exc)[:260]
+                ) from exc
             log("CC0 sampled violin unavailable; using the quiet ambient fallback: " + str(exc)[:220])
     else:
         log("CC0 sampled violin disabled for this production; using the ambient bed.")
