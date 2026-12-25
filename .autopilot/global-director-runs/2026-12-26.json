@@ -27,7 +27,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 52,
-  "progress_updated_at": "2026-12-25T18:34:36.103526+00:00",
+  "progress_updated_at": "2026-12-25T18:34:38.289649+00:00",
   "research_item_count": 32,
   "eligible_research_item_count": 32,
   "evergreen_ai_story_count": 0,
@@ -39,13 +39,15 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets"
   ],
   "blocked_slots": [
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "research_items": [
     {
@@ -255,6 +257,11 @@
       "slot_id": "production-tech",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How the violin bridge transmits string vibration into audible sound through the instrument's wooden body: Story quality gate blocked: narration evidence repair did not pass: Story quality gate blocked: narration sentence 2 has no exact publisher quote suitable for production evidence"
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
     }
   ],
   "rendered": false,
