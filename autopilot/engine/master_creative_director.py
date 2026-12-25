@@ -130,6 +130,12 @@ PROCEDURAL ENGINE LIMITS:
 - Supported visible performer action: violin_performance. Supported face
   expressions: focused, neutral, happy, surprised. Do not request unsupported
   walking, dancing, speaking or generic presenter gestures for this route.
+- For scheduled real-performance plans, obey the explicit performance_mode and
+  performance_input supplied in the story context. In midi_arrangement mode,
+  follow the exact imported MIDI note/beat timeline; its audio is rendered from
+  CC0 multisampled violin notes and must never be described as a creator-recorded
+  take. In creator_recorded_performance mode, follow only the analysed creator
+  recording. Never invent, transpose, reorder or add performance notes.
 - Optional 3D supporting-character scenes use the shared Character Library
   and its semantic role picker. Only request this when two supporting actors
   materially improve the shot; omit it for all other shots. The current review
