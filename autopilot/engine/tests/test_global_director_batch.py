@@ -1649,7 +1649,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
 
-    def test_real_performance_evergreen_story_requires_actual_creator_recording(self):
+    def test_real_performance_evergreen_story_accepts_validated_midi_mode(self):
         recording = self.root / "creator-performance.wav"
         recording.write_bytes(b"creator PCM recording fixture")
 
@@ -1725,6 +1725,20 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
             patch.object(engine, "_validate_creator_violin_recording", return_value={"duration_seconds": 24}),
             patch.object(generator, "_performance_recording_path", return_value=recording),
+            patch(
+                "performance_input.load_midi_performance_sidecar",
+                return_value={
+                    "performance_mode": "midi_arrangement",
+                    "source": "midi:builtin-sampled-violin-arrangement.mid",
+                    "sidecar_path": "animation2d/3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.json",
+                    "bpm": 80,
+                    "duration_seconds": 24,
+                    "note_events": [{"time": 0, "note": 64, "velocity": 80, "duration_seconds": 0.75}] * 4,
+                    "audio_rendering": "cc0_multisampled_violin",
+                    "performance_claim": "MIDI-led; not a creator-recorded take.",
+                    "midi_metadata": {"mapped_first_position_notes": 4, "open_string_notes": 0},
+                },
+            ),
             patch.object(generator, "_build_ready_plan", side_effect=build_plan),
             patch.object(generator, "_director_for_plan", side_effect=director_plan),
         ):
@@ -1741,6 +1755,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(performance["story_type"], "violin_cover_breakdown")
         self.assertEqual(performance["evidence_mode"], "evergreen_reference")
         self.assertEqual(performance["content_origin"], "ai_original_evergreen_explainer")
+        self.assertEqual(performance["performance_mode"], "midi_arrangement")
+        self.assertEqual(performance["performance_input"]["note_count"], 4)
+        self.assertEqual(performance["performance_input"]["source"], "midi:builtin-sampled-violin-arrangement.mid")
         ledger = json.loads(
             (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
         )
