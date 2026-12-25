@@ -1668,9 +1668,6 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(selected, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class SingleWordSectionIdentityTests(unittest.TestCase):
     def test_single_word_section_is_verified_only_by_exact_heading_and_matching_slug(self):
         item = {"title": "Motive"}
@@ -1710,3 +1707,6 @@ class SingleWordSectionIdentityTests(unittest.TestCase):
             metadata,
         ))
 
+
+if __name__ == "__main__":
+    unittest.main()
