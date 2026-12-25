@@ -1650,9 +1650,6 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["published"])
 
     def test_real_performance_evergreen_story_accepts_validated_midi_mode(self):
-        recording = self.root / "creator-performance.wav"
-        recording.write_bytes(b"creator PCM recording fixture")
-
         def seed(slot_id, allowed_types, recent_topics=None):
             return {
                 "story_type": allowed_types[0],
@@ -1723,8 +1720,6 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
             patch.object(engine, "research_story_sources", return_value=[]),
             patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
-            patch.object(engine, "_validate_creator_violin_recording", return_value={"duration_seconds": 24}),
-            patch.object(generator, "_performance_recording_path", return_value=recording),
             patch(
                 "performance_input.load_midi_performance_sidecar",
                 return_value={
