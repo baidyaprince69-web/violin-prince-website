@@ -7,7 +7,7 @@
       "production_date": "2026-12-27",
       "slot_id": "music-secrets",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for music-secrets: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 2 returned 13 word tokens; exactly 9 are required; sentence 3 returned 15 word tokens; exactly 10 are required; sentence 4 returned 8 word tokens; exactly 9 are required"
     },
     {
       "production_date": "2026-12-27",
