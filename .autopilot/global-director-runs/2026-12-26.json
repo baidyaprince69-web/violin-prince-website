@@ -27,7 +27,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 52,
-  "progress_updated_at": "2026-12-25T18:33:09.649209+00:00",
+  "progress_updated_at": "2026-12-25T18:34:36.103526+00:00",
   "research_item_count": 32,
   "eligible_research_item_count": 32,
   "evergreen_ai_story_count": 0,
@@ -38,12 +38,15 @@
     "EVERGREEN_2D70D2E1350B"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
     "music-secrets"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "production-tech"
+  ],
   "research_items": [
     {
       "title": "HKGAI Launches AI Music Studio “Mudio”: Effortless Songwriting via Conversational Edits to Melody and Arrangement",
@@ -247,9 +250,14 @@
       "source_group_id": "EVERGREEN_2D70D2E1350B",
       "source_count": 2,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How the violin bridge transmits string vibration into audible sound through the instrument's wooden body: Story quality gate blocked: narration evidence repair did not pass: Story quality gate blocked: narration sentence 2 has no exact publisher quote suitable for production evidence"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "0660c04c42e0ffc5e39e92cd770ac610b9d51133e25c4ca6c358433ac7f851fc"
+  "batch_sha256": "e7778053cb2bde0e4cfae6babb31dd9f1af8bdf4b499e8b5cd8e9a7fd9c5e7d5"
 }
