@@ -1706,6 +1706,18 @@ class SingleWordSectionIdentityTests(unittest.TestCase):
             "<html><body><h2>Section 11.1 Motive</h2></body></html>",
             metadata,
         ))
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Home"},
+            "https://example.edu/music/HomePage.html",
+            "<html><body><h2>Home</h2></body></html>",
+            {
+                "headline": "",
+                "page_title": "Home",
+                "visible_headings": ["Home"],
+                "structured_article": False,
+                "has_publication_metadata": False,
+            },
+        ))
 
     def test_motive_course_section_resolves_to_direct_readable_article(self):
         article_url = "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html"
