@@ -13,7 +13,7 @@
       "production_date": "2026-12-27",
       "slot_id": "production-tech",
       "slot_status": "blocked",
-      "blocked_reason": "Global Director batch generation has not completed; this slot is not eligible to publish."
+      "blocked_reason": "No evergreen reference candidate passed for production-tech: Evidence-first selection checked 1 eligible story group(s), but none passed final story verification. How a violin's wooden body and bridge convert string vibration into audible sound: Story quality gate blocked: narration evidence repair did not pass: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 3 returned"
     },
     {
       "production_date": "2026-12-27",
