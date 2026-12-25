@@ -789,11 +789,15 @@ def _article_page_verified(item, url, html, metadata):
         final_segment = unquote(path_segments[-1]) if path_segments else ""
         final_segment = re.sub(r"([a-z])([A-Z])", r"\\1 \\2", final_segment)
         slug_tokens = source_tokens(re.sub(r"[-_.]+", " ", final_segment))
+        def _ordered_heading_tokens(value: Any) -> list[str]:
+            words = re.findall(r"[a-z0-9]{3,}", str(value or "").casefold())
+            return [word for word in words if word not in SOURCE_MATCH_STOPWORDS]
+
         exact_section_heading = any(
-            (heading_tokens := source_tokens(str(value or "")))
-            and heading_tokens[-1] == token
-            and 2 <= len(heading_tokens) <= 5
-            for value in visible_headings
+            2 <= len(heading_tokens) <= 5 and heading_tokens[-1] == token
+            for heading_tokens in (
+                _ordered_heading_tokens(value) for value in visible_headings
+            )
         ) if isinstance(visible_headings, list) else False
         return len(token) >= 4 and token in slug_tokens and exact_section_heading
 
