@@ -71,9 +71,9 @@ SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
         "presenter_role": "storytelling host who listens, reacts and guides the viewer through the musical story",
     },
     "real-performance": {
-        "category": "creator violin performance",
+        "category": "violin performance",
         "direction": "Use the explicitly selected, validated performance source and the approved full-body violin/bow performance rig.",
-        "presenter_role": "full-body violin performer synchronized to the creator's actual performance",
+        "presenter_role": "full-body violin performer synchronized to the selected MIDI arrangement or creator recording",
     },
 }
 
@@ -864,7 +864,7 @@ def render_procedural_daily_video(
         note_events = beat_analysis.get("note_events")
         if not isinstance(note_events, list) or len(note_events) < 4:
             raise ProceduralDailyRenderError(
-                "Real Performance requires at least four reliable pitch/onset events extracted from the creator's actual PCM recording."
+                "Real Performance requires at least four validated note events from its selected MIDI arrangement or creator recording."
             )
         audio_duration = float(beat_analysis.get("duration_seconds") or 0.0)
         storyboard_duration = float(director_plan["storyboard"]["duration_seconds"])
