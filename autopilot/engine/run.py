@@ -3877,8 +3877,8 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 ],
                 "narration_evidence": [
                     {"sentence_number": 2, "quote": "louder frequencies mask quieter ones"},
-                    {"sentence_number": 3, "quote": "When frequencies cannot be perceived, whether because of masking or the absolute threshold, we can remove them from the spectrum"},
-                    {"sentence_number": 4, "quote": "Lossy music compression formats (like MP3 and Ogg Vorbis files) can achieve compression factors around 10x relative to uncompressed CD-quality audio, with nearly imperceptible distortion"},
+                    {"sentence_number": 3, "quote": "When frequencies cannot be perceived"},
+                    {"sentence_number": 4, "quote": "nearly imperceptible distortion"},
                 ],
                 "scenes": [
                     {
