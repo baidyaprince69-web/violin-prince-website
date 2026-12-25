@@ -752,8 +752,31 @@ def _article_page_verified(item, url, html, metadata):
         return False
     supplied_title = str((item or {}).get("title") or "").strip()
     supplied_tokens = source_tokens(supplied_title)
-    if len(supplied_tokens) < 2:
+    if not supplied_tokens:
         return False
+
+    # Some university course pages are genuine, readable subsections whose
+    # visible heading is a single meaningful word (for example, "Motive").
+    # Do not reject these solely because a page-wide <title> names the whole
+    # textbook. A one-token title is accepted only when the exact token is the
+    # final word of a short visible heading AND appears in the URL slug. This
+    # keeps generic one-word labels from verifying unrelated pages.
+    if len(supplied_tokens) == 1:
+        token = next(iter(supplied_tokens))
+        visible_headings = metadata.get("visible_headings") or []
+        path_segments = [
+            part for part in (urlparse(str(url or "")).path or "").split("/") if part
+        ]
+        final_segment = unquote(path_segments[-1]) if path_segments else ""
+        final_segment = re.sub(r"([a-z])([A-Z])", r"\\1 \\2", final_segment)
+        slug_tokens = source_tokens(re.sub(r"[-_.]+", " ", final_segment))
+        exact_section_heading = any(
+            (heading_tokens := source_tokens(str(value or "")))
+            and heading_tokens[-1] == token
+            and 2 <= len(heading_tokens) <= 5
+            for value in visible_headings
+        ) if isinstance(visible_headings, list) else False
+        return len(token) >= 4 and token in slug_tokens and exact_section_heading
 
     title_candidates = [
         str(metadata.get("headline") or "").strip(),
