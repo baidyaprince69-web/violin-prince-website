@@ -1988,6 +1988,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         )
         for evidence in specification["narration_evidence"]:
             self.assertIn(evidence["quote"], publisher_text)
+            self.assertGreaterEqual(len(evidence["quote"]), 28)
+        self.assertLessEqual(
+            sum(engine.narration_word_count(item["quote"]) for item in specification["narration_evidence"]),
+            25,
+        )
 
 
 
