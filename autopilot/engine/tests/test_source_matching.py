@@ -1707,6 +1707,40 @@ class SingleWordSectionIdentityTests(unittest.TestCase):
             metadata,
         ))
 
+    def test_motive_course_section_resolves_to_direct_readable_article(self):
+        article_url = "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html"
+        body = (
+            "A motive or motif is the smallest identifiable melodic idea in music. "
+            "Later in the movement, composers may extract motives from a phrase and "
+            "develop them through sequences. This section explains melodic motives "
+            "with examples from Beethoven's Symphony No. 1."
+        )
+        html = (
+            "<html><head><title>Music Theory for the 21st-Century Classroom</title>"
+            '<meta property="og:type" content="article"></head><body>'
+            "<h2>Section 11.1 Motive</h2><p>" + body + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = html
+
+        with unittest.mock.patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            results = pipeline.enrich_source_evidence([{
+                "title": "Motive",
+                "url": article_url,
+                "publisher_name": "University of Puget Sound",
+                "publisher_domain": "musictheory.pugetsound.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "publisher_article",
+            }])
+
+        self.assertEqual(len(results), 1)
+        self.assertTrue(results[0]["article_page_verified"])
+        self.assertIn("smallest identifiable melodic idea", results[0]["evidence_text"])
+
 
 if __name__ == "__main__":
     unittest.main()
