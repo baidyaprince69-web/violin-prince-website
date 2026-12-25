@@ -255,11 +255,12 @@ def create_sampled_violin_bed(
                 "time": round(start_beat * 60.0 / bpm, 4),
                 "note": int(note),
                 "velocity": int(velocity),
+                "duration_beats": int(duration_beats),
                 "duration_seconds": round(duration_beats * 60.0 / bpm, 4),
             }
             for note, velocity, start_beat, duration_beats in events
         ]
-        beat_times = [round(index * 60.0 / bpm, 4) for index in range(32)] + [24.0]
+        beat_times = [round(index * 60.0 / bpm, 4) for index in range(32)]
         downbeats = [round(index * 60.0 / bpm, 4) for index in range(0, 32, 4)]
         arrangement_source = "generated_cc0_violin_phrase"
     else:
