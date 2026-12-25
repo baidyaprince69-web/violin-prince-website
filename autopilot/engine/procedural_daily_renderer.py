@@ -2,8 +2,8 @@
 
 The scheduled path renders native Motion/HyperFrames scenes. It deliberately
 refuses still-image fallbacks and requires a hash-pinned, creator-approved
-presenter rig before production. Real Performance remains blocked until the
-full-body violin/bow rig and its recording synchronisation are approved.
+presenter rig before production. Real Performance accepts either a validated
+MIDI arrangement or a creator-recorded violin take, with distinct provenance.
 """
 from __future__ import annotations
 
@@ -29,6 +29,31 @@ class ProceduralDailyRenderError(RuntimeError):
     """Raised when a daily story cannot be safely rendered procedurally."""
 
 
+def performance_event_provenance(beat_analysis: dict[str, Any]) -> dict[str, str]:
+    """Describe where a violin note timeline came from without conflating MIDI and audio."""
+    mode = str(beat_analysis.get("performance_mode") or "creator_recorded_performance")
+    if mode == "midi_arrangement":
+        source = str(beat_analysis.get("performance_source") or "").strip()
+        if not source.startswith("midi:"):
+            raise ProceduralDailyRenderError(
+                "MIDI-led performance is missing its original MIDI source identity."
+            )
+        return {
+            "performance_mode": "midi_arrangement",
+            "source": source,
+            "event_map_source": "validated_midi_arrangement_sidecar",
+        }
+    if mode != "creator_recorded_performance":
+        raise ProceduralDailyRenderError("Unknown violin performance mode.")
+    note_analysis = beat_analysis.get("note_analysis")
+    source = str((note_analysis or {}).get("source") or "creator_uploaded_pcm_autocorrelation")
+    return {
+        "performance_mode": "creator_recorded_performance",
+        "source": source,
+        "event_map_source": "creator_recording_pitch_analysis",
+    }
+
+
 SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
     "music-secrets": {
         "category": "music science and listening",
@@ -47,7 +72,7 @@ SLOT_CREATIVE_DIRECTION: dict[str, dict[str, str]] = {
     },
     "real-performance": {
         "category": "creator violin performance",
-        "direction": "Use the creator's actual violin recording and the approved full-body violin/bow performance rig.",
+        "direction": "Use the explicitly selected, validated performance source and the approved full-body violin/bow performance rig.",
         "presenter_role": "full-body violin performer synchronized to the creator's actual performance",
     },
 }
@@ -835,7 +860,7 @@ def render_procedural_daily_video(
 
     if slot_id == "real-performance":
         if not isinstance(beat_analysis, dict):
-            raise ProceduralDailyRenderError("Real Performance requires measured timing from the creator's PCM recording.")
+            raise ProceduralDailyRenderError("Real Performance requires verified timing from its selected performance source.")
         note_events = beat_analysis.get("note_events")
         if not isinstance(note_events, list) or len(note_events) < 4:
             raise ProceduralDailyRenderError(
@@ -886,25 +911,27 @@ def render_procedural_daily_video(
                 })
         if len(repeated_notes) < 4:
             raise ProceduralDailyRenderError("Real Performance note events failed validation after audio-loop alignment.")
+        provenance = performance_event_provenance(beat_analysis)
+        midi_metadata = beat_analysis.get("midi_metadata") or {}
         performance_sync = {
             "bpm": beat_analysis.get("bpm"),
-            "source": str(
-                (beat_analysis.get("note_analysis") or {}).get("source")
-                or "creator_uploaded_pcm_autocorrelation"
-            ),
-            "event_map_source": "creator_recording_pitch_analysis",
+            **provenance,
             "duration_seconds": storyboard_duration,
             "analysis_status": str(beat_analysis.get("status") or ""),
             "beat_times": repeated_times("beat_times"),
             "downbeats": repeated_times("downbeats"),
             "onsets": repeated_times("onsets"),
             "note_events": repeated_notes,
-            "confidence": (beat_analysis.get("note_analysis") or {}).get(
-                "confidence", beat_analysis.get("confidence", 0.0)
+            "confidence": (
+                midi_metadata.get("confidence", beat_analysis.get("confidence", 0.0))
+                if provenance["performance_mode"] == "midi_arrangement"
+                else (beat_analysis.get("note_analysis") or {}).get(
+                    "confidence", beat_analysis.get("confidence", 0.0)
+                )
             ),
         }
         if len(performance_sync["beat_times"]) < 2:
-            raise ProceduralDailyRenderError("Real Performance requires at least two measured beats from the creator's PCM recording.")
+            raise ProceduralDailyRenderError("Real Performance requires at least two verified beats from its selected performance source.")
         for shot in director_plan["storyboard"]["shots"]:
             action = shot.get("character_action")
             if not isinstance(action, dict):
@@ -915,10 +942,7 @@ def render_procedural_daily_video(
             action["music_sync"] = performance_sync
             shot["character_action"] = action
         music_sync_report["finger_note_event_count"] = len(repeated_notes)
-        music_sync_report["finger_note_event_source"] = str(
-            (beat_analysis.get("note_analysis") or {}).get("source")
-            or "creator_uploaded_pcm_autocorrelation"
-        )
+        music_sync_report["finger_note_event_source"] = provenance["event_map_source"]
         music_sync_report["finger_note_sync_status"] = "passed"
         director_plan["music_sync_report"] = music_sync_report
 
