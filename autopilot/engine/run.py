@@ -789,7 +789,7 @@ def _article_page_verified(item, url, html, metadata):
         final_segment = unquote(path_segments[-1]) if path_segments else ""
         final_segment = re.sub(r"([a-z])([A-Z])", r"\\1 \\2", final_segment)
         slug_tokens = source_tokens(re.sub(r"[-_.]+", " ", final_segment))
-        def _ordered_heading_tokens(value: Any) -> list[str]:
+        def _ordered_heading_tokens(value):
             words = re.findall(r"[a-z0-9]{3,}", str(value or "").casefold())
             return [word for word in words if word not in SOURCE_MATCH_STOPWORDS]
 
