@@ -727,6 +727,7 @@ def run_daily_plan(
         beat_analysis["note_events"] = midi_performance["note_events"]
         beat_analysis["performance_mode"] = "midi_arrangement"
         beat_analysis["performance_source"] = midi_performance["source"]
+        beat_analysis["confidence"] = midi_performance["confidence"]
         beat_analysis["midi_metadata"] = midi_performance["midi_metadata"]
     (engine.PACKAGE / "music-analysis.json").write_text(
         json.dumps(beat_analysis, ensure_ascii=False, indent=2) + "\n",
