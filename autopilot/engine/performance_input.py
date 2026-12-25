@@ -72,8 +72,8 @@ def validate_midi_performance_sidecar(
         raise PerformanceInputError("MIDI arrangement tempo must be between 40 and 240 BPM.")
     if not math.isfinite(duration) or not 20 <= duration <= 60:
         raise PerformanceInputError("MIDI arrangement duration must be between 20 and 60 seconds.")
-    if not math.isfinite(confidence) or confidence < 0.9:
-        raise PerformanceInputError("MIDI arrangement confidence must be at least 0.90.")
+    if not math.isfinite(confidence) or not 0.9 <= confidence <= 1.0:
+        raise PerformanceInputError("MIDI arrangement confidence must be between 0.90 and 1.00.")
 
     raw_events = payload.get("note_events")
     if not isinstance(raw_events, list) or len(raw_events) < 4:
@@ -132,14 +132,26 @@ def validate_midi_performance_sidecar(
     downbeats = clean_timeline("downbeats", required=False)
     if abs(beat_times[0]) > 0.001 or abs(beat_times[-1] - duration) > 0.02:
         raise PerformanceInputError("MIDI beat grid must start at zero and reach the arrangement end.")
+    expected_beat_seconds = 60.0 / bpm
+    if any(
+        abs((right - left) - expected_beat_seconds) > 0.02
+        for left, right in zip(beat_times, beat_times[1:])
+    ):
+        raise PerformanceInputError("MIDI beat grid spacing does not match the declared tempo.")
 
     metadata = payload.get("midi_metadata")
     if not isinstance(metadata, dict):
         raise PerformanceInputError("MIDI sidecar is missing track and fingering metadata.")
-    if int(metadata.get("unsupported_first_position_notes", 0) or 0) != 0:
+    try:
+        unsupported = int(metadata.get("unsupported_first_position_notes", 0) or 0)
+        mapped = int(metadata.get("mapped_first_position_notes", 0) or 0)
+        open_strings = int(metadata.get("open_string_notes", 0) or 0)
+    except (TypeError, ValueError) as exc:
+        raise PerformanceInputError("MIDI fingering metadata counts must be integers.") from exc
+    if min(unsupported, mapped, open_strings) < 0:
+        raise PerformanceInputError("MIDI fingering metadata counts cannot be negative.")
+    if unsupported != 0:
         raise PerformanceInputError("MIDI arrangement contains notes unsupported by the approved first-position rig.")
-    mapped = int(metadata.get("mapped_first_position_notes", 0) or 0)
-    open_strings = int(metadata.get("open_string_notes", 0) or 0)
     if mapped + open_strings < 4:
         raise PerformanceInputError("MIDI arrangement does not contain enough mapped violin notes.")
 
