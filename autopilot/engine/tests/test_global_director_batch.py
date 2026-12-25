@@ -326,6 +326,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             return plan, list(plan.get("sources") or [])
 
         with (
+            patch.dict(os.environ, {"VIOLIN_PERFORMANCE_MODE": "creator_recorded_performance"}),
             patch.object(engine, "all_researched_topics", return_value=[]),
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=[]),
