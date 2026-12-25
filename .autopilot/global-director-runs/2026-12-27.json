@@ -12,7 +12,7 @@
   "publishing_enabled": false,
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 50,
-  "progress_updated_at": "2026-12-25T22:14:38.411671+00:00",
+  "progress_updated_at": "2026-12-25T22:14:39.916237+00:00",
   "research_item_count": 54,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -23,13 +23,15 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [],
   "blocked_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "research_items": [
     {
@@ -373,9 +375,14 @@
       "slot_id": "melody-stories",
       "status": "blocked",
       "reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "Real Performance remains creator-recording-only. No private PCM violin WAV is present at VIOLIN_RECORDING_PATH; never commit the take to the public repository. AI-generated narration or artwork cannot substitute for your performance."
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "8ba60cf7a2ae88f0270f45f917acada9cea803ec24995825eedbd14ff91c2553"
+  "batch_sha256": "f24949d1a7d881cc3a4715162913c3e870b3d1b3123defef9524c745d3274352"
 }
