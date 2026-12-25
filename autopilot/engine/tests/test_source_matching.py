@@ -1670,3 +1670,43 @@ class PlannerSourceMatchingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SingleWordSectionIdentityTests(unittest.TestCase):
+    def test_single_word_section_is_verified_only_by_exact_heading_and_matching_slug(self):
+        item = {"title": "Motive"}
+        metadata = {
+            "headline": "",
+            "page_title": "Music Theory for the 21st-Century Classroom",
+            "visible_headings": ["Chapter 11", "Section 11.1 Motive"],
+            "structured_article": False,
+            "has_publication_metadata": False,
+        }
+        self.assertTrue(pipeline._article_page_verified(
+            item,
+            "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+            "<html><body><h2>Section 11.1 Motive</h2></body></html>",
+            metadata,
+        ))
+
+    def test_single_word_section_does_not_verify_when_heading_or_slug_disagrees(self):
+        metadata = {
+            "headline": "",
+            "page_title": "Music Theory for the 21st-Century Classroom",
+            "visible_headings": ["Section 11.1 Melody"],
+            "structured_article": False,
+            "has_publication_metadata": False,
+        }
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Motive"},
+            "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+            "<html><body><h2>Section 11.1 Melody</h2></body></html>",
+            metadata,
+        ))
+        metadata["visible_headings"] = ["Section 11.1 Motive"]
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Motive"},
+            "https://musictheory.pugetsound.edu/mt21c/GeneralMusic.html",
+            "<html><body><h2>Section 11.1 Motive</h2></body></html>",
+            metadata,
+        ))
+
