@@ -777,6 +777,11 @@ def _article_page_verified(item, url, html, metadata):
     # keeps generic one-word labels from verifying unrelated pages.
     if len(supplied_tokens) == 1:
         token = next(iter(supplied_tokens))
+        if token in {
+            "home", "welcome", "overview", "contact", "index", "archive",
+            "news", "latest", "search", "directory", "articles", "stories",
+        }:
+            return False
         visible_headings = metadata.get("visible_headings") or []
         path_segments = [
             part for part in (urlparse(str(url or "")).path or "").split("/") if part
