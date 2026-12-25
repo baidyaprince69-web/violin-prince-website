@@ -3852,6 +3852,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with abstract control paths shaping a musical phrase, clearly distinguishing it from an actual recording or software capture.",
             },
         },
+        {
+            "story_type": "music_technology",
+            "topic": "How MP3 compression uses hearing to make music files smaller",
+            "title": "How MP3 Makes Music Files Smaller",
+            "description": "MP3 lossy audio compression psychoacoustic masking imperceptible frequencies smaller music files",
+            "reference_urls": [
+                {
+                    "title": "15.2 (MP3) Lossy compression",
+                    "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["cs.cmu.edu"],
+                "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 15.2: (MP3) Lossy compression.",
+                "core_claim": "MP3 and other perceptual audio codecs can reduce music file sizes by removing frequency information that auditory masking makes difficult to hear, while keeping distortion nearly imperceptible.",
+                "hook": "How can MP3 shrink music without silence?",
+                "narration_sentences": [
+                    "How can MP3 shrink music without silence?",
+                    "Louder frequencies can mask quieter nearby sounds in music.",
+                    "Lossy audio codecs remove frequencies that listeners cannot easily perceive.",
+                    "MP3 makes music files smaller with nearly imperceptible distortion.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "louder frequencies mask quieter ones"},
+                    {"sentence_number": 3, "quote": "When frequencies cannot be perceived, whether because of masking or the absolute threshold, we can remove them from the spectrum"},
+                    {"sentence_number": 4, "quote": "Lossy music compression formats (like MP3 and Ogg Vorbis files) can achieve compression factors around 10x relative to uncompressed CD-quality audio, with nearly imperceptible distortion"},
+                ],
+                "scenes": [
+                    {
+                        "id": "mp3-hook",
+                        "caption": "HOW CAN MUSIC LOSE DATA?",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a rich musical waveform surrounded by subtle frequency bands, with a few quiet bands fading into the background while the main musical shape remains clear. No readable text, numbers, axes, labels or software UI. Deep walnut shadows, restrained copper glow and warm ivory detail.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "mp3-masking",
+                        "caption": "LOUDER SOUNDS CAN MASK QUIETER ONES",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration of two nearby abstract frequency bands: one stronger band visually obscures a softer band, communicating auditory masking without claiming a measured spectrum. Use original clean 2D shapes, no numeric frequencies, axes, fabricated measurements, labels or interface. Copper and ivory linework against dark walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "mp3-payoff",
+                        "caption": "SMALLER FILE, NEARLY THE SAME EXPERIENCE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff with a complete violin and bow. A compact abstract digital waveform resolves into a warm musical phrase beside the instrument, showing compression as a change in stored information rather than a change to the player's performance. Clearly explanatory artwork, not an audio codec demonstration or creator recording. No text boxes, notation, numbers, software UI, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert beside a compact abstract audio waveform, communicating that perceptual compression reduces stored data while preserving most of the listening experience; present it as explanatory artwork, not a recording test.",
+            },
+        },
     ],
     "melody-stories": [
         {
