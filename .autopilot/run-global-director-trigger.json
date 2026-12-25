@@ -2,6 +2,6 @@
   "schema_version": 1,
   "status": "requested",
   "mode": "prepare_daily_batch",
-  "request_id": "dec23-sul-ponticello-recovery-2026-12-23-a1",
-  "production_date": "2026-12-23"
+  "request_id": "dec26-blocked-slot-recovery-2026-12-26-b1",
+  "production_date": "2026-12-26"
 }
