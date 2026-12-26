@@ -249,6 +249,39 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 )
                 self.assertIn(case["topic"], {item["topic"] for item in remaining})
 
+    def test_real_performance_curated_seed_has_exact_midi_voice_and_source_contract(self):
+        seeds = engine.curated_evergreen_story_seeds("real-performance")
+        seed = next(item for item in seeds if item["title"] == "How Violin Fingers Change Pitch")
+        fallback = seed["deterministic_fallback"]
+        sentences = fallback["narration_sentences"]
+        script = " ".join(sentences)
+        self.assertEqual(
+            [engine.narration_word_count(sentence) for sentence in sentences],
+            [7, 9, 10, 9],
+        )
+        self.assertFalse(engine.narration_validation_error(script))
+        self.assertEqual(engine.narration_word_count(script), 35)
+        self.assertEqual(seed["story_type"], "violin_cover_breakdown")
+        self.assertEqual(fallback["content_origin"], "curated_deterministic_evergreen_explainer")
+        self.assertEqual(fallback["allowed_publisher_domains"], ["phys.unsw.edu.au"])
+        self.assertEqual(len(fallback["scenes"]), 3)
+        self.assertEqual(
+            [item["sentence_number"] for item in fallback["narration_evidence"]],
+            [2, 3, 4],
+        )
+        self.assertLessEqual(
+            engine.narration_word_count(" ".join(item["quote"] for item in fallback["narration_evidence"])),
+            25,
+        )
+        evidence_body = (
+            "The player changes this by holding the string firmly against the fingerboard with the fingers of the left hand. "
+            "Shortening the string (stopping it further up the fingerboard) gives higher pitch. "
+            "On the open string, it will have no vibrato."
+        )
+        for item in fallback["narration_evidence"]:
+            self.assertGreaterEqual(len(item["quote"]), 28)
+            self.assertIn(item["quote"], evidence_body)
+
     def test_curated_reference_fallback_survives_seed_provider_failure_without_ai_grouping(self):
         approved_bodies = {
             "euphonics.org": (
@@ -274,9 +307,15 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 "Listen for the two vocal lines working together to create an overall sound while each voice also maintains its melodic independence. "
                 "The primary texture of this composition is polyphonic."
             ),
+            "phys.unsw.edu.au": (
+                "The player changes this by holding the string firmly against the fingerboard with the fingers of the left hand. "
+                "Shortening the string (stopping it further up the fingerboard) gives higher pitch. "
+                "On the open string, it will have no vibrato. "
+                "Bowing the string not only allows a range of expressive techniques, but also supplies energy continuously."
+            ),
         }
         source_by_url = {}
-        for slot_id in ("music-secrets", "production-tech", "melody-stories"):
+        for slot_id in ("music-secrets", "production-tech", "melody-stories", "real-performance"):
             seed = engine.curated_evergreen_story_seeds(slot_id)[0]
             allowed_domain = seed["deterministic_fallback"]["allowed_publisher_domains"][0]
             matching_reference = next(
@@ -361,11 +400,11 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         plans = load_daily_batch(self._batch_path(), expected_date="2026-12-04")
         educational = [
             item for item in plans
-            if item["slot_id"] in ("music-secrets", "production-tech", "melody-stories")
+            if item["slot_id"] in ("music-secrets", "production-tech", "melody-stories", "real-performance")
         ]
-        self.assertEqual(result["ready_slots"], 3)
-        self.assertEqual(result["blocked_slots"], ["real-performance"])
-        self.assertEqual(len(educational), 3)
+        self.assertEqual(result["ready_slots"], 4)
+        self.assertEqual(result["blocked_slots"], [])
+        self.assertEqual(len(educational), 4)
         self.assertTrue(all(item["slot_status"] == "ready" for item in educational))
         self.assertTrue(all(
             item["content_origin"] == "curated_deterministic_evergreen_explainer"
@@ -377,12 +416,16 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         ))
         self.assertEqual(
             {item["slot_id"] for item in educational},
-            {"music-secrets", "production-tech", "melody-stories"},
+            {"music-secrets", "production-tech", "melody-stories", "real-performance"},
         )
+        performance = next(item for item in educational if item["slot_id"] == "real-performance")
+        self.assertEqual(performance["performance_mode"], "midi_arrangement")
+        self.assertEqual(performance["performance_input"]["note_count"], 24)
+        self.assertEqual(performance["performance_input"]["source"], "midi:builtin-sampled-violin-arrangement.mid")
         ledger = json.loads(
             (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(ledger["curated_deterministic_story_count"], 3)
+        self.assertEqual(ledger["curated_deterministic_story_count"], 4)
         self.assertEqual(ledger["evergreen_ai_story_count"], 0)
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
