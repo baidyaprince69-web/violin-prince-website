@@ -49,27 +49,30 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 54,
   "excluded_recent_topic_count": 57,
-  "progress_updated_at": "2026-12-26T14:12:49.035000+00:00",
+  "progress_updated_at": "2026-12-26T14:18:34.275558+00:00",
   "research_item_count": 53,
-  "eligible_research_item_count": 53,
+  "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "",
-  "verified_story_group_count": 1,
+  "verified_story_group_count": 2,
   "selected_story_group_ids": [
     "CURATED_4E4B41C31344",
+    "CURATED_8B9556FB89A6",
     "CURATED_8CBD8E9C9746",
     "EVERGREEN_2D70D2E1350B"
   ],
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -390,6 +393,12 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "How does a violin work?",
+      "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+      "publisher_domain": "phys.unsw.edu.au",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -419,6 +428,25 @@
           "published_at": "Thu, 24 Dec 2026 14:42:00 GMT"
         }
       ]
+    },
+    {
+      "group_id": "CURATED_8B9556FB89A6",
+      "topic_hint": "How left-hand finger placement changes pitch on the violin during a short phrase",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_5799FC3454F79DC1"
+      ],
+      "publisher_families": [
+        "unsw.edu.au"
+      ],
+      "sources": [
+        {
+          "title": "How does a violin work?",
+          "url": "https://www.phys.unsw.edu.au/jw/violintro.html",
+          "publisher_domain": "phys.unsw.edu.au",
+          "published_at": null
+        }
+      ]
     }
   ],
   "slots": [
@@ -445,9 +473,25 @@
       "source_group_id": "CURATED_8CBD8E9C9746",
       "source_count": 1,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "ready",
+      "title": "How Violin Fingers Change Pitch",
+      "source_group_id": "CURATED_8B9556FB89A6",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true,
+      "performance_mode": "midi_arrangement",
+      "performance_note_count": 24
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "d8afba3bc62ec0a82868cbbccff9f578722360ad9f76faed787d50032acfc860"
+  "batch_sha256": "c6b1a7236c4f07561987e24d18cf95b510099ea9a36c38e1d4d73274741d6b8b"
 }
