@@ -39,7 +39,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 51,
-  "progress_updated_at": "2026-12-26T13:47:41.991560+00:00",
+  "progress_updated_at": "2026-12-26T13:48:06.826626+00:00",
   "research_item_count": 52,
   "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
@@ -54,14 +54,17 @@
   "completed_slot_ids": [
     "music-secrets",
     "production-tech",
-    "melody-stories"
+    "melody-stories",
+    "real-performance"
   ],
   "ready_slots": [
     "music-secrets",
     "production-tech",
     "melody-stories"
   ],
-  "blocked_slots": [],
+  "blocked_slots": [
+    "real-performance"
+  ],
   "research_items": [
     {
       "title": "ROYALTIES FOR K-POP SONGS MADE WITH AI?\n\nK-pop songs created with the aid of artificial intelligence will be eligible for royalties starting next year if human contributions can be verified, the South Korean music copyri",
@@ -468,9 +471,14 @@
       "director_fallback": false,
       "performance_mode": "",
       "performance_note_count": 0
+    },
+    {
+      "slot_id": "real-performance",
+      "status": "blocked",
+      "reason": "No evergreen reference candidate passed for real-performance: Narration structured word-array correction did not pass validation after three attempts: sentence 1 returned 8 word tokens; exactly 7 are required; sentence 2 returned 8 word tokens; exactly 9 are required; sentence 3 returned 9 word tokens; exactly 10 are required; sentence 4 returned 7 word tokens; exactly 9 are required"
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "0a5ebdda468fd5d9a6d8fab670dca36a6cc5a192093f3dba10674f885bafa9a1"
+  "batch_sha256": "d8afba3bc62ec0a82868cbbccff9f578722360ad9f76faed787d50032acfc860"
 }
