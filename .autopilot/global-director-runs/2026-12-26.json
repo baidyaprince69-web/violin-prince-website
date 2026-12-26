@@ -49,7 +49,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 54,
   "excluded_recent_topic_count": 57,
-  "progress_updated_at": "2026-12-26T14:12:45.869932+00:00",
+  "progress_updated_at": "2026-12-26T14:12:47.486500+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -62,10 +62,12 @@
     "EVERGREEN_2D70D2E1350B"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -424,6 +426,14 @@
       "title": "Why Violin F-Holes Are Shaped Like F",
       "source_group_id": "EVERGREEN_2D70D2E1350B",
       "source_count": 2,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "How MP3 Makes Music Files Smaller",
+      "source_group_id": "CURATED_4E4B41C31344",
+      "source_count": 1,
       "preserved_existing_plan": true
     }
   ],
