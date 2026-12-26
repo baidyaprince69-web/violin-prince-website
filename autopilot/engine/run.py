@@ -4313,6 +4313,62 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
             },
         },
     ],
+    "real-performance": [
+        {
+            "story_type": "violin_cover_breakdown",
+            "topic": "How left-hand finger placement changes pitch on the violin during a short phrase",
+            "title": "How Violin Fingers Change Pitch",
+            "description": "violin left hand finger placement string length pitch open strings bowing sustained notes",
+            "reference_urls": [
+                {
+                    "title": "How does a violin work?",
+                    "url": "https://phys.unsw.edu.au/~jw/violintro.html",
+                }
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["phys.unsw.edu.au"],
+                "reference_attribution": "Joe Wolfe, University of New South Wales, How does a violin work? An introduction to violin acoustics.",
+                "core_claim": "Pressing a violin string at a shorter vibrating length raises its pitch; bowing supplies energy continuously, while an open string needs no left-hand stopping.",
+                "hook": "Listen as this short violin phrase begins.",
+                "narration_sentences": [
+                    "Listen as this short violin phrase begins.",
+                    "Pressing one string shorter gives it a higher pitch.",
+                    "This short phrase moves through notes with changing string lengths.",
+                    "Open strings can sound without finger changes or vibrato."
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "holding the string firmly against the fingerboard"},
+                    {"sentence_number": 3, "quote": "Shortening the string (stopping it further up the fingerboard)"},
+                    {"sentence_number": 4, "quote": "On the open string, it will have no vibrato."}
+                ],
+                "scenes": [
+                    {
+                        "id": "finger-placement-hook",
+                        "caption": "ONE PHRASE, MANY PITCHES",
+                        "image_prompt": "Vertical 9:16 premium editorial macro illustration of a violin fingerboard and left hand in a plausible first-position playing shape. Show one fingertip stopping a string without distorting the hand or instrument. Warm walnut shadows, restrained copper highlights and ivory detail; no text, labels, diagrams, logos or watermark.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1]
+                    },
+                    {
+                        "id": "string-length-pitch",
+                        "caption": "SHORTER STRING, HIGHER PITCH",
+                        "image_prompt": "Vertical 9:16 physically plausible technical editorial illustration of a violin string above the fingerboard, showing how a left-hand fingertip changes the free vibrating length. Keep the bridge, nut, string and finger placement anatomically coherent; use a restrained visual highlight only, with no fabricated measurements, notation, labels or text panels.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2]
+                    },
+                    {
+                        "id": "midi-phrase-performance-payoff",
+                        "caption": "HEAR THE PHRASE TAKE SHAPE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff with the complete approved violin-and-bow character rig. Synchronize finger placement and bow motion to the supplied MIDI note events, including the mapped open-string notes. This is an original MIDI-led sampled performance illustration, not creator-recorded footage. Keep both hands plausible and unobstructed; no text boxes, notation, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3]
+                    }
+                ],
+                "cover_payoff": "Use the built-in 24-note MIDI arrangement rendered with CC0 multisampled violin notes. Synchronize the animated finger and bow events to the exact MIDI timeline, and identify the result as a MIDI-led sampled performance rather than a creator-recorded take."
+            }
+        }
+    ],
 }
 
 
