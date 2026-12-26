@@ -39,24 +39,27 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 51,
-  "progress_updated_at": "2026-12-26T13:47:12.978894+00:00",
+  "progress_updated_at": "2026-12-26T13:47:41.991560+00:00",
   "research_item_count": 52,
-  "eligible_research_item_count": 53,
+  "eligible_research_item_count": 54,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 1,
+  "curated_deterministic_story_count": 2,
   "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
-  "verified_story_group_count": 1,
+  "verified_story_group_count": 2,
   "selected_story_group_ids": [
     "CURATED_4E4B41C31344",
+    "CURATED_8CBD8E9C9746",
     "EVERGREEN_2D70D2E1350B"
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -377,6 +380,12 @@
       "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
       "publisher_domain": "cs.cmu.edu",
       "published_at": ""
+    },
+    {
+      "title": "Motive",
+      "url": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+      "publisher_domain": "musictheory.pugetsound.edu",
+      "published_at": ""
     }
   ],
   "story_groups": [
@@ -395,6 +404,25 @@
           "title": "15.2 (MP3) Lossy compression",
           "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
           "publisher_domain": "cs.cmu.edu",
+          "published_at": null
+        }
+      ]
+    },
+    {
+      "group_id": "CURATED_8CBD8E9C9746",
+      "topic_hint": "How composers develop short musical motives through later sequences",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_9B54097D23262664"
+      ],
+      "publisher_families": [
+        "pugetsound.edu"
+      ],
+      "sources": [
+        {
+          "title": "Motive",
+          "url": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+          "publisher_domain": "musictheory.pugetsound.edu",
           "published_at": null
         }
       ]
@@ -424,9 +452,25 @@
       "director_fallback": true,
       "performance_mode": "",
       "performance_note_count": 0
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "The Tiny Idea Behind a Bigger Melody",
+      "source_group_id": "CURATED_8CBD8E9C9746",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 5,
+      "director_provider": "freellmapi",
+      "director_model": "upstage/solar-mini-4-5-free",
+      "director_route": "kilo/upstage/solar-mini-4-5-free",
+      "director_fallback": false,
+      "performance_mode": "",
+      "performance_note_count": 0
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "4bf7db86a6afddd5b860559d03648ee7f24bcc2d1f0be69fa70c646c947a9842"
+  "batch_sha256": "0a5ebdda468fd5d9a6d8fab670dca36a6cc5a192093f3dba10674f885bafa9a1"
 }

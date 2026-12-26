@@ -1657,8 +1657,908 @@
     {
       "production_date": "2026-12-26",
       "slot_id": "melody-stories",
-      "slot_status": "blocked",
-      "blocked_reason": "No evergreen reference candidate passed for melody-stories: Curated deterministic plan requires exactly one direct, readable article from its approved authoritative publisher. Source diagnostics: SRC_9B54097D23262664: host=musictheory.pugetsound.edu, approved=True, direct=False, verified=False, readable=False, authoritative=True, resolution=article_page_identity_mismatch, error=Page identity did not match supplied title 'Motive'; page title='Music Theory for the 21st-Century"
+      "slot_status": "ready",
+      "story_type": "melody_and_composition",
+      "topic": "How composers develop short musical motives through later sequences",
+      "title": "The Tiny Idea Behind a Bigger Melody",
+      "core_claim": "A motive or motif is the smallest identifiable melodic idea in music; composers can extract and develop motives through sequences later in a movement.",
+      "hook": "What makes a tiny musical idea memorable?",
+      "description": "An original Violin Prince educational music explainer based on University of Puget Sound, Music Theory for the 21st-Century Classroom, Section 11.1: Motive. https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+      "hashtags": [
+        "#Violin",
+        "#Melody",
+        "#MusicTheory",
+        "#ViolinPrince"
+      ],
+      "narrative_style": "documentary",
+      "cover_payoff": "Use an illustrated Violin Prince performance insert with the same original abstract motif returning in a developed form, clearly presented as explanatory artwork rather than actual performance footage.",
+      "narration_sentences": [
+        "What makes a tiny musical idea memorable?",
+        "Motives are the smallest identifiable melodic ideas in music.",
+        "Composers often develop tiny ideas through sequences in long works.",
+        "A phrase's motives can reappear later in the movement."
+      ],
+      "narration_script": "What makes a tiny musical idea memorable? Motives are the smallest identifiable melodic ideas in music. Composers often develop tiny ideas through sequences in long works. A phrase's motives can reappear later in the movement.",
+      "narration_evidence": [
+        {
+          "sentence_number": 2,
+          "source_id": "SRC_9B54097D23262664",
+          "quote": "smallest identifiable melodic idea in music",
+          "publisher_domain": "musictheory.pugetsound.edu"
+        },
+        {
+          "sentence_number": 3,
+          "source_id": "SRC_9B54097D23262664",
+          "quote": "to develop them through sequences",
+          "publisher_domain": "musictheory.pugetsound.edu"
+        },
+        {
+          "sentence_number": 4,
+          "source_id": "SRC_9B54097D23262664",
+          "quote": "Later in the movement we find Beethoven extracting motives",
+          "publisher_domain": "musictheory.pugetsound.edu"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Motive",
+          "url": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+          "source_id": "SRC_9B54097D23262664",
+          "publisher_domain": "musictheory.pugetsound.edu",
+          "source_feed": "curated evergreen reference",
+          "link_type": "publisher_article",
+          "source_url_original": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+          "publisher_url": "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+          "evidence_text": "\\( \\newcommand{\\lt}{<} \\newcommand{\\gt}{>} \\newcommand{\\amp}{&} \\definecolor{fillinmathshade}{gray}{0.9} \\newcommand{\\fillinmath}[1]{\\mathchoice{\\colorbox{fillinmathshade}{$\\displaystyle \\phantom{\\,#1\\,}$}}{\\colorbox{fillinmathshade}{$\\textstyle \\phantom{\\,#1\\,}$}}{\\colorbox{fillinmathshade}{$\\scriptstyle \\phantom{\\,#1\\,}$}}{\\colorbox{fillinmathshade}{$\\scriptscriptstyle\\phantom{\\,#1\\,}$}}} \\) A motive (or motif) is the smallest identifiable melodic idea in music. However, we will find times when it will be necessary to discuss a smaller fragment (called a “germ” by some authors) from a motive. In the following example from the first movement of Beethoven’s Symphony No. 1, we find four motives within the first four measures of the primary theme. Later in the movement we find Beethoven extracting motives from this four-measure phrase in order to develop them through sequences ( Definition 9.1.11 ). The previous excerpt leads directly into the next, which features development of motive 4. In the next section, we will look at some of the various ways one can alter a melody Figure 11.1.1 . Ludwig van Beethoven, Symphony No. 1, Op. 21, I, Motives in Primary Theme (1800) Figure 11.1.2 . Beethoven, Symphony No. 1, I, development of motive 1 Figure 11.1.3 . Beethoven, Symphony No. 1, I, development of motive 2 Figure 11.1.4 . Beethoven, Symphony No. 1, I, development of motives 2 and 3 Figure 11.1.5 . Beethoven, Symphony No. 1, I, development of motive 4",
+          "article_page_verified": true,
+          "article_page_kind": "article_title_matched",
+          "publisher_resolution_status": "direct_publisher_url"
+        }
+      ],
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "story_plan_provider": "curated_deterministic_reference_fallback",
+      "target_duration_seconds": 24,
+      "timeline": [],
+      "scenes": [
+        {
+          "id": "motive-hook",
+          "caption": "A TINY IDEA, A CLEAR IDENTITY",
+          "image_prompt": "Vertical 9:16 premium editorial illustration of a tiny original melodic contour made from a few glowing abstract pitch points. Let the little shape feel memorable and distinct, without using staff notation, note names, lyrics, copied compositions, measurements or text panels. Deep walnut, copper and warm ivory.",
+          "visual_mode": "macro_illustration",
+          "narration_sentence_indexes": [
+            0,
+            1
+          ],
+          "_original_scene_index": 0,
+          "graphic_label": "THE HOOK",
+          "graphic_detail": "What makes a tiny musical idea memorable? Motives are the smallest identifiable melodic "
+        },
+        {
+          "id": "motive-development",
+          "caption": "ONE IDEA, MANY DEVELOPMENTS",
+          "image_prompt": "Vertical 9:16 cinematic music-theory visualization. Show one short original abstract pitch contour being extracted from a longer phrase and reappearing at a later point in a subtly developed sequence. Keep the contour invented and non-notational; no copied melody, labels, numerical values, sheet music or UI. Premium copper and ivory linework on dark walnut.",
+          "visual_mode": "melody_map",
+          "narration_sentence_indexes": [
+            2
+          ],
+          "_original_scene_index": 1,
+          "graphic_label": "THE DETAIL 1",
+          "graphic_detail": "Composers often develop tiny ideas through sequences in long works."
+        },
+        {
+          "id": "motive-performance-payoff",
+          "caption": "A SMALL IDEA CAN RETURN",
+          "image_prompt": "Vertical 9:16 illustrated Violin Prince performance payoff, with a complete violin and bow. Let the same original abstract contour recur beside the instrument at different visual positions, suggesting a motif developing through a composition. Clearly explanatory artwork, not recorded performance footage. Keep hands anatomically plausible; no text boxes, lyrics, notation, logos or watermark.",
+          "visual_mode": "cover_performance",
+          "narration_sentence_indexes": [
+            3
+          ],
+          "_original_scene_index": 2,
+          "graphic_label": "THE PAYOFF",
+          "graphic_detail": "A phrase's motives can reappear later in the movement."
+        }
+      ],
+      "publish_metadata": {
+        "title": "The Tiny Idea Behind a Bigger Melody",
+        "description": "University of Puget Sound, Music Theory for the 21st-Century Classroom, Section 11.1: Motive. https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+        "tags": [
+          "melodic contour",
+          "melody",
+          "music theory",
+          "violin",
+          "Violin Prince"
+        ],
+        "category_id": "10",
+        "default_language": "en",
+        "privacy_status": "public",
+        "made_for_kids": false
+      },
+      "story_coherence": {
+        "status": "passed",
+        "core_claim": "A motive or motif is the smallest identifiable melodic idea in music; composers can extract and develop motives through sequences later in a movement.",
+        "topic_terms": [
+          "composer",
+          "develop",
+          "extract",
+          "idea",
+          "identifiable",
+          "later",
+          "melodic",
+          "motif",
+          "motive",
+          "movement",
+          "music",
+          "sequence",
+          "smallest",
+          "through"
+        ],
+        "cited_sources": [
+          {
+            "source_id": "SRC_9B54097D23262664",
+            "matching_topic_terms": [
+              "develop",
+              "idea",
+              "identifiable",
+              "later",
+              "melodic",
+              "motif",
+              "motive",
+              "movement",
+              "music",
+              "sequence",
+              "smallest",
+              "through"
+            ],
+            "minimum_overlap": 2
+          }
+        ],
+        "rule": "Each cited reference must independently match the same core claim; unrelated studies are rejected. One authoritative page is sufficient for evergreen lessons."
+      },
+      "source_group": {
+        "group_id": "CURATED_8CBD8E9C9746",
+        "topic_hint": "How composers develop short musical motives through later sequences",
+        "publisher_families": [
+          "pugetsound.edu"
+        ],
+        "independent_publisher_count": 1,
+        "source_ids": [
+          "SRC_9B54097D23262664"
+        ],
+        "verified_source_ids": [
+          "SRC_9B54097D23262664"
+        ]
+      },
+      "quality_control": {
+        "schema_version": 1,
+        "status": "passed",
+        "narration_evidence_status": "passed",
+        "narration_claim_sentence_count": 3,
+        "narration_evidence": [
+          {
+            "sentence_number": 2,
+            "source_id": "SRC_9B54097D23262664",
+            "quote": "smallest identifiable melodic idea in music",
+            "publisher_domain": "musictheory.pugetsound.edu"
+          },
+          {
+            "sentence_number": 3,
+            "source_id": "SRC_9B54097D23262664",
+            "quote": "to develop them through sequences",
+            "publisher_domain": "musictheory.pugetsound.edu"
+          },
+          {
+            "sentence_number": 4,
+            "source_id": "SRC_9B54097D23262664",
+            "quote": "Later in the movement we find Beethoven extracting motives",
+            "publisher_domain": "musictheory.pugetsound.edu"
+          }
+        ],
+        "checked_at": "2026-12-26T13:47:15.431875+00:00",
+        "minimum_independent_publishers": 1,
+        "verified_source_count": 1,
+        "publisher_domains": [
+          "musictheory.pugetsound.edu"
+        ],
+        "publisher_families": [
+          "pugetsound.edu"
+        ],
+        "independent_publisher_count": 1,
+        "freshness": {
+          "status": "not_required_for_evergreen_reference",
+          "as_of_utc": "2026-12-26T13:47:15.431829Z",
+          "preferred_hours": null,
+          "maximum_age_hours": null,
+          "preferred_source_count": 0,
+          "acceptable_older_source_count": 0,
+          "oldest_verified_source_age_hours": 0.0,
+          "verified_sources": [
+            {
+              "source_id": "SRC_9B54097D23262664",
+              "publisher_domain": "musictheory.pugetsound.edu",
+              "published_at_utc": "",
+              "publication_precision": "unknown",
+              "age_hours": null,
+              "freshness_status": "unknown",
+              "freshness_eligible": false
+            }
+          ],
+          "rule": "Publication age is not a gate for evergreen material; one direct authoritative page and exact narration evidence are sufficient. A second publisher is welcome but optional."
+        },
+        "timeline_event_count": 0,
+        "timeline_events_have_verified_sources": true,
+        "direct_publisher_article_links": true,
+        "date_check": {
+          "status": "passed",
+          "checked_on": "2026-12-26",
+          "dates_found_in_story": [],
+          "issues": []
+        },
+        "human_review_required": false,
+        "human_review_status": "automated_source_date_freshness_and_channel_fit_checks"
+      },
+      "date_check": {
+        "status": "passed",
+        "checked_on": "2026-12-26",
+        "dates_found_in_story": [],
+        "issues": []
+      },
+      "channel_fit": {
+        "version": "music-facts-premium-editorial-2d-v3",
+        "status": "passed",
+        "channel_brief": "Violin Prince is a curiosity-driven music channel: real facts about the violin, instruments, acoustics, sound, melody, harmony, rhythm, song structure, music production and original violin covers, explained through premium illustrated music-documentary direction: tactile high-detail 2D art, cinematic lighting, controlled depth, precise motion graphics, editorial typography, narration-led pacing, refined transitions and the creator's own violin performance.",
+        "story_type": "melody_and_composition",
+        "visual_modes": [
+          "macro_illustration",
+          "melody_map",
+          "cover_performance"
+        ],
+        "cover_payoff": "Use an illustrated Violin Prince performance insert with the same original abstract motif returning in a developed form, clearly presented as explanatory artwork rather than actual performance footage.",
+        "biography_flags": [],
+        "issues": []
+      },
+      "visual_reference": null,
+      "director_origin": "unattended_global_director",
+      "master_director_plan": {
+        "schema_version": 2,
+        "render_mode": "procedural_2d",
+        "story_understanding": {
+          "central_truth": "A motive is the smallest identifiable melodic idea in music, and composers can extract tiny motives from a phrase and develop them through sequences later in a movement.",
+          "viewer_question": "What makes a tiny musical idea memorable?",
+          "emotional_arc": [
+            "Curiosity sparked by a small, hummable fragment",
+            "Awe as the fragment grows into a larger melodic shape",
+            "Satisfaction when the same idea returns later in the movement"
+          ],
+          "key_revelations": [
+            "A motive is defined as the smallest identifiable melodic idea in music.",
+            "The source describes four motives within the first four measures of the primary theme in the first movement of Beethoven's Symphony No. 1, Op. 21 (1800).",
+            "The source states that later in the movement Beethoven extracts motives from this four-measure phrase to develop them through sequences, including development of motive 4."
+          ]
+        },
+        "visual_concept": {
+          "concept_name": "The Seed That Grows",
+          "visual_metaphor": "A tiny violin-note seed is planted in a dark concert-hall floor, then unfolds into a growing ribbon of melodic sequence; the same seed motif returns as a glowing echo near the end.",
+          "creative_rationale": "The story is about transformation from a small identifiable idea to a larger developed sequence. A seed-to-ribbon metaphor makes that growth legible without turning the explainer into a slideshow, while the violin prop keeps the subject musical and the performer present.",
+          "art_direction": "Deep midnight-blue stage darkness with warm amber light on the violinist and cool cyan sequence lines. The palette is temperature_contrast: warm amber for the human idea and performer, cool cyan for the developing musical structure. Typography is clean, high-contrast, and placed in negative space.",
+          "palette": {
+            "dominant": "#14213D",
+            "secondary": "#D98E4A",
+            "accent": "#6FD3D1",
+            "harmony": "temperature_contrast",
+            "reasoning": "The warm amber suggests the intimate, human seed of a motif; cool cyan suggests the cooler, systematic development through sequences. Deep navy keeps the concert-stage setting legible and lets the small idea stand out.",
+            "contrast_strategy": "Use warm amber for the violin and key motif, cyan for sequence lines, and off-white text with a restrained shadow. Keep overlays in negative space so the performer, instrument and sequence lines remain clear."
+          },
+          "lighting_plan": "A single warm amber key from stage left on the violinist and violin, with cool cyan rim light tracing the growing sequence ribbon. Background stays dark and atmospheric so the small motif reads first and the larger development unfolds second.",
+          "composition_language": "Vertical 9:16 framing with the performer centered in medium/wide shots and the violin held clearly in the lower-center. Sequence lines and labels occupy upper or side negative space. The camera starts close on the tiny motif, then pulls back and tracks as the idea expands."
+        },
+        "storyboard": {
+          "duration_seconds": 24.0,
+          "shots": [
+            {
+              "id": "shot-01",
+              "start_seconds": 0,
+              "end_seconds": 4,
+              "purpose": "hook",
+              "visual_subject": "A small amber violin-note seed hovering above a dark stage floor, with the Violin Prince's bowed violin visible in the midground.",
+              "setting": "A dark concert_stage with a faint circular stage-floor glow and distant empty seats.",
+              "visual_description": "Extreme close-up on a tiny amber violin-note seed floating above the stage floor; the Violin Prince's bowed violin is visible below and slightly behind, its strings catching a warm highlight. The seed pulses once, then begins to drift upward.",
+              "composition": "Vertical close framing: seed in upper-center negative space, violin body and bow in lower-center, face and hands kept clear of the seed.",
+              "camera": {
+                "shot_size": "extreme_close_up",
+                "angle": "low three-quarter angle looking slightly up at the seed",
+                "movement": "dolly_in",
+                "focus": "seed and violin strings",
+                "movement_note": "slow push-in to make the tiny idea feel intimate"
+              },
+              "animation": {
+                "subject_action": "The violinist performs a short bowed phrase, with the bow moving across the strings and the head phrasing with the music.",
+                "environment_motion": "A faint amber floor glow breathes gently; distant seat silhouettes stay still.",
+                "graphic_action": "A small label 'smallest identifiable melodic idea' appears in upper negative space.",
+                "depth_motion": "The seed drifts in the foreground plane while the violinist remains in the midground, creating shallow depth.",
+                "motion_rationale": "The close, intimate framing and pulsing seed make the question feel personal and musical before the larger idea appears."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "seed-note",
+                    "kind": "music_note",
+                    "x": 0.5,
+                    "y": 0.32,
+                    "size": 22.0,
+                    "color": "#F2B56B",
+                    "motion": "pulse",
+                    "depth_plane": "foreground",
+                    "period_seconds": 1.6
+                  },
+                  {
+                    "id": "violin-prop",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.72,
+                    "size": 58.0,
+                    "color": "#C97B3D",
+                    "motion": "bob",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "stage-glow",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.82,
+                    "size": 120.0,
+                    "color": "#D98E4A",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 3.2
+                  }
+                ]
+              },
+              "catalog_image_depth_plane": "background",
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.2
+                }
+              },
+              "supporting_character_scene": {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "Omitted for scheduled public production; supporting 3D characters are review-only."
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Tiny idea",
+                "detail": "smallest identifiable melodic idea",
+                "items": [
+                  "motive",
+                  "sequence"
+                ]
+              },
+              "transition_to_next": "dissolve",
+              "narration_cue": "What makes a tiny musical idea memorable? Motives are the smallest identifiable melodic ideas in music.",
+              "music_cue": "Editorial target: first musical accent on the opening hook; align the seed pulse to the first detected beat when available.",
+              "sound_effects": [
+                "soft bowed-string attack",
+                "gentle room tone"
+              ]
+            },
+            {
+              "id": "shot-02",
+              "start_seconds": 4,
+              "end_seconds": 9,
+              "purpose": "explanation",
+              "visual_subject": "The violin-note seed expands into a short cyan sequence line of four connected notes across the stage.",
+              "setting": "The same concert_stage, now with a clearer cyan sequence ribbon rising from the floor glow.",
+              "visual_description": "Medium shot of the Violin Prince performing while the amber seed splits into four small cyan notes that travel left to right and connect with thin lines. The sequence line grows upward and to the right, showing a short melodic pattern without claiming a specific composed melody.",
+              "composition": "Medium vertical framing: performer left of center, sequence ribbon sweeping through the right negative space; labels stay above the instrument.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "slightly low front angle",
+                "movement": "parallax_track",
+                "focus": "violin and the four-note sequence",
+                "movement_note": "slow lateral track follows the sequence as it develops"
+              },
+              "animation": {
+                "subject_action": "The violinist continues a music-led bowed phrase, with bow direction and head tilt following the phrase shape.",
+                "environment_motion": "The floor glow widens and the cyan sequence line draws itself across the frame.",
+                "graphic_action": "Four small markers appear along the sequence line, labeled only as 'motive fragment' in a single restrained caption.",
+                "depth_motion": "The sequence ribbon moves in the midground while the violinist stays in the midground and the stage glow remains background.",
+                "motion_rationale": "The traveling notes make the idea of sequence visible: a small pattern repeating and moving through a larger shape."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "sequence-notes",
+                    "kind": "music_note",
+                    "x": 0.62,
+                    "y": 0.42,
+                    "size": 18.0,
+                    "color": "#6FD3D1",
+                    "motion": "travel_right",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.2
+                  },
+                  {
+                    "id": "sequence-line",
+                    "kind": "light_streak",
+                    "x": 0.68,
+                    "y": 0.48,
+                    "size": 90.0,
+                    "color": "#6FD3D1",
+                    "motion": "drift",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "violin-prop",
+                    "kind": "violin",
+                    "x": 0.38,
+                    "y": 0.7,
+                    "size": 52.0,
+                    "color": "#C97B3D",
+                    "motion": "sway",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.6
+                  },
+                  {
+                    "id": "floor-ring",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.84,
+                    "size": 140.0,
+                    "color": "#D98E4A",
+                    "motion": "pulse",
+                    "depth_plane": "background",
+                    "period_seconds": 3.4
+                  }
+                ]
+              },
+              "catalog_image_depth_plane": "background",
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.2,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.25
+                }
+              },
+              "supporting_character_scene": {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "Omitted for scheduled public production; supporting 3D characters are review-only."
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Sequence",
+                "detail": "a small motif can repeat and move through a larger musical shape",
+                "items": [
+                  "extract",
+                  "repeat",
+                  "develop"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "Composers often develop tiny ideas through sequences in long works.",
+              "music_cue": "Editorial target: sequence accent when the four notes connect; align to measured beats if audio analysis is supplied.",
+              "sound_effects": [
+                "soft string pluck",
+                "light digital tick for each marker"
+              ]
+            },
+            {
+              "id": "shot-03",
+              "start_seconds": 9,
+              "end_seconds": 14,
+              "purpose": "reveal",
+              "visual_subject": "The short sequence expands into a larger melodic ribbon that wraps around the performer, with the original amber seed still visible as a small anchor.",
+              "setting": "The concert_stage with a wider view of the floor and a subtle dark backdrop of empty seats.",
+              "visual_description": "Wide shot: the cyan sequence ribbon grows into a longer arc across the stage, while the amber seed remains small and bright near the violinist. The performer plays a sustained phrase; the ribbon suggests development without inventing a specific melody or score.",
+              "composition": "Wide vertical framing: performer centered, ribbon arcing through upper and side negative space, seed kept small and readable near the instrument.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "front-wide stage view",
+                "movement": "dolly_out",
+                "focus": "relationship between tiny seed and larger ribbon",
+                "movement_note": "slow pull-back reveals the scale of the development"
+              },
+              "animation": {
+                "subject_action": "The violinist performs a longer music-led phrase, with weight shift and torso phrasing following the phrase arc.",
+                "environment_motion": "The cyan ribbon extends and curves; the amber seed glows steadily as an anchor.",
+                "graphic_action": "A caption appears: 'same idea, larger shape' in upper negative space.",
+                "depth_motion": "The ribbon moves in the midground, the performer remains midground, and the seat silhouettes stay background.",
+                "motion_rationale": "The pull-back and expanding ribbon communicate growth from a small idea to a larger musical structure without overstating the evidence."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "large-ribbon",
+                    "kind": "light_streak",
+                    "x": 0.62,
+                    "y": 0.4,
+                    "size": 150.0,
+                    "color": "#6FD3D1",
+                    "motion": "drift",
+                    "depth_plane": "midground",
+                    "period_seconds": 4.0
+                  },
+                  {
+                    "id": "anchor-seed",
+                    "kind": "music_note",
+                    "x": 0.44,
+                    "y": 0.58,
+                    "size": 16.0,
+                    "color": "#F2B56B",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 1.8
+                  },
+                  {
+                    "id": "violin-prop",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.72,
+                    "size": 56.0,
+                    "color": "#C97B3D",
+                    "motion": "bob",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.8
+                  },
+                  {
+                    "id": "seat-silhouettes",
+                    "kind": "particle",
+                    "x": 0.5,
+                    "y": 0.86,
+                    "size": 40.0,
+                    "color": "#0B1220",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 5.0
+                  }
+                ]
+              },
+              "catalog_image_depth_plane": "background",
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 2.6,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.3
+                }
+              },
+              "supporting_character_scene": {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "Omitted for scheduled public production; supporting 3D characters are review-only."
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Development",
+                "detail": "motives can be extracted and developed through sequences",
+                "items": [
+                  "motive",
+                  "sequence",
+                  "later return"
+                ]
+              },
+              "transition_to_next": "match_cut",
+              "narration_cue": "A phrase's motives can reappear later in the movement.",
+              "music_cue": "Editorial target: phrase-return accent when the ribbon curves back toward the seed; align to measured beats if available.",
+              "sound_effects": [
+                "warm string swell",
+                "soft echo"
+              ]
+            },
+            {
+              "id": "shot-04",
+              "start_seconds": 14,
+              "end_seconds": 19,
+              "purpose": "payoff",
+              "visual_subject": "The amber seed returns as a glowing echo beside the violinist, while the cyan ribbon settles into a calm final shape.",
+              "setting": "The concert_stage in a quieter, warmer light, with the floor glow reduced.",
+              "visual_description": "Medium close-up: the violinist plays a final phrase; the amber seed returns near the violin and pulses once, while the cyan ribbon fades into a simple arc. The visual suggests the motive's later return without claiming a specific musical quotation.",
+              "composition": "Medium close framing: performer and violin centered, seed echo in upper-right negative space, final caption in lower negative space.",
+              "camera": {
+                "shot_size": "medium",
+                "angle": "gentle three-quarter front angle",
+                "movement": "zoom_in",
+                "focus": "seed echo and violin strings",
+                "movement_note": "slow push-in on the return of the idea"
+              },
+              "animation": {
+                "subject_action": "The violinist performs a final music-led phrase, with a calm bow and head phrasing.",
+                "environment_motion": "The cyan ribbon softens and dims; the amber seed echo pulses once and holds.",
+                "graphic_action": "A final caption appears: 'a tiny idea can return later' in lower negative space.",
+                "depth_motion": "The seed echo is midground, the violinist is midground, and the stage glow is background.",
+                "motion_rationale": "The returning seed makes the story's payoff clear: the small idea is recognizable again within a larger musical shape."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "seed-echo",
+                    "kind": "music_note",
+                    "x": 0.68,
+                    "y": 0.34,
+                    "size": 20.0,
+                    "color": "#F2B56B",
+                    "motion": "pulse",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.0
+                  },
+                  {
+                    "id": "final-ribbon",
+                    "kind": "light_streak",
+                    "x": 0.55,
+                    "y": 0.46,
+                    "size": 110.0,
+                    "color": "#6FD3D1",
+                    "motion": "drift",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.6
+                  },
+                  {
+                    "id": "violin-prop",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.72,
+                    "size": 54.0,
+                    "color": "#C97B3D",
+                    "motion": "bob",
+                    "depth_plane": "midground",
+                    "period_seconds": 2.4
+                  },
+                  {
+                    "id": "warm-floor",
+                    "kind": "ring",
+                    "x": 0.5,
+                    "y": 0.84,
+                    "size": 120.0,
+                    "color": "#D98E4A",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 4.2
+                  }
+                ]
+              },
+              "catalog_image_depth_plane": "background",
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "focused",
+                "loop": true,
+                "cycle_duration_seconds": 2.4,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.2
+                }
+              },
+              "supporting_character_scene": {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "Omitted for scheduled public production; supporting 3D characters are review-only."
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Later return",
+                "detail": "motives can reappear later in the movement",
+                "items": [
+                  "motive",
+                  "development",
+                  "return"
+                ]
+              },
+              "transition_to_next": "cut",
+              "narration_cue": "A phrase's motives can reappear later in the movement.",
+              "music_cue": "Editorial target: final musical resolution; align the seed echo to the last detected beat if available.",
+              "sound_effects": [
+                "warm string resolve",
+                "soft room tail"
+              ]
+            },
+            {
+              "id": "shot-05",
+              "start_seconds": 19,
+              "end_seconds": 24,
+              "purpose": "ending",
+              "visual_subject": "The Violin Prince's violin and bow rest in a clear silhouette as the amber seed and cyan ribbon fade into a simple stage glow.",
+              "setting": "The concert_stage after the final phrase, with a calm dark backdrop and a single warm floor light.",
+              "visual_description": "Wide closing shot: the violinist holds the instrument in a settled performance pose; the amber seed shrinks to a small point of light and the cyan ribbon fades to a thin arc. The stage returns to quiet darkness, leaving the idea memorable rather than explained by a card.",
+              "composition": "Wide vertical framing: performer centered, violin fully visible, seed and ribbon in negative space; no text overlay in the final beat.",
+              "camera": {
+                "shot_size": "wide",
+                "angle": "front stage view",
+                "movement": "dolly_out",
+                "focus": "settled performer and violin",
+                "movement_note": "slow pull-back to a calm final image"
+              },
+              "animation": {
+                "subject_action": "The violinist holds a final music-led pose with a gentle bow still and head phrasing settled.",
+                "environment_motion": "The floor glow dims; the seed point softens; the ribbon fades.",
+                "graphic_action": "No new graphic; the earlier caption remains only as faint residual typography if needed.",
+                "depth_motion": "The performer and violin remain midground; the stage glow is background.",
+                "motion_rationale": "The slow settle and fade give the short a deliberate musical and visual conclusion rather than an arbitrary stop."
+              },
+              "procedural_scene": {
+                "environment": "concert_stage",
+                "objects": [
+                  {
+                    "id": "final-seed",
+                    "kind": "music_note",
+                    "x": 0.5,
+                    "y": 0.42,
+                    "size": 12.0,
+                    "color": "#F2B56B",
+                    "motion": "flicker",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.0
+                  },
+                  {
+                    "id": "final-ribbon",
+                    "kind": "light_streak",
+                    "x": 0.55,
+                    "y": 0.48,
+                    "size": 90.0,
+                    "color": "#6FD3D1",
+                    "motion": "drift",
+                    "depth_plane": "background",
+                    "period_seconds": 4.5
+                  },
+                  {
+                    "id": "violin-prop",
+                    "kind": "violin",
+                    "x": 0.5,
+                    "y": 0.72,
+                    "size": 58.0,
+                    "color": "#C97B3D",
+                    "motion": "bob",
+                    "depth_plane": "midground",
+                    "period_seconds": 3.2
+                  },
+                  {
+                    "id": "stage-dark",
+                    "kind": "particle",
+                    "x": 0.5,
+                    "y": 0.86,
+                    "size": 30.0,
+                    "color": "#0B1220",
+                    "motion": "flicker",
+                    "depth_plane": "background",
+                    "period_seconds": 6.0
+                  }
+                ]
+              },
+              "catalog_image_depth_plane": "background",
+              "character_action": {
+                "visible": true,
+                "gesture": "violin_performance",
+                "expression": "happy",
+                "loop": true,
+                "cycle_duration_seconds": 3.0,
+                "root_motion": {
+                  "type": "sway",
+                  "intensity": 0.15
+                }
+              },
+              "supporting_character_scene": {
+                "left_role": "educator",
+                "right_role": "musician",
+                "musician_action": "listening",
+                "reason": "Omitted for scheduled public production; supporting 3D characters are review-only."
+              },
+              "graphic_data": {
+                "type": "process_flow",
+                "title": "Tiny idea",
+                "detail": "smallest identifiable melodic idea",
+                "items": [
+                  "motive",
+                  "sequence",
+                  "return"
+                ]
+              },
+              "transition_to_next": "none",
+              "narration_cue": "Closing statement: the tiny idea is the memorable starting point.",
+              "music_cue": "Editorial target: final sustained chord/resolution; align to measured beats if available.",
+              "sound_effects": [
+                "soft string sustain",
+                "quiet room tone"
+              ]
+            }
+          ]
+        },
+        "edit_direction": {
+          "pacing": "Intimate hook, clear explanation, one wide reveal, then a calm payoff; avoid unnecessary cuts and let the sequence ribbon breathe.",
+          "transition_language": "Use a gentle dissolve from the close hook to the explanation, a hard cut into the wider reveal, a match cut on the returning seed, and a final settle with no transition out.",
+          "typography": "Short, high-contrast captions in off-white with restrained shadow; place in upper or lower negative space, never over the violin, hands or face. Keep text minimal and phone-readable.",
+          "sound_design": "Bowed-string attacks, soft room tone, a light tick for sequence markers, and a warm resolve at the end. Keep narration clear and avoid masking the musical idea.",
+          "music_mood": "Intimate, curious and building from a small warm motif to a cooler, wider development, ending in a calm resolve.",
+          "music_sync_cues": [
+            {
+              "time_seconds": 0.0,
+              "event": "Opening hook accent and seed pulse",
+              "reason": "Establishes the tiny idea as the musical and visual focus."
+            },
+            {
+              "time_seconds": 4.0,
+              "event": "Sequence markers appear as the four notes connect",
+              "reason": "Makes the explanation of sequence feel musical and timed."
+            },
+            {
+              "time_seconds": 9.0,
+              "event": "Ribbon expands into the wider development",
+              "reason": "Supports the reveal of a larger musical shape."
+            },
+            {
+              "time_seconds": 14.0,
+              "event": "Seed echo returns with the final phrase",
+              "reason": "Pays off the idea of a motive reappearing later."
+            },
+            {
+              "time_seconds": 19.0,
+              "event": "Final resolution and settle",
+              "reason": "Gives the short a deliberate musical and visual conclusion."
+            }
+          ],
+          "final_payoff": "The amber seed returns as a recognizable echo while the cyan ribbon settles, leaving the viewer with the idea that a tiny melodic motive can be developed and reappear later in a movement."
+        },
+        "presenter_mode": "violin_prince",
+        "_director_provider": {
+          "provider": "freellmapi",
+          "model_selection": "live-kilo-zero-price-catalog-with-keyless-fallback",
+          "model": "upstage/solar-mini-4-5-free",
+          "routed_via": "kilo/upstage/solar-mini-4-5-free",
+          "fallback_attempts": null,
+          "fallback_trail": null,
+          "attempts": [
+            {
+              "model": "kilo-auto/free",
+              "status": "http_error",
+              "http_status": 429,
+              "routed_via": null
+            },
+            {
+              "model": "upstage/solar-mini-4-5-free",
+              "status": "truncated",
+              "max_tokens": 5200,
+              "routed_via": "kilo/upstage/solar-mini-4-5-free"
+            },
+            {
+              "model": "upstage/solar-mini-4-5-free",
+              "status": "accepted",
+              "routed_via": "kilo/upstage/solar-mini-4-5-free"
+            }
+          ],
+          "contract_version": "violin-prince-master-director-v3",
+          "tool_access": "disabled",
+          "cost_policy": "anonymous-keyless-providers-only"
+        },
+        "production_binding": {
+          "production_date": "2026-12-26",
+          "slot_id": "melody-stories",
+          "title": "The Tiny Idea Behind a Bigger Melody",
+          "topic": "How composers develop short musical motives through later sequences",
+          "narration_script": "What makes a tiny musical idea memorable? Motives are the smallest identifiable melodic ideas in music. Composers often develop tiny ideas through sequences in long works. A phrase's motives can reappear later in the movement."
+        }
+      }
     },
     {
       "production_date": "2026-12-26",
