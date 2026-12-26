@@ -49,7 +49,7 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 54,
   "excluded_recent_topic_count": 57,
-  "progress_updated_at": "2026-12-26T14:12:47.486500+00:00",
+  "progress_updated_at": "2026-12-26T14:12:49.035000+00:00",
   "research_item_count": 53,
   "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
@@ -63,11 +63,13 @@
   ],
   "completed_slot_ids": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "ready_slots": [
     "music-secrets",
-    "production-tech"
+    "production-tech",
+    "melody-stories"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -433,6 +435,14 @@
       "status": "ready",
       "title": "How MP3 Makes Music Files Smaller",
       "source_group_id": "CURATED_4E4B41C31344",
+      "source_count": 1,
+      "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "melody-stories",
+      "status": "ready",
+      "title": "The Tiny Idea Behind a Bigger Melody",
+      "source_group_id": "CURATED_8CBD8E9C9746",
       "source_count": 1,
       "preserved_existing_plan": true
     }
