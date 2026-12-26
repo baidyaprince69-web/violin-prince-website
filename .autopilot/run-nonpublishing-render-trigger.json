@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "requested",
+  "request_id": "dec26-nonpublishing-educational-render-20261226-a1",
+  "production_date": "2026-12-26",
+  "slots": [
+    "music-secrets",
+    "production-tech",
+    "melody-stories"
+  ],
+  "publishing_enabled": false
+}
