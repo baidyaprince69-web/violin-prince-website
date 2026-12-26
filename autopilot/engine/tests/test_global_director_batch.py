@@ -1618,6 +1618,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             }
 
         with (
+            patch.dict(os.environ, {"VIOLIN_PERFORMANCE_MODE": "creator_recorded_performance"}),
             patch.object(engine, "all_researched_topics", return_value=[]),
             patch.object(engine, "research", return_value=[]),
             patch.object(engine, "discover_source_first_story_groups", return_value=current_groups),
@@ -1649,10 +1650,7 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertFalse(ledger["rendered"])
         self.assertFalse(ledger["published"])
 
-    def test_real_performance_evergreen_story_requires_actual_creator_recording(self):
-        recording = self.root / "creator-performance.wav"
-        recording.write_bytes(b"creator PCM recording fixture")
-
+    def test_real_performance_evergreen_story_accepts_validated_midi_mode(self):
         def seed(slot_id, allowed_types, recent_topics=None):
             return {
                 "story_type": allowed_types[0],
@@ -1723,8 +1721,20 @@ class GlobalDirectorBatchTests(unittest.TestCase):
             patch.object(engine, "generate_evergreen_story_seed", side_effect=seed) as seed_generator,
             patch.object(engine, "research_story_sources", return_value=[]),
             patch.object(engine, "build_evergreen_reference_story_group", side_effect=make_group),
-            patch.object(engine, "_validate_creator_violin_recording", return_value={"duration_seconds": 24}),
-            patch.object(generator, "_performance_recording_path", return_value=recording),
+            patch(
+                "performance_input.load_midi_performance_sidecar",
+                return_value={
+                    "performance_mode": "midi_arrangement",
+                    "source": "midi:builtin-sampled-violin-arrangement.mid",
+                    "sidecar_path": "animation2d/3d-character-spike/assets/performance-events/builtin-sampled-violin-arrangement.json",
+                    "bpm": 80,
+                    "duration_seconds": 24,
+                    "note_events": [{"time": 0, "note": 64, "velocity": 80, "duration_seconds": 0.75}] * 4,
+                    "audio_rendering": "cc0_multisampled_violin",
+                    "performance_claim": "MIDI-led; not a creator-recorded take.",
+                    "midi_metadata": {"mapped_first_position_notes": 4, "open_string_notes": 0},
+                },
+            ),
             patch.object(generator, "_build_ready_plan", side_effect=build_plan),
             patch.object(generator, "_director_for_plan", side_effect=director_plan),
         ):
@@ -1741,6 +1751,9 @@ class GlobalDirectorBatchTests(unittest.TestCase):
         self.assertEqual(performance["story_type"], "violin_cover_breakdown")
         self.assertEqual(performance["evidence_mode"], "evergreen_reference")
         self.assertEqual(performance["content_origin"], "ai_original_evergreen_explainer")
+        self.assertEqual(performance["performance_mode"], "midi_arrangement")
+        self.assertEqual(performance["performance_input"]["note_count"], 4)
+        self.assertEqual(performance["performance_input"]["source"], "midi:builtin-sampled-violin-arrangement.mid")
         ledger = json.loads(
             (self.root / ".autopilot" / "global-director-runs" / "2026-12-04.json").read_text(encoding="utf-8")
         )
@@ -1938,6 +1951,48 @@ class GlobalDirectorBatchTests(unittest.TestCase):
                 self.assertTrue(any(scene.get("visual_mode") == "cover_performance" for scene in specification["scenes"]))
         self.assertIn("mcgill.ca", engine.EVERGREEN_REFERENCE_HOSTS)
         self.assertIn("mtosmt.org", engine.EVERGREEN_REFERENCE_HOSTS)
+
+    def test_mp3_perceptual_compression_seed_remains_after_existing_tech_topics_are_used(self):
+        """Production Tech has a verified fallback beyond the already-used audio topics."""
+        seeds = engine.curated_evergreen_story_seeds("production-tech")
+        used_topics = [
+            value
+            for seed in seeds
+            if seed.get("title") != "How MP3 Makes Music Files Smaller"
+            for value in (seed.get("topic", ""), seed.get("title", ""))
+        ]
+        remaining = engine.curated_evergreen_story_seeds(
+            "production-tech",
+            recent_topics=used_topics,
+        )
+        selected = next(
+            (seed for seed in remaining if seed.get("title") == "How MP3 Makes Music Files Smaller"),
+            None,
+        )
+        self.assertIsNotNone(selected)
+        self.assertEqual(
+            selected["reference_urls"][0]["url"],
+            "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+        )
+        specification = selected["deterministic_fallback"]
+        self.assertIn("cs.cmu.edu", specification["allowed_publisher_domains"])
+        narration = specification["narration_sentences"]
+        self.assertEqual([engine.narration_word_count(s) for s in narration], [7, 9, 10, 9])
+        self.assertEqual(engine.narration_validation_error(" ".join(narration)), "")
+        publisher_text = (
+            "louder frequencies mask quieter ones. "
+            "When frequencies cannot be perceived, whether because of masking or the absolute threshold, "
+            "we can remove them from the spectrum. "
+            "Lossy music compression formats (like MP3 and Ogg Vorbis files) can achieve compression factors "
+            "around 10x relative to uncompressed CD-quality audio, with nearly imperceptible distortion."
+        )
+        for evidence in specification["narration_evidence"]:
+            self.assertIn(evidence["quote"], publisher_text)
+            self.assertGreaterEqual(len(evidence["quote"]), 28)
+        self.assertLessEqual(
+            sum(engine.narration_word_count(item["quote"]) for item in specification["narration_evidence"]),
+            25,
+        )
 
 
 

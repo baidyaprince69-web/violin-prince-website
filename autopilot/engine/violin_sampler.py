@@ -158,11 +158,16 @@ def render_from_sample_arrays(
     manifest: dict[str, Any],
     samples: dict[str, tuple[np.ndarray, int]],
     seed_text: str = "",
+    *,
+    arrangement_events: list[tuple[int, int, float, float]] | None = None,
+    bpm: float = BPM,
+    duration_seconds: float = DURATION_SECONDS,
 ) -> Path:
-    """Render offline from decoded sample arrays; this keeps CI tests network-free."""
+    """Render offline from decoded samples and an optional validated MIDI timeline."""
     zones = manifest.get("zones", [])
-    events = _events(seed_text)
-    total_frames = SAMPLE_RATE * DURATION_SECONDS
+    events = _events(seed_text) if arrangement_events is None else arrangement_events
+    seconds_per_beat = 60.0 / float(bpm)
+    total_frames = int(round(SAMPLE_RATE * float(duration_seconds)))
     mix = np.zeros((total_frames, 2), dtype=np.float32)
 
     for event_index, (note, velocity, start_beat, beats) in enumerate(events):
@@ -177,8 +182,11 @@ def render_from_sample_arrays(
 
         root_pitch = int(zone["rootPitch"])
         pitch_ratio = 2.0 ** ((note - root_pitch) / 12.0)
-        start = int(round(start_beat * BEAT_SECONDS * SAMPLE_RATE))
-        seconds = min(DURATION_SECONDS - start / SAMPLE_RATE, beats * BEAT_SECONDS + 0.035)
+        start = int(round(start_beat * seconds_per_beat * SAMPLE_RATE))
+        seconds = min(
+            float(duration_seconds) - start / SAMPLE_RATE,
+            beats * seconds_per_beat + 0.035,
+        )
         frame_count = max(1, int(round(seconds * SAMPLE_RATE)))
         positions = np.arange(frame_count, dtype=np.float32) * (
             float(source_rate) / SAMPLE_RATE * pitch_ratio
@@ -211,8 +219,8 @@ def render_from_sample_arrays(
             mix[start:end, 0] += clip[:length] * velocity_gain * left_gain
             mix[start:end, 1] += clip[:length] * velocity_gain * right_gain
 
-    fade_in = int(0.7 * SAMPLE_RATE)
-    fade_out = int(1.1 * SAMPLE_RATE)
+    fade_in = min(int(0.7 * SAMPLE_RATE), total_frames // 3)
+    fade_out = min(int(1.1 * SAMPLE_RATE), total_frames // 3)
     x_in = np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
     x_out = np.linspace(0.0, 1.0, fade_out, dtype=np.float32)
     mix[:fade_in] *= (x_in * x_in * (3.0 - 2.0 * x_in))[:, None]
@@ -230,12 +238,60 @@ def render_from_sample_arrays(
 
 
 def create_sampled_violin_bed(
-    output_path: str | Path, seed_text: str = ""
+    output_path: str | Path,
+    seed_text: str = "",
+    *,
+    performance_events: dict[str, Any] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """Download only the note zones required, verify their hashes, then render."""
+    """Render either the normal generated phrase or a supplied validated MIDI score."""
     manifest = _load_manifest()
     zones = manifest["zones"]
-    events = _events(seed_text)
+    if performance_events is None:
+        bpm = BPM
+        duration_seconds = DURATION_SECONDS
+        events = _events(seed_text)
+        source_note_events = [
+            {
+                "time": round(start_beat * 60.0 / bpm, 4),
+                "note": int(note),
+                "velocity": int(velocity),
+                "duration_beats": int(duration_beats),
+                "duration_seconds": round(duration_beats * 60.0 / bpm, 4),
+            }
+            for note, velocity, start_beat, duration_beats in events
+        ]
+        beat_times = [round(index * 60.0 / bpm, 4) for index in range(32)]
+        downbeats = [round(index * 60.0 / bpm, 4) for index in range(0, 32, 4)]
+        arrangement_source = "generated_cc0_violin_phrase"
+    else:
+        bpm = float(performance_events.get("bpm") or 0)
+        duration_seconds = float(performance_events.get("duration_seconds") or 0)
+        source_note_events = performance_events.get("note_events")
+        if not isinstance(source_note_events, list) or len(source_note_events) < 4:
+            raise RuntimeError("MIDI-aligned sampled violin requires at least four validated note events.")
+        if not 40 <= bpm <= 240 or not 20 <= duration_seconds <= 60:
+            raise RuntimeError("MIDI-aligned sampled violin has an unsupported tempo or duration.")
+        events = []
+        for index, event in enumerate(source_note_events):
+            note = int(event["note"])
+            velocity = int(event["velocity"])
+            start_seconds = float(event["time"])
+            note_seconds = float(event["duration_seconds"])
+            if (
+                not 0 <= note <= 127 or not 1 <= velocity <= 127
+                or not 0 <= start_seconds < duration_seconds
+                or note_seconds <= 0 or start_seconds + note_seconds > duration_seconds + 0.02
+            ):
+                raise RuntimeError(f"MIDI event {index + 1} is outside the sampled-violin render range.")
+            events.append((
+                note,
+                velocity,
+                start_seconds * bpm / 60.0,
+                note_seconds * bpm / 60.0,
+            ))
+        beat_times = list(performance_events["beat_times"])
+        downbeats = list(performance_events["downbeats"])
+        arrangement_source = "midi_arrangement"
     chosen: dict[str, dict[str, Any]] = {}
     for note, velocity, _start, _beats in events:
         zone = _choose_zone(zones, note, velocity)
@@ -258,35 +314,52 @@ def create_sampled_violin_bed(
             audio = audio.mean(axis=1)
         decoded[relative] = (np.asarray(audio, dtype=np.float32), int(sample_rate))
 
-    target = render_from_sample_arrays(output_path, manifest, decoded, seed_text=seed_text)
+    target = render_from_sample_arrays(
+        output_path,
+        manifest,
+        decoded,
+        seed_text=seed_text,
+        arrangement_events=events,
+        bpm=bpm,
+        duration_seconds=duration_seconds,
+    )
+    seconds_per_beat = 60.0 / bpm
     info = {
-        "audio_source": "sampled_violin_cc0",
+        "audio_source": (
+            "sampled_violin_cc0_from_midi"
+            if performance_events is not None else "sampled_violin_cc0"
+        ),
+        "performance_mode": (
+            "midi_arrangement" if performance_events is not None else "generated_sampled_phrase"
+        ),
+        "arrangement_source": arrangement_source,
         "license": manifest["license"],
         "source_library": manifest.get("sourceLibrary", "VSCO 2 Community Edition"),
         "attribution": manifest.get("attribution", "Versilian Studios"),
-        "duration_seconds": DURATION_SECONDS,
+        "duration_seconds": duration_seconds,
         "sample_rate": SAMPLE_RATE,
         "zones_used": len(chosen),
         "sample_bank_revision": SAMPLE_REVISION,
         # This arrangement is generated at a fixed tempo with beat zero at the
         # first sample. Preserve that exact map instead of estimating its BPM.
-        "bpm": BPM,
+        "bpm": bpm,
         "beats_per_bar": 4,
-        "beat_times": [round(index * BEAT_SECONDS, 4) for index in range(32)],
-        "downbeats": [round(index * BEAT_SECONDS, 4) for index in range(0, 32, 4)],
-        "onsets": [
-            round(start_beat * BEAT_SECONDS, 4)
-            for _note, _velocity, start_beat, _duration in events
-        ],
+        "beat_times": beat_times,
+        "downbeats": downbeats,
+        "onsets": [round(float(event["time"]), 4) for event in source_note_events],
         "note_events": [
             {
-                "time": round(start_beat * BEAT_SECONDS, 4),
-                "note": int(note),
-                "velocity": int(velocity),
-                "duration_beats": int(duration_beats),
-                "duration_seconds": round(duration_beats * BEAT_SECONDS, 4),
+                **dict(event),
+                "time": round(float(event["time"]), 4),
+                "duration_seconds": round(float(event["duration_seconds"]), 4),
             }
-            for note, velocity, start_beat, duration_beats in events
+            for event in source_note_events
         ],
+        **({
+            "performance_source": performance_events.get("source", ""),
+            "performance_sidecar_path": performance_events.get("sidecar_path", ""),
+            "performance_claim": performance_events.get("performance_claim", ""),
+            "midi_metadata": dict(performance_events.get("midi_metadata") or {}),
+        } if performance_events is not None else {}),
     }
     return target, info

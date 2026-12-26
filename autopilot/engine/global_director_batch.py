@@ -1079,6 +1079,12 @@ def _director_for_plan(
         "slot_id": slot_id,
         "content_category": SLOT_CATALOG[slot_id],
         "rendering_intent": "scheduled_public_production",
+        "performance_mode": str(verified_plan.get("performance_mode") or ""),
+        "performance_input": dict(verified_plan.get("performance_input") or {}),
+        "performance_provenance_rule": (
+            "For MIDI mode, use the exact supplied note/beat map and label audio as CC0 sampled MIDI rendering, "
+            "never as a creator-recorded take. For recorded mode, use only the creator's analysed recording."
+        ) if slot_id == "real-performance" else "",
     }
     try:
         director = generate_director_plan(source_context)
@@ -1747,16 +1753,56 @@ def build_global_director_batch(
                 + " | ".join(candidate_failures[-3:])
             )
 
+        performance_plan_metadata = None
         try:
             if slot_id == "real-performance":
-                recording = _performance_recording_path()
-                if not recording.is_file():
-                    raise GlobalDirectorBatchError(
-                        "Real Performance remains creator-recording-only. No private PCM violin WAV is present at "
-                        "VIOLIN_RECORDING_PATH; never commit the take to the public repository. "
-                        "AI-generated narration or artwork cannot substitute for your performance."
+                performance_mode = str(
+                    os.environ.get("VIOLIN_PERFORMANCE_MODE", "midi_arrangement")
+                ).strip().casefold().replace("-", "_")
+                if performance_mode == "creator_recorded_performance":
+                    recording = _performance_recording_path()
+                    if not recording.is_file():
+                        raise GlobalDirectorBatchError(
+                            "Creator-recorded Real Performance was selected, but no private PCM violin WAV "
+                            "is present at VIOLIN_RECORDING_PATH. The recording must remain outside the public repository."
+                        )
+                    recording_info = engine._validate_creator_violin_recording(recording)
+                    performance_plan_metadata = {
+                        "performance_mode": "creator_recorded_performance",
+                        "performance_input": {
+                            "mode": "creator_recorded_performance",
+                            "audio_source": "creator_recorded_violin",
+                            "duration_seconds": recording_info.get("duration_seconds"),
+                        },
+                    }
+                elif performance_mode == "midi_arrangement":
+                    from performance_input import load_midi_performance_sidecar
+
+                    sidecar = load_midi_performance_sidecar(
+                        os.environ.get("VIOLIN_PERFORMANCE_MIDI_SIDECAR") or None
                     )
-                engine._validate_creator_violin_recording(recording)
+                    performance_plan_metadata = {
+                        "performance_mode": "midi_arrangement",
+                        "performance_input": {
+                            "mode": "midi_arrangement",
+                            "sidecar_path": sidecar["sidecar_path"],
+                            "source": sidecar["source"],
+                            "bpm": sidecar["bpm"],
+                            "duration_seconds": sidecar["duration_seconds"],
+                            "note_count": len(sidecar["note_events"]),
+                            "audio_rendering": sidecar["audio_rendering"],
+                            "performance_claim": sidecar["performance_claim"],
+                            "midi_metadata": sidecar["midi_metadata"],
+                        },
+                    }
+                    engine.log(
+                        "Real Performance is using the validated built-in MIDI event map; "
+                        "the sampled audio and animation will share the same 24-note timeline."
+                    )
+                else:
+                    raise GlobalDirectorBatchError(
+                        "VIOLIN_PERFORMANCE_MODE must be midi_arrangement or creator_recorded_performance."
+                    )
 
             if not available_groups:
                 plan = build_evergreen_fallback_plan()
@@ -1793,6 +1839,8 @@ def build_global_director_batch(
                 for previous in recent_topics
             ):
                 raise GlobalDirectorBatchError("Story topic duplicates a prior batch or another slot.")
+            if performance_plan_metadata is not None:
+                plan.update(performance_plan_metadata)
             director = _director_for_plan(
                 plan,
                 production_date=production_date,
@@ -1820,6 +1868,8 @@ def build_global_director_batch(
                 "director_model": (director.get("_director_provider") or {}).get("model"),
                 "director_route": (director.get("_director_provider") or {}).get("routed_via"),
                 "director_fallback": (director.get("_director_provider") or {}).get("provider") == "deterministic_procedural_fallback",
+                "performance_mode": str(plan.get("performance_mode") or ""),
+                "performance_note_count": int((plan.get("performance_input") or {}).get("note_count") or 0),
             })
         except Exception as exc:
             reason = str(exc).strip() or exc.__class__.__name__

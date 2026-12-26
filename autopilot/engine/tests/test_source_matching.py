@@ -1668,5 +1668,91 @@ class PlannerSourceMatchingTests(unittest.TestCase):
         self.assertEqual(selected, [])
 
 
+class SingleWordSectionIdentityTests(unittest.TestCase):
+    def test_single_word_section_is_verified_only_by_exact_heading_and_matching_slug(self):
+        item = {"title": "Motive"}
+        metadata = {
+            "headline": "",
+            "page_title": "Music Theory for the 21st-Century Classroom",
+            "visible_headings": ["Chapter 11", "Section 11.1 Motive"],
+            "structured_article": False,
+            "has_publication_metadata": False,
+        }
+        self.assertTrue(pipeline._article_page_verified(
+            item,
+            "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+            "<html><body><h2>Section 11.1 Motive</h2></body></html>",
+            metadata,
+        ))
+
+    def test_single_word_section_does_not_verify_when_heading_or_slug_disagrees(self):
+        metadata = {
+            "headline": "",
+            "page_title": "Music Theory for the 21st-Century Classroom",
+            "visible_headings": ["Section 11.1 Melody"],
+            "structured_article": False,
+            "has_publication_metadata": False,
+        }
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Motive"},
+            "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html",
+            "<html><body><h2>Section 11.1 Melody</h2></body></html>",
+            metadata,
+        ))
+        metadata["visible_headings"] = ["Section 11.1 Motive"]
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Motive"},
+            "https://musictheory.pugetsound.edu/mt21c/GeneralMusic.html",
+            "<html><body><h2>Section 11.1 Motive</h2></body></html>",
+            metadata,
+        ))
+        self.assertFalse(pipeline._article_page_verified(
+            {"title": "Home"},
+            "https://example.edu/music/HomePage.html",
+            "<html><body><h2>Home</h2></body></html>",
+            {
+                "headline": "",
+                "page_title": "Home",
+                "visible_headings": ["Home"],
+                "structured_article": False,
+                "has_publication_metadata": False,
+            },
+        ))
+
+    def test_motive_course_section_resolves_to_direct_readable_article(self):
+        article_url = "https://musictheory.pugetsound.edu/mt21c/MotiveSection.html"
+        body = (
+            "A motive or motif is the smallest identifiable melodic idea in music. "
+            "Later in the movement, composers may extract motives from a phrase and "
+            "develop them through sequences. This section explains melodic motives "
+            "with examples from Beethoven's Symphony No. 1."
+        )
+        html = (
+            "<html><head><title>Music Theory for the 21st-Century Classroom</title>"
+            '<meta property="og:type" content="article"></head><body>'
+            "<h2>Section 11.1 Motive</h2><p>" + body + "</p></body></html>"
+        )
+
+        class FakeResponse:
+            url = article_url
+            status_code = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            text = html
+
+        with unittest.mock.patch.object(pipeline.requests, "get", return_value=FakeResponse()):
+            results = pipeline.enrich_source_evidence([{
+                "title": "Motive",
+                "url": article_url,
+                "publisher_name": "University of Puget Sound",
+                "publisher_domain": "musictheory.pugetsound.edu",
+                "source_feed": "curated evergreen reference",
+                "link_type": "publisher_article",
+            }])
+
+        self.assertEqual(len(results), 1)
+        self.assertTrue(results[0]["article_page_verified"])
+        self.assertIn("smallest identifiable melodic idea", results[0]["evidence_text"])
+
+
 if __name__ == "__main__":
     unittest.main()

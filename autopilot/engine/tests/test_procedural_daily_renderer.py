@@ -10,6 +10,7 @@ from unittest.mock import Mock
 from procedural_daily_renderer import (
     ProceduralDailyRenderError,
     align_director_music_sync_cues,
+    performance_event_provenance,
     creator_preferences_for_slot,
     render_procedural_daily_video,
     require_approved_presenter_rig,
@@ -137,7 +138,36 @@ def _valid_director_plan() -> dict:
     return plan
 
 
+
 class ProceduralDailyRendererTests(unittest.TestCase):
+    def test_midi_and_recorded_performance_event_maps_keep_distinct_provenance(self):
+        midi = performance_event_provenance({
+            "performance_mode": "midi_arrangement",
+            "performance_source": "midi:builtin-sampled-violin-arrangement.mid",
+        })
+        self.assertEqual(midi["performance_mode"], "midi_arrangement")
+        self.assertEqual(midi["source"], "midi:builtin-sampled-violin-arrangement.mid")
+        self.assertEqual(midi["event_map_source"], "validated_midi_arrangement_sidecar")
+
+        recorded = performance_event_provenance({
+            "performance_mode": "creator_recorded_performance",
+            "note_analysis": {"source": "creator_uploaded_pcm_autocorrelation"},
+        })
+        self.assertEqual(recorded["performance_mode"], "creator_recorded_performance")
+        self.assertEqual(recorded["source"], "creator_uploaded_pcm_autocorrelation")
+        self.assertEqual(recorded["event_map_source"], "creator_recording_pitch_analysis")
+
+    def test_midi_event_map_refuses_missing_or_non_midi_source_identity(self):
+        for source in ("", "recording.wav", "creator-uploaded-audio"):
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(
+                    ProceduralDailyRenderError,
+                    "original MIDI source identity",
+                ):
+                    performance_event_provenance({
+                        "performance_mode": "midi_arrangement",
+                        "performance_source": source,
+                    })
     def test_slot_preferences_preserve_one_character_but_change_direction(self):
         music = creator_preferences_for_slot("music-secrets")
         tech = creator_preferences_for_slot("production-tech")

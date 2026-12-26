@@ -625,22 +625,78 @@ def run_daily_plan(
     os.environ["PUBLISH_ENABLED"] = "false"
 
     real_performance_slot = str(plan.get("slot_id") or "") == "real-performance"
-    audio_asset, audio_bytes = engine.get_audio(
-        prefer_creator_assets=real_performance_slot,
-        allow_fallback=not real_performance_slot,
-        allow_sampled_violin=not graphics_only_production,
-    )
-    if real_performance_slot and (
-        not isinstance(audio_asset, dict)
-        or str(audio_asset.get("kind") or "") != "uploaded_recording"
-        or str(audio_asset.get("audio_source") or "") != "creator_recorded_violin"
-    ):
-        raise engine.PipelineError(
-            "Real Performance requires the creator's actual uploaded violin recording; "
-            "generated or sampled guide audio is not an acceptable substitute."
+    performance_mode = str(
+        plan.get("performance_mode") or (
+            "creator_recorded_performance" if real_performance_slot else ""
         )
+    ).strip().casefold().replace("-", "_")
+    midi_performance = None
+
+    if real_performance_slot and performance_mode == "midi_arrangement":
+        from performance_input import load_midi_performance_sidecar, PerformanceInputError
+
+        performance_details = plan.get("performance_input")
+        if not isinstance(performance_details, dict) or performance_details.get("mode") != "midi_arrangement":
+            raise engine.PipelineError("MIDI-led Real Performance is missing its explicit performance_input record.")
+        try:
+            midi_performance = load_midi_performance_sidecar(
+                performance_details.get("sidecar_path")
+            )
+        except PerformanceInputError as exc:
+            raise engine.PipelineError("MIDI-led Real Performance input validation failed: " + str(exc)) from exc
+        if (
+            str(performance_details.get("source") or "") != midi_performance["source"]
+            or int(performance_details.get("note_count") or 0) != len(midi_performance["note_events"])
+            or abs(float(performance_details.get("bpm") or 0) - midi_performance["bpm"]) > 0.01
+            or abs(float(performance_details.get("duration_seconds") or 0) - midi_performance["duration_seconds"]) > 0.02
+        ):
+            raise engine.PipelineError(
+                "MIDI performance sidecar changed after batch approval; regenerate and revalidate the batch."
+            )
+        audio_asset, audio_bytes = engine.get_audio(
+            prefer_creator_assets=False,
+            allow_fallback=True,
+            allow_sampled_violin=True,
+            performance_events=midi_performance,
+            require_performance_sample=True,
+        )
+        if (
+            not isinstance(audio_asset, dict)
+            or str(audio_asset.get("audio_source") or "") != "sampled_violin_cc0_from_midi"
+            or str(audio_asset.get("performance_mode") or "") != "midi_arrangement"
+        ):
+            raise engine.PipelineError(
+                "MIDI-led Real Performance did not return audio rendered from its approved MIDI event map."
+            )
+        if audio_asset.get("note_events") != midi_performance["note_events"]:
+            raise engine.PipelineError(
+                "Sampled violin audio and the approved MIDI sidecar contain different note events."
+            )
+    elif real_performance_slot and performance_mode == "creator_recorded_performance":
+        audio_asset, audio_bytes = engine.get_audio(
+            prefer_creator_assets=True,
+            allow_fallback=False,
+            allow_sampled_violin=False,
+        )
+        if (
+            not isinstance(audio_asset, dict)
+            or str(audio_asset.get("kind") or "") != "uploaded_recording"
+            or str(audio_asset.get("audio_source") or "") != "creator_recorded_violin"
+        ):
+            raise engine.PipelineError("Creator-recorded Real Performance requires an actual creator PCM WAV take.")
+    elif real_performance_slot:
+        raise engine.PipelineError(
+            "Real Performance mode must be midi_arrangement or creator_recorded_performance."
+        )
+    else:
+        audio_asset, audio_bytes = engine.get_audio(
+            prefer_creator_assets=False,
+            allow_fallback=True,
+            allow_sampled_violin=not graphics_only_production,
+        )
+
     if not audio_bytes or len(audio_bytes) < 4096:
-        raise engine.PipelineError("The free CC0/ambient violin soundtrack could not be prepared.")
+        raise engine.PipelineError("The approved performance or soundtrack audio could not be prepared.")
     paths["audio"].write_bytes(audio_bytes)
     from audio_analysis import analyse_audio_file
     known_bpm = (
@@ -654,7 +710,7 @@ def run_daily_plan(
         known_downbeats=(audio_asset.get("downbeats") if isinstance(audio_asset, dict) else None),
         known_onsets=(audio_asset.get("onsets") if isinstance(audio_asset, dict) else None),
     )
-    if real_performance_slot:
+    if real_performance_slot and performance_mode == "creator_recorded_performance":
         from violin_note_analysis import analyse_violin_note_events
         note_analysis = analyse_violin_note_events(paths["audio"])
         if note_analysis.get("status") != "passed" or int(note_analysis.get("note_event_count") or 0) < 4:
@@ -664,6 +720,15 @@ def run_daily_plan(
             )
         beat_analysis["note_events"] = note_analysis["note_events"]
         beat_analysis["note_analysis"] = note_analysis
+    elif real_performance_slot and performance_mode == "midi_arrangement":
+        # The imported score is the source of truth for both sound and character
+        # motion. Do not run pitch inference over the CC0 render and risk changing
+        # the authored MIDI note timings.
+        beat_analysis["note_events"] = midi_performance["note_events"]
+        beat_analysis["performance_mode"] = "midi_arrangement"
+        beat_analysis["performance_source"] = midi_performance["source"]
+        beat_analysis["confidence"] = midi_performance["confidence"]
+        beat_analysis["midi_metadata"] = midi_performance["midi_metadata"]
     (engine.PACKAGE / "music-analysis.json").write_text(
         json.dumps(beat_analysis, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -738,7 +803,17 @@ def run_daily_plan(
             "asset": audio_asset,
             "performance_video": {
                 "available": real_performance_slot,
-                "source": "creator_uploaded_recording" if real_performance_slot else "not_applicable",
+                "mode": performance_mode if real_performance_slot else "not_applicable",
+                "source": (
+                    str(audio_asset.get("audio_source") or "")
+                    if real_performance_slot else "not_applicable"
+                ),
+                "claim": (
+                    str((midi_performance or {}).get("performance_claim") or "")
+                    if performance_mode == "midi_arrangement"
+                    else "Creator-recorded violin performance." if real_performance_slot
+                    else "Not applicable."
+                ),
             },
             "topic": str(plan.get("topic") or ""),
             "title": str(plan.get("title") or "Violin Prince"),

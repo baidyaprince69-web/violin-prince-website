@@ -178,8 +178,15 @@ def get_audio(
     prefer_creator_assets=True,
     allow_fallback=True,
     allow_sampled_violin=True,
+    performance_events=None,
+    require_performance_sample=False,
 ):
-    """Load creator audio, an optional CC0 sample bed, or the ambient fallback."""
+    """Load a creator take, a MIDI-synchronized CC0 violin render, or an ambient bed.
+
+    A supplied performance_events map is authoritative: if it cannot be rendered
+    from the approved sampled instrument bank, fail instead of substituting a
+    different melody or ambient soundtrack.
+    """
     configured_path = os.environ.get("VIOLIN_RECORDING_PATH", "").strip()
     recording_path = (
         Path(configured_path) if configured_path
@@ -208,7 +215,9 @@ def get_audio(
             from violin_sampler import create_sampled_violin_bed
             audio_path = WORK / "sampled-violin-background.wav"
             audio_path, sample_info = create_sampled_violin_bed(
-                audio_path, seed_text=day_seed + ":" + RUN_ID
+                audio_path,
+                seed_text=day_seed + ":" + RUN_ID,
+                performance_events=performance_events,
             )
             log(
                 "Rendered a 24-second solo-violin bed from the CC0 sample pack "
@@ -220,6 +229,11 @@ def get_audio(
                 "kind": "generated_sampled_instrument",
             }, audio_path.read_bytes()
         except Exception as exc:
+            if require_performance_sample:
+                raise PipelineError(
+                    "The selected MIDI performance could not be rendered from the approved CC0 violin samples; "
+                    "refusing to substitute unrelated audio. " + str(exc)[:260]
+                ) from exc
             log("CC0 sampled violin unavailable; using the quiet ambient fallback: " + str(exc)[:220])
     else:
         log("CC0 sampled violin disabled for this production; using the ambient bed.")
@@ -752,8 +766,40 @@ def _article_page_verified(item, url, html, metadata):
         return False
     supplied_title = str((item or {}).get("title") or "").strip()
     supplied_tokens = source_tokens(supplied_title)
-    if len(supplied_tokens) < 2:
+    if not supplied_tokens:
         return False
+
+    # Some university course pages are genuine, readable subsections whose
+    # visible heading is a single meaningful word (for example, "Motive").
+    # Do not reject these solely because a page-wide <title> names the whole
+    # textbook. A one-token title is accepted only when the exact token is the
+    # final word of a short visible heading AND appears in the URL slug. This
+    # keeps generic one-word labels from verifying unrelated pages.
+    if len(supplied_tokens) == 1:
+        token = next(iter(supplied_tokens))
+        if token in {
+            "home", "welcome", "overview", "contact", "index", "archive",
+            "news", "latest", "search", "directory", "articles", "stories",
+        }:
+            return False
+        visible_headings = metadata.get("visible_headings") or []
+        path_segments = [
+            part for part in (urlparse(str(url or "")).path or "").split("/") if part
+        ]
+        final_segment = unquote(path_segments[-1]) if path_segments else ""
+        final_segment = re.sub(r"([a-z])([A-Z])", r"\1 \2", final_segment)
+        slug_tokens = source_tokens(re.sub(r"[-_.]+", " ", final_segment))
+        def _ordered_heading_tokens(value):
+            words = re.findall(r"[a-z0-9]{3,}", str(value or "").casefold())
+            return [word for word in words if word not in SOURCE_MATCH_STOPWORDS]
+
+        exact_section_heading = any(
+            2 <= len(heading_tokens) <= 5 and heading_tokens[-1] == token
+            for heading_tokens in (
+                _ordered_heading_tokens(value) for value in visible_headings
+            )
+        ) if isinstance(visible_headings, list) else False
+        return len(token) >= 4 and token in slug_tokens and exact_section_heading
 
     title_candidates = [
         str(metadata.get("headline") or "").strip(),
@@ -3804,6 +3850,60 @@ EVERGREEN_REFERENCE_SEED_CATALOG = {
                     },
                 ],
                 "cover_payoff": "Use an illustrated Violin Prince performance insert with abstract control paths shaping a musical phrase, clearly distinguishing it from an actual recording or software capture.",
+            },
+        },
+        {
+            "story_type": "music_technology",
+            "topic": "How MP3 compression uses hearing to make music files smaller",
+            "title": "How MP3 Makes Music Files Smaller",
+            "description": "MP3 lossy audio compression psychoacoustic masking imperceptible frequencies smaller music files",
+            "reference_urls": [
+                {
+                    "title": "15.2 (MP3) Lossy compression",
+                    "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+                },
+            ],
+            "deterministic_fallback": {
+                "content_origin": "curated_deterministic_evergreen_explainer",
+                "allowed_publisher_domains": ["cs.cmu.edu"],
+                "reference_attribution": "Carnegie Mellon University, Principles of Computer Music, Section 15.2: (MP3) Lossy compression.",
+                "core_claim": "MP3 and other perceptual audio codecs can reduce music file sizes by removing frequency information that auditory masking makes difficult to hear, while keeping distortion nearly imperceptible.",
+                "hook": "How can MP3 shrink music without silence?",
+                "narration_sentences": [
+                    "How can MP3 shrink music without silence?",
+                    "Louder frequencies can mask quieter nearby sounds in music.",
+                    "Lossy audio codecs remove frequencies that listeners cannot easily perceive.",
+                    "MP3 makes music files smaller with nearly imperceptible distortion.",
+                ],
+                "narration_evidence": [
+                    {"sentence_number": 2, "quote": "louder frequencies mask quieter ones"},
+                    {"sentence_number": 3, "quote": "When frequencies cannot be perceived"},
+                    {"sentence_number": 4, "quote": "nearly imperceptible distortion"},
+                ],
+                "scenes": [
+                    {
+                        "id": "mp3-hook",
+                        "caption": "HOW CAN MUSIC LOSE DATA?",
+                        "image_prompt": "Vertical 9:16 premium editorial illustration of a rich musical waveform surrounded by subtle frequency bands, with a few quiet bands fading into the background while the main musical shape remains clear. No readable text, numbers, axes, labels or software UI. Deep walnut shadows, restrained copper glow and warm ivory detail.",
+                        "visual_mode": "macro_illustration",
+                        "narration_sentence_indexes": [0, 1],
+                    },
+                    {
+                        "id": "mp3-masking",
+                        "caption": "LOUDER SOUNDS CAN MASK QUIETER ONES",
+                        "image_prompt": "Vertical 9:16 technical editorial illustration of two nearby abstract frequency bands: one stronger band visually obscures a softer band, communicating auditory masking without claiming a measured spectrum. Use original clean 2D shapes, no numeric frequencies, axes, fabricated measurements, labels or interface. Copper and ivory linework against dark walnut.",
+                        "visual_mode": "mechanism_illustration",
+                        "narration_sentence_indexes": [2],
+                    },
+                    {
+                        "id": "mp3-payoff",
+                        "caption": "SMALLER FILE, NEARLY THE SAME EXPERIENCE",
+                        "image_prompt": "Vertical 9:16 illustrated Violin Prince cover-performance payoff with a complete violin and bow. A compact abstract digital waveform resolves into a warm musical phrase beside the instrument, showing compression as a change in stored information rather than a change to the player's performance. Clearly explanatory artwork, not an audio codec demonstration or creator recording. No text boxes, notation, numbers, software UI, logos or watermark.",
+                        "visual_mode": "cover_performance",
+                        "narration_sentence_indexes": [3],
+                    },
+                ],
+                "cover_payoff": "Use an illustrated Violin Prince performance insert beside a compact abstract audio waveform, communicating that perceptual compression reduces stored data while preserving most of the listening experience; present it as explanatory artwork, not a recording test.",
             },
         },
     ],
