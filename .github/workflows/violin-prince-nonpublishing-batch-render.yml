@@ -51,7 +51,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REQUESTED_DATE: ${{ inputs.production_date }}
           REQUESTED_SLOTS: ${{ inputs.slots }}
-          GITHUB_OUTPUT: ${{ github.output }}
         run: |
           set -euo pipefail
           PYTHONPATH=autopilot/engine python - <<'PY'
@@ -217,8 +216,6 @@ jobs:
           import json
           import os
           from pathlib import Path
-          from media_verification import validate_final_video
-
           output = Path(os.environ["WORKSPACE_ROOT"]) / "output"
           video = output / "violin-prince-short.mp4"
           manifest = output / "publish-manifest.json"
@@ -229,6 +226,14 @@ jobs:
               raise SystemExit("Rendered handoff is incomplete: " + ", ".join(missing))
           if video.stat().st_size < 4096:
               raise SystemExit("Rendered MP4 is unexpectedly small.")
+          import subprocess
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+               "-of", "default=noprint_wrappers=1:nokey=1", str(video)],
+              check=True, capture_output=True, text=True,
+          )
+          if float(probe.stdout.strip()) <= 0:
+              raise SystemExit("Rendered MP4 has no positive media duration.")
           payload = json.loads(manifest.read_text(encoding="utf-8"))
           receipt_data = json.loads(receipt.read_text(encoding="utf-8"))
           if payload.get("slot_id") != os.environ["SLOT_ID"]:
@@ -244,13 +249,13 @@ jobs:
         with:
           name: violin-prince-render-no-publish-${{ needs.prepare.outputs.production_date }}-${{ matrix.slot_id }}-${{ github.run_number }}
           path: |
-            ${{ format('{0}/output/violin-prince-short.mp4', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/output/publish-manifest.json', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/output/asset-provenance.json', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/output/slot-receipt.json', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/package/creative_plan.json', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/package/master-director/master-director-plan.json', env.WORKSPACE_ROOT) }}
-            ${{ format('{0}/output/master-director-render-report.json', env.WORKSPACE_ROOT) }}
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/output/violin-prince-short.mp4
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/output/publish-manifest.json
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/output/asset-provenance.json
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/output/slot-receipt.json
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/package/creative_plan.json
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/package/master-director/master-director-plan.json
+            work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}/output/master-director-render-report.json
           if-no-files-found: error
           retention-days: 3
 
