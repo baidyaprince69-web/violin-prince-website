@@ -49,7 +49,8 @@ class NonPublishingBatchRenderWorkflowTests(unittest.TestCase):
 
     def test_matrix_is_serialized_to_protect_the_private_voice_worker(self):
         self.assertIn("max-parallel: 1", self.text)
-        self.assertIn('No public upload', self.text.lower() if 'No public upload' in self.text else self.text)
+        self.assertNotIn("Publish approved daily slot PUBLICLY", self.text)
+        self.assertIn("Publishing: disabled", self.text)
 
 
 if __name__ == "__main__":
