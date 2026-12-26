@@ -39,21 +39,24 @@
   "recovery_reason": "Retry only blocked slots from a completed Global Director attempt; existing compatible ready slots are retained.",
   "existing_topic_count": 50,
   "excluded_recent_topic_count": 51,
-  "progress_updated_at": "2026-12-26T13:43:07.675657+00:00",
+  "progress_updated_at": "2026-12-26T13:47:12.978894+00:00",
   "research_item_count": 52,
-  "eligible_research_item_count": 52,
+  "eligible_research_item_count": 53,
   "evergreen_ai_story_count": 0,
-  "curated_deterministic_story_count": 0,
+  "curated_deterministic_story_count": 1,
   "current_news_discovery_note": "Current-news research found no eligible story groups; the original evergreen AI explainer fallback will be considered separately for each non-performance slot.",
-  "verified_story_group_count": 0,
+  "verified_story_group_count": 1,
   "selected_story_group_ids": [
+    "CURATED_4E4B41C31344",
     "EVERGREEN_2D70D2E1350B"
   ],
   "completed_slot_ids": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "ready_slots": [
-    "music-secrets"
+    "music-secrets",
+    "production-tech"
   ],
   "blocked_slots": [],
   "research_items": [
@@ -368,9 +371,35 @@
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1zbUlYZlR6cmZ6bFZJMndqNzIzZmdaWHRWWXVPZ2pxdDZPY2F3aEpSSkc5VVdfSVpkSUpiNklTTmhpRjUzaXJXazY4bFJnLVRfRXktRUdDT0psOXh0THJ1UVZ3?oc=5",
       "publisher_domain": "apa.org",
       "published_at": "Sun, 01 Mar 2026 08:00:00 GMT"
+    },
+    {
+      "title": "15.2 (MP3) Lossy compression",
+      "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+      "publisher_domain": "cs.cmu.edu",
+      "published_at": ""
     }
   ],
-  "story_groups": [],
+  "story_groups": [
+    {
+      "group_id": "CURATED_4E4B41C31344",
+      "topic_hint": "How MP3 compression uses hearing to make music files smaller",
+      "evidence_mode": "evergreen_reference",
+      "source_ids": [
+        "SRC_D33558D4661E893F"
+      ],
+      "publisher_families": [
+        "cmu.edu"
+      ],
+      "sources": [
+        {
+          "title": "15.2 (MP3) Lossy compression",
+          "url": "https://www.cs.cmu.edu/~15322/book/ch15/02.html",
+          "publisher_domain": "cs.cmu.edu",
+          "published_at": null
+        }
+      ]
+    }
+  ],
   "slots": [
     {
       "slot_id": "music-secrets",
@@ -379,9 +408,25 @@
       "source_group_id": "EVERGREEN_2D70D2E1350B",
       "source_count": 2,
       "preserved_existing_plan": true
+    },
+    {
+      "slot_id": "production-tech",
+      "status": "ready",
+      "title": "How MP3 Makes Music Files Smaller",
+      "source_group_id": "CURATED_4E4B41C31344",
+      "source_count": 1,
+      "evidence_mode": "evergreen_reference",
+      "content_origin": "curated_deterministic_evergreen_explainer",
+      "director_shot_count": 6,
+      "director_provider": "deterministic_procedural_fallback",
+      "director_model": null,
+      "director_route": null,
+      "director_fallback": true,
+      "performance_mode": "",
+      "performance_note_count": 0
     }
   ],
   "rendered": false,
   "published": false,
-  "batch_sha256": "e7778053cb2bde0e4cfae6babb31dd9f1af8bdf4b499e8b5cd8e9a7fd9c5e7d5"
+  "batch_sha256": "4bf7db86a6afddd5b860559d03648ee7f24bcc2d1f0be69fa70c646c947a9842"
 }
