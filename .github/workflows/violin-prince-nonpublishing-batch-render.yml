@@ -1,0 +1,269 @@
+name: Violin Prince — Non-Publishing Batch Renderer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".autopilot/run-nonpublishing-render-trigger.json"
+  workflow_dispatch:
+    inputs:
+      production_date:
+        description: "Exact Asia/Kolkata batch date (YYYY-MM-DD)"
+        required: true
+        type: string
+      slots:
+        description: "Comma-separated educational slots only"
+        required: true
+        default: "music-secrets,production-tech,melody-stories"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: violin-prince-nonpublishing-batch-render
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      production_date: ${{ steps.resolve.outputs.production_date }}
+      slots_json: ${{ steps.resolve.outputs.slots_json }}
+      batch_path: ${{ steps.resolve.outputs.batch_path }}
+      batch_sha256: ${{ steps.resolve.outputs.batch_sha256 }}
+    steps:
+      - name: Check out the prepared production batch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Resolve and validate the non-publishing render request
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUESTED_DATE: ${{ inputs.production_date }}
+          REQUESTED_SLOTS: ${{ inputs.slots }}
+          GITHUB_OUTPUT: ${{ github.output }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=autopilot/engine python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from datetime import date
+          from pathlib import Path
+          from slot_registry import load_daily_batch
+
+          allowed = {"music-secrets", "production-tech", "melody-stories"}
+          if os.environ["EVENT_NAME"] == "push":
+              request_path = Path(".autopilot/run-nonpublishing-render-trigger.json")
+              request = json.loads(request_path.read_text(encoding="utf-8"))
+              if request.get("schema_version") != 1 or request.get("status") != "requested":
+                  raise SystemExit("Non-publishing render trigger must be a schema-v1 requested record.")
+              if not str(request.get("request_id") or "").strip():
+                  raise SystemExit("Non-publishing render trigger requires a unique request_id.")
+              if request.get("publishing_enabled") is not False:
+                  raise SystemExit("This workflow accepts only an explicit publishing_enabled=false request.")
+              production_date = str(request.get("production_date") or "").strip()
+              raw_slots = request.get("slots")
+              if not isinstance(raw_slots, list):
+                  raise SystemExit("Trigger slots must be a JSON array.")
+              slots = [str(item).strip() for item in raw_slots]
+          elif os.environ["EVENT_NAME"] == "workflow_dispatch":
+              production_date = os.environ.get("REQUESTED_DATE", "").strip()
+              slots = [item.strip() for item in os.environ.get("REQUESTED_SLOTS", "").split(",") if item.strip()]
+          else:
+              raise SystemExit("Unsupported event for the non-publishing renderer.")
+
+          try:
+              if date.fromisoformat(production_date).isoformat() != production_date:
+                  raise ValueError("non-canonical date")
+          except ValueError as exc:
+              raise SystemExit("production_date must be canonical YYYY-MM-DD.") from exc
+
+          if not slots or len(slots) != len(set(slots)):
+              raise SystemExit("Choose one or more unique educational slots.")
+          if not set(slots).issubset(allowed):
+              raise SystemExit("Only music-secrets, production-tech and melody-stories may use this renderer. Real Performance is excluded.")
+
+          batch_path = Path(".autopilot/daily-batches") / (production_date + ".json")
+          if not batch_path.is_file():
+              raise SystemExit("The exact requested daily batch is missing.")
+          plans = load_daily_batch(batch_path, expected_date=production_date)
+          by_slot = {str(plan.get("slot_id") or ""): plan for plan in plans}
+          blocked = [
+              slot for slot in slots
+              if slot not in by_slot or str(by_slot[slot].get("slot_status") or "") != "ready"
+          ]
+          if blocked:
+              raise SystemExit("Requested slot(s) are not ready in the exact batch: " + ", ".join(blocked))
+
+          batch_sha256 = hashlib.sha256(batch_path.read_bytes()).hexdigest()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("production_date=" + production_date + "\n")
+              output.write("slots_json=" + json.dumps(slots, separators=(",", ":")) + "\n")
+              output.write("batch_path=" + batch_path.as_posix() + "\n")
+              output.write("batch_sha256=" + batch_sha256 + "\n")
+          print("Validated exact batch " + production_date)
+          print("Eligible non-publishing slots: " + ", ".join(slots))
+          print("Batch SHA-256: " + batch_sha256)
+          PY
+
+  render:
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        slot_id: ${{ fromJSON(needs.prepare.outputs.slots_json) }}
+    env:
+      PYTHONPATH: autopilot/engine
+      RUN_ID: ${{ github.run_id }}
+      GITHUB_RUN_ID: ${{ github.run_id }}
+      PRODUCTION_EVENT_SHA: ${{ github.sha }}
+      PRODUCTION_DATE: ${{ needs.prepare.outputs.production_date }}
+      BATCH_PATH: ${{ needs.prepare.outputs.batch_path }}
+      EXPECTED_BATCH_SHA256: ${{ needs.prepare.outputs.batch_sha256 }}
+      SLOT_ID: ${{ matrix.slot_id }}
+      WORKSPACE_ROOT: work/slots/${{ needs.prepare.outputs.production_date }}/${{ matrix.slot_id }}
+      PUBLISH_ENABLED: "false"
+      HYPERFRAMES_NO_UPDATE_CHECK: "1"
+      PRIVATE_VOICE_REPO_TOKEN: ${{ secrets.PRIVATE_VOICE_REPO_TOKEN }}
+
+    steps:
+      - name: Check out the exact prepared batch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install scheduled production dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -r autopilot/engine/requirements.txt
+          python -m pip install --disable-pip-version-check "requests>=2.32,<3" "Pillow>=10.4,<12" "fonttools[woff]>=4.50,<5"
+
+      - name: Install FFmpeg and rendering fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Motion and HyperFrames dependencies
+        working-directory: autopilot/engine/animation2d
+        run: npm install --no-audit --no-fund
+
+      - name: Verify immutable batch snapshot and exact slot readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_batch_sha="$(sha256sum "$BATCH_PATH" | awk '{print $1}')"
+          if [[ "$actual_batch_sha" != "$EXPECTED_BATCH_SHA256" ]]; then
+            echo "::error::The batch changed after request validation."
+            exit 1
+          fi
+
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          command = [
+              sys.executable,
+              "autopilot/engine/daily_readiness.py",
+              "--batch", os.environ["BATCH_PATH"],
+              "--today", os.environ["PRODUCTION_DATE"],
+              "--slot-id", os.environ["SLOT_ID"],
+          ]
+          result = subprocess.run(command, check=True, capture_output=True, text=True)
+          readiness = json.loads(result.stdout)
+          if readiness.get("ready") is not True:
+              print(json.dumps(readiness, ensure_ascii=False, indent=2), file=sys.stderr)
+              raise SystemExit("The exact slot failed production readiness; no render was attempted.")
+          print("Exact slot passed production readiness: " + os.environ["SLOT_ID"])
+          PY
+
+      - name: Render the approved slot without publishing
+        run: |
+          set -euo pipefail
+          python autopilot/engine/run_daily_plan.py \
+            --batch "$BATCH_PATH" \
+            --slot-id "$SLOT_ID" \
+            --workspace-root "$WORKSPACE_ROOT"
+
+      - name: Verify rendered MP4 and handoff provenance
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from media_verification import validate_final_video
+
+          output = Path(os.environ["WORKSPACE_ROOT"]) / "output"
+          video = output / "violin-prince-short.mp4"
+          manifest = output / "publish-manifest.json"
+          provenance = output / "asset-provenance.json"
+          receipt = output / "slot-receipt.json"
+          missing = [path.name for path in (video, manifest, provenance, receipt) if not path.is_file()]
+          if missing:
+              raise SystemExit("Rendered handoff is incomplete: " + ", ".join(missing))
+          if video.stat().st_size < 4096:
+              raise SystemExit("Rendered MP4 is unexpectedly small.")
+          payload = json.loads(manifest.read_text(encoding="utf-8"))
+          receipt_data = json.loads(receipt.read_text(encoding="utf-8"))
+          if payload.get("slot_id") != os.environ["SLOT_ID"]:
+              raise SystemExit("Rendered manifest slot identity does not match the request.")
+          if receipt_data.get("status") != "rendered_ready_for_public_youtube_upload":
+              raise SystemExit("Rendered slot receipt did not reach the expected handoff state.")
+          print("Verified rendered MP4 and provenance for " + os.environ["SLOT_ID"])
+          PY
+
+      - name: Retain non-publishing render artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: violin-prince-render-no-publish-${{ needs.prepare.outputs.production_date }}-${{ matrix.slot_id }}-${{ github.run_number }}
+          path: |
+            ${{ format('{0}/output/violin-prince-short.mp4', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/output/publish-manifest.json', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/output/asset-provenance.json', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/output/slot-receipt.json', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/package/creative_plan.json', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/package/master-director/master-director-plan.json', env.WORKSPACE_ROOT) }}
+            ${{ format('{0}/output/master-director-render-report.json', env.WORKSPACE_ROOT) }}
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Report non-publishing result
+        if: always()
+        run: |
+          {
+            echo "## Non-publishing Violin Prince render"
+            echo ""
+            echo "- Date: $PRODUCTION_DATE"
+            echo "- Slot: $SLOT_ID"
+            echo "- Publishing: disabled"
+            echo "- YouTube OAuth: not read or required"
+            echo "- MP4 artifacts are retained privately for three days."
+            echo "- Real Performance is excluded pending its separate full-body production approval."
+          } >> "$GITHUB_STEP_SUMMARY"
